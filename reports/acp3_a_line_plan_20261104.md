@@ -536,3 +536,19 @@ pytest tests/test_cccp_isolation.py -q && python scripts/verify_cccp_isolation.p
 `build --check` 与 M501 两个清单用例，作为单独 chore 提交。
 
 中间状态下 `build.mjs --check` 会显示漂移，这是**已知且已登记**的，不是回归。
+
+
+**§10.8 更新（2026-11-05 16:4x）**：外部 launcher 停工后已执行一次性重建，作为
+`cfb2f9ce` 落地——`build.mjs` 39 files / digest `eab9d48045ec23e1`、`--check`
+干净；static-assets 重生成 267 files / 17887777 bytes / digest `c22069f7…`，
+release-manifest 同步；M501 三个清单用例 + frontend integration + chemistry UI
+守护 19 passed / 1 skipped。中间态的 `build --check` 漂移已消除。
+
+### 10.9 待修：module 套件用例数不确定（本轮发现）
+
+同一份源码连续两次运行 `node frontend/js/module_tests/run_all.js` 分别得到
+**1357** 与 **1352**（两次均 `0 failed`）；差别出现在 `dsh-plugin/assets/**`
+刚被重建之后。结论：至少有一个模块测试在遍历**生成产物**，因此用例数依赖构建
+状态。这不影响通过/失败语义，但破坏"同一 commit 可复现同一用例数"，也会让
+"用例数变化"这一信号失去意义。修法二选一：改为固定 fixture 目录，或在测试名/
+文档里显式标注"依赖当前构建状态"。**未在本轮修复**，登记以免丢失。
