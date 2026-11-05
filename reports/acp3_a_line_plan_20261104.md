@@ -453,12 +453,12 @@ pytest tests/test_cccp_isolation.py -q && python scripts/verify_cccp_isolation.p
 | A-PR6 网络/claim API | A-PR6 | `v2_chemistry_network`、`store/chemistry_claims` | 分层图、CAS、旧枚举零变更 | **DONE** `d4ebd02e` |
 | A-PR7 诊断/预览面板基础 | A-PR7 | `modules/{chemistry-diagnostics,plan-preview}` | 诊断/预览/未就绪/refusal/gaps | **DONE** `65ce14be` |
 | import → 权威 IR（§13.16.10 的 A 交付） | A-PR7 | `src/acp/api/chemistry_import.py` + `v2_chemistry` | IR bundle（digest/index map/bonds/unknown provenance），无键态可区分 | **DONE** `dfdefb5e`（XYZ 感知留后续 A 切片） |
-| **UI-03 极简网络 + Hover 2D + 固定 Inspector** | A-PR8 | `modules/reaction-network`、`css/modules/reaction-network.css` | 名称主图/层折叠/缺失证据文案/360px Inspector/键盘等价 | **IN_PROGRESS** |
+| UI-03 极简网络 + Hover 2D + 固定 Inspector | A-PR8 | `modules/reaction-network`、`css/modules/reaction-network.css` | 名称主图/层折叠/缺失证据文案/360px Inspector/键盘等价 | **DONE** `8d444bc5`（像素与真实 depiction 未验） |
 | UI-01 三导航 + Guide 判定 + returnContext | A-PR7+8 | `shell/{workspace-context,commands,recipes,topbar,layout-preferences,bootstrap}`、拟 `research-navigation.js`、`next/index.html` | 旧路由兼容、三导航、跨项目清理、返回恢复 | TODO（**下一批首项**） |
 | UI-02 tokens/字体/断点/深浅主题 | A-PR7+8 | `css/shell/{shell,next-layout}.css`、`adapters/dsh/theme.js`、模块 CSS | `--next-*` 别名到现有变量、容器断点、200% 缩放 | TODO（可与 UI-01 并行，CSS 独立评审） |
 | UI-04 单 Viewer 验证台 | A-PR8 | `recipes.js`、`modules/{molecule-viewer,results-workspace,exec-detail}`、`shell/global-regions.js` | 一份 Viewer、取消重复常驻任务列表、返回网络上下文 | TODO（依赖 UI-01 状态接口） |
 | UI-05a Guide / Canvas 外壳 | A-PR7 | 拟 `modules/{research-guide,research-canvas}` | 引导、本地草稿、真实导入替代、未就绪原因 | TODO（可与 UI-02 并行） |
-| UI-05b 导入→IR → 语义确认 → 保存进网络 | A-PR7 | import→IR 接入、canvas 薄 adapter、两面板 | 权威 IR→语义确认→canonical refs/revision | BLOCKED：`ChemicalDocument`/对象保存协议未冻结 |
+| UI-05b 导入→IR → 语义确认 → 保存进网络 | A-PR7 | import→IR 接入、canvas 薄 adapter、两面板 | 权威 IR→语义确认→canonical refs/revision | **部分 DONE** `800c440a`：导入→IR→诊断/预览已通；**保存进网络**仍 BLOCKED（`ChemicalDocument`/对象保存协议未冻结） |
 | UI-06a 问题驱动配置抽屉 | A-PR9 | `config-workspace`、`task-wizard`、两面板 | 唯一配置抽屉、问题横幅、provenance、只读预览 | BLOCKED：待 UI-01 状态接口 |
 | UI-06b 执行预检/提交接入 | A-PR9 + AB-01 | 执行 preflight 客户端（路径待接口定稿） | 科学/执行分离、过期拒绝、同意图对账 | BLOCKED：B/Services 实际 preflight |
 | UI-07 Linux/文件/任务运维 | 后续 | `files-workspace`、`host-env` DSH adapter | 真终端或明确不可用 | DEFERRED（平台） |
