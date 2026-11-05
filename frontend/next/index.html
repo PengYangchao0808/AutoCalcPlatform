@@ -32,6 +32,10 @@
 <link rel="stylesheet" href="/css/modules/path-view.css">
 <link rel="stylesheet" href="/css/modules/pes-handoff.css">
 <link rel="stylesheet" href="/css/modules/files-workspace.css">
+<!-- ACP3 A-PR7: intake → diagnostics → plan preview (chemistry preview loop) -->
+<link rel="stylesheet" href="/css/modules/structure-import.css">
+<link rel="stylesheet" href="/css/modules/chemistry-diagnostics.css">
+<link rel="stylesheet" href="/css/modules/plan-preview.css">
 <link rel="stylesheet" href="/css/shell/next-layout.css">
 </head>
 <body>
@@ -233,7 +237,7 @@
       <section class="acp-workspace" id="acp-ws-research" role="region" aria-labelledby="acp-tab-research" tabindex="0" data-workspace-id="research" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="false"><div class="acp-next-research-tools"><button id="acp-capability-btn" data-i18n="shell.platform.capability" type="button" aria-controls="acp-platform-panel" aria-expanded="false">科学能力计划</button><span>项目范围 · 需要真实审批后才可提交</span></div><div class="acp-slot" data-slot="main" id="acp-slot-research-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-research-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-research-bottom" hidden></div></section>
       <section class="acp-workspace" id="acp-ws-drawing" role="region" aria-labelledby="acp-tab-drawing" tabindex="0" hidden data-workspace-id="drawing" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="false"><div class="acp-slot" data-slot="main" id="acp-slot-drawing-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-drawing-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-drawing-bottom" hidden></div></section>
       <section class="acp-workspace" id="acp-ws-molecular" role="region" aria-labelledby="acp-tab-molecular" tabindex="0" hidden data-workspace-id="molecular" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="true"><div class="acp-slot" data-slot="main" id="acp-slot-molecular-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-molecular-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-molecular-bottom"></div></section>
-      <section class="acp-workspace" id="acp-ws-config" role="region" aria-labelledby="acp-tab-config" tabindex="0" hidden data-workspace-id="config" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="false"><div class="acp-slot" data-slot="main" id="acp-slot-config-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-config-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-config-bottom" hidden></div></section>
+      <section class="acp-workspace" id="acp-ws-config" role="region" aria-labelledby="acp-tab-config" tabindex="0" hidden data-workspace-id="config" data-acp-landmark="workspace" data-has-side="true" data-has-bottom="true"><div class="acp-slot" data-slot="main" id="acp-slot-config-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-config-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-config-bottom" hidden></div></section>
       <section class="acp-workspace" id="acp-ws-execution" role="region" aria-labelledby="acp-tab-execution" tabindex="0" hidden data-workspace-id="execution" data-acp-landmark="workspace" data-has-side="true" data-has-bottom="false"><div class="acp-slot" data-slot="main" id="acp-slot-execution-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-execution-side"></div><div class="acp-slot" data-slot="bottom" id="acp-slot-execution-bottom" hidden></div></section>
       <section class="acp-workspace" id="acp-ws-files" role="region" aria-labelledby="acp-tab-files" tabindex="0" hidden data-workspace-id="files" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="false"><div class="acp-slot" data-slot="main" id="acp-slot-files-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-files-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-files-bottom" hidden></div></section>
     </main>
@@ -272,6 +276,10 @@
 <script src="/js/client/wizard-endpoints.js"></script>
 <script src="/js/client/science-query.js"></script>
 <script src="/js/client/chemistry-graph-query.js"></script>
+<!-- ACP3 A-PR7: zero-side-effect chemistry preview reads (diagnostics,
+     compile-preview, optional catalog). Same injected v2 adapter, no own
+     timeout table (ANTI #28). -->
+<script src="/js/client/chemistry-preview-query.js"></script>
 <script src="/js/client/research-query.js"></script>
 <script src="/js/client/research-commands.js"></script>
 <script src="/js/client/system-endpoints.js"></script>
@@ -332,6 +340,10 @@
 <script src="/js/vendor/cytoscape-elk-2.3.0.js"></script>
 <script src="/js/modules/reaction-network/module.js"></script>
 <script src="/js/modules/structure-import/module.js"></script>
+<!-- ACP3 A-PR7: the compile half of the loop. Both panels read only the
+     injected transport through ACPClient.chemistryPreview. -->
+<script src="/js/modules/chemistry-diagnostics/module.js"></script>
+<script src="/js/modules/plan-preview/module.js"></script>
 <script src="/js/modules/node-status/module.js"></script>
 <script src="/js/modules/approval-card/module.js"></script>
 <script src="/js/modules/capability-form/module.js"></script>

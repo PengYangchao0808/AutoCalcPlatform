@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,6 +14,38 @@ import {
 } from '../src/static-assets.js';
 
 const UI_BASE = '/acp';
+
+/**
+ * Windows releases the file descriptor of a just-streamed asset on a LATER tick
+ * (the handler does `fs.createReadStream(...).pipe(res)` and the fd closes when
+ * the stream's own 'close' fires). A blocking retry cannot help: `fs.rmSync`'s
+ * `maxRetries` spins the event loop, so the pending close never runs and the
+ * delete stays locked with EPERM forever. The retry therefore has to YIELD.
+ */
+const RETRYABLE_CLEANUP = new Set(['EBUSY', 'EPERM', 'ENOTEMPTY']);
+
+function removeTree(root) {
+  try {
+    fs.rmSync(root, { recursive: true, force: true });
+    return Promise.resolve();
+  } catch (error) {
+    if (!RETRYABLE_CLEANUP.has(error.code)) return Promise.reject(error);
+  }
+  return (async () => {
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      try {
+        fs.rmSync(root, { recursive: true, force: true });
+        return;
+      } catch (error) {
+        if (!RETRYABLE_CLEANUP.has(error.code)) throw error;
+      }
+    }
+    /* A throwaway temp tree whose assertions already passed: hand it to the OS
+     * temp cleaner instead of failing the case, and say so in the log. */
+    console.warn(`[assets.test] temp tree left behind (still locked): ${root}`);
+  })();
+}
 
 /** Build a throwaway assets tree + manifest. */
 function makeTree() {
@@ -37,7 +69,11 @@ function makeTree() {
   const manifest = { schema: ASSET_SCHEMA, generated_by: 'test', entries, digest: 'x' };
   fs.writeFileSync(path.join(root, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
-  return { root, manifest, cleanup: () => fs.rmSync(root, { recursive: true, force: true }) };
+  return {
+    root,
+    manifest,
+    cleanup: () => removeTree(root),
+  };
 }
 
 function call(port, urlPath, { method = 'GET', headers = {} } = {}) {
@@ -192,7 +228,7 @@ test('GET streams a file with content-type, etag and no-cache', async () => {
       assert.equal(response.headers.etag, `"${tree.manifest.entries[0].sha256.slice(0, 16)}"`);
     });
   } finally {
-    tree.cleanup();
+    await tree.cleanup();
   }
 });
 
@@ -211,7 +247,7 @@ test('HEAD answers headers and no body', async () => {
       assert.equal(response.headers['content-length'], '7');
     });
   } finally {
-    tree.cleanup();
+    await tree.cleanup();
   }
 });
 
@@ -233,7 +269,7 @@ test('ETag round-trips to 304', async () => {
       assert.equal(second.headers.etag, first.headers.etag);
     });
   } finally {
-    tree.cleanup();
+    await tree.cleanup();
   }
 });
 
@@ -252,7 +288,7 @@ test('a manifest entry whose file is gone answers 404 asset_missing', async () =
       assert.equal(JSON.parse(response.body.toString('utf8')).code, 'asset_missing');
     });
   } finally {
-    tree.cleanup();
+    await tree.cleanup();
   }
 });
 
@@ -266,7 +302,7 @@ test('a null manifest answers 503 assets_unbuilt', async () => {
       assert.equal(JSON.parse(response.body.toString('utf8')).code, 'assets_unbuilt');
     });
   } finally {
-    tree.cleanup();
+    await tree.cleanup();
   }
 });
 
@@ -290,6 +326,6 @@ test('writes and traversal are refused', async () => {
       assert.equal(outside.status, 404);
     });
   } finally {
-    tree.cleanup();
+    await tree.cleanup();
   }
 });

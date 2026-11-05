@@ -1,0 +1,92 @@
+/*
+ * ACP Next — structure-import panel (ACP3 A-PR7 extension: 导入 next actions).
+ *
+ * The importing surface itself lives in css/shell/next-layout.css:131-144 and is
+ * a light "paper" sheet inside the dark shell (its own established subsystem).
+ * This file styles ONLY the two next actions added by A-PR7 — 用该结构做化学诊断
+ * and 生成科学计划预览 — so they read as the same sheet, not as foreign chrome.
+ *
+ * The colours below are the paper palette already used by that block
+ * (#223449 ink, #aebdcc rule, #f6f8fb sheet). The dark ACP tokens
+ * (--bg-*, --text-*) are deliberately NOT used here: on a light sheet they would
+ * be unreadable, and inventing a second dark card inside the paper would fight
+ * the existing design. The two chemistry panels keep the ACP tokens.
+ */
+
+.acp-import-next {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #c4d1de;
+}
+
+.acp-import-paper .acp-import-next h3 {
+  margin: 0 0 4px;
+  color: #223449;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.acp-import-next-hint {
+  margin: 0 0 10px;
+  color: #40566c;
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.acp-import-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acp-import-next-actions .acp-btn {
+  border: 1px solid #9db2c6;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1d3450;
+  font-size: 13px;
+  min-height: 32px;
+  padding: 0 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.acp-import-next-actions .acp-btn:hover:not([disabled]) {
+  border-color: #1f6fd0;
+  background: #eef4fb;
+}
+
+.acp-import-next-actions .acp-btn:focus-visible {
+  outline: 2px solid #1f6fd0;
+  outline-offset: 1px;
+}
+
+.acp-import-next-actions .acp-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.acp-import-next-status {
+  margin: 10px 0 0;
+  color: #40566c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.acp-import-next-status:empty {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .acp-import-next-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acp-import-next-actions .acp-btn {
+    transition: none;
+  }
+}

@@ -90,6 +90,18 @@ ACPShell.preferences = (function () {
     "pes-handoff": {
       instanceId: "pes-handoff", moduleId: "pes-handoff",
       titleKey: "shell.module.pes_handoff", loading: "card"
+    },
+    // ACP3 A-PR7: both chemistry-preview panels are pickable layout choices even
+    // though their default home is the config workspace (E). They are registered
+    // modules, so the registry stays the authority — an absent module is never
+    // offered here.
+    "chemistry-diagnostics": {
+      instanceId: "chemistry-diagnostics", moduleId: "chemistry-diagnostics",
+      titleKey: "shell.module.chemistry_diagnostics", loading: "list"
+    },
+    "plan-preview": {
+      instanceId: "plan-preview", moduleId: "plan-preview",
+      titleKey: "shell.module.plan_preview", loading: "list"
     }
   };
   // Kept legal for old v2 layouts, but no longer offered as free-floating panels.

@@ -1,0 +1,495 @@
+/*
+ * ACP Next — chemistry diagnostics panel (ACP3 A-PR7).
+ *
+ * Server-authoritative findings only. Sections are separated by 1px dividers,
+ * never by floating cards; the panel keeps the density of the reaction-network
+ * canvas (14px body, 12px secondary, mono for identifiers).
+ *
+ * Colour is never the only signal: every severity also prints its word
+ * (错误 / 警告 / 提示), every capability state prints 是 / 否 / 未知, and the
+ * `preview_only` badge is permanent. Tokens come from css/workbench/base.css
+ * only — no --dsh-* variable is referenced anywhere in this file.
+ */
+
+.acp-diag {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* `hidden` must win over the display rules this panel uses for layout. */
+.acp-diag [hidden] {
+  display: none !important;
+}
+
+.acp-diag :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ── head / preview badge / status ───────────────────────────────────── */
+
+.acp-diag-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.acp-diag-source {
+  margin: 0;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.acp-diag-badge {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border: 1px solid rgba(var(--accent-rgb), 0.42);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.acp-diag-state {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 9px 14px;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.acp-diag[data-diag-phase="unavailable"] .acp-diag-state,
+.acp-diag[data-diag-phase="error"] .acp-diag-state {
+  color: var(--amber);
+}
+
+/* A stale report is visibly dimmed: it still describes the PREVIOUS input. */
+.acp-diag[data-diag-stale="true"] .acp-diag-body,
+.acp-diag[data-diag-stale="true"] .acp-diag-counts {
+  opacity: 0.72;
+}
+
+/* ── notice (unavailable / stale) ────────────────────────────────────── */
+
+.acp-diag-notice {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 14px 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--amber);
+  background: rgba(var(--amber-rgb), 0.08);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.acp-diag-notice[data-diag-notice="unavailable"] {
+  border-left-color: var(--text-tertiary);
+  background: rgba(var(--text-secondary-rgb), 0.06);
+}
+
+.acp-diag-notice-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.acp-diag-notice-body,
+.acp-diag-notice-hint {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.acp-diag-notice-hint {
+  color: var(--text-tertiary);
+}
+
+/* ── actions ─────────────────────────────────────────────────────────── */
+
+.acp-diag-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 10px;
+}
+
+.acp-diag-actions .acp-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── counts ──────────────────────────────────────────────────────────── */
+
+.acp-diag-counts {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+
+.acp-diag-count {
+  padding: 1px 9px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.acp-diag-count[data-diag-severity="error"] {
+  border-color: rgba(var(--red-rgb), 0.45);
+  color: var(--red);
+}
+
+.acp-diag-count[data-diag-severity="warning"] {
+  border-color: rgba(var(--amber-rgb), 0.45);
+  color: var(--amber);
+}
+
+.acp-diag-count[data-diag-severity="info"] {
+  border-color: rgba(var(--accent-rgb), 0.4);
+  color: var(--accent);
+}
+
+.acp-diag-count-total {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ── findings ────────────────────────────────────────────────────────── */
+
+.acp-diag-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 0 10px;
+}
+
+.acp-diag-empty-hint,
+.acp-diag-passed,
+.acp-diag-dropped {
+  margin: 10px 14px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.acp-diag-passed {
+  color: var(--green);
+}
+
+.acp-diag-group {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.acp-diag-group:first-child {
+  border-top: 0;
+}
+
+.acp-diag-group-title {
+  margin: 0;
+  padding: 8px 14px 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-diag-group[data-diag-group="error"] .acp-diag-group-title {
+  color: var(--red);
+}
+
+.acp-diag-group[data-diag-group="warning"] .acp-diag-group-title {
+  color: var(--amber);
+}
+
+.acp-diag-group[data-diag-group="info"] .acp-diag-group-title {
+  color: var(--accent);
+}
+
+.acp-diag-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acp-diag-finding {
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--border-subtle);
+  border-left: 2px solid transparent;
+}
+
+.acp-diag-finding:first-child {
+  border-top: 0;
+}
+
+.acp-diag-finding[data-diag-severity="error"] {
+  border-left-color: var(--red);
+}
+
+.acp-diag-finding[data-diag-severity="warning"] {
+  border-left-color: var(--amber);
+}
+
+.acp-diag-finding[data-diag-severity="info"] {
+  border-left-color: var(--accent);
+}
+
+.acp-diag-finding-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.acp-diag-severity {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.acp-diag-finding[data-diag-severity="error"] .acp-diag-severity {
+  color: var(--red);
+}
+
+.acp-diag-finding[data-diag-severity="warning"] .acp-diag-severity {
+  color: var(--amber);
+}
+
+.acp-diag-finding[data-diag-severity="info"] .acp-diag-severity {
+  color: var(--accent);
+}
+
+/* A diagnostic code is a long closed-vocabulary token: it must wrap, never
+ * overflow the panel or force a horizontal scrollbar. */
+.acp-diag-code {
+  flex: 1 1 12ch;
+  min-width: 0;
+  color: var(--text-primary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  user-select: all;
+}
+
+.acp-diag-copy {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  min-height: 22px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.acp-diag-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.acp-diag-locator {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px 14px;
+  margin: 8px 0 0;
+}
+
+.acp-diag-locator-row {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.acp-diag-locator-label {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.acp-diag-locator-value {
+  color: var(--text-secondary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.acp-diag-cause,
+.acp-diag-fix,
+.acp-diag-detail,
+.acp-diag-retry {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.acp-diag-cause-label,
+.acp-diag-fix-label,
+.acp-diag-detail-label {
+  margin-right: 8px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-diag-fix-text {
+  color: var(--text-primary);
+}
+
+.acp-diag-detail-pair,
+.acp-diag-chip {
+  display: inline-block;
+  margin: 0 6px 2px 0;
+  padding: 0 5px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.acp-diag-retry {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+/* ── provenance (a definition list, not a card) ──────────────────────── */
+
+.acp-diag-prov {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 14px 12px;
+  border-top: 1px solid var(--border-default);
+  background: var(--bg-panel);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+
+.acp-diag-prov-title {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-diag-prov-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.acp-diag-prov-label {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.acp-diag-prov-value {
+  margin: 0;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+  text-align: right;
+  margin-left: auto;
+}
+
+.acp-diag-counts-warn {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  color: var(--amber);
+  font-size: 11.5px;
+}
+
+.acp-diag-counts-ok {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+/* ── container-width modes (ResizeObserver, not window.innerWidth) ───── */
+
+.acp-diag[data-diag-width="mid"] .acp-diag-locator {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.acp-diag[data-diag-width="narrow"] .acp-diag-locator,
+.acp-diag[data-diag-width="compact"] .acp-diag-locator {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.acp-diag[data-diag-width="narrow"] .acp-diag-prov,
+.acp-diag[data-diag-width="compact"] .acp-diag-prov {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.acp-diag[data-diag-width="compact"] .acp-diag-prov-value {
+  margin-left: 0;
+  text-align: left;
+}
+
+.acp-diag[data-diag-width="compact"] .acp-diag-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.acp-diag[data-diag-width="compact"] .acp-diag-count-total {
+  margin-left: 0;
+  width: 100%;
+}
+
+/* Motion is decoration only: nothing here animates a result in. */
+@media (prefers-reduced-motion: reduce) {
+  .acp-diag * {
+    transition: none !important;
+  }
+}

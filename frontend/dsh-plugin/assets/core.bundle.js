@@ -6,7 +6,9 @@ var fetch = function () { return window.fetch.apply(window, arguments); };
 var ACPAdapters = window.ACPAdapters = {};
 var ACPClient = window.ACPClient = {};
 var ACPGeometryStore = window.ACPGeometryStore = {};
+var ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics = {};
 var ACPNextModules = window.ACPNextModules = {};
+var ACPNextPlanPreview = window.ACPNextPlanPreview = {};
 var ACPNextReactionNetwork = window.ACPNextReactionNetwork = {};
 var ACPNextTaskConfigModel = window.ACPNextTaskConfigModel = {};
 var ACPShell = window.ACPShell = {};
@@ -125,7 +127,9 @@ ACPAdapters.dsh.env = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -386,7 +390,9 @@ ACPAdapters.dsh.baseUrl = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -529,7 +535,9 @@ ACPAdapters.dsh.restrictedClient = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -760,7 +768,9 @@ ACPAdapters.dsh.theme = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -1048,7 +1058,9 @@ ACPAdapters.dsh.focusBridge = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -1215,7 +1227,9 @@ ACPShell.env = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -1369,7 +1383,9 @@ ACPClient.transport = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -1526,7 +1542,9 @@ ACPClient.store = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -1682,7 +1700,9 @@ ACPWorkbench.contracts.taskView = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -2132,7 +2152,9 @@ ACPWorkbench.contracts.experience = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -2319,7 +2341,9 @@ ACPClient.taskView = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -2551,7 +2575,9 @@ ACPClient.jobDetail = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -2820,7 +2846,9 @@ ACPClient.events = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -3242,7 +3270,9 @@ ACPClient.eventInvalidation = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -3494,7 +3524,9 @@ ACPClient.polling = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -3692,7 +3724,9 @@ ACPClient.jobCommands = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -3768,7 +3802,9 @@ ACPClient.frameCandidates = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -4040,7 +4076,9 @@ ACPClient.wizardEndpoints = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -4547,7 +4585,9 @@ ACPClient.science = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -4761,7 +4801,372 @@ ACPClient.chemistryGraph = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/client/chemistry-preview-query.js */
+(function () {
+/*
+ * ACP Client — chemistry preview reads (ACP3 A-PR7 / A-PR9), against the
+ * committed A-PR5 wire contract (src/acp/api/v2_chemistry.py).
+ *
+ * Owner: frontend/js/client/** (read-only by construction: three reads on
+ * zero-side-effect routes; no submit, no prepare, no draft write, no polling).
+ * Version: v20261105.2
+ *
+ * WIRE BODY (authoritative; the request carries a Chemical IR, NOT free text —
+ * there is no text-content endpoint):
+ *
+ *   POST /api/v2/chemistry/diagnostics
+ *     { project_id, ir: { kind: "molecular"|"reaction"|"research",
+ *                         payload: {<IR JSON>} },
+ *       include_foundation: false }
+ *     -> {schema:"acp3.chemistry.diagnostics.v1", preview_only, project_id,
+ *         ir_kind, ir_digest, revision, counts:{error,warning,info},
+ *         diagnostics:[{code,severity,object_kind,object_uid,field_path,
+ *                       cause,action,retryable,detail}],
+ *         report_fingerprint}
+ *
+ *   POST /api/v2/chemistry/compile-preview
+ *     { project_id, ir: {kind, payload}, rulepack_id: null,
+ *       include_lowering: true }
+ *     -> {schema:"acp3.chemistry.plan-preview.v1", preview_only, ir_ref,
+ *         compiler_version, rulepack:{rule_id,version}, plan|null, plan_id,
+ *         diagnostics[], capability_view[], catalog{},
+ *         lowering:null|{ok:true,…}|{ok:false,gaps},
+ *         refusal:null|{code,message,where,context}, preview_fingerprint}
+ *
+ *   GET  /api/v2/chemistry/catalog[?project_id=…]
+ *
+ * ABSENCE IS NOT AN ERROR. 404 / 405 / 501 — and a 2xx body that does not
+ * declare the negotiated `schema` — resolve to
+ * `{ available:false, status, route, reason }`; the panels render an honest
+ * 不可用 state from that and never a fake plan. Real failures (5xx, transport)
+ * reject unchanged.
+ *
+ * A 422 IS THE USEFUL ERROR PATH, not a dead branch: the server answers the
+ * frozen `input_invalid` envelope
+ * `{detail:{code, message, params:{rule, where}, retryable:false}}`
+ * (src/acp/api/v1_routes.py::_command_error). `describeInputError()` normalises
+ * that body so a panel can print the rule and the field path the IR codec
+ * rejected instead of "HTTP 422".
+ *
+ * WHY THIS MODULE DOES NOT SYNTHESISE AN IR FROM AN IMPORTED STRUCTURE
+ * /structures/parse answers a `StructureAssetModel`: asset_id, xyz, molfile,
+ * formula, atom_count, charge (defaulted 0), multiplicity (defaulted 1),
+ * normalized_path (usually null), plus warnings/errors. A frozen molecular IR
+ * additionally requires, and the client cannot honestly provide:
+ *   - `source.digest` — lowercase sha256 of the imported bytes, "produced by
+ *     cccp.analysis.identity.content_sha256, never re-invented"
+ *     (cccp/chemistry/ir/molecular.py:120);
+ *   - `source.relative_path` — a workspace-relative posix path (a paste has
+ *     none; `normalized_path` is a server-side path and is usually null);
+ *   - `bonds` — only a molfile carries them; for SMILES/XYZ the parse response
+ *     carries none, and `bonds: []` would assert "this species has no bonds",
+ *     a false scientific statement the server would then diagnose against;
+ *   - `charge`/`multiplicity` — the response's 0/1 are silent dataclass
+ *     defaults, indistinguishable from a reported value, so the only honest
+ *     encoding is `{"unknown_reason": "<closed code>"}`.
+ * Synthesising those values in the browser would fabricate science (ANTI-UI-02).
+ * So the panels accept an IR when the source reference already carries one
+ * (`ref.ir = {kind, payload}`, produced by a server-side import→IR step) and
+ * otherwise show an explicit 未就绪 state naming what is missing. See the
+ * `C0 follow-up` note in each panel README.
+ */
+window.ACPClient = window.ACPClient || {};
+ACPClient.chemistryPreview = (function () {
+  "use strict";
+
+  var DIAGNOSTICS_SCHEMA = "acp3.chemistry.diagnostics.v1";
+  var PLAN_SCHEMA = "acp3.chemistry.plan-preview.v1";
+  var CATALOG_SCHEMA = "acp3.chemistry.catalog.v1";
+  var DIAGNOSTICS_ROUTE = "/chemistry/diagnostics";
+  var COMPILE_ROUTE = "/chemistry/compile-preview";
+  var CATALOG_ROUTE = "/chemistry/catalog";
+  // The closed IR kind set enforced by the server's decode step.
+  var IR_KINDS = ["molecular", "reaction", "research"];
+
+  // endpoint -> "unknown" (probe) | "ok" (served) | "absent" (skip the probe)
+  var support = { diagnostics: "unknown", compile: "unknown", catalog: "unknown" };
+
+  var adapters = { v1: null, v2: null }; // injected: v1(url, opts), v2(path, opts)
+
+  function init(deps) {
+    deps = deps || {};
+    if (typeof deps.v1 === "function") adapters.v1 = deps.v1;
+    if (typeof deps.v2 === "function") adapters.v2 = deps.v2;
+  }
+
+  /** Structured rejection (never a bare throw from a helper). */
+  function fail(code, message, extra) {
+    var error = new Error(message);
+    var info = { ok: false, code: code, message: message };
+    if (extra) Object.keys(extra).forEach(function (key) { info[key] = extra[key]; });
+    error.acpShell = info;
+    return error;
+  }
+
+  /* ── request bodies (pure) ───────────────────────────────────────────── */
+
+  function normalizeProjectId(value) {
+    return value == null || value === "" ? "" : String(value);
+  }
+
+  /**
+   * `{kind, payload}` validation. The closed kind set and the IR's own shape are
+   * the server's business (a bad payload answers 422 `input_invalid`); this only
+   * refuses to send something that is obviously not an envelope.
+   */
+  function isIrEnvelope(ir) {
+    if (!ir || typeof ir !== "object" || Array.isArray(ir)) {
+      return { ok: false, code: "E_IR", message: "ir must be { kind, payload }" };
+    }
+    if (typeof ir.kind !== "string" || !ir.kind) {
+      return { ok: false, code: "E_IR", message: "ir.kind must be a non-empty string" };
+    }
+    if (!ir.payload || typeof ir.payload !== "object" || Array.isArray(ir.payload)) {
+      return { ok: false, code: "E_IR", message: "ir.payload must be a JSON object" };
+    }
+    return { ok: true, kind: ir.kind, payload: ir.payload };
+  }
+
+  /** Readiness of one source reference: does it carry an IR at all? */
+  function readIr(ref) {
+    if (!ref || typeof ref !== "object") {
+      return { ok: false, code: "E_NO_SOURCE", message: "no source reference" };
+    }
+    var check = isIrEnvelope(ref.ir);
+    if (check.ok) return { ok: true, ir: { kind: check.kind, payload: check.payload } };
+    return {
+      ok: false,
+      code: "E_IR_NOT_PROVIDED",
+      message: "the source reference carries no Chemical IR (ir: { kind, payload })",
+    };
+  }
+
+  function diagnosticsBody(params) {
+    params = params || {};
+    var payload = { project_id: normalizeProjectId(params.projectId) || null };
+    var check = isIrEnvelope(params.ir);
+    payload.ir = check.ok ? { kind: check.kind, payload: check.payload } : null;
+    payload.include_foundation = params.includeFoundation === true;
+    return payload;
+  }
+
+  function compileBody(params) {
+    params = params || {};
+    var payload = { project_id: normalizeProjectId(params.projectId) || null };
+    var check = isIrEnvelope(params.ir);
+    payload.ir = check.ok ? { kind: check.kind, payload: check.payload } : null;
+    payload.rulepack_id = params.rulepackId == null || params.rulepackId === "" ? null : String(params.rulepackId);
+    payload.include_lowering = params.includeLowering !== false;
+    return payload;
+  }
+
+  /* ── 404/405/501 = "this Controller does not serve the A-PR5 surface yet" ── */
+
+  function isAbsentStatus(status) {
+    var n = Number(status);
+    return n === 404 || n === 405 || n === 501;
+  }
+
+  function isAbsent(error) {
+    if (!error) return false;
+    if (error.status != null && isAbsentStatus(error.status)) return true;
+    var body = error.body;
+    return !!(body && typeof body === "object" && isAbsentStatus(body.status));
+  }
+
+  function isDiagnosticsPayload(payload) {
+    return !!payload && typeof payload === "object" && !Array.isArray(payload) &&
+      payload.schema === DIAGNOSTICS_SCHEMA;
+  }
+
+  function isPlanPayload(payload) {
+    return !!payload && typeof payload === "object" && !Array.isArray(payload) &&
+      payload.schema === PLAN_SCHEMA;
+  }
+
+  /** A catalog read is optional: the negotiated schema or a usable block counts. */
+  function isCatalogPayload(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+    return payload.schema === CATALOG_SCHEMA ||
+      payload.catalog != null || Array.isArray(payload.capability_view);
+  }
+
+  /**
+   * The frozen `422 input_invalid` envelope, normalised for the panels:
+   *   {code, message, rule, where, retryable, status}
+   * `rule`/`where` come from the IR codec (e.g. rule "ir_kind_unknown",
+   * where "ir") and are the actionable part of a rejected request. Returns null
+   * for anything that is not that envelope (a 500, a transport abort, a pile of
+   * pydantic validation items).
+   */
+  function describeInputError(error) {
+    if (!error) return null;
+    var body = error.body;
+    var detail = body && typeof body === "object" ? body.detail : null;
+    if (!detail || typeof detail !== "object" || Array.isArray(detail)) return null;
+    if (typeof detail.code !== "string" || !detail.code) return null;
+    var params = detail.params && typeof detail.params === "object" ? detail.params : {};
+    return {
+      status: error.status == null ? null : Number(error.status),
+      code: detail.code,
+      message: typeof detail.message === "string" ? detail.message : "",
+      rule: params.rule == null ? "" : String(params.rule),
+      where: params.where == null ? "" : String(params.where),
+      retryable: detail.retryable === true,
+    };
+  }
+
+  function post(path, body) {
+    if (typeof adapters.v2 !== "function") {
+      return Promise.reject(fail("E_ADAPTER", "chemistryPreview: v2 request adapter is not initialized"));
+    }
+    return Promise.resolve(adapters.v2(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }));
+  }
+
+  /**
+   * One read. Resolves for both "served" and "not deployed yet"; rejects only on
+   * a real failure (5xx / transport / 422 / 403).
+   */
+  function read(key, path, body, schemaCheck) {
+    if (support[key] === "absent") {
+      return Promise.resolve({ available: false, status: null, route: path, reason: "memoised_absent", payload: null });
+    }
+    return post(path, body).then(function (payload) {
+      if (!schemaCheck(payload)) {
+        // A 2xx body that is not the negotiated contract is never rendered as a
+        // plan: treat the route as absent and say so.
+        support[key] = "absent";
+        return { available: false, status: 200, route: path, reason: "schema_mismatch", payload: null };
+      }
+      support[key] = "ok";
+      return { available: true, status: 200, route: path, reason: null, payload: payload };
+    }, function (error) {
+      if (!isAbsent(error)) throw error;
+      support[key] = "absent";
+      var status = error.status != null ? Number(error.status)
+        : (error.body && error.body.status != null ? Number(error.body.status) : null);
+      return { available: false, status: status, route: path, reason: "route_absent", payload: null };
+    });
+  }
+
+  /** POST /chemistry/diagnostics  ({projectId, ir, includeFoundation}) */
+  function runDiagnostics(params) {
+    params = params || {};
+    var projectId = normalizeProjectId(params.projectId);
+    if (!projectId) return Promise.reject(fail("E_PROJECT", "chemistryPreview: projectId is required"));
+    var check = isIrEnvelope(params.ir);
+    if (!check.ok) return Promise.reject(fail(check.code, "chemistryPreview: " + check.message));
+    return read("diagnostics", DIAGNOSTICS_ROUTE, diagnosticsBody(params), isDiagnosticsPayload);
+  }
+
+  /** POST /chemistry/compile-preview  ({projectId, ir, rulepackId, includeLowering}) */
+  function compilePreview(params) {
+    params = params || {};
+    var projectId = normalizeProjectId(params.projectId);
+    if (!projectId) return Promise.reject(fail("E_PROJECT", "chemistryPreview: projectId is required"));
+    var check = isIrEnvelope(params.ir);
+    if (!check.ok) return Promise.reject(fail(check.code, "chemistryPreview: " + check.message));
+    return read("compile", COMPILE_ROUTE, compileBody(params), isPlanPayload);
+  }
+
+  /**
+   * GET /chemistry/catalog — optional. A read failure that is NOT an absent
+   * route resolves to `{available:false}` (the panel decides whether the
+   * capability view it already has is enough); a transport failure rejects.
+   */
+  function readCatalog(params) {
+    params = params || {};
+    if (support.catalog === "absent") {
+      return Promise.resolve({ available: false, status: null, route: CATALOG_ROUTE, reason: "memoised_absent", payload: null });
+    }
+    if (typeof adapters.v2 !== "function") {
+      return Promise.reject(fail("E_ADAPTER", "chemistryPreview: v2 request adapter is not initialized"));
+    }
+    var path = CATALOG_ROUTE;
+    var projectId = normalizeProjectId(params.projectId);
+    if (projectId) path += "?project_id=" + encodeURIComponent(projectId);
+    return Promise.resolve(adapters.v2(path, { method: "GET" })).then(function (payload) {
+      if (!isCatalogPayload(payload)) {
+        support.catalog = "absent";
+        return { available: false, status: 200, route: CATALOG_ROUTE, reason: "schema_mismatch", payload: null };
+      }
+      support.catalog = "ok";
+      return { available: true, status: 200, route: CATALOG_ROUTE, reason: null, payload: payload };
+    }, function (error) {
+      var status = error && error.status != null ? Number(error.status)
+        : (error && error.body && error.body.status != null ? Number(error.body.status) : null);
+      // A 4xx that is not "absent" (403 / 404-as-refusal) is a real answer: no catalog.
+      if (status !== null && status >= 400 && status < 500 && !isAbsent(error)) {
+        support.catalog = "absent";
+        return { available: false, status: status, route: CATALOG_ROUTE, reason: "refused", payload: null };
+      }
+      if (!isAbsent(error)) throw error;
+      support.catalog = "absent";
+      return { available: false, status: status, route: CATALOG_ROUTE, reason: "route_absent", payload: null };
+    });
+  }
+
+  /** Test/diagnostic seam: the memoised endpoint-support decisions. */
+  function supportState() {
+    return { diagnostics: support.diagnostics, compile: support.compile, catalog: support.catalog };
+  }
+
+  function resetSupport() {
+    support.diagnostics = "unknown";
+    support.compile = "unknown";
+    support.catalog = "unknown";
+    return supportState();
+  }
+
+  return {
+    init: init,
+    runDiagnostics: runDiagnostics,
+    compilePreview: compilePreview,
+    readCatalog: readCatalog,
+    diagnosticsBody: diagnosticsBody,
+    compileBody: compileBody,
+    isIrEnvelope: isIrEnvelope,
+    readIr: readIr,
+    describeInputError: describeInputError,
+    isAbsent: isAbsent,
+    isAbsentStatus: isAbsentStatus,
+    isDiagnosticsPayload: isDiagnosticsPayload,
+    isPlanPayload: isPlanPayload,
+    isCatalogPayload: isCatalogPayload,
+    support: supportState,
+    resetSupport: resetSupport,
+    IR_KINDS: IR_KINDS,
+    DIAGNOSTICS_SCHEMA: DIAGNOSTICS_SCHEMA,
+    PLAN_SCHEMA: PLAN_SCHEMA,
+    CATALOG_SCHEMA: CATALOG_SCHEMA,
+    DIAGNOSTICS_ROUTE: DIAGNOSTICS_ROUTE,
+    COMPILE_ROUTE: COMPILE_ROUTE,
+    CATALOG_ROUTE: CATALOG_ROUTE,
+  };
+})();
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -5150,7 +5555,9 @@ ACPClient.research = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -5629,7 +6036,9 @@ ACPClient.researchCommands = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -5733,7 +6142,9 @@ ACPClient.systemEndpoints = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -5807,7 +6218,9 @@ ACPClient.projectFiles = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -7905,7 +8318,198 @@ ACPShell.i18n = (function () {
       "next.handoff.source_frame_candidate": "帧候选（frame-candidates）",
       "next.handoff.note_layout": "服务端布局限制：BatchOptimize 每次只执行一个结构（runner --layout-mode single_flat），因此按候选逐个提交。",
       "next.handoff.feasible_yes": "可提交",
-      "next.handoff.feasible_no": "不可提交"
+      "next.handoff.feasible_no": "不可提交",
+      // ===== ACP3 A-PR7: chemistry intake → diagnostics → plan preview =====
+      // Copy rules: name the state in words, never by colour alone; a value the
+      // server did not send is 未提供 / 未知, never invented; the preview badge is
+      // permanent, refusal is never success, and no string offers to run work.
+      "shell.module.chemistry_diagnostics": "化学诊断",
+      "shell.module.plan_preview": "科学计划预览",
+      // ── structure-import next actions (ACP3 extension) ──
+      "next.import.next_title": "下一步：化学诊断与计划预览",
+      "next.import.next_hint": "两者都是只读预览：不会创建任务、不提交计算。预览请求需要 Chemical IR；导入结果还没有 IR 时，面板会说明缺什么，不会自行补造。",
+      "next.import.action.diagnostics": "用该结构做化学诊断",
+      "next.import.action.preview": "生成科学计划预览",
+      "next.import.moved.diagnostics": "已把该结构交给化学诊断面板（只读检查，未提交任何任务）。",
+      "next.import.moved.preview": "已把该结构交给计划预览面板（只读预览，未提交任何任务）。",
+      "next.import.no_panel.diagnostics": "当前布局没有化学诊断面板：可在「配置布局」中把 chemistry-diagnostics 放到任一位置。",
+      "next.import.no_panel.preview": "当前布局没有计划预览面板：可在「配置布局」中把 plan-preview 放到任一位置。",
+      // ── chemistry-diagnostics ──
+      "next.diag.title": "化学诊断",
+      "next.diag.preview_only": "仅预览",
+      "next.diag.preview_hint": "服务端只读检查：不创建任务、不写库、不提交计算。",
+      "next.diag.source.none": "尚未选择结构",
+      "next.diag.source.label": "来源",
+      "next.diag.source.imported": "结构导入 · {format}",
+      "next.diag.source.meta": "{formula} · {atoms} 个原子",
+      "next.diag.source.changed": "输入已更换",
+      "next.diag.state.idle": "选择一个结构后运行化学诊断。",
+      "next.diag.state.blocked": "未就绪：导入结果还不是 Chemical IR，无法运行化学诊断。",
+      "next.diag.blocked.title": "未就绪：缺少 Chemical IR",
+      "next.diag.blocked.body": "化学诊断的请求体是一份 Chemical IR（ir: {kind, payload}），其中 source.digest、source.relative_path 与 bonds 必须由服务端在「导入 → Chemical IR」这一步生成。当前导入结果只有原子与坐标，客户端不会自行补造这些字段。",
+      "next.diag.blocked.next": "这需要后端先提供「导入 → Chemical IR」；它是后端契约的后续步骤，前端不代劳。",
+      "next.diag.input.title": "请求被拒绝：{code}",
+      "next.diag.input.where": "规则：{rule} · 位置：{where}",
+      "next.diag.input.hint": "服务端未接受这份 Chemical IR；修正输入或 IR 后重试。",
+      "next.diag.state.unchecked": "未检查：还没有对该结构运行化学诊断。",
+      "next.diag.state.unchecked_hint": "诊断只在你点击后运行，不会自动提交。",
+      "next.diag.state.running": "正在运行化学诊断…",
+      "next.diag.state.done": "诊断完成：{error} 个错误、{warning} 个警告、{info} 个提示。",
+      "next.diag.state.passed": "检查通过：本次检查未发现问题（0 条）。",
+      "next.diag.state.failed": "诊断失败：{message}",
+      "next.diag.state.unavailable": "化学诊断不可用：{message}",
+      "next.diag.state.disconnected": "未连接：{message}",
+      "next.diag.unavailable.body": "当前服务端没有提供 {route}（HTTP {status}）。该面板需要后端部署化学预览端点，前端不会自行判断化学问题。",
+      "next.diag.unavailable.schema": "当前服务端回答了 {route}，但返回内容不是 {schema}。按不可用处理，不显示任何推测结果。",
+      "next.diag.unavailable.no_fake": "没有生成任何替代结果。",
+      "next.diag.stale.title": "报告已过期：{reason}",
+      "next.diag.stale.reason.input": "输入已更换",
+      "next.diag.stale.reason.project": "项目已切换",
+      "next.diag.stale.hint": "下方结果属于上一个输入，仅供参考；重新检查会覆盖它。",
+      "next.diag.action.run": "运行化学诊断",
+      "next.diag.action.rerun": "重新检查",
+      "next.diag.action.retry": "重试",
+      "next.diag.action.copy": "复制代码",
+      "next.diag.action.copy_fingerprint": "复制报告标识",
+      "next.diag.copied": "已复制：{value}",
+      "next.diag.copy_failed": "复制失败：请手动选择文本。",
+      "next.diag.counts.title": "统计",
+      "next.diag.counts.error": "错误 {count}",
+      "next.diag.counts.warning": "警告 {count}",
+      "next.diag.counts.info": "提示 {count}",
+      "next.diag.counts.total": "共 {count} 条",
+      "next.diag.severity.error": "错误",
+      "next.diag.severity.warning": "警告",
+      "next.diag.severity.info": "提示",
+      "next.diag.group.empty": "无",
+      "next.diag.finding.object": "对象",
+      "next.diag.finding.uid": "标识",
+      "next.diag.finding.field": "字段",
+      "next.diag.finding.cause": "原因",
+      "next.diag.finding.action_label": "可采取动作",
+      "next.diag.finding.detail": "证据",
+      "next.diag.finding.retry_note": "重试不适用：这是输入问题，修改输入后重新检查。",
+      "next.diag.finding.retryable": "服务端标记为可重试。",
+      "next.diag.finding.missing": "未提供",
+      "next.diag.prov.title": "报告来源",
+      "next.diag.prov.ir_kind": "输入类型",
+      "next.diag.prov.ir_digest": "输入摘要",
+      "next.diag.prov.revision": "修订",
+      "next.diag.prov.fingerprint": "报告指纹",
+      "next.diag.prov.project": "项目",
+      "next.diag.prov.counts_match": "与服务端统计一致",
+      "next.diag.prov.counts_mismatch": "服务端统计与明细条数不一致，已按明细显示。",
+      "next.diag.aria.panel": "化学诊断结果",
+      "next.diag.aria.findings": "诊断条目",
+      "next.diag.errorTitle": "化学诊断不可用",
+      "next.diag.errorMessage": "chemistry-diagnostics 模块加载失败，请查看控制台。",
+      // ── plan-preview ──
+      "next.plan.title": "科学计划预览",
+      "next.plan.preview_only": "仅预览",
+      "next.plan.preview_hint": "编译预览只读：不创建任务、不写库、不提交计算。",
+      "next.plan.source.none": "尚未选择结构",
+      "next.plan.source.label": "来源",
+      "next.plan.source.imported": "结构导入 · {format}",
+      "next.plan.state.idle": "选择一个结构后生成科学计划预览。",
+      "next.plan.state.blocked": "未就绪：导入结果还不是 Chemical IR，无法生成计划预览。",
+      "next.plan.blocked.title": "未就绪：缺少 Chemical IR",
+      "next.plan.blocked.body": "计划预览的请求体是一份 Chemical IR（ir: {kind, payload}），其中 source.digest、source.relative_path 与 bonds 必须由服务端在「导入 → Chemical IR」这一步生成。当前导入结果只有原子与坐标，客户端不会自行补造这些字段。",
+      "next.plan.blocked.next": "这需要后端先提供「导入 → Chemical IR」；它是后端契约的后续步骤，前端不代劳。",
+      "next.plan.input.title": "请求被拒绝：{code}",
+      "next.plan.input.where": "规则：{rule} · 位置：{where}",
+      "next.plan.input.hint": "服务端未接受这份 Chemical IR；修正输入或 IR 后重试。",
+      "next.plan.state.unchecked": "未生成：还没有为该结构生成计划预览。",
+      "next.plan.state.unchecked_hint": "预览只在你点击后生成，不会自动提交。",
+      "next.plan.state.running": "正在生成计划预览…",
+      "next.plan.state.ready": "计划预览已生成：{steps} 个步骤、{capabilities} 项能力。",
+      "next.plan.state.refused": "本次预览被拒绝：{code}",
+      "next.plan.state.gaps": "执行配方未生成：{count} 处缺口。",
+      "next.plan.state.failed": "计划预览失败：{message}",
+      "next.plan.state.unavailable": "计划预览不可用：{message}",
+      "next.plan.state.disconnected": "未连接：{message}",
+      "next.plan.unavailable.body": "当前服务端没有提供 {route}（HTTP {status}）。该面板需要后端部署化学预览端点；前端不会自行推断计划或能力。",
+      "next.plan.unavailable.schema": "当前服务端回答了 {route}，但返回内容不是 {schema}。按不可用处理，不显示任何推测结果。",
+      "next.plan.unavailable.no_fake": "没有生成任何替代计划。",
+      "next.plan.stale.title": "预览已过期：{reason}",
+      "next.plan.stale.reason.input": "输入已更换",
+      "next.plan.stale.reason.project": "项目已切换",
+      "next.plan.stale.hint": "下方结果属于上一个输入，仅供参考；重新生成会覆盖它。",
+      "next.plan.action.run": "生成科学计划预览",
+      "next.plan.action.rerun": "重新生成预览",
+      "next.plan.action.retry": "重试",
+      "next.plan.action.copy": "复制",
+      "next.plan.copied": "已复制：{value}",
+      "next.plan.copy_failed": "复制失败：请手动选择文本。",
+      "next.plan.level.plan": "科学计划",
+      "next.plan.level.plan_note": "来自编译器的步骤与依赖；这是计划，不是运行。",
+      "next.plan.level.availability": "执行可用性",
+      "next.plan.level.availability_note": "四态分列显示，任一为「否」或「未知」都不代表可以运行。",
+      "next.plan.prov.title": "计划来源",
+      "next.plan.prov.compiler": "编译器版本",
+      "next.plan.prov.rulepack": "规则包",
+      "next.plan.prov.plan_id": "计划标识",
+      "next.plan.prov.ir_kind": "输入类型",
+      "next.plan.prov.ir_digest": "输入摘要",
+      "next.plan.prov.revision": "修订",
+      "next.plan.prov.fingerprint": "预览指纹",
+      "next.plan.prov.diagnostics": "随预览返回的诊断",
+      "next.plan.prov.missing": "未提供",
+      "next.plan.prov.ir_note": "应与化学诊断报告的输入摘要一致；不一致说明输入已更换。",
+      "next.plan.steps.title": "步骤",
+      "next.plan.steps.empty": "服务端未返回步骤（plan 为空）。",
+      "next.plan.step.id": "步骤标识",
+      "next.plan.step.intent": "意图",
+      "next.plan.step.capability": "所需能力",
+      "next.plan.step.depends": "依赖",
+      "next.plan.step.evidence": "所需证据",
+      "next.plan.step.gates": "质量门",
+      "next.plan.step.diagnostic_only": "仅诊断步骤",
+      "next.plan.step.diagnostic_only_note": "该步骤只做诊断，不产出终态结构或能量。",
+      "next.plan.step.none": "无",
+      "next.plan.step.missing": "未提供",
+      "next.plan.catalog.title": "能力目录",
+      "next.plan.catalog.source": "目录来源",
+      "next.plan.catalog.freshness": "数据新鲜度",
+      "next.plan.catalog.snapshot": "目录快照",
+      "next.plan.catalog.unavailable": "能力目录不可用：本面板只能使用编译预览随附的能力视图。",
+      "next.plan.catalog.unknown_runtime": "运行时可用性未知：目录来源为 {source}，因此无法确认这些能力在本机是否具备运行条件。执行未确认。",
+      "next.plan.catalog.unknown_freshness": "数据新鲜度未知：{freshness}。",
+      "next.plan.caps.title": "能力四态",
+      "next.plan.caps.empty": "服务端未返回能力视图。",
+      "next.plan.caps.legend": "已安装 / 已启用 / 运行时可用 / 科学支持 分列判定；「未知」表示服务端未提供该字段。",
+      "next.plan.caps.selectable": "可选择",
+      "next.plan.caps.not_selectable": "不可选择",
+      "next.plan.caps.blocked": "阻塞状态",
+      "next.plan.caps.blocked_missing": "未提供",
+      "next.plan.caps.id": "能力标识",
+      "next.plan.state.installed": "已安装",
+      "next.plan.state.enabled": "已启用",
+      "next.plan.state.runtime_available": "运行时可用",
+      "next.plan.state.scientifically_supported": "科学支持",
+      "next.plan.value.true": "是",
+      "next.plan.value.false": "否",
+      "next.plan.value.unknown": "未知",
+      "next.plan.refusal.title": "计划被拒绝",
+      "next.plan.refusal.code": "原因代码",
+      "next.plan.refusal.message": "说明",
+      "next.plan.refusal.where": "位置",
+      "next.plan.refusal.context": "上下文",
+      "next.plan.refusal.note": "被拒绝的计划不是成功：没有步骤可用，也没有任何可运行入口。",
+      "next.plan.gaps.title": "执行配方缺口",
+      "next.plan.gaps.note": "以下缺口使执行配方无法生成；补齐前本计划不可进入执行。",
+      "next.plan.gaps.empty": "服务端未列出缺口明细。",
+      "next.plan.gaps.item": "缺口",
+      "next.plan.receipt.title": "执行配方（预览）",
+      "next.plan.receipt.recipe": "配方标识",
+      "next.plan.receipt.steps": "已映射步骤",
+      "next.plan.receipt.validation": "配方校验",
+      "next.plan.receipt.note": "配方只是预览产物；实际执行需要在任务配置中选择工作流并显式提交，本面板不提供执行入口。",
+      "next.plan.receipt.none": "服务端未返回执行配方（lowering 为空）。",
+      "next.plan.aria.panel": "科学计划预览",
+      "next.plan.aria.steps": "计划步骤",
+      "next.plan.aria.caps": "能力四态列表",
+      "next.plan.errorTitle": "计划预览不可用",
+      "next.plan.errorMessage": "plan-preview 模块加载失败，请查看控制台。"
     },
     "en-US": {
       "layout.title": "Configure layout",
@@ -9936,7 +10540,193 @@ ACPShell.i18n = (function () {
       "next.handoff.source_frame_candidate": "Frame candidate (frame-candidates)",
       "next.handoff.note_layout": "Server layout restriction: BatchOptimize runs one structure at a time (runner --layout-mode single_flat), so candidates are submitted one by one.",
       "next.handoff.feasible_yes": "Submittable",
-      "next.handoff.feasible_no": "Not submittable"
+      "next.handoff.feasible_no": "Not submittable",
+      // ===== ACP3 A-PR7: chemistry intake → diagnostics → plan preview =====
+      // Mirrors the zh-CN block above: same keys, same order, same {vars}.
+      "shell.module.chemistry_diagnostics": "Chemistry Diagnostics",
+      "shell.module.plan_preview": "Science Plan Preview",
+      "next.import.next_title": "Next: chemistry diagnostics and plan preview",
+      "next.import.next_hint": "Both are read-only previews: they never create a task or submit a calculation. A preview request needs a Chemical IR; when the import result has none yet the panel says what is missing instead of inventing it.",
+      "next.import.action.diagnostics": "Run chemistry diagnostics on this structure",
+      "next.import.action.preview": "Generate a science plan preview",
+      "next.import.moved.diagnostics": "Handed this structure to the diagnostics panel (read-only check, nothing was submitted).",
+      "next.import.moved.preview": "Handed this structure to the plan-preview panel (read-only preview, nothing was submitted).",
+      "next.import.no_panel.diagnostics": "This layout has no diagnostics panel: put chemistry-diagnostics in any slot from “Configure layout”.",
+      "next.import.no_panel.preview": "This layout has no plan-preview panel: put plan-preview in any slot from “Configure layout”.",
+      "next.diag.title": "Chemistry diagnostics",
+      "next.diag.preview_only": "Preview only",
+      "next.diag.preview_hint": "Read-only server check: no task, no database write, no calculation submitted.",
+      "next.diag.source.none": "No structure selected",
+      "next.diag.source.label": "Source",
+      "next.diag.source.imported": "Structure import · {format}",
+      "next.diag.source.meta": "{formula} · {atoms} atoms",
+      "next.diag.source.changed": "Input changed",
+      "next.diag.state.idle": "Select a structure to run chemistry diagnostics.",
+      "next.diag.state.blocked": "Not ready: the import result is not a Chemical IR yet, so chemistry diagnostics cannot run.",
+      "next.diag.blocked.title": "Not ready: the Chemical IR is missing",
+      "next.diag.blocked.body": "The diagnostics request body is a Chemical IR (ir: {kind, payload}); source.digest, source.relative_path and bonds must be produced server-side by the import → Chemical IR step. The import result currently carries only atoms and coordinates, and the client does not invent those fields.",
+      "next.diag.blocked.next": "This needs the backend import → Chemical IR step first; it is a follow-up of the backend contract, not something the frontend can substitute.",
+      "next.diag.input.title": "Request rejected: {code}",
+      "next.diag.input.where": "Rule: {rule} · Where: {where}",
+      "next.diag.input.hint": "The server did not accept this Chemical IR; fix the input or the IR and retry.",
+      "next.diag.state.unchecked": "Not checked: diagnostics have not been run for this structure.",
+      "next.diag.state.unchecked_hint": "Diagnostics run only after you click; nothing is submitted automatically.",
+      "next.diag.state.running": "Running chemistry diagnostics…",
+      "next.diag.state.done": "Diagnostics finished: {error} errors, {warning} warnings, {info} notes.",
+      "next.diag.state.passed": "Check passed: this run found no problems (0 findings).",
+      "next.diag.state.failed": "Diagnostics failed: {message}",
+      "next.diag.state.unavailable": "Chemistry diagnostics unavailable: {message}",
+      "next.diag.state.disconnected": "Not connected: {message}",
+      "next.diag.unavailable.body": "This server does not serve {route} (HTTP {status}). The panel needs the backend chemistry-preview endpoint; the frontend never judges chemistry on its own.",
+      "next.diag.unavailable.schema": "This server answered {route}, but the body is not {schema}. Treated as unavailable; no speculative result is shown.",
+      "next.diag.unavailable.no_fake": "No substitute result was generated.",
+      "next.diag.stale.title": "Report is stale: {reason}",
+      "next.diag.stale.reason.input": "the input changed",
+      "next.diag.stale.reason.project": "the project changed",
+      "next.diag.stale.hint": "The result below belongs to the previous input and is shown for reference only; checking again replaces it.",
+      "next.diag.action.run": "Run chemistry diagnostics",
+      "next.diag.action.rerun": "Check again",
+      "next.diag.action.retry": "Retry",
+      "next.diag.action.copy": "Copy code",
+      "next.diag.action.copy_fingerprint": "Copy report id",
+      "next.diag.copied": "Copied: {value}",
+      "next.diag.copy_failed": "Copy failed: select the text manually.",
+      "next.diag.counts.title": "Counts",
+      "next.diag.counts.error": "Errors {count}",
+      "next.diag.counts.warning": "Warnings {count}",
+      "next.diag.counts.info": "Notes {count}",
+      "next.diag.counts.total": "{count} in total",
+      "next.diag.severity.error": "Error",
+      "next.diag.severity.warning": "Warning",
+      "next.diag.severity.info": "Note",
+      "next.diag.group.empty": "none",
+      "next.diag.finding.object": "Object",
+      "next.diag.finding.uid": "Id",
+      "next.diag.finding.field": "Field",
+      "next.diag.finding.cause": "Cause",
+      "next.diag.finding.action_label": "What you can do",
+      "next.diag.finding.detail": "Evidence",
+      "next.diag.finding.retry_note": "Retrying does not apply: this is an input problem — fix the input and check again.",
+      "next.diag.finding.retryable": "The server marked this as retryable.",
+      "next.diag.finding.missing": "not provided",
+      "next.diag.prov.title": "Report provenance",
+      "next.diag.prov.ir_kind": "Input kind",
+      "next.diag.prov.ir_digest": "Input digest",
+      "next.diag.prov.revision": "Revision",
+      "next.diag.prov.fingerprint": "Report fingerprint",
+      "next.diag.prov.project": "Project",
+      "next.diag.prov.counts_match": "Matches the server counts",
+      "next.diag.prov.counts_mismatch": "The server counts disagree with the number of findings; the findings list is shown.",
+      "next.diag.aria.panel": "Chemistry diagnostics result",
+      "next.diag.aria.findings": "Diagnostic findings",
+      "next.diag.errorTitle": "Chemistry diagnostics unavailable",
+      "next.diag.errorMessage": "The chemistry-diagnostics module failed to load; see the console.",
+      "next.plan.title": "Science plan preview",
+      "next.plan.preview_only": "Preview only",
+      "next.plan.preview_hint": "Compile preview is read-only: no task, no database write, no calculation submitted.",
+      "next.plan.source.none": "No structure selected",
+      "next.plan.source.label": "Source",
+      "next.plan.source.imported": "Structure import · {format}",
+      "next.plan.state.idle": "Select a structure to generate a science plan preview.",
+      "next.plan.state.blocked": "Not ready: the import result is not a Chemical IR yet, so no plan preview can be generated.",
+      "next.plan.blocked.title": "Not ready: the Chemical IR is missing",
+      "next.plan.blocked.body": "The plan-preview request body is a Chemical IR (ir: {kind, payload}); source.digest, source.relative_path and bonds must be produced server-side by the import → Chemical IR step. The import result currently carries only atoms and coordinates, and the client does not invent those fields.",
+      "next.plan.blocked.next": "This needs the backend import → Chemical IR step first; it is a follow-up of the backend contract, not something the frontend can substitute.",
+      "next.plan.input.title": "Request rejected: {code}",
+      "next.plan.input.where": "Rule: {rule} · Where: {where}",
+      "next.plan.input.hint": "The server did not accept this Chemical IR; fix the input or the IR and retry.",
+      "next.plan.state.unchecked": "Not generated: no plan preview exists for this structure yet.",
+      "next.plan.state.unchecked_hint": "The preview is generated only after you click; nothing is submitted automatically.",
+      "next.plan.state.running": "Generating the plan preview…",
+      "next.plan.state.ready": "Plan preview generated: {steps} steps, {capabilities} capabilities.",
+      "next.plan.state.refused": "This preview was refused: {code}",
+      "next.plan.state.gaps": "No execution recipe was generated: {count} gaps.",
+      "next.plan.state.failed": "Plan preview failed: {message}",
+      "next.plan.state.unavailable": "Plan preview unavailable: {message}",
+      "next.plan.state.disconnected": "Not connected: {message}",
+      "next.plan.unavailable.body": "This server does not serve {route} (HTTP {status}). The panel needs the backend chemistry-preview endpoint; the frontend never infers a plan or a capability.",
+      "next.plan.unavailable.schema": "This server answered {route}, but the body is not {schema}. Treated as unavailable; no speculative result is shown.",
+      "next.plan.unavailable.no_fake": "No substitute plan was generated.",
+      "next.plan.stale.title": "Preview is stale: {reason}",
+      "next.plan.stale.reason.input": "the input changed",
+      "next.plan.stale.reason.project": "the project changed",
+      "next.plan.stale.hint": "The result below belongs to the previous input and is shown for reference only; generating again replaces it.",
+      "next.plan.action.run": "Generate science plan preview",
+      "next.plan.action.rerun": "Generate again",
+      "next.plan.action.retry": "Retry",
+      "next.plan.action.copy": "Copy",
+      "next.plan.copied": "Copied: {value}",
+      "next.plan.copy_failed": "Copy failed: select the text manually.",
+      "next.plan.level.plan": "Science plan",
+      "next.plan.level.plan_note": "Steps and dependencies derived by the compiler; this is a plan, not a run.",
+      "next.plan.level.availability": "Execution availability",
+      "next.plan.level.availability_note": "The four states are shown separately; any “no” or “unknown” means execution is not established.",
+      "next.plan.prov.title": "Plan provenance",
+      "next.plan.prov.compiler": "Compiler version",
+      "next.plan.prov.rulepack": "Rule pack",
+      "next.plan.prov.plan_id": "Plan id",
+      "next.plan.prov.ir_kind": "Input kind",
+      "next.plan.prov.ir_digest": "Input digest",
+      "next.plan.prov.revision": "Revision",
+      "next.plan.prov.fingerprint": "Preview fingerprint",
+      "next.plan.prov.diagnostics": "Diagnostics returned with the preview",
+      "next.plan.prov.missing": "not provided",
+      "next.plan.prov.ir_note": "This input digest should match the diagnostics report; a mismatch means the input changed.",
+      "next.plan.steps.title": "Steps",
+      "next.plan.steps.empty": "The server returned no steps (plan is empty).",
+      "next.plan.step.id": "Step id",
+      "next.plan.step.intent": "Intent",
+      "next.plan.step.capability": "Capability",
+      "next.plan.step.depends": "Depends on",
+      "next.plan.step.evidence": "Required evidence",
+      "next.plan.step.gates": "Quality gates",
+      "next.plan.step.diagnostic_only": "Diagnostic only",
+      "next.plan.step.diagnostic_only_note": "This step only inspects; it does not produce a final structure or energy.",
+      "next.plan.step.none": "none",
+      "next.plan.step.missing": "not provided",
+      "next.plan.catalog.title": "Capability catalog",
+      "next.plan.catalog.source": "Catalog source",
+      "next.plan.catalog.freshness": "Freshness",
+      "next.plan.catalog.snapshot": "Catalog snapshot",
+      "next.plan.catalog.unavailable": "Capability catalog unavailable: this panel can only use the capability view returned with the compile preview.",
+      "next.plan.catalog.unknown_runtime": "Runtime availability unknown: the catalog source is {source}, so it cannot confirm that these capabilities are runnable on this machine. Execution is not confirmed.",
+      "next.plan.catalog.unknown_freshness": "Freshness unknown: {freshness}.",
+      "next.plan.caps.title": "Capability states",
+      "next.plan.caps.empty": "The server returned no capability view.",
+      "next.plan.caps.legend": "Installed / enabled / runtime available / scientifically supported are judged separately; “unknown” means the server did not provide that field.",
+      "next.plan.caps.selectable": "Selectable",
+      "next.plan.caps.not_selectable": "Not selectable",
+      "next.plan.caps.blocked": "Blocked state",
+      "next.plan.caps.blocked_missing": "not provided",
+      "next.plan.caps.id": "Capability id",
+      "next.plan.state.installed": "Installed",
+      "next.plan.state.enabled": "Enabled",
+      "next.plan.state.runtime_available": "Runtime available",
+      "next.plan.state.scientifically_supported": "Scientifically supported",
+      "next.plan.value.true": "yes",
+      "next.plan.value.false": "no",
+      "next.plan.value.unknown": "unknown",
+      "next.plan.refusal.title": "Plan refused",
+      "next.plan.refusal.code": "Reason code",
+      "next.plan.refusal.message": "Explanation",
+      "next.plan.refusal.where": "Where",
+      "next.plan.refusal.context": "Context",
+      "next.plan.refusal.note": "A refused plan is not a success: no step is usable and there is no run entry point.",
+      "next.plan.gaps.title": "Execution recipe gaps",
+      "next.plan.gaps.note": "These gaps prevent the execution recipe from being generated; the plan cannot move to execution until they are closed.",
+      "next.plan.gaps.empty": "The server listed no gap details.",
+      "next.plan.gaps.item": "Gap",
+      "next.plan.receipt.title": "Execution recipe (preview)",
+      "next.plan.receipt.recipe": "Recipe id",
+      "next.plan.receipt.steps": "Mapped steps",
+      "next.plan.receipt.validation": "Recipe validation",
+      "next.plan.receipt.note": "The recipe is a preview artifact only; running it requires selecting a workflow in the task configuration and submitting explicitly. This panel offers no execution entry point.",
+      "next.plan.receipt.none": "The server returned no execution recipe (lowering is empty).",
+      "next.plan.aria.panel": "Science plan preview",
+      "next.plan.aria.steps": "Plan steps",
+      "next.plan.aria.caps": "Capability states",
+      "next.plan.errorTitle": "Plan preview unavailable",
+      "next.plan.errorMessage": "The plan-preview module failed to load; see the console."
     }
   };
 
@@ -10042,7 +10832,9 @@ ACPShell.i18n = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -10207,7 +10999,9 @@ ACPShell.context = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -10490,7 +11284,9 @@ ACPShell.registry = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -10675,7 +11471,9 @@ ACPShell.loader = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -10859,7 +11657,9 @@ ACPShell.commands = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -12273,7 +13073,9 @@ ACPShell.layout = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -12294,7 +13096,13 @@ ACPShell.recipes = (function () {
     research: recipe("research", [{ instanceId: "research-network", moduleId: "reaction-network", slot: "main", titleKey: "shell.module.reaction_network", loading: "canvas", binding: "follow-focus", flush: true }]),
     drawing: recipe("drawing", [{ instanceId: "structure-import", moduleId: "structure-import", slot: "main", titleKey: "shell.module.structure_import", loading: "card", binding: "follow-focus", flush: true }]),
     molecular: recipe("molecular", [Object.assign({}, VIEWER, { slot: "main" }), { instanceId: "mol-energy", moduleId: "energy-profile", slot: "bottom", titleKey: "shell.module.energy_profile", loading: "canvas", binding: "follow-focus", flush: true }]),
-    config: recipe("config", [{ instanceId: "task-config-wizard", moduleId: "config-workspace", slot: "main", titleKey: "shell.module.task_wizard", loading: "card", binding: "follow-focus", flush: true }]),
+    config: recipe("config", [{ instanceId: "task-config-wizard", moduleId: "config-workspace", slot: "main", titleKey: "shell.module.task_wizard", loading: "card", binding: "follow-focus", flush: true },
+      // ACP3 A-PR7: the intake → diagnostics → plan-preview loop lives in E, the
+      // existing configuration workspace (no new top-level view): the diagnostics
+      // findings dock to the side, the plan preview — steps AND execution
+      // availability — fills the bottom strip where a plan is readable.
+      { instanceId: "chemistry-diagnostics", moduleId: "chemistry-diagnostics", slot: "side", titleKey: "shell.module.chemistry_diagnostics", loading: "list", binding: "follow-focus", flush: true },
+      { instanceId: "plan-preview", moduleId: "plan-preview", slot: "bottom", titleKey: "shell.module.plan_preview", loading: "list", binding: "follow-focus", flush: true }]),
     execution: recipe("execution", [{ instanceId: "exec-results", moduleId: "results-workspace", slot: "main", titleKey: "shell.module.results_workspace", loading: "canvas", binding: "follow-focus", flush: true }, Object.assign({}, VIEWER, { slot: "side" })]),
     files: recipe("files", [{ instanceId: "files-workspace", moduleId: "files-workspace", slot: "main", titleKey: "shell.module.files_workspace", loading: "list", binding: "follow-focus", flush: true }])
   };
@@ -12309,7 +13117,9 @@ ACPShell.recipes = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -12412,6 +13222,18 @@ ACPShell.preferences = (function () {
     "pes-handoff": {
       instanceId: "pes-handoff", moduleId: "pes-handoff",
       titleKey: "shell.module.pes_handoff", loading: "card"
+    },
+    // ACP3 A-PR7: both chemistry-preview panels are pickable layout choices even
+    // though their default home is the config workspace (E). They are registered
+    // modules, so the registry stays the authority — an absent module is never
+    // offered here.
+    "chemistry-diagnostics": {
+      instanceId: "chemistry-diagnostics", moduleId: "chemistry-diagnostics",
+      titleKey: "shell.module.chemistry_diagnostics", loading: "list"
+    },
+    "plan-preview": {
+      instanceId: "plan-preview", moduleId: "plan-preview",
+      titleKey: "shell.module.plan_preview", loading: "list"
     }
   };
   // Kept legal for old v2 layouts, but no longer offered as free-floating panels.
@@ -12557,7 +13379,9 @@ ACPShell.preferences = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -12796,7 +13620,9 @@ ACPShell.layoutEditor = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -12986,7 +13812,9 @@ ACPShell.projectSwitcher = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -13138,7 +13966,9 @@ ACPShell.topbar = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -13375,7 +14205,9 @@ ACPShell.globalRegions = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -13474,7 +14306,9 @@ ACPShell.connection = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -13560,7 +14394,9 @@ ACPShell.platformPanels = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -13650,6 +14486,7 @@ ACPShell.bootstrap = (function () {
     if (C.frameCandidates) C.frameCandidates.init({ v1: api });
     if (C.science) C.science.init({ v1: api, v2: apiV2 });
     if (C.chemistryGraph) C.chemistryGraph.init({ v1: api, v2: apiV2 });
+    if (C.chemistryPreview) C.chemistryPreview.init({ v1: api, v2: apiV2 });
     if (C.wizardEndpoints) {
       // wizardEndpoints takes { v1, direct, baseUrl } — direct = full-URL
       // transport (literal /api/backends etc.), same as compat/api.js.
@@ -13798,7 +14635,9 @@ ACPShell.bootstrap = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -14215,7 +15054,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -14290,7 +15131,9 @@ ACPVisualization.mol3d = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -14436,7 +15279,9 @@ ACPVisualization.framing = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -15146,7 +15991,9 @@ ACPVisualization.scene = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -16192,7 +17039,9 @@ function energyGraphLegendMarkup(data) {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -16963,7 +17812,9 @@ ACPView.model = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -17672,7 +18523,9 @@ ACPView.source = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -17733,7 +18586,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -17818,7 +18673,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -17901,7 +18758,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -18038,7 +18897,9 @@ ACPWorkbench.controllers.jobDetail = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -18219,7 +19080,9 @@ ACPWorkbench.controllers.taskSession = ACPWorkbench.controllers.createTaskSessio
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -18376,7 +19239,9 @@ ACPWorkbench.controllers.taskList = ACPWorkbench.controllers.createTaskListContr
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -19157,7 +20022,9 @@ ACPWorkbench.contracts.uiSubset = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -23536,7 +24403,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -24700,7 +25569,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -24769,7 +25640,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -25344,7 +26217,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -29636,7 +30511,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -30605,7 +31482,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -31262,7 +32141,9 @@ window.ACPNextTaskConfigModel = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -33847,7 +34728,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -35925,7 +36808,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -39574,7 +40459,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -39585,53 +40472,2611 @@ ACPWorkbench = window.ACPWorkbench;
 ;
 /* file: js/modules/structure-import/module.js */
 (function () {
-/* B view: real structure import only. No drawing surface or implied Ketcher capability. */
+/* B view: real structure import only. No drawing surface or implied Ketcher capability.
+ *
+ * ACP3 A-PR7 extension — the intake half of 导入 → 诊断 → 计划预览:
+ *   - a successful server parse now offers two EXPLICIT next actions,
+ *     「用该结构做化学诊断」 and 「生成科学计划预览」, carrying the SAME source
+ *     reference into the diagnostics / plan-preview panels;
+ *   - nothing is submitted automatically, here or there: the next action only
+ *     performs a zero-side-effect read (POST /api/v2/chemistry/{diagnostics,
+ *     compile-preview}) and never creates a task or a draft;
+ *   - the existing honest notice stays: the 2D drawing surface is NOT integrated
+ *     and this module never pretends otherwise.
+ *
+ * Cross-panel state: the WorkspaceContext `structureRef` field is the single
+ * carrier (ACPShell.context.setFocus). The panel hop reuses the shell's own
+ * resolution primitive (`ACPShell.layout.findPanelFor`, the same lookup
+ * commands.js:43 uses) and the panel's `loadSource(ref)` instance method — no
+ * second state store, no second navigation table, and no new command surface.
+ */
 (function () {
   "use strict";
   function create(deps) {
-    var doc = document, disposed = false, generation = 0, parsed = null;
+    var doc = document, disposed = false, generation = 0, parsed = null, lastFilename = "", lastInput = "";
     function el(tag, cls, text) { var n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
     function request(path, options) {
       var base = window.ACPShell.env ? window.ACPShell.env.apiBase() : "/api/v1";
       return window.ACPClient.transport.request(base + path, options);
     }
+    function shell() { return window.ACPShell || null; }
+
+    /**
+     * Shell dictionary first, then the zh literal beside it. The strings that
+     * already shipped here stay zh-only on purpose; only the A-PR7 additions are
+     * bilingual (keys under next.import.*).
+     */
+    function t(key, fallback) {
+      var s = shell();
+      var i18n = s && s.i18n;
+      if (i18n && typeof i18n.t === "function") {
+        var value = i18n.t(key);
+        if (value && value !== key) return value;
+      }
+      return fallback == null ? key : fallback;
+    }
+
+    /** The source reference handed to every downstream chemistry panel. */
+    function sourceRef(action) {
+      if (!parsed) return null;
+      return {
+        // `kind`/`text` keep the reference readable by the existing
+        // structure-render and configuration hops.
+        source: "structure-import",
+        kind: "inline-xyz",
+        text: parsed.xyz || "",
+        // `content` is what the user imported, verbatim — the preview endpoints
+        // parse it server-side (the UI never parses chemistry itself).
+        content: lastInput,
+        format: "auto",
+        filename: lastFilename,
+        asset: {
+          formula: parsed.formula || null,
+          atom_count: parsed.atom_count == null ? null : parsed.atom_count,
+          charge: parsed.charge == null ? null : parsed.charge,
+          multiplicity: parsed.multiplicity == null ? null : parsed.multiplicity,
+        },
+        // The user's click is the explicit instruction; each panel runs ONE
+        // zero-side-effect read for it and never again for the same input.
+        action: action,
+      };
+    }
+
+    /** Publish the reference, then let the shell focus the owning panel. */
+    function handOff(action, providesTag) {
+      var ref = sourceRef(action);
+      if (!ref) return false;
+      var s = shell();
+      if (s && s.context && typeof s.context.setFocus === "function") {
+        s.context.setFocus({ structureRef: ref }, "structure-import:" + action);
+      }
+      var target = s && s.layout && typeof s.layout.findPanelFor === "function"
+        ? s.layout.findPanelFor("structureRef", providesTag)
+        : null;
+      if (target && s.layout && typeof s.layout.switchWorkspace === "function" && target.workspaceId) {
+        s.layout.switchWorkspace(target.workspaceId, { focusTarget: target.instanceId });
+      }
+      // A mounted instance gets the reference immediately; one that mounts from
+      // the switch above reads it from the context snapshot.
+      if (target && target.instance && typeof target.instance.loadSource === "function") {
+        try { target.instance.loadSource(ref); } catch (error) { /* panel is gone; context still carries it */ }
+      }
+      // The context write always happened; the return value says whether a panel
+      // of THIS layout is there to receive it (the caller says so plainly).
+      return !!target;
+    }
+
     function mount(host) {
       var page = el("div", "acp-import-page");
       var notice = el("div", "acp-import-notice"); notice.innerHTML = "<strong>二维绘制器尚未集成</strong><span>当前可使用真实 SMILES / XYZ / SDF / MOL / GJF / ORCA 导入。导入不会提交计算。</span>"; page.appendChild(notice);
       var work = el("div", "acp-import-work");
       var tools = el("aside", "acp-import-tools"); tools.setAttribute("aria-label", "绘制工具可用性");
       ["选择", "单键 / 双键", "环与元素", "立体化学"].forEach(function (label) { var b = el("button", "", label + " · 待集成"); b.type = "button"; b.disabled = true; tools.appendChild(b); }); work.appendChild(tools);
-      var paper = el("div", "acp-import-paper"); var title = el("h2", "", "导入结构"); var hint = el("p", "", "粘贴结构文本或选择文件；服务端解析成功后可进入三维结构或任务配置。");
+      var paper = el("div", "acp-import-paper"); var title = el("h2", "", "导入结构"); var hint = el("p", "", "粘贴结构文本或选择文件；服务端解析成功后可做化学诊断、查看科学计划预览，或进入三维结构与任务配置。");
       var label = el("label", "", "结构内容"); var textarea = doc.createElement("textarea"); textarea.id = "acp-structure-import-text"; textarea.setAttribute("aria-label", "结构内容"); textarea.placeholder = "例如：CCO，或粘贴 XYZ 坐标…"; label.appendChild(textarea);
       var file = doc.createElement("input"); file.type = "file"; file.setAttribute("aria-label", "选择结构文件"); file.accept = ".xyz,.sdf,.mol,.gjf,.com,.inp,.txt";
       var actions = el("div", "acp-import-actions"); var parse = el("button", "acp-btn acp-btn--primary", "解析结构"); parse.type = "button"; var view = el("button", "acp-btn", "进入三维结构"); view.type = "button"; view.disabled = true; var configure = el("button", "acp-btn", "为此结构配置任务"); configure.type = "button"; configure.disabled = true; actions.appendChild(parse); actions.appendChild(view); actions.appendChild(configure);
       var status = el("p", "acp-import-status", "尚未导入结构"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
-      paper.appendChild(title); paper.appendChild(hint); paper.appendChild(label); paper.appendChild(file); paper.appendChild(actions); paper.appendChild(status); work.appendChild(paper); page.appendChild(work); host.appendChild(page);
-      function setReady(asset) { parsed = asset; view.disabled = !(asset && asset.xyz); configure.disabled = !(asset && asset.xyz); var bits = []; if (asset.formula) bits.push(asset.formula); if (asset.atom_count != null) bits.push(asset.atom_count + " 个原子"); if (asset.charge != null) bits.push("电荷 " + asset.charge); if (asset.multiplicity != null) bits.push("自旋 " + asset.multiplicity); status.textContent = "解析成功" + (bits.length ? " · " + bits.join(" · ") : ""); }
+      paper.appendChild(title); paper.appendChild(hint); paper.appendChild(label); paper.appendChild(file); paper.appendChild(actions); paper.appendChild(status);
+
+      // ── ACP3 next actions (only after a successful parse) ──
+      var next = el("section", "acp-import-next");
+      next.setAttribute("aria-label", "化学诊断与计划预览");
+      next.hidden = true;
+      var nextTitle = el("h3", "", t("next.import.next_title", "下一步：化学诊断与计划预览"));
+      var nextHint = el("p", "acp-import-next-hint", t("next.import.next_hint", "两者都是只读预览：只在点击后读取服务端结果，不创建任务、不提交计算。"));
+      var nextActions = el("div", "acp-import-next-actions");
+      var diagnose = el("button", "acp-btn", t("next.import.action.diagnostics", "用该结构做化学诊断")); diagnose.type = "button";
+      diagnose.setAttribute("data-import-next", "diagnostics");
+      diagnose.disabled = true;
+      var preview = el("button", "acp-btn", t("next.import.action.preview", "生成科学计划预览")); preview.type = "button";
+      preview.setAttribute("data-import-next", "plan-preview");
+      preview.disabled = true;
+      nextActions.appendChild(diagnose); nextActions.appendChild(preview);
+      next.appendChild(nextTitle); next.appendChild(nextHint); next.appendChild(nextActions);
+      var nextStatus = el("p", "acp-import-next-status", "");
+      nextStatus.setAttribute("role", "status"); nextStatus.setAttribute("aria-live", "polite");
+      next.appendChild(nextStatus);
+      paper.appendChild(next);
+
+      work.appendChild(paper); page.appendChild(work); host.appendChild(page);
+
+      function setReady(asset) { parsed = asset; view.disabled = !(asset && asset.xyz); configure.disabled = !(asset && asset.xyz); next.hidden = !(asset && asset.xyz); diagnose.disabled = !(asset && asset.xyz); preview.disabled = !(asset && asset.xyz); var bits = []; if (asset.formula) bits.push(asset.formula); if (asset.atom_count != null) bits.push(asset.atom_count + " 个原子"); if (asset.charge != null) bits.push("电荷 " + asset.charge); if (asset.multiplicity != null) bits.push("自旋 " + asset.multiplicity); status.textContent = "解析成功" + (bits.length ? " · " + bits.join(" · ") : ""); }
       function run() {
         var content = textarea.value.trim(); if (!content) { status.textContent = "请先粘贴结构文本或选择文件。"; textarea.focus(); return; }
         var gen = ++generation; parsed = null; view.disabled = configure.disabled = true; parse.disabled = true; parse.textContent = "解析中…"; status.textContent = "正在由服务端解析结构…";
-        request("/structures/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: content, format: "auto", filename: "" }), timeoutMs: 0 }).then(function (body) {
+        // A new input invalidates the previous next-action target immediately.
+        next.hidden = true; diagnose.disabled = true; preview.disabled = true; nextStatus.textContent = "";
+        lastInput = content;
+        request("/structures/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: content, format: "auto", filename: lastFilename }), timeoutMs: 0 }).then(function (body) {
           if (disposed || gen !== generation) return;
           if (!body || body.ok === false || !Array.isArray(body.structures) || !body.structures.length || !body.structures[0].xyz) throw new Error(body && body.errors && body.errors[0] || "未解析到可显示的三维结构");
           setReady(body.structures[0]);
         }).catch(function (e) { if (!disposed && gen === generation) status.textContent = "结构解析失败：" + ((e && e.message) || String(e)); }).then(function () { if (!disposed && gen === generation) { parse.disabled = false; parse.textContent = "解析结构"; } });
       }
-      function open(ref, config) { if (!parsed || !parsed.xyz) return; var payload = { kind: "inline-xyz", text: parsed.xyz, frameIndex: 0, source: "structure-import" }; if (config) { deps.commands.openConfiguration(payload); } else deps.commands.openStructure(payload); }
+      function open(ref, config) { if (!parsed || !parsed.xyz) return; var payload = { kind: "inline-xyz", text: parsed.xyz, frameIndex: 0, source: "structure-import" }; if (config) { deps.commands.openConfiguration(payload); } else { deps.commands.openStructure(payload); } }
       parse.addEventListener("click", run); view.addEventListener("click", function () { open(parsed, false); }); configure.addEventListener("click", function () { open(parsed, true); });
-      file.addEventListener("change", function () { var f = file.files && file.files[0]; if (!f) return; f.text().then(function (text) { if (!disposed) { textarea.value = text; run(); } }).catch(function (e) { status.textContent = "文件读取失败：" + e.message; }); });
+      diagnose.addEventListener("click", function () {
+        if (!parsed) return;
+        var moved = handOff("diagnose", "chemistry.diagnostics");
+        nextStatus.textContent = moved
+          ? t("next.import.moved.diagnostics", "已把该结构交给化学诊断面板（只读检查，未提交任何任务）。")
+          : t("next.import.no_panel.diagnostics", "当前布局没有化学诊断面板：可在「配置布局」中把 chemistry-diagnostics 放到任一位置。");
+      });
+      preview.addEventListener("click", function () {
+        if (!parsed) return;
+        var moved = handOff("preview", "chemistry.plan");
+        nextStatus.textContent = moved
+          ? t("next.import.moved.preview", "已把该结构交给计划预览面板（只读预览，未提交任何任务）。")
+          : t("next.import.no_panel.preview", "当前布局没有计划预览面板：可在「配置布局」中把 plan-preview 放到任一位置。");
+      });
+      file.addEventListener("change", function () { var f = file.files && file.files[0]; if (!f) return; lastFilename = f.name || ""; f.text().then(function (text) { if (!disposed) { textarea.value = text; run(); } }).catch(function (e) { status.textContent = "文件读取失败：" + e.message; }); });
     }
     return { mount: mount, updateContext: function () {}, dispose: function () { disposed = true; generation += 1; } };
   }
   window.ACPNextModules = window.ACPNextModules || {};
-  window.ACPNextModules["structure-import"] = { descriptor: { id: "structure-import", interfaceVersion: 1, version: "0.1.0", provides: ["structure.import"], binds: [], hosts: ["acp-web"], supportedInstancing: "single" }, factory: create };
+  window.ACPNextModules["structure-import"] = { descriptor: { id: "structure-import", interfaceVersion: 1, version: "0.2.0", provides: ["structure.import"], binds: [], hosts: ["acp-web"], supportedInstancing: "single" }, factory: create };
 })();
 
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/modules/chemistry-diagnostics/module.js */
+(function () {
+/*
+ * ACP Next — chemistry diagnostics panel (ACP3 A-PR7, read-only).
+ *
+ * WHAT THIS PANEL IS
+ *   The middle step of 导入 → 诊断 → 计划预览. It shows the SERVER's semantic
+ *   findings for the structure the user imported, grouped by severity, with the
+ *   object/field locator, the cause and the action the user can take.
+ *
+ * SERVER-AUTHORITATIVE ONLY (ANTI-UI-02)
+ *   This file contains no chemistry. It never computes valence, aromaticity,
+ *   a supported/verified verdict or a severity; it never re-words a finding.
+ *   `code`, `severity`, `cause`, `action`, `object_kind`, `object_uid`,
+ *   `field_path`, `detail`, `counts` and every fingerprint are rendered exactly
+ *   as the wire payload carries them. A field the server did not send is shown
+ *   as 未提供 — never guessed, never defaulted to "ok".
+ *
+ * SOURCE
+ *   POST /api/v2/chemistry/diagnostics through
+ *   ACPClient.chemistryPreview (js/client/chemistry-preview-query.js), which
+ *   owns the route, the 404/405/501 feature probe and the "absent route is not
+ *   an error" rule. `deps.diagnosticsSource` replaces the HTTP read with the
+ *   same wire payload (tests / host adapters) — no other seam.
+ *
+ * STATES (five, never conflated)
+ *   未连接 / 不可用 (route absent) / 未检查 (no report yet) / 检查通过
+ *   (0 findings) / 诊断失败 (+重试). 未检查 and 检查通过 are DIFFERENT panels of
+ *   copy: "还没有运行" is not "everything is fine".
+ *
+ * STALENESS
+ *   The report belongs to one input. The panel keeps a local change tag of the
+ *   WorkspaceContext `structureRef` it ran on; when the context hands over a
+ *   different structure (or a different project) the report is KEPT but shown
+ *   stale, with the reason, and re-running is an explicit click. Nothing is ever
+ *   auto-submitted here: there is no submit path at all.
+ *
+ * Shell wiring: descriptor provides `chemistry.diagnostics`, binds
+ * `structureRef`; `loadSource(ref)` is the instance method a navigation command
+ * (or structure-import) calls with the same source reference.
+ */
+(function () {
+  "use strict";
+
+  var MODULE_ID = "chemistry-diagnostics";
+  var DIAGNOSTICS_SCHEMA = "acp3.chemistry.diagnostics.v1";
+  var SEVERITIES = ["error", "warning", "info"];
+  var SEVERITY_LABEL_KEYS = {
+    error: "next.diag.severity.error",
+    warning: "next.diag.severity.warning",
+    info: "next.diag.severity.info",
+  };
+  var WIDTH_BUCKETS = [
+    { min: 1200, name: "wide" },
+    { min: 1024, name: "mid" },
+    { min: 850, name: "narrow" },
+    { min: 0, name: "compact" },
+  ];
+
+  var DESCRIPTOR = {
+    id: MODULE_ID,
+    interfaceVersion: 1,
+    // 0.1.0: first ACP3 panel — server findings only, five distinct states,
+    // stale-on-input-change, preview_only badge, keyboard + aria-live.
+    version: "0.1.0",
+    provides: ["chemistry.diagnostics"],
+    binds: ["structureRef"],
+    capabilities: { requires: [], provides: ["chemistry.diagnostics"] },
+    hosts: ["acp-web"],
+    supportedInstancing: "single",
+    configSchemaVersion: 0,
+    error: { titleKey: "next.diag.errorTitle", messageKey: "next.diag.errorMessage" },
+  };
+
+  // Standalone/test fallback. The shell dictionary (js/shell/i18n.js) carries the
+  // same keys in zh-CN and en-US; t() prefers it when it is loaded.
+  var ZH = {
+    "next.diag.title": "化学诊断",
+    "next.diag.preview_only": "仅预览",
+    "next.diag.preview_hint": "服务端只读检查：不创建任务、不写库、不提交计算。",
+    "next.diag.source.none": "尚未选择结构",
+    "next.diag.source.label": "来源",
+    "next.diag.source.imported": "结构导入 · {format}",
+    "next.diag.source.meta": "{formula} · {atoms} 个原子",
+    "next.diag.source.atoms": "{atoms} 个原子",
+    "next.diag.source.changed": "输入已更换",
+    "next.diag.state.idle": "选择一个结构后运行化学诊断。",
+    "next.diag.state.blocked": "未就绪：导入结果还不是 Chemical IR，无法运行化学诊断。",
+    "next.diag.blocked.title": "未就绪：缺少 Chemical IR",
+    "next.diag.blocked.body": "化学诊断的请求体是一份 Chemical IR（ir: {kind, payload}），其中 source.digest、source.relative_path 与 bonds 必须由服务端在「导入 → Chemical IR」这一步生成。当前导入结果只有原子与坐标，客户端不会自行补造这些字段。",
+    "next.diag.blocked.next": "这需要后端先提供「导入 → Chemical IR」；它是后端契约的后续步骤，前端不代劳。",
+    "next.diag.input.title": "请求被拒绝：{code}",
+    "next.diag.input.where": "规则：{rule} · 位置：{where}",
+    "next.diag.input.hint": "服务端未接受这份 Chemical IR；修正输入或 IR 后重试。",
+    "next.diag.state.unchecked": "未检查：还没有对该结构运行化学诊断。",
+    "next.diag.state.unchecked_hint": "诊断只在你点击后运行，不会自动提交。",
+    "next.diag.state.running": "正在运行化学诊断…",
+    "next.diag.state.done": "诊断完成：{error} 个错误、{warning} 个警告、{info} 个提示。",
+    "next.diag.state.passed": "检查通过：本次检查未发现问题（0 条）。",
+    "next.diag.state.failed": "诊断失败：{message}",
+    "next.diag.state.unavailable": "化学诊断不可用：{message}",
+    "next.diag.state.disconnected": "未连接：{message}",
+    "next.diag.unavailable.body": "当前服务端没有提供 {route}（HTTP {status}）。该面板需要后端部署化学预览端点，前端不会自行判断化学问题。",
+    "next.diag.unavailable.schema": "当前服务端回答了 {route}，但返回内容不是 {schema}。按不可用处理，不显示任何推测结果。",
+    "next.diag.unavailable.no_fake": "没有生成任何替代结果。",
+    "next.diag.stale.title": "报告已过期：{reason}",
+    "next.diag.stale.reason.input": "输入已更换",
+    "next.diag.stale.reason.project": "项目已切换",
+    "next.diag.stale.hint": "下方结果属于上一个输入，仅供参考；重新检查会覆盖它。",
+    "next.diag.action.run": "运行化学诊断",
+    "next.diag.action.rerun": "重新检查",
+    "next.diag.action.retry": "重试",
+    "next.diag.action.copy": "复制代码",
+    "next.diag.action.copy_fingerprint": "复制报告标识",
+    "next.diag.copied": "已复制：{value}",
+    "next.diag.copy_failed": "复制失败：请手动选择文本。",
+    "next.diag.counts.title": "统计",
+    "next.diag.counts.error": "错误 {count}",
+    "next.diag.counts.warning": "警告 {count}",
+    "next.diag.counts.info": "提示 {count}",
+    "next.diag.counts.total": "共 {count} 条",
+    "next.diag.severity.error": "错误",
+    "next.diag.severity.warning": "警告",
+    "next.diag.severity.info": "提示",
+    "next.diag.group.empty": "无",
+    "next.diag.finding.object": "对象",
+    "next.diag.finding.uid": "标识",
+    "next.diag.finding.field": "字段",
+    "next.diag.finding.cause": "原因",
+    "next.diag.finding.action_label": "可采取动作",
+    "next.diag.finding.detail": "证据",
+    "next.diag.finding.retry_note": "重试不适用：这是输入问题，修改输入后重新检查。",
+    "next.diag.finding.retryable": "服务端标记为可重试。",
+    "next.diag.finding.missing": "未提供",
+    "next.diag.prov.title": "报告来源",
+    "next.diag.prov.ir_kind": "输入类型",
+    "next.diag.prov.ir_digest": "输入摘要",
+    "next.diag.prov.revision": "修订",
+    "next.diag.prov.fingerprint": "报告指纹",
+    "next.diag.prov.project": "项目",
+    "next.diag.prov.counts_match": "与服务端统计一致",
+    "next.diag.prov.counts_mismatch": "服务端统计与明细条数不一致，已按明细显示。",
+    "next.diag.aria.panel": "化学诊断结果",
+    "next.diag.aria.findings": "诊断条目",
+    "next.diag.errorTitle": "化学诊断不可用",
+    "next.diag.errorMessage": "chemistry-diagnostics 模块加载失败，请查看控制台。",
+  };
+
+  function t(key, vars) {
+    var shell = typeof window !== "undefined" && window.ACPShell ? window.ACPShell.i18n : null;
+    if (shell && typeof shell.t === "function") {
+      var translated = shell.t(key, vars);
+      if (translated && translated !== key) return translated;
+    }
+    var value = Object.prototype.hasOwnProperty.call(ZH, key) ? ZH[key] : key;
+    if (vars) {
+      Object.keys(vars).forEach(function (name) {
+        value = value.split("{" + name + "}").join(String(vars[name]));
+      });
+    }
+    return value;
+  }
+
+  function el(doc, tag, cls, text) {
+    var node = doc.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function describeError(error) {
+    if (!error) return "unknown error";
+    var body = error.body;
+    if (body && typeof body === "object") {
+      var detail = body.detail;
+      if (detail && typeof detail === "object" && detail.message) {
+        return (detail.code ? detail.code + " — " : "") + detail.message;
+      }
+      if (typeof detail === "string") return detail;
+      if (typeof body.message === "string" && body.message) return body.message;
+    }
+    return error.message ? String(error.message) : String(error);
+  }
+
+  function isDisconnected(error) {
+    if (!error) return false;
+    var status = error.status != null ? Number(error.status)
+      : (error.body && error.body.status != null ? Number(error.body.status) : NaN);
+    if (status !== status) return true; // NaN: no HTTP response at all
+    if (status === 0 || status === 503) return true;
+    var code = typeof error.code === "string" ? error.code : "";
+    return code === "unavailable" || code === "ECONNREFUSED" || code === "ENOTFOUND";
+  }
+
+  /* ── pure helpers (exported for the module test) ─────────────────────── */
+
+  function textOf(value) {
+    if (value == null) return "";
+    return String(value);
+  }
+
+  /**
+   * Local change tag for a source reference. This is a cache key, NOT a
+   * chemistry digest: it exists only so the panel can tell "same input" from
+   * "different input". The server's `ir_digest` is the authoritative one and is
+   * displayed verbatim.
+   */
+  function sourceTag(ref) {
+    if (!ref || typeof ref !== "object") return "";
+    var content = typeof ref.content === "string" ? ref.content
+      : (typeof ref.text === "string" ? ref.text : "");
+    var name = textOf(ref.filename);
+    var raw = name + "\u0000" + content;
+    var hash = 5381;
+    for (var i = 0; i < raw.length; i += 1) {
+      hash = ((hash << 5) + hash + raw.charCodeAt(i)) & 0xffffffff;
+    }
+    return "t" + (hash >>> 0).toString(16) + "-" + raw.length;
+  }
+
+  /** Stable identity of the report the panel is holding. */
+  function reportTag(payload) {
+    if (!payload || typeof payload !== "object") return "";
+    if (typeof payload.report_fingerprint === "string" && payload.report_fingerprint) {
+      return "fp:" + payload.report_fingerprint;
+    }
+    return "d:" + textOf(payload.ir_digest) + "@" + textOf(payload.revision);
+  }
+
+  /** Group findings by severity. Unknown severities are DROPPED, never guessed. */
+  function groupFindings(payload) {
+    var groups = { error: [], warning: [], info: [] };
+    var dropped = 0;
+    var list = payload && Array.isArray(payload.diagnostics) ? payload.diagnostics : [];
+    list.forEach(function (entry) {
+      if (!entry || typeof entry !== "object") { dropped += 1; return; }
+      var severity = textOf(entry.severity).toLowerCase();
+      if (SEVERITIES.indexOf(severity) < 0) { dropped += 1; return; }
+      groups[severity].push(entry);
+    });
+    return { groups: groups, dropped: dropped, total: groups.error.length + groups.warning.length + groups.info.length };
+  }
+
+  /**
+   * The server's counts are the reported truth; the detail list is what we can
+   * show. Returns both so the panel can say plainly when they disagree instead
+   * of silently picking one.
+   */
+  function readCounts(payload, grouped) {
+    var raw = payload && payload.counts && typeof payload.counts === "object" ? payload.counts : null;
+    var counts = { error: 0, warning: 0, info: 0 };
+    var reported = false;
+    if (raw) {
+      SEVERITIES.forEach(function (key) {
+        var value = Number(raw[key]);
+        if (isFinite(value) && value >= 0) { counts[key] = Math.floor(value); reported = true; }
+      });
+    }
+    var detail = { error: grouped.error.length, warning: grouped.warning.length, info: grouped.info.length };
+    var matches = reported &&
+      counts.error === detail.error && counts.warning === detail.warning && counts.info === detail.info;
+    return {
+      reported: reported,
+      counts: reported ? counts : detail,
+      detail: detail,
+      matches: reported ? matches : true,
+    };
+  }
+
+  /** `detail` is integer|string only on the wire; render it, never interpret it. */
+  function detailPairs(detail) {
+    var pairs = [];
+    if (!detail || typeof detail !== "object" || Array.isArray(detail)) return pairs;
+    Object.keys(detail).sort().forEach(function (key) {
+      var value = detail[key];
+      if (value == null) return;
+      if (typeof value !== "string" && typeof value !== "number") return;
+      pairs.push({ key: key, value: String(value) });
+    });
+    return pairs;
+  }
+
+  function isReportPayload(payload) {
+    return !!payload && typeof payload === "object" && !Array.isArray(payload) &&
+      payload.schema === DIAGNOSTICS_SCHEMA;
+  }
+
+  /**
+   * The Chemical IR a source reference carries, or null.
+   *
+   * The A-PR5 request body is an IR (`ir: {kind, payload}`), and this panel does
+   * NOT synthesise one from an imported structure: `source.digest`,
+   * `source.relative_path` and `bonds` are server-produced facts that the
+   * `/structures/parse` response does not carry (see the client facade header).
+   * A reference without `ir` therefore renders the explicit 未就绪 state.
+   */
+  function readIr(ref) {
+    if (!ref || typeof ref !== "object") return null;
+    var ir = ref.ir;
+    if (!ir || typeof ir !== "object" || Array.isArray(ir)) return null;
+    if (typeof ir.kind !== "string" || !ir.kind) return null;
+    if (!ir.payload || typeof ir.payload !== "object" || Array.isArray(ir.payload)) return null;
+    return { kind: ir.kind, payload: ir.payload };
+  }
+
+  /**
+   * The frozen `422 input_invalid` envelope, read straight off the transport
+   * error (`{detail:{code, message, params:{rule, where}, retryable}}`). This is
+   * the actionable answer when the IR codec rejects a request.
+   */
+  function readInputError(error) {
+    if (!error) return null;
+    var body = error.body;
+    var detail = body && typeof body === "object" ? body.detail : null;
+    if (!detail || typeof detail !== "object" || Array.isArray(detail)) return null;
+    if (typeof detail.code !== "string" || !detail.code) return null;
+    var params = detail.params && typeof detail.params === "object" ? detail.params : {};
+    return {
+      code: detail.code,
+      message: typeof detail.message === "string" ? detail.message : "",
+      rule: params.rule == null ? "" : String(params.rule),
+      where: params.where == null ? "" : String(params.where),
+    };
+  }
+
+  /* ── module ──────────────────────────────────────────────────────────── */
+
+  function createChemistryDiagnostics(deps) {
+    deps = deps || {};
+    var doc = deps.doc || (typeof document !== "undefined" ? document : null);
+    var context = deps.context || null;
+    // Optional seam: { runDiagnostics(params) } with the chemistryPreview result
+    // envelope. Defaults to ACPClient.chemistryPreview when the shell is loaded.
+    var diagnosticsSource = deps.diagnosticsSource || null;
+
+    var state = {
+      mounted: false,
+      disposed: false,
+      suspended: false,
+      hostEl: null,
+      projectId: "",
+      sourceRef: null,
+      sourceTag: "",
+      autoRunTag: "",
+      // The Chemical IR this panel may read: {kind, payload} when the source
+      // reference carries one. Never synthesised here (see the module header).
+      ir: null,
+      phase: "idle", // idle | blocked | unchecked | running | report | unavailable | error
+      report: null,
+      grouped: null,
+      counts: null,
+      stale: null, // { reason: "input"|"project" }
+      unavailable: null, // { status, route, reason }
+      failure: null, // { message, disconnected, input? }
+      widthBucket: "wide",
+      ui: {},
+      token: 0,
+      resizeObserver: null,
+    };
+    var cleanup = [];
+
+    function on(node, type, handler) {
+      if (!node || typeof node.addEventListener !== "function") return;
+      node.addEventListener(type, handler);
+      cleanup.push(function () {
+        if (typeof node.removeEventListener === "function") node.removeEventListener(type, handler);
+      });
+    }
+
+    /**
+     * Listener for a node that is thrown away on the next render (action rows,
+     * copy buttons). Deliberately NOT registered for teardown: the node owns the
+     * handler, so a re-render cannot grow the cleanup list without bound.
+     */
+    function bindTransient(node, type, handler) {
+      if (!node || typeof node.addEventListener !== "function") return;
+      node.addEventListener(type, handler);
+    }
+
+    function readSource() {
+      if (diagnosticsSource && typeof diagnosticsSource.runDiagnostics === "function") {
+        return diagnosticsSource.runDiagnostics.bind(diagnosticsSource);
+      }
+      var client = typeof window !== "undefined" ? window.ACPClient : null;
+      if (client && client.chemistryPreview && typeof client.chemistryPreview.runDiagnostics === "function") {
+        return client.chemistryPreview.runDiagnostics.bind(client.chemistryPreview);
+      }
+      return null;
+    }
+
+    /* ── DOM ── */
+
+    function buildDom() {
+      var root = el(doc, "div", "acp-diag");
+      root.setAttribute("data-module", MODULE_ID);
+      root.setAttribute("data-acp-module-state", "empty");
+      root.setAttribute("data-diag-width", state.widthBucket);
+      root.setAttribute("role", "group");
+      root.setAttribute("aria-label", t("next.diag.aria.panel"));
+
+      var head = el(doc, "header", "acp-diag-head");
+      var sourceLine = el(doc, "p", "acp-diag-source", t("next.diag.source.none"));
+      head.appendChild(sourceLine);
+      // preview_only is a permanent property of the surface, not a per-run flag.
+      var badge = el(doc, "span", "acp-diag-badge", t("next.diag.preview_only"));
+      badge.setAttribute("data-diag-badge", "preview_only");
+      badge.setAttribute("title", t("next.diag.preview_hint"));
+      head.appendChild(badge);
+      root.appendChild(head);
+
+      var stateNode = el(doc, "p", "acp-diag-state", t("next.diag.state.idle"));
+      stateNode.setAttribute("role", "status");
+      stateNode.setAttribute("aria-live", "polite");
+      stateNode.setAttribute("aria-atomic", "true");
+      root.appendChild(stateNode);
+
+      var notice = el(doc, "div", "acp-diag-notice");
+      notice.hidden = true;
+      root.appendChild(notice);
+
+      var actions = el(doc, "div", "acp-diag-actions");
+      root.appendChild(actions);
+
+      var counts = el(doc, "div", "acp-diag-counts");
+      counts.hidden = true;
+      root.appendChild(counts);
+
+      var body = el(doc, "div", "acp-diag-body");
+      body.setAttribute("aria-label", t("next.diag.aria.findings"));
+      root.appendChild(body);
+
+      var prov = el(doc, "dl", "acp-diag-prov");
+      prov.hidden = true;
+      root.appendChild(prov);
+
+      var live = el(doc, "p", "acp-diag-copy-live acp-visually-hidden", "");
+      live.setAttribute("role", "status");
+      live.setAttribute("aria-live", "polite");
+      root.appendChild(live);
+
+      state.hostEl.replaceChildren(root);
+      state.ui = {
+        root: root, head: head, sourceLine: sourceLine, badge: badge,
+        stateNode: stateNode, notice: notice, actions: actions, counts: counts,
+        body: body, prov: prov, live: live,
+      };
+    }
+
+    function setModuleState(name) {
+      if (state.ui.root) state.ui.root.setAttribute("data-acp-module-state", name);
+      if (state.ui.root) state.ui.root.setAttribute("data-diag-phase", state.phase);
+    }
+
+    function setPhase(phase) {
+      state.phase = phase;
+      setModuleState(phase === "report" ? "ready" : phase === "running" ? "loading" : phase === "error" || phase === "unavailable" ? "error" : "empty");
+    }
+
+    function announce(message) {
+      if (state.ui.live) state.ui.live.textContent = message;
+    }
+
+    function copyText(value) {
+      var payload = String(value == null ? "" : value);
+      var nav = typeof window !== "undefined" ? window.navigator : null;
+      var done = function (ok) {
+        announce(ok ? t("next.diag.copied", { value: payload }) : t("next.diag.copy_failed"));
+      };
+      if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") {
+        try {
+          Promise.resolve(nav.clipboard.writeText(payload)).then(function () { done(true); }, function () { done(false); });
+          return true;
+        } catch (error) {
+          done(false);
+          return false;
+        }
+      }
+      // No clipboard API (older host / tests): never fake success.
+      done(false);
+      return false;
+    }
+
+    /* ── render ── */
+
+    function renderSource() {
+      var ui = state.ui;
+      if (!ui.sourceLine) return;
+      var ref = state.sourceRef;
+      if (!ref) {
+        ui.sourceLine.textContent = t("next.diag.source.none");
+        return;
+      }
+      var format = textOf(ref.format) || "auto";
+      var label = t("next.diag.source.label") + "：" + t("next.diag.source.imported", { format: format });
+      var asset = ref.asset && typeof ref.asset === "object" ? ref.asset : null;
+      var bits = [];
+      if (asset && asset.formula && asset.atom_count != null) {
+        bits.push(t("next.diag.source.meta", { formula: textOf(asset.formula), atoms: asset.atom_count }));
+      } else if (asset && asset.formula) {
+        bits.push(textOf(asset.formula));
+      } else if (asset && asset.atom_count != null) {
+        bits.push(t("next.diag.source.atoms", { atoms: asset.atom_count }));
+      }
+      if (ref.filename) bits.push(textOf(ref.filename));
+      ui.sourceLine.textContent = label + (bits.length ? " · " + bits.join(" · ") : "");
+      ui.sourceLine.setAttribute("data-diag-source-tag", state.sourceTag);
+    }
+
+    function renderState() {
+      var ui = state.ui;
+      if (!ui.stateNode) return;
+      var counts = state.counts || { counts: { error: 0, warning: 0, info: 0 } };
+      if (state.phase === "idle") ui.stateNode.textContent = t("next.diag.state.idle");
+      else if (state.phase === "blocked") ui.stateNode.textContent = t("next.diag.state.blocked");
+      else if (state.phase === "unchecked") ui.stateNode.textContent = t("next.diag.state.unchecked");
+      else if (state.phase === "running") ui.stateNode.textContent = t("next.diag.state.running");
+      else if (state.phase === "unavailable") ui.stateNode.textContent = t("next.diag.state.unavailable", { message: state.unavailable && state.unavailable.message ? state.unavailable.message : "" });
+      else if (state.phase === "error") ui.stateNode.textContent = t("next.diag.state.failed", { message: state.failure && state.failure.message ? state.failure.message : "" });
+      else if (state.phase === "report") {
+        var total = counts.counts.error + counts.counts.warning + counts.counts.info;
+        ui.stateNode.textContent = total === 0
+          ? t("next.diag.state.passed")
+          : t("next.diag.state.done", counts.counts);
+      } else ui.stateNode.textContent = t("next.diag.state.idle");
+    }
+
+    function actionButton(action, labelKey, extraClass) {
+      var button = el(doc, "button", "acp-btn" + (extraClass ? " " + extraClass : ""), t(labelKey));
+      button.type = "button";
+      button.setAttribute("data-diag-action", action);
+      button.setAttribute("aria-label", t(labelKey));
+      bindTransient(button, "click", function () {
+        if (action === "run" || action === "rerun" || action === "retry") runDiagnostics();
+      });
+      return button;
+    }
+
+    function renderActions() {
+      var ui = state.ui;
+      if (!ui.actions) return;
+      ui.actions.replaceChildren();
+      var canRun = !!state.ir && state.phase !== "running" &&
+        state.phase !== "unavailable" && state.phase !== "blocked";
+      var runLabel = state.phase === "report" || state.stale ? "next.diag.action.rerun" : "next.diag.action.run";
+      var run = actionButton("run", runLabel, "acp-btn--primary");
+      run.disabled = !canRun;
+      if (!canRun && state.phase === "unavailable") {
+        // An honest disabled control, with the reason next to it — never a
+        // button that pretends it could run.
+        run.setAttribute("title", t("next.diag.unavailable.no_fake"));
+      } else if (state.phase === "blocked") {
+        run.setAttribute("title", t("next.diag.blocked.next"));
+        run.setAttribute("aria-disabled", "true");
+      }
+      ui.actions.appendChild(run);
+      if (state.phase === "error") ui.actions.appendChild(actionButton("retry", "next.diag.action.retry"));
+      if (state.report && state.report.report_fingerprint) {
+        var copyFp = el(doc, "button", "acp-btn", t("next.diag.action.copy_fingerprint"));
+        copyFp.type = "button";
+        copyFp.setAttribute("data-diag-action", "copy-fingerprint");
+        bindTransient(copyFp, "click", function () { copyText(state.report.report_fingerprint); });
+        ui.actions.appendChild(copyFp);
+      }
+    }
+
+    function renderNotice() {
+      var ui = state.ui;
+      if (!ui.notice) return;
+      ui.notice.replaceChildren();
+      ui.notice.hidden = true;
+      ui.notice.removeAttribute("role");
+      if (ui.root) {
+        ui.root.setAttribute("data-diag-stale", state.stale ? "true" : "false");
+        ui.root.setAttribute("data-diag-available", state.phase === "unavailable" ? "false" : "true");
+      }
+      if (state.phase === "blocked") {
+        // 未就绪: the panel has a parsed structure but no Chemical IR. Say exactly
+        // why, and never invent the missing scientific fields.
+        ui.notice.hidden = false;
+        ui.notice.setAttribute("data-diag-notice", "blocked");
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-title", t("next.diag.blocked.title")));
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-body", t("next.diag.blocked.body")));
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-hint", t("next.diag.blocked.next")));
+        return;
+      }
+      if (state.phase === "error" && state.failure && state.failure.input) {
+        // 422 input_invalid: the IR codec named the rule and the field.
+        var input = state.failure.input;
+        ui.notice.hidden = false;
+        ui.notice.setAttribute("data-diag-notice", "input");
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-title",
+          t("next.diag.input.title", { code: input.code })));
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-body",
+          t("next.diag.input.where", { rule: input.rule || t("next.diag.finding.missing"), where: input.where || t("next.diag.finding.missing") })));
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-hint", t("next.diag.input.hint")));
+        return;
+      }
+      if (state.phase === "unavailable" && state.unavailable) {
+        ui.notice.hidden = false;
+        ui.notice.setAttribute("data-diag-notice", "unavailable");
+        var info = state.unavailable;
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-title", t("next.diag.state.unavailable", { message: info.label || "" })));
+        var route = textOf(info.route) || "/api/v2/chemistry/diagnostics";
+        var bodyText = info.reason === "schema_mismatch"
+          ? t("next.diag.unavailable.schema", { route: route, schema: DIAGNOSTICS_SCHEMA })
+          : t("next.diag.unavailable.body", { route: route, status: info.status == null ? "?" : info.status });
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-body", bodyText));
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-hint", t("next.diag.unavailable.no_fake")));
+        return;
+      }
+      if (state.stale) {
+        ui.notice.hidden = false;
+        ui.notice.setAttribute("data-diag-notice", "stale");
+        ui.notice.setAttribute("role", "status");
+        var reason = state.stale.reason === "project"
+          ? t("next.diag.stale.reason.project")
+          : t("next.diag.stale.reason.input");
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-title", t("next.diag.stale.title", { reason: reason })));
+        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-hint", t("next.diag.stale.hint")));
+      }
+    }
+
+    function renderCounts() {
+      var ui = state.ui;
+      if (!ui.counts) return;
+      ui.counts.replaceChildren();
+      var show = state.phase === "report" && state.counts;
+      ui.counts.hidden = !show;
+      if (!show) return;
+      ui.counts.setAttribute("aria-label", t("next.diag.counts.title"));
+      var counts = state.counts.counts;
+      ui.counts.setAttribute("data-diag-total", String(counts.error + counts.warning + counts.info));
+      SEVERITIES.forEach(function (key) {
+        var cell = el(doc, "span", "acp-diag-count", t("next.diag.counts." + key, { count: counts[key] }));
+        cell.setAttribute("data-diag-count", key);
+        cell.setAttribute("data-diag-severity", key);
+        ui.counts.appendChild(cell);
+      });
+      ui.counts.appendChild(el(doc, "span", "acp-diag-count-total",
+        t("next.diag.counts.total", { count: counts.error + counts.warning + counts.info })));
+    }
+
+    function locatorRow(labelKey, value) {
+      var row = el(doc, "p", "acp-diag-locator-row");
+      row.appendChild(el(doc, "span", "acp-diag-locator-label", t(labelKey)));
+      row.appendChild(el(doc, "code", "acp-diag-locator-value", value ? String(value) : t("next.diag.finding.missing")));
+      return row;
+    }
+
+    function renderFinding(entry) {
+      var severity = textOf(entry.severity).toLowerCase();
+      var item = el(doc, "li", "acp-diag-finding");
+      item.setAttribute("data-diag-severity", severity);
+
+      var headRow = el(doc, "div", "acp-diag-finding-head");
+      // Text, not colour alone: the severity word is always printed.
+      headRow.appendChild(el(doc, "span", "acp-diag-severity", t(SEVERITY_LABEL_KEYS[severity])));
+      var code = el(doc, "code", "acp-diag-code", textOf(entry.code) || t("next.diag.finding.missing"));
+      headRow.appendChild(code);
+      var copy = el(doc, "button", "acp-diag-copy", t("next.diag.action.copy"));
+      copy.type = "button";
+      copy.setAttribute("aria-label", t("next.diag.action.copy") + ": " + textOf(entry.code));
+      bindTransient(copy, "click", function () { copyText(entry.code); });
+      headRow.appendChild(copy);
+      item.appendChild(headRow);
+
+      var locator = el(doc, "div", "acp-diag-locator");
+      locator.appendChild(locatorRow("next.diag.finding.object", textOf(entry.object_kind)));
+      locator.appendChild(locatorRow("next.diag.finding.uid", textOf(entry.object_uid)));
+      locator.appendChild(locatorRow("next.diag.finding.field", textOf(entry.field_path)));
+      item.appendChild(locator);
+
+      var cause = el(doc, "p", "acp-diag-cause");
+      cause.appendChild(el(doc, "span", "acp-diag-cause-label", t("next.diag.finding.cause")));
+      cause.appendChild(el(doc, "span", "acp-diag-cause-text", textOf(entry.cause) || t("next.diag.finding.missing")));
+      item.appendChild(cause);
+
+      var action = el(doc, "p", "acp-diag-fix");
+      action.appendChild(el(doc, "span", "acp-diag-fix-label", t("next.diag.finding.action_label")));
+      action.appendChild(el(doc, "span", "acp-diag-fix-text", textOf(entry.action) || t("next.diag.finding.missing")));
+      item.appendChild(action);
+
+      var pairs = detailPairs(entry.detail);
+      if (pairs.length) {
+        var detail = el(doc, "p", "acp-diag-detail");
+        detail.appendChild(el(doc, "span", "acp-diag-detail-label", t("next.diag.finding.detail")));
+        pairs.forEach(function (pair) {
+          detail.appendChild(el(doc, "code", "acp-diag-detail-pair", pair.key + "=" + pair.value));
+        });
+        item.appendChild(detail);
+      }
+
+      item.appendChild(el(doc, "p", "acp-diag-retry",
+        entry.retryable === true ? t("next.diag.finding.retryable") : t("next.diag.finding.retry_note")));
+      return item;
+    }
+
+    function renderBody() {
+      var ui = state.ui;
+      if (!ui.body) return;
+      ui.body.replaceChildren();
+      if (state.phase === "unchecked" || state.phase === "idle") {
+        var hint = el(doc, "p", "acp-diag-empty-hint", t("next.diag.state.unchecked_hint"));
+        if (state.sourceRef) ui.body.appendChild(hint);
+        return;
+      }
+      if (state.phase !== "report" || !state.grouped) return;
+      if (state.grouped.total === 0) {
+        // 检查通过 — deliberately different copy from 未检查.
+        var passed = el(doc, "p", "acp-diag-passed", t("next.diag.state.passed"));
+        passed.setAttribute("data-diag-empty", "passed");
+        ui.body.appendChild(passed);
+        return;
+      }
+      SEVERITIES.forEach(function (key) {
+        var items = state.grouped.groups[key];
+        if (!items.length) return;
+        var section = el(doc, "section", "acp-diag-group");
+        section.setAttribute("data-diag-group", key);
+        var title = el(doc, "h3", "acp-diag-group-title");
+        title.textContent = t(SEVERITY_LABEL_KEYS[key]) + " (" + items.length + ")";
+        section.appendChild(title);
+        var list = el(doc, "ul", "acp-diag-list");
+        items.forEach(function (entry) { list.appendChild(renderFinding(entry)); });
+        section.appendChild(list);
+        ui.body.appendChild(section);
+      });
+      if (state.grouped.dropped > 0) {
+        ui.body.appendChild(el(doc, "p", "acp-diag-dropped",
+          t("next.diag.state.failed", { message: state.grouped.dropped + " × " + t("next.diag.finding.missing") })));
+      }
+    }
+
+    function provRow(labelKey, value) {
+      var row = doc.createElement("div");
+      row.className = "acp-diag-prov-row";
+      row.appendChild(el(doc, "dt", "acp-diag-prov-label", t(labelKey)));
+      row.appendChild(el(doc, "dd", "acp-diag-prov-value", value ? String(value) : t("next.diag.finding.missing")));
+      return row;
+    }
+
+    function renderProvenance() {
+      var ui = state.ui;
+      if (!ui.prov) return;
+      ui.prov.replaceChildren();
+      var report = state.report;
+      ui.prov.hidden = !(state.phase === "report" && report);
+      if (ui.prov.hidden) return;
+      ui.prov.appendChild(el(doc, "p", "acp-diag-prov-title", t("next.diag.prov.title")));
+      var mono = function (value) {
+        return value == null || value === "" ? "" : String(value);
+      };
+      ui.prov.appendChild(provRow("next.diag.prov.ir_kind", mono(report.ir_kind)));
+      ui.prov.appendChild(provRow("next.diag.prov.ir_digest", mono(report.ir_digest)));
+      ui.prov.appendChild(provRow("next.diag.prov.revision", report.revision == null ? "" : report.revision));
+      ui.prov.appendChild(provRow("next.diag.prov.project", mono(report.project_id)));
+      ui.prov.appendChild(provRow("next.diag.prov.fingerprint", mono(report.report_fingerprint)));
+      if (state.counts && !state.counts.matches) {
+        ui.prov.appendChild(el(doc, "p", "acp-diag-counts-warn", t("next.diag.prov.counts_mismatch")));
+      } else if (state.counts && state.counts.reported) {
+        // A positive confirmation, so "the numbers agree" is stated rather than
+        // left for the reader to check by counting rows.
+        ui.prov.appendChild(el(doc, "p", "acp-diag-counts-ok", t("next.diag.prov.counts_match")));
+      }
+    }
+
+    function render() {
+      renderSource();
+      renderState();
+      renderNotice();
+      renderActions();
+      renderCounts();
+      renderBody();
+      renderProvenance();
+    }
+
+    /* ── responsive width (ResizeObserver, never window.innerWidth) ────── */
+
+    function measureWidth() {
+      var host = state.hostEl;
+      if (!host) return 1440;
+      var width = 0;
+      if (typeof host.getBoundingClientRect === "function") {
+        try { width = Number(host.getBoundingClientRect().width) || 0; } catch (error) { width = 0; }
+      }
+      if (!width && typeof host.clientWidth === "number") width = host.clientWidth;
+      if (!width && host.parentNode && typeof host.parentNode.clientWidth === "number") {
+        width = host.parentNode.clientWidth;
+      }
+      return width || 1440;
+    }
+
+    function widthBucketFor(width) {
+      for (var index = 0; index < WIDTH_BUCKETS.length; index += 1) {
+        if (width >= WIDTH_BUCKETS[index].min) return WIDTH_BUCKETS[index].name;
+      }
+      return "compact";
+    }
+
+    function applyWidth() {
+      var bucket = widthBucketFor(measureWidth());
+      if (bucket === state.widthBucket) return;
+      state.widthBucket = bucket;
+      if (state.ui.root) state.ui.root.setAttribute("data-diag-width", bucket);
+    }
+
+    function observeWidth() {
+      applyWidth();
+      if (typeof ResizeObserver === "function" && state.hostEl) {
+        try {
+          state.resizeObserver = new ResizeObserver(function () { applyWidth(); });
+          state.resizeObserver.observe(state.hostEl);
+        } catch (error) {
+          state.resizeObserver = null;
+        }
+        return;
+      }
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        var handler = function () { applyWidth(); };
+        window.addEventListener("resize", handler);
+        cleanup.push(function () {
+          if (typeof window.removeEventListener === "function") window.removeEventListener("resize", handler);
+        });
+      }
+    }
+
+    /* ── behaviour ── */
+
+    function clearReport() {
+      state.report = null;
+      state.grouped = null;
+      state.counts = null;
+      state.stale = null;
+    }
+
+    /** Accept a source reference (structure-import or a navigation command). */
+    function loadSource(ref) {
+      if (state.disposed || !state.mounted) return;
+      if (!ref || typeof ref !== "object") return;
+      var ir = readIr(ref);
+      // The change key includes IR presence: gaining (or losing) an IR for the
+      // same imported text must re-render, not be swallowed by the content tag.
+      var tag = sourceTag(ref) + (ir ? "|ir" : "");
+      if (tag === state.sourceTag && state.sourceRef) return;
+      state.sourceRef = ref;
+      state.sourceTag = tag;
+      state.ir = ir;
+      state.unavailable = null;
+      state.failure = null;
+      // A report belongs to one input: keep it, but mark it stale instead of
+      // pretending it still describes what the user is looking at.
+      if (state.report) state.stale = { reason: "input" };
+      setPhase(state.report ? "report" : (ir ? "unchecked" : "blocked"));
+      render();
+      // 「用该结构做化学诊断」 IS the explicit click: run ONE read for THIS input
+      // and never again for the same tag (a context echo cannot loop it). A
+      // reference without an IR stays 未就绪 instead of sending a fabricated one.
+      if (ref.action === "diagnose" && state.autoRunTag !== tag) {
+        state.autoRunTag = tag;
+        if (state.ir) runDiagnostics();
+      }
+    }
+
+    function runDiagnostics() {
+      if (state.disposed || !state.mounted) return Promise.resolve({ ok: false, code: "E_DISPOSED", message: "panel disposed" });
+      if (!state.sourceRef) return Promise.resolve({ ok: false, code: "E_NO_SOURCE", message: "no structure selected" });
+      if (!state.ir) {
+        // 未就绪 is a state, not an error: nothing is sent and nothing is invented.
+        setPhase("blocked");
+        render();
+        return Promise.resolve({ ok: false, code: "E_IR_NOT_PROVIDED", message: "no Chemical IR on the source reference" });
+      }
+      var run = readSource();
+      if (!run) {
+        setPhase("error");
+        state.failure = { message: "ACPClient.chemistryPreview is not available" };
+        render();
+        return Promise.resolve({ ok: false, code: "E_CLIENT", message: state.failure.message });
+      }
+      var token = state.token + 1;
+      state.token = token;
+      state.failure = null;
+      state.unavailable = null;
+      setPhase("running");
+      render();
+      // The authoritative A-PR5 body: an IR envelope, never free text.
+      var params = {
+        projectId: state.projectId || state.sourceRef.projectId || null,
+        ir: state.ir,
+        includeFoundation: false,
+      };
+      return Promise.resolve(run(params)).then(function (result) {
+        if (state.disposed || !state.mounted || state.token !== token) return { ok: true, stale: true };
+        if (!result || result.available !== true) {
+          clearReport();
+          state.unavailable = {
+            status: result ? result.status : null,
+            route: result ? result.route : "/chemistry/diagnostics",
+            reason: result ? result.reason : "route_absent",
+            label: result && result.status != null ? "HTTP " + result.status : "",
+          };
+          setPhase("unavailable");
+          render();
+          return { ok: false, code: "E_UNAVAILABLE", message: "diagnostics route absent" };
+        }
+        var payload = result.payload;
+        state.report = payload;
+        state.grouped = groupFindings(payload);
+        state.counts = readCounts(payload, state.grouped.groups);
+        state.stale = null;
+        state.phase = "report";
+        setModuleState("ready");
+        render();
+        var total = state.counts.counts.error + state.counts.counts.warning + state.counts.counts.info;
+        // The status line is the aria-live region: writing it IS the
+        // "诊断完成/失败" announcement (no second, duplicate speech).
+        if (state.ui.stateNode) {
+          state.ui.stateNode.textContent = total === 0
+            ? t("next.diag.state.passed")
+            : t("next.diag.state.done", state.counts.counts);
+        }
+        return { ok: true, report: payload, tag: reportTag(payload) };
+      }).catch(function (error) {
+        if (state.disposed || !state.mounted || state.token !== token) return { ok: false, code: "E_STALE", message: "superseded" };
+        clearReport();
+        // A 422 `input_invalid` carries the IR rule + field path: render them.
+        state.failure = {
+          message: describeError(error),
+          disconnected: isDisconnected(error),
+          input: readInputError(error),
+        };
+        setPhase("error");
+        render();
+        if (state.ui.stateNode) {
+          state.ui.stateNode.textContent = isDisconnected(error)
+            ? t("next.diag.state.disconnected", { message: state.failure.message })
+            : t("next.diag.state.failed", { message: state.failure.message });
+        }
+        return { ok: false, code: "E_DIAGNOSTICS", message: state.failure.message };
+      });
+    }
+
+    function applySnapshot(snapshot) {
+      var projectId = snapshot && snapshot.projectId ? String(snapshot.projectId) : "";
+      var projectChanged = projectId !== state.projectId;
+      state.projectId = projectId;
+      if (projectChanged && state.report) {
+        // Reports are project-scoped server facts: never silently reuse them.
+        state.stale = { reason: "project" };
+      }
+      var ref = snapshot && snapshot.structureRef ? snapshot.structureRef : null;
+      if (projectChanged && !ref) {
+        clearReport();
+        state.sourceRef = null;
+        state.sourceTag = "";
+        setPhase("idle");
+        render();
+        return;
+      }
+      if (ref) loadSource(ref);
+      // A project switch is its own stale reason and must reach the notice even
+      // when the structure reference itself did not change.
+      if (projectChanged) render();
+    }
+
+    function mount(hostEl, api) {
+      api = api || {};
+      hostEl = hostEl || (api.panel && api.panel.bodyEl);
+      if (!hostEl) throw new Error("chemistry-diagnostics: mount host missing");
+      if (!doc) throw new Error("chemistry-diagnostics: document missing");
+      state.hostEl = hostEl;
+      state.mounted = true;
+      state.disposed = false;
+      var ctx = api.context || context;
+      buildDom();
+      observeWidth();
+      setPhase("idle");
+      render();
+      if (ctx && typeof ctx.getSnapshot === "function") applySnapshot(ctx.getSnapshot());
+      if (ctx && typeof ctx.subscribe === "function") {
+        var unsubscribe = ctx.subscribe(function (snapshot) {
+          if (state.disposed) return;
+          applySnapshot(snapshot);
+        });
+        cleanup.push(unsubscribe);
+      }
+      var langHandler = function () {
+        if (state.disposed) return;
+        render();
+      };
+      if (doc.addEventListener) {
+        doc.addEventListener("acp:langchange", langHandler);
+        cleanup.push(function () { doc.removeEventListener("acp:langchange", langHandler); });
+      }
+      return Promise.resolve();
+    }
+
+    function updateContext(snapshot) {
+      if (state.disposed || !state.mounted) return;
+      applySnapshot(snapshot);
+    }
+
+    function suspend() { state.suspended = true; }
+
+    function resume() { state.suspended = false; }
+
+    function dispose() {
+      if (state.disposed) return;
+      state.disposed = true;
+      state.mounted = false;
+      state.token += 1;
+      if (state.resizeObserver) {
+        try { state.resizeObserver.disconnect(); } catch (error) { /* observer already gone */ }
+        state.resizeObserver = null;
+      }
+      cleanup.splice(0).forEach(function (fn) {
+        try { fn(); } catch (error) { /* listener already gone */ }
+      });
+      if (state.hostEl && typeof state.hostEl.replaceChildren === "function") {
+        try { state.hostEl.replaceChildren(); } catch (error) { /* host gone */ }
+      }
+      state.hostEl = null;
+      state.ui = {};
+      clearReport();
+    }
+
+    return {
+      mount: mount,
+      updateContext: updateContext,
+      loadSource: loadSource,
+      runDiagnostics: runDiagnostics,
+      suspend: suspend,
+      resume: resume,
+      dispose: dispose,
+    };
+  }
+
+  window.ACPNextChemistryDiagnostics = {
+    MODULE_ID: MODULE_ID,
+    DIAGNOSTICS_SCHEMA: DIAGNOSTICS_SCHEMA,
+    SEVERITIES: SEVERITIES,
+    DESCRIPTOR: DESCRIPTOR,
+    sourceTag: sourceTag,
+    reportTag: reportTag,
+    groupFindings: groupFindings,
+    readCounts: readCounts,
+    detailPairs: detailPairs,
+    isReportPayload: isReportPayload,
+    widthBucketFor: function (width) {
+      for (var index = 0; index < WIDTH_BUCKETS.length; index += 1) {
+        if (width >= WIDTH_BUCKETS[index].min) return WIDTH_BUCKETS[index].name;
+      }
+      return "compact";
+    },
+  };
+
+  window.ACPNextModules = window.ACPNextModules || {};
+  window.ACPNextModules[MODULE_ID] = {
+    descriptor: DESCRIPTOR,
+    factory: createChemistryDiagnostics,
+  };
+})();
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/modules/plan-preview/module.js */
+(function () {
+/*
+ * ACP Next — plan preview panel (ACP3 A-PR7 / A-PR9, read-only).
+ *
+ * WHAT THIS PANEL IS
+ *   The last step of 导入 → 诊断 → 计划预览, and the product point of A-PR9: it
+ *   keeps TWO levels visibly apart instead of collapsing them into one list.
+ *
+ *   LEVEL 1 科学计划 — what the compiler derived from the IR: the ordered steps
+ *     (id, intent, capability requirement, dependencies, required evidence,
+ *     quality gates, `diagnostic_only`), plus provenance (`compiler_version`,
+ *     `rulepack`, `plan_id`, `ir_ref`, `preview_fingerprint`) and the
+ *     `preview_only` badge. It is a PLAN, not a run.
+ *
+ *   LEVEL 2 执行可用性 — whether this machine could actually run any of it:
+ *     per capability the FOUR states are shown SEPARATELY
+ *     (`installed` / `enabled` / `runtime_available` /
+ *     `scientifically_supported`), plus the spelled-out `blocked_state` and the
+ *     catalog's `source` / `freshness`. When the catalog is `builtin-default`
+ *     or `unknown` the panel says plainly that runtime availability is unknown
+ *     and therefore execution is not confirmed — it never upgrades
+ *     "installed" to "runnable".
+ *
+ *   FIRST-CLASS FAILURES — `refusal` (a closed code + where + context) and
+ *   `lowering.ok === false` (the step→recipe gaps) are their own UI states.
+ *   A refusal never looks like success, and no state of this panel offers a
+ *   "run" affordance: there is no submit path, no budget, no cost, no queue and
+ *   no host field, because the response has none (they are NOT invented here).
+ *
+ * SOURCE
+ *   POST /api/v2/chemistry/compile-preview and the optional
+ *   GET /api/v2/chemistry/catalog through ACPClient.chemistryPreview
+ *   (js/client/chemistry-preview-query.js), which owns the routes, the
+ *   404/405/501 probe and the "absent route is not an error" rule.
+ *   `deps.previewSource` / `deps.catalogSource` replace the HTTP reads with the
+ *   same wire payload (tests / host adapters) — no other seam.
+ *
+ * ANTI-UI-02: no chemistry and no verdict is computed here. The four capability
+ * states, `scientifically_supported`, `selectable` and `blocked_state` are read
+ * from the payload and printed; a missing field prints 未知.
+ *
+ * Shell wiring: descriptor provides `chemistry.plan`, binds `structureRef`;
+ * `loadSource(ref)` is the instance method a navigation command (or
+ * structure-import) calls with the same source reference.
+ */
+(function () {
+  "use strict";
+
+  var MODULE_ID = "plan-preview";
+  var PLAN_SCHEMA = "acp3.chemistry.plan-preview.v1";
+  // The four capability states, in the order the reader must see them. They are
+  // NEVER collapsed into one dot: each is its own column with its own word.
+  // Positional label keys (not an object keyed by the state name) so this file
+  // never defines a state — it only repeats the server's own words.
+  var CAPABILITY_STATES = ["installed", "enabled", "runtime_available", "scientifically_supported"];
+  var STATE_LABEL_KEYS = [
+    "next.plan.state.installed",
+    "next.plan.state.enabled",
+    "next.plan.state.runtime_available",
+    "next.plan.state.scientifically_supported",
+  ];
+  // Catalog sources that cannot answer "can this machine run it".
+  var UNKNOWN_RUNTIME_SOURCES = ["builtin-default", "builtin_default", "unknown", ""];
+  var WIDTH_BUCKETS = [
+    { min: 1200, name: "wide" },
+    { min: 1024, name: "mid" },
+    { min: 850, name: "narrow" },
+    { min: 0, name: "compact" },
+  ];
+
+  var DESCRIPTOR = {
+    id: MODULE_ID,
+    interfaceVersion: 1,
+    // 0.1.0: first two-level compile-preview panel — scientific plan and
+    // execution availability kept apart, refusal/gaps as real states,
+    // preview_only badge, no run affordance.
+    version: "0.1.0",
+    provides: ["chemistry.plan"],
+    binds: ["structureRef"],
+    capabilities: { requires: [], provides: ["chemistry.plan"] },
+    hosts: ["acp-web"],
+    supportedInstancing: "single",
+    configSchemaVersion: 0,
+    error: { titleKey: "next.plan.errorTitle", messageKey: "next.plan.errorMessage" },
+  };
+
+  // Standalone/test fallback; js/shell/i18n.js carries the same keys in zh + en.
+  var ZH = {
+    "next.plan.title": "科学计划预览",
+    "next.plan.preview_only": "仅预览",
+    "next.plan.preview_hint": "编译预览只读：不创建任务、不写库、不提交计算。",
+    "next.plan.source.none": "尚未选择结构",
+    "next.plan.source.label": "来源",
+    "next.plan.source.imported": "结构导入 · {format}",
+    "next.plan.state.idle": "选择一个结构后生成科学计划预览。",
+    "next.plan.state.blocked": "未就绪：导入结果还不是 Chemical IR，无法生成计划预览。",
+    "next.plan.blocked.title": "未就绪：缺少 Chemical IR",
+    "next.plan.blocked.body": "计划预览的请求体是一份 Chemical IR（ir: {kind, payload}），其中 source.digest、source.relative_path 与 bonds 必须由服务端在「导入 → Chemical IR」这一步生成。当前导入结果只有原子与坐标，客户端不会自行补造这些字段。",
+    "next.plan.blocked.next": "这需要后端先提供「导入 → Chemical IR」；它是后端契约的后续步骤，前端不代劳。",
+    "next.plan.input.title": "请求被拒绝：{code}",
+    "next.plan.input.where": "规则：{rule} · 位置：{where}",
+    "next.plan.input.hint": "服务端未接受这份 Chemical IR；修正输入或 IR 后重试。",
+    "next.plan.state.unchecked": "未生成：还没有为该结构生成计划预览。",
+    "next.plan.state.unchecked_hint": "预览只在你点击后生成，不会自动提交。",
+    "next.plan.state.running": "正在生成计划预览…",
+    "next.plan.state.ready": "计划预览已生成：{steps} 个步骤、{capabilities} 项能力。",
+    "next.plan.state.refused": "本次预览被拒绝：{code}",
+    "next.plan.state.gaps": "执行配方未生成：{count} 处缺口。",
+    "next.plan.state.failed": "计划预览失败：{message}",
+    "next.plan.state.unavailable": "计划预览不可用：{message}",
+    "next.plan.state.disconnected": "未连接：{message}",
+    "next.plan.unavailable.body": "当前服务端没有提供 {route}（HTTP {status}）。该面板需要后端部署化学预览端点；前端不会自行推断计划或能力。",
+    "next.plan.unavailable.schema": "当前服务端回答了 {route}，但返回内容不是 {schema}。按不可用处理，不显示任何推测结果。",
+    "next.plan.unavailable.no_fake": "没有生成任何替代计划。",
+    "next.plan.stale.title": "预览已过期：{reason}",
+    "next.plan.stale.reason.input": "输入已更换",
+    "next.plan.stale.reason.project": "项目已切换",
+    "next.plan.stale.hint": "下方结果属于上一个输入，仅供参考；重新生成会覆盖它。",
+    "next.plan.action.run": "生成科学计划预览",
+    "next.plan.action.rerun": "重新生成预览",
+    "next.plan.action.retry": "重试",
+    "next.plan.action.copy": "复制",
+    "next.plan.copied": "已复制：{value}",
+    "next.plan.copy_failed": "复制失败：请手动选择文本。",
+    "next.plan.level.plan": "科学计划",
+    "next.plan.level.plan_note": "来自编译器的步骤与依赖；这是计划，不是运行。",
+    "next.plan.level.availability": "执行可用性",
+    "next.plan.level.availability_note": "四态分列显示，任一为「否」或「未知」都不代表可以运行。",
+    "next.plan.prov.title": "计划来源",
+    "next.plan.prov.compiler": "编译器版本",
+    "next.plan.prov.rulepack": "规则包",
+    "next.plan.prov.plan_id": "计划标识",
+    "next.plan.prov.ir_kind": "输入类型",
+    "next.plan.prov.ir_digest": "输入摘要",
+    "next.plan.prov.revision": "修订",
+    "next.plan.prov.fingerprint": "预览指纹",
+    "next.plan.prov.diagnostics": "随预览返回的诊断",
+    "next.plan.prov.missing": "未提供",
+    "next.plan.prov.ir_note": "应与化学诊断报告的输入摘要一致；不一致说明输入已更换。",
+    "next.plan.steps.title": "步骤",
+    "next.plan.steps.empty": "服务端未返回步骤（plan 为空）。",
+    "next.plan.step.id": "步骤标识",
+    "next.plan.step.intent": "意图",
+    "next.plan.step.capability": "所需能力",
+    "next.plan.step.depends": "依赖",
+    "next.plan.step.evidence": "所需证据",
+    "next.plan.step.gates": "质量门",
+    "next.plan.step.diagnostic_only": "仅诊断步骤",
+    "next.plan.step.diagnostic_only_note": "该步骤只做诊断，不产出终态结构或能量。",
+    "next.plan.step.none": "无",
+    "next.plan.step.missing": "未提供",
+    "next.plan.catalog.title": "能力目录",
+    "next.plan.catalog.source": "目录来源",
+    "next.plan.catalog.freshness": "数据新鲜度",
+    "next.plan.catalog.snapshot": "目录快照",
+    "next.plan.catalog.unavailable": "能力目录不可用：本面板只能使用编译预览随附的能力视图。",
+    "next.plan.catalog.unknown_runtime": "运行时可用性未知：目录来源为 {source}，因此无法确认这些能力在本机是否具备运行条件。执行未确认。",
+    "next.plan.catalog.unknown_freshness": "数据新鲜度未知：{freshness}。",
+    "next.plan.caps.title": "能力四态",
+    "next.plan.caps.empty": "服务端未返回能力视图。",
+    "next.plan.caps.legend": "已安装 / 已启用 / 运行时可用 / 科学支持 分列判定；「未知」表示服务端未提供该字段。",
+    "next.plan.caps.selectable": "可选择",
+    "next.plan.caps.not_selectable": "不可选择",
+    "next.plan.caps.blocked": "阻塞状态",
+    "next.plan.caps.blocked_missing": "未提供",
+    "next.plan.caps.id": "能力标识",
+    "next.plan.state.installed": "已安装",
+    "next.plan.state.enabled": "已启用",
+    "next.plan.state.runtime_available": "运行时可用",
+    "next.plan.state.scientifically_supported": "科学支持",
+    "next.plan.value.true": "是",
+    "next.plan.value.false": "否",
+    "next.plan.value.unknown": "未知",
+    "next.plan.refusal.title": "计划被拒绝",
+    "next.plan.refusal.code": "原因代码",
+    "next.plan.refusal.message": "说明",
+    "next.plan.refusal.where": "位置",
+    "next.plan.refusal.context": "上下文",
+    "next.plan.refusal.note": "被拒绝的计划不是成功：没有步骤可用，也没有任何可运行入口。",
+    "next.plan.gaps.title": "执行配方缺口",
+    "next.plan.gaps.note": "以下缺口使执行配方无法生成；补齐前本计划不可进入执行。",
+    "next.plan.gaps.empty": "服务端未列出缺口明细。",
+    "next.plan.gaps.item": "缺口",
+    "next.plan.receipt.title": "执行配方（预览）",
+    "next.plan.receipt.recipe": "配方标识",
+    "next.plan.receipt.steps": "已映射步骤",
+    "next.plan.receipt.validation": "配方校验",
+    "next.plan.receipt.note": "配方只是预览产物；实际执行需要在任务配置中选择工作流并显式提交，本面板不提供执行入口。",
+    "next.plan.receipt.none": "服务端未返回执行配方（lowering 为空）。",
+    "next.plan.aria.panel": "科学计划预览",
+    "next.plan.aria.steps": "计划步骤",
+    "next.plan.aria.caps": "能力四态列表",
+    "next.plan.errorTitle": "计划预览不可用",
+    "next.plan.errorMessage": "plan-preview 模块加载失败，请查看控制台。",
+  };
+
+  function t(key, vars) {
+    var shell = typeof window !== "undefined" && window.ACPShell ? window.ACPShell.i18n : null;
+    if (shell && typeof shell.t === "function") {
+      var translated = shell.t(key, vars);
+      if (translated && translated !== key) return translated;
+    }
+    var value = Object.prototype.hasOwnProperty.call(ZH, key) ? ZH[key] : key;
+    if (vars) {
+      Object.keys(vars).forEach(function (name) {
+        value = value.split("{" + name + "}").join(String(vars[name]));
+      });
+    }
+    return value;
+  }
+
+  function el(doc, tag, cls, text) {
+    var node = doc.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function describeError(error) {
+    if (!error) return "unknown error";
+    var body = error.body;
+    if (body && typeof body === "object") {
+      var detail = body.detail;
+      if (detail && typeof detail === "object" && detail.message) {
+        return (detail.code ? detail.code + " — " : "") + detail.message;
+      }
+      if (typeof detail === "string") return detail;
+      if (typeof body.message === "string" && body.message) return body.message;
+    }
+    return error.message ? String(error.message) : String(error);
+  }
+
+  function isDisconnected(error) {
+    if (!error) return false;
+    var status = error.status != null ? Number(error.status)
+      : (error.body && error.body.status != null ? Number(error.body.status) : NaN);
+    if (status !== status) return true;
+    if (status === 0 || status === 503) return true;
+    var code = typeof error.code === "string" ? error.code : "";
+    return code === "unavailable" || code === "ECONNREFUSED" || code === "ENOTFOUND";
+  }
+
+  /* ── pure readers (exported for the module test) ─────────────────────── */
+
+  function textOf(value) {
+    if (value == null) return "";
+    return String(value);
+  }
+
+  function isPlanPayload(payload) {
+    return !!payload && typeof payload === "object" && !Array.isArray(payload) &&
+      payload.schema === PLAN_SCHEMA;
+  }
+
+  /**
+   * Local change tag of a source reference — a cache key only, never a
+   * chemistry digest. The server's `ir_digest` is authoritative and displayed
+   * verbatim.
+   */
+  function sourceTag(ref) {
+    if (!ref || typeof ref !== "object") return "";
+    var content = typeof ref.content === "string" ? ref.content
+      : (typeof ref.text === "string" ? ref.text : "");
+    var raw = textOf(ref.filename) + "\u0000" + content;
+    var hash = 5381;
+    for (var i = 0; i < raw.length; i += 1) {
+      hash = ((hash << 5) + hash + raw.charCodeAt(i)) & 0xffffffff;
+    }
+    return "t" + (hash >>> 0).toString(16) + "-" + raw.length;
+  }
+
+  /** Accept a string, `{id|capability_id|gate_id}`, or an array of either. */
+  function namesOf(value) {
+    var out = [];
+    var list = Array.isArray(value) ? value : (value == null ? [] : [value]);
+    list.forEach(function (item) {
+      if (item == null) return;
+      if (typeof item === "string") { if (item) out.push(item); return; }
+      if (typeof item === "object") {
+        var name = item.id || item.capability_id || item.gate_id || item.step_id ||
+          item.name || item.code || item.uuid;
+        if (name) out.push(String(name));
+      }
+    });
+    return out;
+  }
+
+  /**
+   * One plan step, normalised for display. Every field falls back to "" (which
+   * the renderer prints as 未提供) — nothing is inferred.
+   */
+  function readStep(step, index) {
+    step = step && typeof step === "object" ? step : {};
+    var capability = step.capability_id || step.capability || step.requires || null;
+    var capabilityList = namesOf(capability);
+    var evidence = step.required_evidence || step.evidence_types ||
+      step.required_evidence_types || step.evidence || null;
+    var gates = step.quality_gates || step.gates || null;
+    return {
+      index: index,
+      step_id: textOf(step.step_id || step.id || step.name || ""),
+      intent: textOf(step.intent || step.title || step.description || ""),
+      capabilities: capabilityList,
+      depends_on: namesOf(step.depends_on || step.dependencies || step.depends || null),
+      evidence: namesOf(evidence),
+      gates: namesOf(gates),
+      diagnostic_only: step.diagnostic_only === true,
+    };
+  }
+
+  function readSteps(plan) {
+    var raw = plan && typeof plan === "object" && Array.isArray(plan.steps) ? plan.steps
+      : (Array.isArray(plan) ? plan : []);
+    return raw.map(readStep);
+  }
+
+  /** `true` / `false` / `"unknown"` (field absent) — three distinct answers. */
+  function triState(value) {
+    if (value === true) return "true";
+    if (value === false) return "false";
+    return "unknown";
+  }
+
+  function readCapabilities(payload) {
+    var raw = payload && Array.isArray(payload.capability_view) ? payload.capability_view : [];
+    return raw.filter(function (entry) {
+      return entry && typeof entry === "object";
+    }).map(function (entry) {
+      var states = {};
+      CAPABILITY_STATES.forEach(function (key) { states[key] = triState(entry[key]); });
+      return {
+        capability_id: textOf(entry.capability_id || entry.id || ""),
+        selectable: triState(entry.selectable),
+        blocked_state: entry.blocked_state == null ? "" : textOf(entry.blocked_state),
+        states: states,
+        raw: entry,
+      };
+    });
+  }
+
+  function readCatalog(payload) {
+    var catalog = payload && payload.catalog && typeof payload.catalog === "object" ? payload.catalog : null;
+    return {
+      present: !!catalog,
+      source: catalog ? textOf(catalog.source) : "",
+      freshness: catalog ? textOf(catalog.freshness) : "",
+      snapshot_digest: catalog ? textOf(catalog.snapshot_digest) : "",
+    };
+  }
+
+  /**
+   * "This catalog cannot tell us whether the tool actually runs here."
+   * Pure predicate over the server's own `source` word.
+   */
+  function runtimeUnknown(catalog) {
+    if (!catalog || !catalog.present) return true;
+    var source = textOf(catalog.source).toLowerCase();
+    return UNKNOWN_RUNTIME_SOURCES.indexOf(source) >= 0;
+  }
+
+  function readLowering(payload) {
+    var lowering = payload && payload.lowering && typeof payload.lowering === "object" ? payload.lowering : null;
+    if (!lowering) return { present: false, ok: null, recipe: "", step_map: null, validation: null, gaps: [] };
+    var gaps = [];
+    if (Array.isArray(lowering.gaps)) {
+      lowering.gaps.forEach(function (gap) {
+        if (gap == null) return;
+        if (typeof gap === "string") { if (gap) gaps.push({ text: gap }); return; }
+        if (typeof gap === "object") gaps.push(gap);
+      });
+    }
+    return {
+      present: true,
+      ok: lowering.ok === true,
+      recipe: textOf(lowering.recipe || (lowering.recipe_id || "")),
+      step_map: lowering.step_map && typeof lowering.step_map === "object" ? lowering.step_map : null,
+      validation: lowering.recipe_validation == null ? null : lowering.recipe_validation,
+      gaps: gaps,
+    };
+  }
+
+  function readRefusal(payload) {
+    var refusal = payload && payload.refusal && typeof payload.refusal === "object" ? payload.refusal : null;
+    if (!refusal) return null;
+    return {
+      code: textOf(refusal.code) || "未提供",
+      message: textOf(refusal.message),
+      where: textOf(refusal.where),
+      context: refusal.context && typeof refusal.context === "object" && !Array.isArray(refusal.context)
+        ? refusal.context : null,
+    };
+  }
+
+  function stepMapCount(stepMap) {
+    if (!stepMap) return 0;
+    if (Array.isArray(stepMap)) return stepMap.length;
+    return Object.keys(stepMap).length;
+  }
+
+  function validationText(validation) {
+    if (validation == null) return "";
+    if (typeof validation === "string") return validation;
+    if (typeof validation === "boolean") return validation ? t("next.plan.value.true") : t("next.plan.value.false");
+    if (typeof validation === "object") {
+      var ok = validation.ok;
+      var bits = [];
+      if (ok === true) bits.push(t("next.plan.value.true"));
+      else if (ok === false) bits.push(t("next.plan.value.false"));
+      if (Array.isArray(validation.problems)) {
+        validation.problems.forEach(function (problem) {
+          if (problem != null && textOf(problem)) bits.push(textOf(problem));
+        });
+      }
+      if (validation.code) bits.push(textOf(validation.code));
+      return bits.join(" · ");
+    }
+    return String(validation);
+  }
+
+  /**
+   * The Chemical IR a source reference carries, or null. The A-PR5 request body
+   * is an IR; `source.digest`, `source.relative_path` and `bonds` are
+   * server-produced, so this panel never synthesises one from a parsed structure
+   * (see the client facade header) and shows 未就绪 instead.
+   */
+  function readIr(ref) {
+    if (!ref || typeof ref !== "object") return null;
+    var ir = ref.ir;
+    if (!ir || typeof ir !== "object" || Array.isArray(ir)) return null;
+    if (typeof ir.kind !== "string" || !ir.kind) return null;
+    if (!ir.payload || typeof ir.payload !== "object" || Array.isArray(ir.payload)) return null;
+    return { kind: ir.kind, payload: ir.payload };
+  }
+
+  /** The frozen `422 input_invalid` envelope off the transport error. */
+  function readInputError(error) {
+    if (!error) return null;
+    var body = error.body;
+    var detail = body && typeof body === "object" ? body.detail : null;
+    if (!detail || typeof detail !== "object" || Array.isArray(detail)) return null;
+    if (typeof detail.code !== "string" || !detail.code) return null;
+    var params = detail.params && typeof detail.params === "object" ? detail.params : {};
+    return {
+      code: detail.code,
+      message: typeof detail.message === "string" ? detail.message : "",
+      rule: params.rule == null ? "" : String(params.rule),
+      where: params.where == null ? "" : String(params.where),
+    };
+  }
+
+  /* ── module ──────────────────────────────────────────────────────────── */
+
+  function createPlanPreview(deps) {
+    deps = deps || {};
+    var doc = deps.doc || (typeof document !== "undefined" ? document : null);
+    var context = deps.context || null;
+    var previewSource = deps.previewSource || null;
+    var catalogSource = deps.catalogSource || null;
+
+    var state = {
+      mounted: false,
+      disposed: false,
+      suspended: false,
+      hostEl: null,
+      projectId: "",
+      sourceRef: null,
+      sourceTag: "",
+      autoRunTag: "",
+      ir: null,
+      phase: "idle", // idle | blocked | unchecked | running | ready | unavailable | error
+      payload: null,
+      steps: [],
+      capabilities: [],
+      catalog: null,
+      catalogUnavailable: false,
+      lowering: null,
+      refusal: null,
+      stale: null,
+      unavailable: null,
+      failure: null,
+      widthBucket: "wide",
+      ui: {},
+      token: 0,
+      resizeObserver: null,
+    };
+    var cleanup = [];
+
+    function on(node, type, handler) {
+      if (!node || typeof node.addEventListener !== "function") return;
+      node.addEventListener(type, handler);
+      cleanup.push(function () {
+        if (typeof node.removeEventListener === "function") node.removeEventListener(type, handler);
+      });
+    }
+
+    /**
+     * Listener for a node that is thrown away on the next render. Not registered
+     * for teardown: the node owns the handler, so re-rendering cannot grow the
+     * cleanup list without bound.
+     */
+    function bindTransient(node, type, handler) {
+      if (!node || typeof node.addEventListener !== "function") return;
+      node.addEventListener(type, handler);
+    }
+
+    function clientApi() {
+      return typeof window !== "undefined" && window.ACPClient ? window.ACPClient.chemistryPreview : null;
+    }
+
+    function runPreview() {
+      if (previewSource && typeof previewSource.compilePreview === "function") {
+        return previewSource.compilePreview.bind(previewSource);
+      }
+      var api = clientApi();
+      return api && typeof api.compilePreview === "function" ? api.compilePreview.bind(api) : null;
+    }
+
+    function runCatalog() {
+      if (catalogSource && typeof catalogSource.readCatalog === "function") {
+        return catalogSource.readCatalog.bind(catalogSource);
+      }
+      var api = clientApi();
+      return api && typeof api.readCatalog === "function" ? api.readCatalog.bind(api) : null;
+    }
+
+    /* ── DOM ── */
+
+    function buildDom() {
+      var root = el(doc, "div", "acp-plan");
+      root.setAttribute("data-module", MODULE_ID);
+      root.setAttribute("data-acp-module-state", "empty");
+      root.setAttribute("data-plan-width", state.widthBucket);
+      root.setAttribute("role", "group");
+      root.setAttribute("aria-label", t("next.plan.aria.panel"));
+
+      var head = el(doc, "header", "acp-plan-head");
+      var sourceLine = el(doc, "p", "acp-plan-source", t("next.plan.source.none"));
+      head.appendChild(sourceLine);
+      var badge = el(doc, "span", "acp-plan-badge", t("next.plan.preview_only"));
+      badge.setAttribute("data-plan-badge", "preview_only");
+      badge.setAttribute("title", t("next.plan.preview_hint"));
+      head.appendChild(badge);
+      root.appendChild(head);
+
+      var stateNode = el(doc, "p", "acp-plan-state", t("next.plan.state.idle"));
+      stateNode.setAttribute("role", "status");
+      stateNode.setAttribute("aria-live", "polite");
+      stateNode.setAttribute("aria-atomic", "true");
+      root.appendChild(stateNode);
+
+      var notice = el(doc, "div", "acp-plan-notice");
+      notice.hidden = true;
+      root.appendChild(notice);
+
+      var actions = el(doc, "div", "acp-plan-actions");
+      root.appendChild(actions);
+
+      // Refusal sits ABOVE the plan: it must never read as a successful plan.
+      var refusal = el(doc, "section", "acp-plan-refusal");
+      refusal.hidden = true;
+      refusal.setAttribute("role", "alert");
+      root.appendChild(refusal);
+
+      var body = el(doc, "div", "acp-plan-body");
+      root.appendChild(body);
+
+      var live = el(doc, "p", "acp-plan-live acp-visually-hidden", "");
+      live.setAttribute("role", "status");
+      live.setAttribute("aria-live", "polite");
+      root.appendChild(live);
+
+      state.hostEl.replaceChildren(root);
+      state.ui = {
+        root: root, head: head, sourceLine: sourceLine, badge: badge,
+        stateNode: stateNode, notice: notice, actions: actions,
+        refusal: refusal, body: body, live: live,
+      };
+    }
+
+    function setPhase(phase) {
+      state.phase = phase;
+      if (!state.ui.root) return;
+      state.ui.root.setAttribute("data-plan-phase", phase);
+      state.ui.root.setAttribute("data-acp-module-state",
+        phase === "ready" ? "ready" : phase === "running" ? "loading" : phase === "error" || phase === "unavailable" ? "error" : "empty");
+    }
+
+    function announce(message) {
+      if (state.ui.live) state.ui.live.textContent = message;
+    }
+
+    function copyText(value) {
+      var payload = String(value == null ? "" : value);
+      var nav = typeof window !== "undefined" ? window.navigator : null;
+      var done = function (ok) {
+        announce(ok ? t("next.plan.copied", { value: payload }) : t("next.plan.copy_failed"));
+      };
+      if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") {
+        try {
+          Promise.resolve(nav.clipboard.writeText(payload)).then(function () { done(true); }, function () { done(false); });
+          return true;
+        } catch (error) {
+          done(false);
+          return false;
+        }
+      }
+      done(false);
+      return false;
+    }
+
+    /* ── render ── */
+
+    function renderSource() {
+      var ui = state.ui;
+      if (!ui.sourceLine) return;
+      var ref = state.sourceRef;
+      if (!ref) { ui.sourceLine.textContent = t("next.plan.source.none"); return; }
+      var format = textOf(ref.format) || "auto";
+      var label = t("next.plan.source.label") + "：" + t("next.plan.source.imported", { format: format });
+      var bits = [];
+      var asset = ref.asset && typeof ref.asset === "object" ? ref.asset : null;
+      // The formula identifies the sheet; the bare atom count is not added here
+      // (the plan panel has no unit-free slot for it — 未提供 beats a stray number).
+      if (asset && asset.formula) bits.push(textOf(asset.formula));
+      if (ref.filename) bits.push(textOf(ref.filename));
+      ui.sourceLine.textContent = label + (bits.length ? " · " + bits.join(" · ") : "");
+    }
+
+    function renderState() {
+      var ui = state.ui;
+      if (!ui.stateNode) return;
+      var stepCount = state.steps.length;
+      var capCount = state.capabilities.length;
+      if (state.phase === "idle") ui.stateNode.textContent = t("next.plan.state.idle");
+      else if (state.phase === "blocked") ui.stateNode.textContent = t("next.plan.state.blocked");
+      else if (state.phase === "unchecked") ui.stateNode.textContent = t("next.plan.state.unchecked");
+      else if (state.phase === "running") ui.stateNode.textContent = t("next.plan.state.running");
+      else if (state.phase === "unavailable") {
+        ui.stateNode.textContent = t("next.plan.state.unavailable", {
+          message: state.unavailable && state.unavailable.label ? state.unavailable.label : "",
+        });
+      }
+      else if (state.phase === "error") ui.stateNode.textContent = t("next.plan.state.failed", { message: state.failure && state.failure.message ? state.failure.message : "" });
+      else if (state.phase === "ready") {
+        if (state.refusal) ui.stateNode.textContent = t("next.plan.state.refused", { code: state.refusal.code });
+        else if (state.lowering && state.lowering.present && state.lowering.ok === false) {
+          ui.stateNode.textContent = t("next.plan.state.gaps", { count: state.lowering.gaps.length });
+        } else ui.stateNode.textContent = t("next.plan.state.ready", { steps: stepCount, capabilities: capCount });
+      } else ui.stateNode.textContent = t("next.plan.state.idle");
+    }
+
+    function actionButton(action, labelKey, extraClass) {
+      var button = el(doc, "button", "acp-btn" + (extraClass ? " " + extraClass : ""), t(labelKey));
+      button.type = "button";
+      button.setAttribute("data-plan-action", action);
+      button.setAttribute("aria-label", t(labelKey));
+      bindTransient(button, "click", function () {
+        if (action === "run" || action === "retry") run();
+      });
+      return button;
+    }
+
+    function renderActions() {
+      var ui = state.ui;
+      if (!ui.actions) return;
+      ui.actions.replaceChildren();
+      var canRun = !!state.ir && state.phase !== "running" &&
+        state.phase !== "unavailable" && state.phase !== "blocked";
+      var run = actionButton("run", state.payload ? "next.plan.action.rerun" : "next.plan.action.run", "acp-btn--primary");
+      run.disabled = !canRun;
+      if (!canRun && state.phase === "unavailable") run.setAttribute("title", t("next.plan.unavailable.no_fake"));
+      if (state.phase === "blocked") {
+        run.setAttribute("title", t("next.plan.blocked.next"));
+        run.setAttribute("aria-disabled", "true");
+      }
+      ui.actions.appendChild(run);
+      if (state.phase === "error") ui.actions.appendChild(actionButton("retry", "next.plan.action.retry"));
+    }
+
+    function renderNotice() {
+      var ui = state.ui;
+      if (!ui.notice) return;
+      ui.notice.replaceChildren();
+      ui.notice.hidden = true;
+      ui.notice.removeAttribute("role");
+      if (ui.root) {
+        ui.root.setAttribute("data-plan-stale", state.stale ? "true" : "false");
+        ui.root.setAttribute("data-plan-refused", state.refusal ? "true" : "false");
+        ui.root.setAttribute("data-plan-lowering", state.lowering && state.lowering.present
+          ? (state.lowering.ok ? "ok" : "gaps") : "absent");
+      }
+      if (state.phase === "blocked") {
+        // 未就绪: no Chemical IR on the source reference. Explain precisely and
+        // never fabricate the server-produced IR fields.
+        ui.notice.hidden = false;
+        ui.notice.setAttribute("data-plan-notice", "blocked");
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-title", t("next.plan.blocked.title")));
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-body", t("next.plan.blocked.body")));
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-hint", t("next.plan.blocked.next")));
+        return;
+      }
+      if (state.phase === "error" && state.failure && state.failure.input) {
+        // 422 input_invalid: the IR codec named the rule and the field.
+        var input = state.failure.input;
+        ui.notice.hidden = false;
+        ui.notice.setAttribute("data-plan-notice", "input");
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-title",
+          t("next.plan.input.title", { code: input.code })));
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-body",
+          t("next.plan.input.where", { rule: input.rule || t("next.plan.step.missing"), where: input.where || t("next.plan.step.missing") })));
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-hint", t("next.plan.input.hint")));
+        return;
+      }
+      if (state.phase === "unavailable" && state.unavailable) {
+        var info = state.unavailable;
+        ui.notice.hidden = false;
+        ui.notice.setAttribute("data-plan-notice", "unavailable");
+        var route = textOf(info.route) || "/api/v2/chemistry/compile-preview";
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-title", t("next.plan.state.unavailable", { message: info.label || "" })));
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-body", info.reason === "schema_mismatch"
+          ? t("next.plan.unavailable.schema", { route: route, schema: PLAN_SCHEMA })
+          : t("next.plan.unavailable.body", { route: route, status: info.status == null ? "?" : info.status })));
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-hint", t("next.plan.unavailable.no_fake")));
+        return;
+      }
+      if (state.stale) {
+        ui.notice.hidden = false;
+        ui.notice.setAttribute("data-plan-notice", "stale");
+        ui.notice.setAttribute("role", "status");
+        var reason = state.stale.reason === "project"
+          ? t("next.plan.stale.reason.project")
+          : t("next.plan.stale.reason.input");
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-title", t("next.plan.stale.title", { reason: reason })));
+        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-hint", t("next.plan.stale.hint")));
+      }
+    }
+
+    function provRow(labelKey, value, mono) {
+      var row = doc.createElement("div");
+      row.className = "acp-plan-prov-row";
+      row.appendChild(el(doc, "dt", "acp-plan-prov-label", t(labelKey)));
+      var dd = el(doc, "dd", "acp-plan-prov-value" + (mono ? " mono" : ""),
+        value == null || value === "" ? t("next.plan.prov.missing") : String(value));
+      row.appendChild(dd);
+      return row;
+    }
+
+    function renderRefusal() {
+      var ui = state.ui;
+      if (!ui.refusal) return;
+      ui.refusal.replaceChildren();
+      ui.refusal.hidden = !state.refusal;
+      if (!state.refusal) return;
+      ui.refusal.setAttribute("data-plan-refusal", state.refusal.code);
+      ui.refusal.appendChild(el(doc, "h3", "acp-plan-refusal-title", t("next.plan.refusal.title")));
+      var dl = doc.createElement("dl");
+      dl.className = "acp-plan-refusal-list";
+      var codeRow = doc.createElement("div");
+      codeRow.className = "acp-plan-prov-row";
+      codeRow.appendChild(el(doc, "dt", "acp-plan-prov-label", t("next.plan.refusal.code")));
+      var codeDd = el(doc, "dd", "acp-plan-prov-value mono", state.refusal.code);
+      codeDd.setAttribute("data-plan-refusal-code", state.refusal.code);
+      codeRow.appendChild(codeDd);
+      dl.appendChild(codeRow);
+      dl.appendChild(provRow("next.plan.refusal.message", state.refusal.message, false));
+      dl.appendChild(provRow("next.plan.refusal.where", state.refusal.where, true));
+      ui.refusal.appendChild(dl);
+      if (state.refusal.context) {
+        var context = el(doc, "p", "acp-plan-refusal-context");
+        context.appendChild(el(doc, "span", "acp-plan-prov-label", t("next.plan.refusal.context")));
+        Object.keys(state.refusal.context).sort().forEach(function (key) {
+          var value = state.refusal.context[key];
+          if (value == null) return;
+          if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") return;
+          context.appendChild(el(doc, "code", "acp-plan-chip", key + "=" + String(value)));
+        });
+        ui.refusal.appendChild(context);
+      }
+      ui.refusal.appendChild(el(doc, "p", "acp-plan-refusal-note", t("next.plan.refusal.note")));
+    }
+
+    function chipList(labelKey, values) {
+      var row = el(doc, "p", "acp-plan-step-row");
+      row.appendChild(el(doc, "span", "acp-plan-step-label", t(labelKey)));
+      if (!values.length) {
+        row.appendChild(el(doc, "span", "acp-plan-step-none", t("next.plan.step.none")));
+        return row;
+      }
+      values.forEach(function (value) {
+        row.appendChild(el(doc, "code", "acp-plan-chip", value));
+      });
+      return row;
+    }
+
+    function renderStep(step) {
+      var item = el(doc, "li", "acp-plan-step");
+      item.setAttribute("data-plan-step", step.step_id || String(step.index));
+      var head = el(doc, "div", "acp-plan-step-head");
+      head.appendChild(el(doc, "code", "acp-plan-step-id", step.step_id || t("next.plan.step.missing")));
+      var intent = el(doc, "p", "acp-plan-step-intent", step.intent || t("next.plan.step.missing"));
+      head.appendChild(intent);
+      if (step.diagnostic_only) {
+        var badge = el(doc, "span", "acp-plan-step-diag", t("next.plan.step.diagnostic_only"));
+        badge.setAttribute("data-plan-diagnostic-only", "true");
+        badge.setAttribute("title", t("next.plan.step.diagnostic_only_note"));
+        head.appendChild(badge);
+      }
+      item.appendChild(head);
+      item.appendChild(chipList("next.plan.step.capability", step.capabilities));
+      item.appendChild(chipList("next.plan.step.depends", step.depends_on));
+      item.appendChild(chipList("next.plan.step.evidence", step.evidence));
+      item.appendChild(chipList("next.plan.step.gates", step.gates));
+      if (step.diagnostic_only) {
+        item.appendChild(el(doc, "p", "acp-plan-step-diag-note", t("next.plan.step.diagnostic_only_note")));
+      }
+      return item;
+    }
+
+    function renderGaps() {
+      if (!state.lowering || !state.lowering.present || state.lowering.ok !== false) return null;
+      var section = el(doc, "section", "acp-plan-gaps");
+      section.setAttribute("data-plan-gaps", "true");
+      section.setAttribute("role", "alert");
+      section.appendChild(el(doc, "h4", "acp-plan-gaps-title", t("next.plan.gaps.title")));
+      section.appendChild(el(doc, "p", "acp-plan-gaps-note", t("next.plan.gaps.note")));
+      if (!state.lowering.gaps.length) {
+        section.appendChild(el(doc, "p", "acp-plan-gaps-empty", t("next.plan.gaps.empty")));
+        return section;
+      }
+      var list = el(doc, "ul", "acp-plan-gaps-list");
+      state.lowering.gaps.forEach(function (gap, index) {
+        var item = el(doc, "li", "acp-plan-gap");
+        item.setAttribute("data-plan-gap", String(index));
+        if (typeof gap === "string") {
+          item.appendChild(el(doc, "code", "acp-plan-chip", gap));
+        } else {
+          var used = false;
+          Object.keys(gap).sort().forEach(function (key) {
+            var value = gap[key];
+            if (value == null) return;
+            if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") return;
+            used = true;
+            item.appendChild(el(doc, "code", "acp-plan-chip", key + "=" + String(value)));
+          });
+          if (!used) item.appendChild(el(doc, "span", "acp-plan-step-none", t("next.plan.step.missing")));
+        }
+        list.appendChild(item);
+      });
+      section.appendChild(list);
+      return section;
+    }
+
+    function renderReceipt() {
+      if (!state.lowering || !state.lowering.present || state.lowering.ok !== true) return null;
+      var section = el(doc, "section", "acp-plan-receipt");
+      section.setAttribute("data-plan-receipt", "ok");
+      section.appendChild(el(doc, "h4", "acp-plan-receipt-title", t("next.plan.receipt.title")));
+      var dl = doc.createElement("dl");
+      dl.className = "acp-plan-receipt-list";
+      dl.appendChild(provRow("next.plan.receipt.recipe", state.lowering.recipe, true));
+      dl.appendChild(provRow("next.plan.receipt.steps", String(stepMapCount(state.lowering.step_map)), true));
+      dl.appendChild(provRow("next.plan.receipt.validation", validationText(state.lowering.validation), false));
+      section.appendChild(dl);
+      section.appendChild(el(doc, "p", "acp-plan-receipt-note", t("next.plan.receipt.note")));
+      return section;
+    }
+
+    function renderCapability(cap) {
+      var item = el(doc, "li", "acp-plan-cap");
+      item.setAttribute("data-plan-cap", cap.capability_id);
+      item.setAttribute("data-plan-selectable", cap.selectable);
+      var head = el(doc, "div", "acp-plan-cap-head");
+      head.appendChild(el(doc, "code", "acp-plan-cap-id", cap.capability_id || t("next.plan.step.missing")));
+      var selectable = el(doc, "span", "acp-plan-cap-selectable");
+      selectable.setAttribute("data-plan-selectable-badge", cap.selectable);
+      selectable.textContent = cap.selectable === "true"
+        ? t("next.plan.caps.selectable")
+        : cap.selectable === "false"
+          ? t("next.plan.caps.not_selectable")
+          : t("next.plan.caps.selectable") + "：" + t("next.plan.value.unknown");
+      head.appendChild(selectable);
+      item.appendChild(head);
+
+      // Four separate cells — never one collapsed dot.
+      var states = el(doc, "ul", "acp-plan-cap-states");
+      CAPABILITY_STATES.forEach(function (key, index) {
+        var value = cap.states[key];
+        var cell = el(doc, "li", "acp-plan-cap-state");
+        cell.setAttribute("data-plan-state", key);
+        cell.setAttribute("data-plan-state-value", value);
+        cell.appendChild(el(doc, "span", "acp-plan-cap-state-label", t(STATE_LABEL_KEYS[index])));
+        cell.appendChild(el(doc, "span", "acp-plan-cap-state-value",
+          value === "true" ? t("next.plan.value.true")
+            : value === "false" ? t("next.plan.value.false")
+              : t("next.plan.value.unknown")));
+        states.appendChild(cell);
+      });
+      item.appendChild(states);
+
+      var blocked = el(doc, "p", "acp-plan-cap-blocked");
+      blocked.appendChild(el(doc, "span", "acp-plan-step-label", t("next.plan.caps.blocked")));
+      blocked.appendChild(el(doc, "code", "acp-plan-chip",
+        cap.blocked_state ? cap.blocked_state : t("next.plan.caps.blocked_missing")));
+      item.appendChild(blocked);
+      return item;
+    }
+
+    function renderLevels() {
+      var ui = state.ui;
+      if (!ui.body) return;
+      ui.body.replaceChildren();
+      if (state.phase !== "ready") {
+        if (state.phase === "unchecked" || state.phase === "idle") {
+          if (state.sourceRef) ui.body.appendChild(el(doc, "p", "acp-plan-empty-hint", t("next.plan.state.unchecked_hint")));
+        }
+        return;
+      }
+      var payload = state.payload || {};
+
+      // ── LEVEL 1: 科学计划 ──
+      var planLevel = el(doc, "section", "acp-plan-level");
+      planLevel.setAttribute("data-plan-level", "plan");
+      planLevel.appendChild(el(doc, "h3", "acp-plan-level-title", t("next.plan.level.plan")));
+      planLevel.appendChild(el(doc, "p", "acp-plan-level-note", t("next.plan.level.plan_note")));
+
+      var prov = doc.createElement("dl");
+      prov.className = "acp-plan-prov";
+      prov.appendChild(el(doc, "p", "acp-plan-prov-title", t("next.plan.prov.title")));
+      var rulepack = payload.rulepack && typeof payload.rulepack === "object"
+        ? textOf(payload.rulepack.rule_id) + (payload.rulepack.version ? "@" + textOf(payload.rulepack.version) : "")
+        : "";
+      var irRef = payload.ir_ref && typeof payload.ir_ref === "object" ? payload.ir_ref : null;
+      prov.appendChild(provRow("next.plan.prov.compiler", payload.compiler_version, true));
+      prov.appendChild(provRow("next.plan.prov.rulepack", rulepack, true));
+      prov.appendChild(provRow("next.plan.prov.plan_id", payload.plan_id, true));
+      prov.appendChild(provRow("next.plan.prov.ir_kind", irRef ? irRef.kind : "", true));
+      prov.appendChild(provRow("next.plan.prov.ir_digest", irRef ? irRef.ir_digest : "", true));
+      prov.appendChild(provRow("next.plan.prov.revision", irRef && irRef.revision != null ? irRef.revision : "", true));
+      prov.appendChild(provRow("next.plan.prov.fingerprint", payload.preview_fingerprint, true));
+      prov.appendChild(provRow("next.plan.prov.diagnostics",
+        Array.isArray(payload.diagnostics) ? String(payload.diagnostics.length) : "", true));
+      planLevel.appendChild(prov);
+      planLevel.appendChild(el(doc, "p", "acp-plan-prov-note", t("next.plan.prov.ir_note")));
+
+      planLevel.appendChild(el(doc, "h4", "acp-plan-steps-title", t("next.plan.steps.title")));
+      if (!state.steps.length) {
+        planLevel.appendChild(el(doc, "p", "acp-plan-steps-empty", t("next.plan.steps.empty")));
+      } else {
+        var list = el(doc, "ol", "acp-plan-steps");
+        list.setAttribute("aria-label", t("next.plan.aria.steps"));
+        state.steps.forEach(function (step) { list.appendChild(renderStep(step)); });
+        planLevel.appendChild(list);
+      }
+      var gaps = renderGaps();
+      if (gaps) planLevel.appendChild(gaps);
+      var receipt = renderReceipt();
+      if (receipt) planLevel.appendChild(receipt);
+      if (!state.lowering || !state.lowering.present) {
+        // The response carried no lowering block at all — say that instead of
+        // leaving the reader to wonder whether the recipe was simply omitted.
+        planLevel.appendChild(el(doc, "p", "acp-plan-receipt-note", t("next.plan.receipt.none")));
+      }
+      ui.body.appendChild(planLevel);
+
+      // ── LEVEL 2: 执行可用性 ──
+      var capLevel = el(doc, "section", "acp-plan-level");
+      capLevel.setAttribute("data-plan-level", "availability");
+      capLevel.appendChild(el(doc, "h3", "acp-plan-level-title", t("next.plan.level.availability")));
+      capLevel.appendChild(el(doc, "p", "acp-plan-level-note", t("next.plan.level.availability_note")));
+
+      var catalog = state.catalog || { present: false, source: "", freshness: "", snapshot_digest: "" };
+      var catalogDl = doc.createElement("dl");
+      catalogDl.className = "acp-plan-catalog";
+      catalogDl.appendChild(el(doc, "p", "acp-plan-catalog-title", t("next.plan.catalog.title")));
+      catalogDl.appendChild(provRow("next.plan.catalog.source", catalog.source, true));
+      catalogDl.appendChild(provRow("next.plan.catalog.freshness", catalog.freshness, true));
+      catalogDl.appendChild(provRow("next.plan.catalog.snapshot", catalog.snapshot_digest, true));
+      capLevel.appendChild(catalogDl);
+      if (state.catalogUnavailable) {
+        capLevel.appendChild(el(doc, "p", "acp-plan-catalog-note", t("next.plan.catalog.unavailable")));
+      }
+      if (runtimeUnknown(catalog)) {
+        // The honest sentence: unknown means unknown, not "fine".
+        var unknown = el(doc, "p", "acp-plan-catalog-unknown",
+          t("next.plan.catalog.unknown_runtime", { source: catalog.source || t("next.plan.value.unknown") }));
+        unknown.setAttribute("data-plan-runtime-unknown", "true");
+        capLevel.appendChild(unknown);
+      } else if (!catalog.freshness) {
+        capLevel.appendChild(el(doc, "p", "acp-plan-catalog-note",
+          t("next.plan.catalog.unknown_freshness", { freshness: t("next.plan.value.unknown") })));
+      }
+
+      capLevel.appendChild(el(doc, "h4", "acp-plan-caps-title", t("next.plan.caps.title")));
+      capLevel.appendChild(el(doc, "p", "acp-plan-caps-legend", t("next.plan.caps.legend")));
+      if (!state.capabilities.length) {
+        capLevel.appendChild(el(doc, "p", "acp-plan-caps-empty", t("next.plan.caps.empty")));
+      } else {
+        var caps = el(doc, "ul", "acp-plan-caps");
+        caps.setAttribute("aria-label", t("next.plan.aria.caps"));
+        state.capabilities.forEach(function (cap) { caps.appendChild(renderCapability(cap)); });
+        capLevel.appendChild(caps);
+      }
+      ui.body.appendChild(capLevel);
+    }
+
+    function render() {
+      renderSource();
+      renderState();
+      renderNotice();
+      renderActions();
+      renderRefusal();
+      renderLevels();
+    }
+
+    /* ── responsive width (ResizeObserver, never window.innerWidth) ────── */
+
+    function measureWidth() {
+      var host = state.hostEl;
+      if (!host) return 1440;
+      var width = 0;
+      if (typeof host.getBoundingClientRect === "function") {
+        try { width = Number(host.getBoundingClientRect().width) || 0; } catch (error) { width = 0; }
+      }
+      if (!width && typeof host.clientWidth === "number") width = host.clientWidth;
+      if (!width && host.parentNode && typeof host.parentNode.clientWidth === "number") {
+        width = host.parentNode.clientWidth;
+      }
+      return width || 1440;
+    }
+
+    function widthBucketFor(width) {
+      for (var index = 0; index < WIDTH_BUCKETS.length; index += 1) {
+        if (width >= WIDTH_BUCKETS[index].min) return WIDTH_BUCKETS[index].name;
+      }
+      return "compact";
+    }
+
+    function applyWidth() {
+      var bucket = widthBucketFor(measureWidth());
+      if (bucket === state.widthBucket) return;
+      state.widthBucket = bucket;
+      if (state.ui.root) state.ui.root.setAttribute("data-plan-width", bucket);
+    }
+
+    function observeWidth() {
+      applyWidth();
+      if (typeof ResizeObserver === "function" && state.hostEl) {
+        try {
+          state.resizeObserver = new ResizeObserver(function () { applyWidth(); });
+          state.resizeObserver.observe(state.hostEl);
+        } catch (error) {
+          state.resizeObserver = null;
+        }
+        return;
+      }
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        var handler = function () { applyWidth(); };
+        window.addEventListener("resize", handler);
+        cleanup.push(function () {
+          if (typeof window.removeEventListener === "function") window.removeEventListener("resize", handler);
+        });
+      }
+    }
+
+    /* ── behaviour ── */
+
+    function clearPreview() {
+      state.payload = null;
+      state.steps = [];
+      state.capabilities = [];
+      state.catalog = null;
+      state.catalogUnavailable = false;
+      state.lowering = null;
+      state.refusal = null;
+      state.stale = null;
+    }
+
+    function applyPayload(payload) {
+      state.payload = payload;
+      state.steps = readSteps(payload.plan);
+      state.capabilities = readCapabilities(payload);
+      state.catalog = readCatalog(payload);
+      state.lowering = readLowering(payload);
+      state.refusal = readRefusal(payload);
+    }
+
+    /** Optional catalog read: it can only ADD the catalog block, never a plan. */
+    function loadCatalog(token) {
+      var read = runCatalog();
+      if (!read) { state.catalogUnavailable = true; return Promise.resolve(); }
+      return Promise.resolve(read({ projectId: state.projectId || null })).then(function (result) {
+        if (state.disposed || !state.mounted || state.token !== token) return;
+        if (!result || result.available !== true) { state.catalogUnavailable = true; return; }
+        var payload = result.payload || {};
+        // compile-preview's own catalog wins when both are present (same
+        // request, same server) — the extra read only fills a gap.
+        if (!state.catalog || !state.catalog.present) state.catalog = readCatalog(payload);
+        state.catalogUnavailable = false;
+        if (!state.capabilities.length) state.capabilities = readCapabilities(payload);
+      }).catch(function () {
+        if (state.disposed || !state.mounted || state.token !== token) return;
+        state.catalogUnavailable = true;
+      });
+    }
+
+    function loadSource(ref) {
+      if (state.disposed || !state.mounted) return;
+      if (!ref || typeof ref !== "object") return;
+      var ir = readIr(ref);
+      // The change key includes IR presence: gaining (or losing) an IR for the
+      // same imported text must re-render, not be swallowed by the content tag.
+      var tag = sourceTag(ref) + (ir ? "|ir" : "");
+      if (tag === state.sourceTag && state.sourceRef) return;
+      state.sourceRef = ref;
+      state.sourceTag = tag;
+      state.ir = ir;
+      state.unavailable = null;
+      state.failure = null;
+      if (state.payload) state.stale = { reason: "input" };
+      setPhase(state.payload ? "ready" : (ir ? "unchecked" : "blocked"));
+      render();
+      // 「生成科学计划预览」 IS the explicit click: one read per input, no loop.
+      // Without an IR the panel stays 未就绪 instead of sending a fabricated one.
+      if (ref.action === "preview" && state.autoRunTag !== tag) {
+        state.autoRunTag = tag;
+        if (state.ir) run();
+      }
+    }
+
+    function run() {
+      if (state.disposed || !state.mounted) return Promise.resolve({ ok: false, code: "E_DISPOSED", message: "panel disposed" });
+      if (!state.sourceRef) return Promise.resolve({ ok: false, code: "E_NO_SOURCE", message: "no structure selected" });
+      if (!state.ir) {
+        setPhase("blocked");
+        render();
+        return Promise.resolve({ ok: false, code: "E_IR_NOT_PROVIDED", message: "no Chemical IR on the source reference" });
+      }
+      var preview = runPreview();
+      if (!preview) {
+        state.failure = { message: "ACPClient.chemistryPreview is not available" };
+        setPhase("error");
+        render();
+        return Promise.resolve({ ok: false, code: "E_CLIENT", message: state.failure.message });
+      }
+      var token = state.token + 1;
+      state.token = token;
+      state.failure = null;
+      state.unavailable = null;
+      setPhase("running");
+      render();
+      // The authoritative A-PR5 body: an IR envelope, never free text.
+      var params = {
+        projectId: state.projectId || state.sourceRef.projectId || null,
+        ir: state.ir,
+        rulepackId: null,
+        includeLowering: true,
+      };
+      return Promise.resolve(preview(params)).then(function (result) {
+        if (state.disposed || !state.mounted || state.token !== token) return { ok: true, stale: true };
+        if (!result || result.available !== true) {
+          clearPreview();
+          state.unavailable = {
+            status: result ? result.status : null,
+            route: result ? result.route : "/chemistry/compile-preview",
+            reason: result ? result.reason : "route_absent",
+            label: result && result.status != null ? "HTTP " + result.status : "",
+          };
+          setPhase("unavailable");
+          render();
+          return { ok: false, code: "E_UNAVAILABLE", message: "compile-preview route absent" };
+        }
+        applyPayload(result.payload);
+        state.stale = null;
+        state.phase = "ready";
+        if (state.ui.root) {
+          state.ui.root.setAttribute("data-plan-phase", "ready");
+          state.ui.root.setAttribute("data-acp-module-state", "ready");
+          state.ui.root.setAttribute("data-plan-refused", state.refusal ? "true" : "false");
+          state.ui.root.setAttribute("data-plan-lowering", state.lowering && state.lowering.present
+            ? (state.lowering.ok ? "ok" : "gaps") : "absent");
+        }
+        render();
+        return loadCatalog(token).then(function () {
+          if (state.disposed || !state.mounted || state.token !== token) return { ok: true, stale: true };
+          render();
+          if (state.ui.stateNode) {
+            state.ui.stateNode.textContent = state.refusal
+              ? t("next.plan.state.refused", { code: state.refusal.code })
+              : (state.lowering && state.lowering.present && state.lowering.ok === false
+                ? t("next.plan.state.gaps", { count: state.lowering.gaps.length })
+                : t("next.plan.state.ready", { steps: state.steps.length, capabilities: state.capabilities.length }));
+          }
+          return { ok: true, payload: result.payload };
+        });
+      }).catch(function (error) {
+        if (state.disposed || !state.mounted || state.token !== token) return { ok: false, code: "E_STALE", message: "superseded" };
+        clearPreview();
+        // A 422 `input_invalid` carries the IR rule + field path: render them.
+        state.failure = {
+          message: describeError(error),
+          disconnected: isDisconnected(error),
+          input: readInputError(error),
+        };
+        setPhase("error");
+        render();
+        if (state.ui.stateNode) {
+          state.ui.stateNode.textContent = isDisconnected(error)
+            ? t("next.plan.state.disconnected", { message: state.failure.message })
+            : t("next.plan.state.failed", { message: state.failure.message });
+        }
+        return { ok: false, code: "E_PREVIEW", message: state.failure.message };
+      });
+    }
+
+    function applySnapshot(snapshot) {
+      var projectId = snapshot && snapshot.projectId ? String(snapshot.projectId) : "";
+      var projectChanged = projectId !== state.projectId;
+      state.projectId = projectId;
+      if (projectChanged && state.payload) state.stale = { reason: "project" };
+      var ref = snapshot && snapshot.structureRef ? snapshot.structureRef : null;
+      if (projectChanged && !ref) {
+        clearPreview();
+        state.sourceRef = null;
+        state.sourceTag = "";
+        setPhase("idle");
+        render();
+        return;
+      }
+      if (ref) loadSource(ref);
+      // A project switch is its own stale reason and must reach the notice even
+      // when the structure reference itself did not change.
+      if (projectChanged) render();
+    }
+
+    function mount(hostEl, api) {
+      api = api || {};
+      hostEl = hostEl || (api.panel && api.panel.bodyEl);
+      if (!hostEl) throw new Error("plan-preview: mount host missing");
+      if (!doc) throw new Error("plan-preview: document missing");
+      state.hostEl = hostEl;
+      state.mounted = true;
+      state.disposed = false;
+      var ctx = api.context || context;
+      buildDom();
+      observeWidth();
+      setPhase("idle");
+      render();
+      if (ctx && typeof ctx.getSnapshot === "function") applySnapshot(ctx.getSnapshot());
+      if (ctx && typeof ctx.subscribe === "function") {
+        var unsubscribe = ctx.subscribe(function (snapshot) {
+          if (state.disposed) return;
+          applySnapshot(snapshot);
+        });
+        cleanup.push(unsubscribe);
+      }
+      var langHandler = function () {
+        if (state.disposed) return;
+        render();
+      };
+      if (doc.addEventListener) {
+        doc.addEventListener("acp:langchange", langHandler);
+        cleanup.push(function () { doc.removeEventListener("acp:langchange", langHandler); });
+      }
+      return Promise.resolve();
+    }
+
+    function updateContext(snapshot) {
+      if (state.disposed || !state.mounted) return;
+      applySnapshot(snapshot);
+    }
+
+    function suspend() { state.suspended = true; }
+
+    function resume() { state.suspended = false; }
+
+    function dispose() {
+      if (state.disposed) return;
+      state.disposed = true;
+      state.mounted = false;
+      state.token += 1;
+      if (state.resizeObserver) {
+        try { state.resizeObserver.disconnect(); } catch (error) { /* observer already gone */ }
+        state.resizeObserver = null;
+      }
+      cleanup.splice(0).forEach(function (fn) {
+        try { fn(); } catch (error) { /* listener already gone */ }
+      });
+      if (state.hostEl && typeof state.hostEl.replaceChildren === "function") {
+        try { state.hostEl.replaceChildren(); } catch (error) { /* host gone */ }
+      }
+      state.hostEl = null;
+      state.ui = {};
+      clearPreview();
+    }
+
+    return {
+      mount: mount,
+      updateContext: updateContext,
+      loadSource: loadSource,
+      runPreview: run,
+      suspend: suspend,
+      resume: resume,
+      dispose: dispose,
+    };
+  }
+
+  window.ACPNextPlanPreview = {
+    MODULE_ID: MODULE_ID,
+    PLAN_SCHEMA: PLAN_SCHEMA,
+    CAPABILITY_STATES: CAPABILITY_STATES,
+    DESCRIPTOR: DESCRIPTOR,
+    sourceTag: sourceTag,
+    isPlanPayload: isPlanPayload,
+    namesOf: namesOf,
+    readStep: readStep,
+    readSteps: readSteps,
+    triState: triState,
+    readCapabilities: readCapabilities,
+    readCatalog: readCatalog,
+    runtimeUnknown: runtimeUnknown,
+    readLowering: readLowering,
+    readRefusal: readRefusal,
+    stepMapCount: stepMapCount,
+    widthBucketFor: function (width) {
+      for (var index = 0; index < WIDTH_BUCKETS.length; index += 1) {
+        if (width >= WIDTH_BUCKETS[index].min) return WIDTH_BUCKETS[index].name;
+      }
+      return "compact";
+    },
+  };
+
+  window.ACPNextModules = window.ACPNextModules || {};
+  window.ACPNextModules[MODULE_ID] = {
+    descriptor: DESCRIPTOR,
+    factory: createPlanPreview,
+  };
+})();
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -41040,7 +44485,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -42347,7 +45794,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -44542,7 +47991,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -46509,7 +49960,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -53510,7 +56963,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -53589,7 +57044,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -56221,7 +59678,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -58178,7 +61637,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -60699,7 +64160,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -63046,7 +66509,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -65320,7 +68785,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -67221,7 +70688,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
@@ -69487,7 +72956,9 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;

@@ -34,8 +34,8 @@
     },
     {
       "path": "core.bundle.js",
-      "sha256": "bf808e36727353e7595e3fa8601bd3d90a07fb9495a6162fbf3aa09bebc99036",
-      "size_bytes": 3038061,
+      "sha256": "fd943e4023f83f22f9b03e413c5ed6eda3324604e10701b7df17484b56123245",
+      "size_bytes": 3208925,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -54,6 +54,12 @@
       "path": "modules/capability-form.js",
       "sha256": "0e7a63fa454c04ed34a0eb9c60691fe3067c589d8f40fb794dfa2b8b0708b9e8",
       "size_bytes": 90222,
+      "media_type": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "modules/chemistry-diagnostics.js",
+      "sha256": "3bb37b4c2d932454835ae6591e86bad704c6f2d227578cc4f084e8928b58abfc",
+      "size_bytes": 47243,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -123,6 +129,12 @@
       "media_type": "text/javascript; charset=utf-8"
     },
     {
+      "path": "modules/plan-preview.js",
+      "sha256": "c7eea3495c2c92a29aa8572a86fa23cf1ae73654c5c040a071949c0f7b1222fb",
+      "size_bytes": 60973,
+      "media_type": "text/javascript; charset=utf-8"
+    },
+    {
       "path": "modules/reaction-network.js",
       "sha256": "62719dacbff15803af85e4958fde1313afccdfeea8b03fa447165f0cd583e81c",
       "size_bytes": 153628,
@@ -148,8 +160,8 @@
     },
     {
       "path": "modules/structure-import.js",
-      "sha256": "f12855e19ebb87e2ebf15b18c30668dbd5ef49ebda7b538f90c7c6de5d777ee2",
-      "size_bytes": 5731,
+      "sha256": "5b4ec35ecbcf08f0adeb5293efaa5c70026148dc5750e9d7c07731adcd4a1644",
+      "size_bytes": 12612,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -184,8 +196,8 @@
     },
     {
       "path": "panels.css",
-      "sha256": "79b39188e319efb9bffa3e4d456a75332fbcfa8030e011c7b4e1d31d2dd197db",
-      "size_bytes": 356421,
+      "sha256": "8257e01b97c90b686b565896f686780789b4cfbe78ca7f29e54c01263702ecb0",
+      "size_bytes": 384822,
       "media_type": "text/css; charset=utf-8"
     },
     {
@@ -196,8 +208,8 @@
     },
     {
       "path": "skel.js",
-      "sha256": "b971aee59bcfe72a2bf746c74ba25814a7f117c37a2db9d869cfdaafbd33d61c",
-      "size_bytes": 23366,
+      "sha256": "f389a98917dad3606cbb05a4130dfad194d7f68894b963871bf9ac3bcf18c808",
+      "size_bytes": 23364,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -207,7 +219,7 @@
       "media_type": "text/javascript; charset=utf-8"
     }
   ],
-  "digest": "2835f7e9028d1fa1ea332051e9aa05ef596359cdbcf54a0c9661799b11ec13ef",
+  "digest": "e855022481df703ca36e296087bf50e05b110685e2788cfb8970b2ecb3b38cb7",
   "core": [
     "js/shell/host-env.js",
     "js/client/transport.js",
@@ -224,6 +236,7 @@
     "js/client/wizard-endpoints.js",
     "js/client/science-query.js",
     "js/client/chemistry-graph-query.js",
+    "js/client/chemistry-preview-query.js",
     "js/client/research-query.js",
     "js/client/research-commands.js",
     "js/client/system-endpoints.js",
@@ -268,6 +281,9 @@
     "capability-form": [
       "js/modules/capability-form/module.js"
     ],
+    "chemistry-diagnostics": [
+      "js/modules/chemistry-diagnostics/module.js"
+    ],
     "config-workspace": [
       "js/modules/config-workspace/module.js"
     ],
@@ -300,6 +316,9 @@
     ],
     "pes-handoff": [
       "js/modules/pes-handoff/module.js"
+    ],
+    "plan-preview": [
+      "js/modules/plan-preview/module.js"
     ],
     "reaction-network": [
       "js/modules/reaction-network/module.js"
@@ -356,6 +375,9 @@
     "css/modules/path-view.css",
     "css/modules/pes-handoff.css",
     "css/modules/files-workspace.css",
+    "css/modules/structure-import.css",
+    "css/modules/chemistry-diagnostics.css",
+    "css/modules/plan-preview.css",
     "css/shell/next-layout.css"
   ],
   "mount": "present",

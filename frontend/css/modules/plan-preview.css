@@ -1,0 +1,649 @@
+/*
+ * ACP Next — plan preview panel (ACP3 A-PR7 / A-PR9).
+ *
+ * Two levels that must never blur into one another:
+ *   1. 科学计划        — steps, dependencies, evidence types, quality gates;
+ *   2. 执行可用性      — per-capability four states + catalog source/freshness.
+ * The divider between the levels is heavier than the dividers inside a level, so
+ * the reader can tell "what the compiler derived" from "can this machine run it".
+ *
+ * Refusal and lowering gaps are their own blocks with their own weight: a
+ * refusal is never styled like a success, and no state of this panel offers a
+ * run affordance (there is no run endpoint behind it).
+ *
+ * Tokens come from css/workbench/base.css only — no --dsh-* variable is used.
+ */
+
+.acp-plan {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* The config workspace hosts the plan strip in its bottom slot: a plan with
+ * steps is taller than a chart legend, so give that one strip more room (higher
+ * specificity than the shell's generic 180px). */
+.acp-workspace[data-workspace-id="config"][data-has-bottom="true"] {
+  --shell-bottom-h: 280px;
+}
+
+/* On a narrow window the strip must not eat the workspace: the shell's own
+ * container query already collapses the side slot there. */
+@container (max-width: 849px) {
+  .acp-workspace[data-workspace-id="config"][data-has-bottom="true"] {
+    --shell-bottom-h: 200px;
+  }
+}
+
+.acp-plan [hidden] {
+  display: none !important;
+}
+
+.acp-plan :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ── head / preview badge / status ───────────────────────────────────── */
+
+.acp-plan-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.acp-plan-source {
+  margin: 0;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.acp-plan-badge {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border: 1px solid rgba(var(--accent-rgb), 0.42);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.acp-plan-state {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 9px 14px;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.acp-plan[data-plan-phase="unavailable"] .acp-plan-state,
+.acp-plan[data-plan-phase="error"] .acp-plan-state {
+  color: var(--amber);
+}
+
+.acp-plan[data-plan-refused="true"] .acp-plan-state {
+  color: var(--red);
+}
+
+.acp-plan[data-plan-stale="true"] .acp-plan-body,
+.acp-plan[data-plan-stale="true"] .acp-plan-refusal {
+  opacity: 0.72;
+}
+
+/* ── notice ──────────────────────────────────────────────────────────── */
+
+.acp-plan-notice {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 14px 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--amber);
+  background: rgba(var(--amber-rgb), 0.08);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.acp-plan-notice[data-plan-notice="unavailable"] {
+  border-left-color: var(--text-tertiary);
+  background: rgba(var(--text-secondary-rgb), 0.06);
+}
+
+.acp-plan-notice-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.acp-plan-notice-body,
+.acp-plan-notice-hint {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.acp-plan-notice-hint {
+  color: var(--text-tertiary);
+}
+
+/* ── actions ─────────────────────────────────────────────────────────── */
+
+.acp-plan-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 14px 10px;
+}
+
+.acp-plan-actions .acp-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── refusal (first-class failure state) ─────────────────────────────── */
+
+.acp-plan-refusal {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 14px 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(var(--red-rgb), 0.45);
+  border-left: 3px solid var(--red);
+  border-radius: var(--radius-sm);
+  background: rgba(var(--red-rgb), 0.08);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.acp-plan-refusal-title {
+  margin: 0;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.acp-plan-refusal-list,
+.acp-plan-prov,
+.acp-plan-catalog,
+.acp-plan-receipt-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 16px;
+}
+
+.acp-plan-refusal-context {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.acp-plan-refusal-note {
+  margin: 2px 0 0;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+/* ── body: two levels ───────────────────────────────────────────────── */
+
+.acp-plan-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0 12px;
+}
+
+.acp-plan-empty-hint {
+  margin: 12px 14px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.acp-plan-level {
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* The level divider is the strong one: the two answers are different answers. */
+.acp-plan-level + .acp-plan-level {
+  border-top: 2px solid var(--border-default);
+  background: linear-gradient(180deg, rgba(var(--white-rgb), 0.02), transparent 88px);
+}
+
+.acp-plan-level-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.acp-plan-level-note {
+  margin: 2px 0 10px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  max-width: 68ch;
+}
+
+.acp-plan-prov-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding: 1px 0;
+}
+
+.acp-plan-prov-title,
+.acp-plan-catalog-title {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-plan-prov-label {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.acp-plan-prov-value {
+  margin: 0;
+  min-width: 0;
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.acp-plan-prov-value.mono {
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.acp-plan-prov-note,
+.acp-plan-catalog-note,
+.acp-plan-catalog-unknown,
+.acp-plan-caps-legend,
+.acp-plan-caps-empty,
+.acp-plan-steps-empty,
+.acp-plan-receipt-note {
+  margin: 6px 0 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: 72ch;
+}
+
+/* "Runtime availability unknown" must not read as a footnote: it is the
+ * difference between a plan and something this machine can run. */
+.acp-plan-catalog-unknown {
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-left: 2px solid var(--amber);
+  background: rgba(var(--amber-rgb), 0.08);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+/* ── steps ───────────────────────────────────────────────────────────── */
+
+.acp-plan-steps-title,
+.acp-plan-caps-title {
+  margin: 14px 0 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-plan-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: acp-plan-step;
+}
+
+.acp-plan-step {
+  padding: 9px 0 10px 26px;
+  border-top: 1px solid var(--border-subtle);
+  position: relative;
+  counter-increment: acp-plan-step;
+}
+
+.acp-plan-step:first-child {
+  border-top: 0;
+}
+
+.acp-plan-step::before {
+  content: counter(acp-plan-step);
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 18px;
+  color: var(--text-tertiary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  text-align: right;
+}
+
+.acp-plan-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.acp-plan-step-id {
+  flex: 0 0 auto;
+  color: var(--text-primary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.acp-plan-step-intent {
+  flex: 1 1 16ch;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.acp-plan-step-diag {
+  flex: 0 0 auto;
+  padding: 0 7px;
+  border: 1px solid rgba(var(--amber-rgb), 0.5);
+  border-radius: 999px;
+  color: var(--amber);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.acp-plan-step-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  margin: 6px 0 0;
+}
+
+.acp-plan-step-label {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.acp-plan-chip {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.acp-plan-step-none {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+.acp-plan-step-diag-note {
+  margin: 6px 0 0;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+/* ── lowering gaps ───────────────────────────────────────────────────── */
+
+.acp-plan-gaps {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border: 1px solid rgba(var(--amber-rgb), 0.42);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius-sm);
+  background: rgba(var(--amber-rgb), 0.07);
+}
+
+.acp-plan-gaps-title {
+  margin: 0 0 4px;
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.acp-plan-gaps-note,
+.acp-plan-gaps-empty {
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.acp-plan-gaps-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.acp-plan-gap {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* ── lowering receipt (preview only, never an execution affordance) ──── */
+
+.acp-plan-receipt {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+}
+
+.acp-plan-receipt-title {
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ── capability four-state grid ──────────────────────────────────────── */
+
+.acp-plan-caps {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acp-plan-cap {
+  padding: 9px 0 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.acp-plan-cap:first-child {
+  border-top: 0;
+}
+
+.acp-plan-cap[data-plan-selectable="false"] {
+  opacity: 0.82;
+}
+
+.acp-plan-cap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acp-plan-cap-id {
+  min-width: 0;
+  color: var(--text-primary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.acp-plan-cap-selectable {
+  flex: 0 0 auto;
+  padding: 0 7px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.acp-plan-cap-selectable[data-plan-selectable-badge="false"] {
+  border-color: rgba(var(--amber-rgb), 0.5);
+  color: var(--amber);
+}
+
+/* Four cells, four words: installed / enabled / runtime_available /
+ * scientifically_supported are never merged into a single indicator. */
+.acp-plan-cap-states {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acp-plan-cap-state {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 4px 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+}
+
+.acp-plan-cap-state-label {
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+.acp-plan-cap-state-value {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.acp-plan-cap-state[data-plan-state-value="true"] .acp-plan-cap-state-value {
+  color: var(--green);
+}
+
+.acp-plan-cap-state[data-plan-state-value="false"] .acp-plan-cap-state-value {
+  color: var(--red);
+}
+
+/* 未知 is its own answer: not green, not red, and never silently "ok". */
+.acp-plan-cap-state[data-plan-state-value="unknown"] {
+  border-style: dashed;
+  border-color: rgba(var(--amber-rgb), 0.42);
+}
+
+.acp-plan-cap-state[data-plan-state-value="unknown"] .acp-plan-cap-state-value {
+  color: var(--amber);
+}
+
+.acp-plan-cap-blocked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 7px 0 0;
+}
+
+/* ── container-width modes (ResizeObserver, not window.innerWidth) ───── */
+
+.acp-plan[data-plan-width="mid"] .acp-plan-cap-states {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.acp-plan[data-plan-width="narrow"] .acp-plan-cap-states {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.acp-plan[data-plan-width="narrow"] .acp-plan-refusal-list,
+.acp-plan[data-plan-width="narrow"] .acp-plan-prov,
+.acp-plan[data-plan-width="narrow"] .acp-plan-catalog,
+.acp-plan[data-plan-width="narrow"] .acp-plan-receipt-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.acp-plan[data-plan-width="compact"] .acp-plan-cap-states {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.acp-plan[data-plan-width="compact"] .acp-plan-refusal-list,
+.acp-plan[data-plan-width="compact"] .acp-plan-prov,
+.acp-plan[data-plan-width="compact"] .acp-plan-catalog,
+.acp-plan[data-plan-width="compact"] .acp-plan-receipt-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.acp-plan[data-plan-width="compact"] .acp-plan-prov-value {
+  margin-left: 0;
+  text-align: left;
+}
+
+.acp-plan[data-plan-width="compact"] .acp-plan-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.acp-plan[data-plan-width="compact"] .acp-plan-step {
+  padding-left: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acp-plan * {
+    transition: none !important;
+  }
+}

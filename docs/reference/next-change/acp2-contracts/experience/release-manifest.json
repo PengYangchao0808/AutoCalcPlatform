@@ -83,10 +83,10 @@
   "schema": "acp2.experience.release-manifest.v1",
   "schema_version": "1.0.0",
   "static_assets": {
-    "bytes": 15584239,
-    "digest": "8fb85c10b7843de5408db146f501ef730142f2b0d018366ca15445e331d82642",
-    "files": 244,
-    "note": "Regenerated from the merged LF frontend worktree after the W-05 copy update, the 2026-11-04 native DSH docking repair and the ACP3 layered chemistry-network panel (frontend/js/client/chemistry-graph-query.js + modules/reaction-network); module_tests remain excluded from shipped assets, and no installed-wheel or scientific-chain acceptance is implied.",
+    "bytes": 16101025,
+    "digest": "9c016fe20c4634b4d262dd057876940ba51575fd0978666d926cf6cdc9d48c0d",
+    "files": 254,
+    "note": "Regenerated from the merged frontend worktree after ACP3 A-PR7 (chemistry intake to diagnostics to plan preview): chemistry-preview-query, the chemistry-diagnostics and plan-preview panels, the structure-import next actions and their three stylesheets. module_tests remain excluded from shipped assets, and no installed-wheel or scientific-chain acceptance is implied.",
     "release_id": "acp2-experience-0.3.0"
   },
   "task_id": "M5-01",
