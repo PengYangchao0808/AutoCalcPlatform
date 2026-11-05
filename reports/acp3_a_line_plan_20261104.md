@@ -432,3 +432,64 @@ pytest tests/test_cccp_isolation.py -q && python scripts/verify_cccp_isolation.p
 | 本文未覆盖 | B 线 PR 拆分（B 自写）、C4-L 案例选择、真实 QC 授权、迁移后运行环境验收 |
 
 **本文所有"拟/建议"路径均为提案；C0 双人评审确认后才算冻结。**
+
+
+---
+
+## 10. §13.16（V3.1 化学家原生 UI）对齐与任务重排（2026-11-05）
+
+**权威**：[DSH/UI 计划 §13.16](../../docs/reference/next-change/ACP_Frontend_DSH_Pluginization_Plan_20261102.md) 持有导航、呈现、交互与文件级细节；本节只做**任务映射与排序**，不复制规格，也不改 A-PR0—A-PR9 编号（UI-01…UI-08 是 A-PR7/8/9 下的工作项）。前端计划 §12 已有同一映射的简表，此处补"当前状态 + 阻塞 + 验收归属"。
+
+### 10.1 切片状态
+
+| 切片 / 交付 | 父任务 | 关键文件 | 退出条件（摘要） | 状态 |
+|---|---|---|---|---|
+| A-PR1 IR + fixture | A-PR1 | `src/cccp/chemistry/{ir,contracts}` | 中性 IR、Unknown 不填 0/单重态 | **DONE** `d4ebd02e` |
+| A-PR2 语义检查 | A-PR2 | `cccp/chemistry/semantic` | 23 码 ↔ 23 检查、开放体系守恒 | **DONE** `6fbcc898` |
+| A-PR2 Foundation + RDKit Provider | A-PR2 | `cccp/chemistry/foundation` | 无工具链可导入、typed refusal、身份只借用 | **DONE** `310ff7fb`、`f8156bad` |
+| A-PR3 Chemical Compiler | A-PR3 | `cccp/compiler/chemical` | 确定性 plan、5 个闭集 refusal | **DONE** `1a95f4b4` |
+| A-PR4 唯一 lowering + CatalogPort | A-PR4 | `cccp/compiler/chemical/{lowering,capability_port}` | 四态不合并、缺口清单、复用 validate_recipe | **DONE** `1d455e7b` |
+| A-PR5 预览 API | A-PR5 | `src/acp/api/{chemistry_preview,v2_chemistry}` | 零副作用、preview_only、两级返回 | **DONE** `b61f9cac` |
+| A-PR6 网络/claim API | A-PR6 | `v2_chemistry_network`、`store/chemistry_claims` | 分层图、CAS、旧枚举零变更 | **DONE** `d4ebd02e` |
+| A-PR7 诊断/预览面板基础 | A-PR7 | `modules/{chemistry-diagnostics,plan-preview}` | 诊断/预览/未就绪/refusal/gaps | **DONE** `65ce14be` |
+| **import → 权威 IR（§13.16.10 的 A 交付）** | A-PR7 | `src/acp/api/chemistry_import.py` + `v2_chemistry` | IR bundle（digest/index map/bonds/unknown provenance），无键态可区分 | **IN_PROGRESS** |
+| **UI-03 极简网络 + Hover 2D + 固定 Inspector** | A-PR8 | `modules/reaction-network`、`css/modules/reaction-network.css` | 名称主图/层折叠/缺失证据文案/360px Inspector/键盘等价 | **IN_PROGRESS** |
+| UI-01 三导航 + Guide 判定 + returnContext | A-PR7+8 | `shell/{workspace-context,commands,recipes,topbar,layout-preferences,bootstrap}`、拟 `research-navigation.js`、`next/index.html` | 旧路由兼容、三导航、跨项目清理、返回恢复 | TODO（**下一批首项**） |
+| UI-02 tokens/字体/断点/深浅主题 | A-PR7+8 | `css/shell/{shell,next-layout}.css`、`adapters/dsh/theme.js`、模块 CSS | `--next-*` 别名到现有变量、容器断点、200% 缩放 | TODO（可与 UI-01 并行，CSS 独立评审） |
+| UI-04 单 Viewer 验证台 | A-PR8 | `recipes.js`、`modules/{molecule-viewer,results-workspace,exec-detail}`、`shell/global-regions.js` | 一份 Viewer、取消重复常驻任务列表、返回网络上下文 | TODO（依赖 UI-01 状态接口） |
+| UI-05a Guide / Canvas 外壳 | A-PR7 | 拟 `modules/{research-guide,research-canvas}` | 引导、本地草稿、真实导入替代、未就绪原因 | TODO（可与 UI-02 并行） |
+| UI-05b 导入→IR → 语义确认 → 保存进网络 | A-PR7 | import→IR 接入、canvas 薄 adapter、两面板 | 权威 IR→语义确认→canonical refs/revision | BLOCKED：`ChemicalDocument`/对象保存协议未冻结 |
+| UI-06a 问题驱动配置抽屉 | A-PR9 | `config-workspace`、`task-wizard`、两面板 | 唯一配置抽屉、问题横幅、provenance、只读预览 | BLOCKED：待 UI-01 状态接口 |
+| UI-06b 执行预检/提交接入 | A-PR9 + AB-01 | 执行 preflight 客户端（路径待接口定稿） | 科学/执行分离、过期拒绝、同意图对账 | BLOCKED：B/Services 实际 preflight |
+| UI-07 Linux/文件/任务运维 | 后续 | `files-workspace`、`host-env` DSH adapter | 真终端或明确不可用 | DEFERRED（平台） |
+
+### 10.2 排序与并行（相对 §9 的一句话修正）
+
+- 关键路径：**import→IR / UI-03（并行收尾）→ UI-01 → UI-04 → UI-05b → UI-06a**；UI-02、UI-05a 可在不争用 Shell 文件时并行；UI-06b 等 B 的 preflight；UI-07 后置。
+- 与前端计划 §12 的细微差异（记录理由）：§12 建议 UI-01→UI-03→UI-04，我实际把 **UI-03 的渲染层**与 import→IR 提前并行，因为二者模块内自洽、不依赖 shell 导航；但 UI-03 里"点击只 setFocus、不跳页 / 返回恢复上下文"这半条**必须**等 UI-01 的 `returnContext`，本轮只交付渲染、hover、Inspector 结构，导航语义保持现有兼容开关。
+- 共享文件串行纪律（照 §13.16.11）：`shell/{workspace-context,commands,recipes,topbar,layout-preferences,bootstrap}.js` + `research-navigation.js` 单一写者串行；`i18n.js`、`next/index.html`、registry、DSH 生成资源与 `static-assets.manifest.json` 由集成提交一次性生成，各片不手改哈希。
+
+### 10.3 验收归属（UJ-01…UJ-14 → 切片）
+
+| 旅程 | 归属切片 | 本机可验 |
+|---|---|---|
+| UJ-01 无项目→Guide、草稿保留、无伪项目 | UI-01/05a | 单元；浏览器 NOT_VERIFIED（无 Chromium） |
+| UJ-02 真实项目默认 Network、旧深链仍开任务 | UI-01/04 | 单元 |
+| UJ-03 Hover/键盘 2D 或明确缺省、无自动 prepare | UI-03 | 单元 + 请求断言；像素 NOT_VERIFIED |
+| UJ-04 同 Species 多结构保留、无 Conformer 不造、TS/lineage 分明 | UI-03 | 单元 + fixture 负例 |
+| UJ-05 对象→task/attempt→帧→返回恢复 zoom/pan/filter | UI-04 | 未开始 |
+| UJ-06 共享 Viewer 不重复创建、无旧回包覆盖 | UI-01/04 | 未开始 |
+| UJ-07 parse 无 IR 显示未就绪、422/refusal/gap 保真 | UI-05b/06a | **已可验并有测试**（诊断/预览面板 + 未就绪分支） |
+| UJ-08 未知电荷可存假设、方法改动旧预览 stale、预算不伪造 | UI-05/06 | 部分（stale 已实现；保存面未开始） |
+| UJ-09 科学预览不产生 job/draft/prepare、accepted/unknown 分开 | UI-06b/AB | 前半已由 API 测试证明；提交未接 |
+| UJ-10 修改结构生成新版本/派生、CAS 冲突保留 dirty | UI-05b/04 | 未开始 |
+| UJ-11 PAUSED/WAITING_REVIEW/FAILED 与 refuted 分开、UI 不抢判 | UI-03/04 | 部分（claim 与执行状态已分列） |
+| UJ-12 多尺寸/主题/200% 缩放/键盘可操作 | UI-02/08 | 未开始；**需真实浏览器** |
+| UJ-13 P01—P24 每项都有入口、不删功能 | UI-08 | 未开始 |
+| UJ-14 终端来源可识别、无权限明确不可用 | UI-07 | 未开始 |
+
+### 10.4 状态纪律
+
+- 本次新增 UI 与 import→IR 一律初始 **NOT_VERIFIED**；模块测试通过只证明模块层，不关闭 UJ-12（多尺寸/主题）、UJ-13（P01—P24 对等）或任何真实 DSH/QC 门。
+- 本机无 Chromium/Playwright：**像素级与真实宿主旅程一律 NOT_VERIFIED**，不用截图占位、不把 fixture 当实算。
+- §7 的里程碑状态表是 11-04 时点；**已实现单元以上表（§10.1）为准**，阶段退出门仍按 §10.6 判。
