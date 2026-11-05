@@ -42,6 +42,7 @@
 | [`reference/current/`](reference/current/README.md) | **现行契约与开发参考**：仍约束实际行为的设计、契约与实施/发布记录 | 可以，但要先确认没有测试或源码 docstring 钉住它（见 §4） |
 | [`reference/next-change/`](reference/next-change/README.md) | **下一轮方案与在役契约**：尚未实施或正在实施的方案、待接入契约 | 可以；新方案只加在这里 |
 | [`reference/next-change/acp2-contracts/`](reference/next-change/acp2-contracts/manifest.json) | **机器契约包**：schema、manifest、摘要与验收样本 | **禁止手改**（按摘要校验，改动会使契约门失败） |
+| [`reference/next-change/acp3-contracts/`](reference/next-change/acp3-contracts/chemistry/) | **机器契约包（同一类的 ACP3 化学部分）**：Chemical IR 的 molecular/reaction/research schema + `unknown-states.md`，与 `src/cccp/chemistry/contracts/` 字节一致 | 需两侧同批改（drift guard `tests/test_acp3_chemistry_contract_corpus.py`）；单侧手改即失败 |
 | [`archive/<YYYY-MM-DD>/`](archive/) | **冻结归档**：已退出当前实施入口的批次，按批次记录迁移表 | **禁止改写正文**；仅可追加批注 |
 
 `docs/` 根下只保留下列跨批次文件（其余文档一律进 `current/`、`next-change/` 或 `archive/`）：

@@ -115,4 +115,5 @@
 |---|---|---|
 | [`adr/`](adr/ADR-003-taskref-evidence-decision.md) | 架构决策记录：[ADR-003](adr/ADR-003-taskref-evidence-decision.md) TaskRef 归一 + digest-bound 证据投影、[ADR-006](adr/ADR-006-mcp-negotiation.md) MCP 握手协商、[ADR-008](adr/ADR-008-limited-diels-alder-criteria.md) 限定 DA 科学判据 | 在役（决策记录，改实现前先读） |
 | [`acp2-contracts/`](acp2-contracts/manifest.json) | ACP 2.0 机器契约包：`science/`、`runtime/`、`experience/` 的 schema、manifest、摘要、验收样本 | **机器**；`scripts/acceptance/validate_acp2_contracts.py` 校验，禁止手改 |
+| [`acp3-contracts/`](acp3-contracts/chemistry/) | ACP3 化学契约语料（ACP3 C0）：`chemistry/` 下 molecular/reaction/research IR 的 JSON schema + `unknown-states.md`，与 `src/cccp/chemistry/contracts/` 字节一致 | **在役**；drift guard `tests/test_acp3_chemistry_contract_corpus.py`（独立于 `acp2-contracts/science` 守卫；单侧改语料会使守卫失败，勿把化学文件加进 `acp2-contracts/`） |
 | [`examples/`](examples/acp_mcp_stdio_probe.py) | 被 `scripts/acceptance/*` 调用的探针脚本 | **机器**；路径被验收脚本引用 |

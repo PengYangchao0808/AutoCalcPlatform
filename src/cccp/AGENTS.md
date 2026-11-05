@@ -25,6 +25,7 @@ src/cccp/   # QC 底座 + 科学分析/契约/插件层（four-layer ①qc → �
 ├── calculation/     # Task layer — the SINGLE execution station: tasks/ (15 cores), requests/results contracts, _common, batch, selection, progress + ACP2 NEW capabilities/ products/ recipes/ — see calculation/AGENTS.md
 ├── analysis/        # Science-analysis home (88 .py): nmr/ (full DP4/DP5/FCHL + model_assets), research/ (evidence/provenance/question/reaction/selectivity + packaged contract corpus), pes/, ensemble/, bounded/, structure/, confsearch/, tsmode/, sampling/, xtbmd/ — see analysis/AGENTS.md
 ├── plugin/          # Science plugin ecosystem (8 .py): metadata/discovery/host/sdk/errors + readonly_parser & example_xyz pilots — see plugin/AGENTS.md
+├── chemistry/       # NEW ACP3 A-line Chemical IR (C0): ir/ (unknown/molecular/reaction/research/codec) + contracts/ 语料；A 线主写、B 只读，纯语义无执行路径；compiler/（Chemical Compiler）尚不存在 — see chemistry/AGENTS.md
 └── utils/           # 5 shared utility modules (constants, file_io, geometry_tools, resource_utils, solvent_map)
 ```
 
