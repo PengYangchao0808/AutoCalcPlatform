@@ -153,6 +153,54 @@ jobs:
         if: always()
         run: echo "ACP2_JOB_WALL_CLOCK_SECONDS=$(( $(date -u +%s) - ACP2_JOB_START_EPOCH ))"
 
+  # DSH plugin client (`frontend/dsh-plugin/`): deterministic asset build +
+  # client test suite. Both were previously enforced by nothing at all: a
+  # source edit under `frontend/` or `client/` could leave the committed
+  # `assets/` tree stale (drift invisible to every other lane) and the 100
+  # `node:test` client cases could regress with the whole pipeline green.
+  # `scripts/build.mjs --check` rebuilds into a temp dir and byte-compares the
+  # result against the committed tree (exit 1 on any missing/differing/
+  # unexpected file); the test step runs the same `node --test` selection as
+  # `package.json`'s `test` script. Zero dependencies — the build script and
+  # every test import node builtins only — so no `npm install`/`npm ci` step is
+  # needed (same as the sibling JS jobs). The non-empty guard below mirrors
+  # `frontend-module-tests`: a zero-file selection can never look green.
+  dsh-plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record job start time
+        run: echo "ACP2_JOB_START_EPOCH=$(date -u +%s)" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # The sibling JS lanes pin 22.19.0, but `frontend/dsh-plugin/package.json`
+          # declares `engines.node >= 24`. Running the plugin lane below its own
+          # declared floor would validate a version the package never claims to
+          # support, so this lane follows the package, not the siblings. The CI
+          # contract test pins both sides so they cannot drift apart.
+          node-version: '24'
+
+      - name: Assert DSH plugin test suite is non-empty
+        run: |
+          count=$(find frontend/dsh-plugin/test -maxdepth 1 -name '*.test.mjs' -print | wc -l)
+          echo "dsh plugin test files: ${count}"
+          if [ "${count}" -lt 1 ]; then
+            echo "::error::frontend/dsh-plugin/test contains no *.test.mjs files"
+            exit 1
+          fi
+
+      - name: Check committed DSH plugin assets for build drift
+        run: node frontend/dsh-plugin/scripts/build.mjs --check
+
+      - name: Run DSH plugin client tests
+        run: node --test "frontend/dsh-plugin/test/*.test.mjs"
+
+      - name: Report job wall-clock
+        if: always()
+        run: echo "ACP2_JOB_WALL_CLOCK_SECONDS=$(( $(date -u +%s) - ACP2_JOB_START_EPOCH ))"
+
   # C B-req-06: the private `rph/` pnpm workspace is built only when the
   # committed lockfile exists; the repository root deliberately carries no
   # package.json/pnpm-workspace.yaml/lockfile. The static-asset mount itself

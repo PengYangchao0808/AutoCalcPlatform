@@ -30,6 +30,7 @@ rather than silently green. The retired skeleton markers (``TODO(M0-02b)``,
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -187,8 +188,86 @@ STRUCTURAL_SUITES = (
 
 def test_workflow_declares_expected_jobs() -> None:
     jobs = _ci()["jobs"]
-    expected = {"test", "frontend-module-tests", "rph-detect", "rph", "mcp-conformance"}
+    expected = {
+        "test",
+        "frontend-module-tests",
+        "dsh-plugin",
+        "rph-detect",
+        "rph",
+        "mcp-conformance",
+    }
     assert expected <= set(jobs), sorted(expected - set(jobs))
+
+
+def test_dsh_plugin_job_runs_drift_check_and_client_tests() -> None:
+    """The DSH plugin lane pins asset drift + the client suite (A-PR0).
+
+    Before this lane existed, ``frontend/dsh-plugin/scripts/build.mjs --check``
+    and the ``node:test`` client cases (100) ran only by hand: a stale
+    committed ``assets/`` tree or a broken client import could ship with every
+    other job green. The guard/commands are pinned here so a future edit
+    cannot silently drop either gate.
+    """
+    job = _job("dsh-plugin")
+    assert "if" not in job, "the DSH plugin lane must not be conditionally skipped"
+    steps = _steps("dsh-plugin")
+
+    checkouts = [
+        step for step in steps if str(step.get("uses", "")).startswith("actions/checkout")
+    ]
+    assert checkouts, "the DSH plugin job must check the repository out"
+    node_versions = [
+        str(step.get("with", {}).get("node-version", ""))
+        for step in steps
+        if str(step.get("uses", "")).startswith("actions/setup-node")
+    ]
+    assert node_versions == ["24"], node_versions
+
+    # The lane runs on the version its own package declares. The sibling JS
+    # lanes pin 22.19.0, so a silent edit on either side (CI version or the
+    # package engine floor) would otherwise desynchronise unnoticed.
+    engines = json.loads(
+        (ROOT / "frontend" / "dsh-plugin" / "package.json").read_text(encoding="utf-8")
+    ).get("engines", {})
+    assert engines.get("node") == ">=24", (
+        "frontend/dsh-plugin/package.json must keep its node engine floor in sync "
+        f"with the dsh-plugin lane; got engines.node={engines.get('node')!r}"
+    )
+
+    runs = _runs("dsh-plugin")
+    guards = [
+        index
+        for index, text in enumerate(runs)
+        if "frontend/dsh-plugin/test" in text and "*.test.mjs" in text and "exit 1" in text
+    ]
+    assert guards, "the job must fail when frontend/dsh-plugin/test has no *.test.mjs files"
+    drift = _run_index("dsh-plugin", "node frontend/dsh-plugin/scripts/build.mjs --check")
+    suite = _run_index("dsh-plugin", 'node --test "frontend/dsh-plugin/test/*.test.mjs"')
+    assert min(guards) < drift < suite, (
+        "order must stay: non-empty guard → asset drift check → client tests"
+    )
+
+    # The commands must match the package's own scripts, not a drifting copy.
+    package = json.loads(
+        (ROOT / "frontend" / "dsh-plugin" / "package.json").read_text(encoding="utf-8")
+    )
+    scripts = package["scripts"]
+    assert scripts["check"] == "node scripts/build.mjs --check", scripts["check"]
+    assert scripts["test"] == 'node --test "test/*.test.mjs"', scripts["test"]
+    assert sorted((ROOT / "frontend" / "dsh-plugin" / "test").glob("*.test.mjs")), (
+        "no DSH plugin test files on disk"
+    )
+
+    # Wall-clock mechanism: same start/report convention as the sibling jobs.
+    assert any("ACP2_JOB_START_EPOCH" in text and "date -u +%s" in text for text in runs)
+    reports = [
+        step for step in steps if "ACP2_JOB_WALL_CLOCK_SECONDS" in _flat(step.get("run", ""))
+    ]
+    assert reports, "the DSH plugin job must report its wall-clock"
+    for step in reports:
+        assert str(step.get("if", "")).startswith("always"), (
+            "the DSH plugin wall-clock report must run with `if: always()`"
+        )
 
 
 def test_python_matrix_keeps_history_checkout_and_compile() -> None:

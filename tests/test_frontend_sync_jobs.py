@@ -439,3 +439,88 @@ def _i18n_block_keys(block_re: re.Pattern[str], key_re: re.Pattern[str]) -> set[
     block = block_re.search(html)
     assert block is not None
     return set(key_re.findall(block.group(1)))
+
+
+# ---------------------------------------------------------------------------
+# ANTI #12: every backend JobStatus needs an explicit frontend status class
+# ---------------------------------------------------------------------------
+
+
+def test_get_status_class_covers_every_backend_job_status() -> None:
+    """ANTI #12: a new ``JobStatus`` must reach ``getStatusClass``.
+
+    ``getStatusClass`` in ``frontend/js/workbench/compat/api.js`` falls back to
+    ``"idle"`` for anything it does not literally compare, so a status added to
+    the backend enum without a frontend case silently loses its badge/colour
+    instead of failing. This cross-checks the two surfaces from source:
+
+    * the backend side is parsed with :mod:`ast` (no ``acp`` import, so this
+      stays dependency-free on Windows where ``fcntl``/the scheduler runtime
+      are unavailable); ``acp/scheduler/jobs.py`` is a compat forwarder, so the
+      ``from acp_services.store.records import JobStatus`` re-export is
+      followed to the definition root instead of assuming it stayed in place;
+    * the frontend side is the set of literal ``s === "<x>"`` labels inside
+      ``getStatusClass``.
+
+    Only the forward direction is asserted (every ``JobStatus`` value maps).
+    The reverse is deliberately NOT asserted: the frontend also accepts
+    derived/legacy statuses (``pending``/``starting``/``cancelling`` are enum
+    members today, but extra labels such as future client-side states must stay
+    harmless), and an extra mapping is not the bug this guards. Ordering is
+    irrelevant — both sides are compared as sets.
+    """
+    import ast
+
+    # Anchored on this file, not on the frontend constants, so the backend and
+    # frontend halves resolve independently of which asset path is configured.
+    repo_root = Path(__file__).resolve().parents[1]
+    jobs_py = repo_root / "src" / "acp" / "scheduler" / "jobs.py"
+    assert jobs_py.is_file(), f"missing backend job model {jobs_py}"
+
+    def _job_status_values(path: Path, seen: frozenset[Path]) -> set[str]:
+        """Literal ``JobStatus`` member values, following a compat re-export."""
+        if path in seen:
+            return set()
+        seen = seen | {path}
+        module = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(module):
+            if isinstance(node, ast.ClassDef) and node.name == "JobStatus":
+                return {
+                    stmt.value.value
+                    for stmt in node.body
+                    if isinstance(stmt, ast.Assign)
+                    and isinstance(stmt.value, ast.Constant)
+                    and isinstance(stmt.value.value, str)
+                }
+        for node in ast.walk(module):
+            if not isinstance(node, ast.ImportFrom) or not node.module:
+                continue
+            if not any(alias.name == "JobStatus" for alias in node.names):
+                continue
+            candidate = repo_root / "src" / Path(*node.module.split(".")).with_suffix(".py")
+            if candidate.is_file():
+                values = _job_status_values(candidate, seen)
+                if values:
+                    return values
+        return set()
+
+    statuses = _job_status_values(jobs_py, frozenset())
+    assert statuses, f"could not resolve JobStatus member values from {jobs_py}"
+
+    api_js = FRONTEND_JS_DIR / "workbench" / "compat" / "api.js"
+    assert api_js.is_file(), f"missing frontend compat api module {api_js}"
+    function = re.search(
+        r"function getStatusClass\(status\)\s*\{(?P<body>.*?)\n\}",
+        api_js.read_text(encoding="utf-8"),
+        re.DOTALL,
+    )
+    assert function is not None, "api.js no longer defines getStatusClass()"
+    mapped = set(re.findall(r"===\s*\"([^\"]+)\"", function.group("body")))
+    assert mapped, "getStatusClass() has no literal status comparisons"
+
+    missing = sorted(statuses - mapped)
+    assert not missing, (
+        "JobStatus members with no getStatusClass() case in "
+        f"frontend/js/workbench/compat/api.js: {missing} (they would silently "
+        "render as 'idle'); add the mapping (plus zh/en i18n) with the status"
+    )
