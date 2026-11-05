@@ -705,18 +705,18 @@ def test_a_refusal_report_is_byte_identical_and_carries_only_the_closed_reason(
     timestamp or an ordering artefact -- only the closed-set reason.
     """
     first = validate_molecular(
-        _aromatic_molecular(), foundation=_RefusingProvider(refusal)  # type: ignore[arg-type]
+        _aromatic_molecular(),
+        foundation=_RefusingProvider(refusal),  # type: ignore[arg-type]
     )
     second = validate_molecular(
-        _aromatic_molecular(in_ring=True), foundation=_RefusingProvider(refusal)  # type: ignore[arg-type]
+        _aromatic_molecular(in_ring=True),
+        foundation=_RefusingProvider(refusal),  # type: ignore[arg-type]
     )
     assert first.to_json() == second.to_json()
     assert first.to_json() == first.merged_with().to_json()
 
     payload = json.loads(first.to_json())
-    perception = [
-        item for item in payload["diagnostics"] if item["code"] == PERCEPTION_UNAVAILABLE
-    ]
+    perception = [item for item in payload["diagnostics"] if item["code"] == PERCEPTION_UNAVAILABLE]
     assert len(perception) == 1
     assert perception[0]["detail"] == {"foundation_reason": refusal.reason}
     assert refusal.reason in UNAVAILABLE_REASONS + UNSUPPORTED_REASONS
