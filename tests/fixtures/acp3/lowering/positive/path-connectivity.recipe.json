@@ -1,0 +1,82 @@
+{
+  "alternatives": [],
+  "applicability": {
+    "preconditions": [],
+    "supported_reaction_classes": [],
+    "unsupported_when": []
+  },
+  "edges": [
+    {
+      "edge_id": "edge.sp_1.sp_2",
+      "from_step": "sp_1",
+      "to_step": "sp_2"
+    }
+  ],
+  "limits": {
+    "max_alternatives": 0,
+    "max_edges": 1,
+    "max_steps": 2
+  },
+  "recipe_id": "recipe.f01cc47c9bbe096277b821d704a3de5c",
+  "schema_version": 1,
+  "science_identity": "v2:8a331a609b18d8d8261e2f7356c61960",
+  "steps": [
+    {
+      "alternatives": [],
+      "capability_ref": "geometry.optimize",
+      "consumes": [],
+      "diagnostic_only": true,
+      "intent": "locate the transition-state geometry on the mapped reaction coordinate",
+      "parameters": null,
+      "produces": [
+        {
+          "from_step": "sp_1",
+          "product_kind": "structure.transition_state",
+          "selector": {
+            "selector_kind": "whole_product"
+          }
+        }
+      ],
+      "required": false,
+      "step_id": "sp_1",
+      "task_kind": null,
+      "validators": [
+        {
+          "required": false,
+          "validator_id": "check.optimization_convergence",
+          "validator_version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "alternatives": [],
+      "capability_ref": "vibration.compute",
+      "consumes": [
+        {
+          "from_step": "sp_1",
+          "product_kind": "structure.transition_state",
+          "selector": {
+            "selector_kind": "whole_product"
+          }
+        }
+      ],
+      "diagnostic_only": true,
+      "intent": "evaluate the vibrational spectrum at the candidate stationary point",
+      "parameters": null,
+      "produces": [
+        {
+          "from_step": "sp_2",
+          "product_kind": "product.vibrational_frequencies",
+          "selector": {
+            "selector_kind": "whole_product"
+          }
+        }
+      ],
+      "required": false,
+      "step_id": "sp_2",
+      "task_kind": null,
+      "validators": []
+    }
+  ],
+  "validators": []
+}

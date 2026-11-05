@@ -1,0 +1,68 @@
+{
+  "compiler_version": "cccp.compiler.chemical.v1",
+  "diagnostics": [],
+  "ir_ref": {
+    "ir_digest": "v2:00000000000000000000000000000000",
+    "kind": "research_ir",
+    "revision": 1
+  },
+  "plan_id": "v2:9bc1bb5c7b62ebe4f51511916bb751c3",
+  "required_evidence_types": [
+    "thermochemistry"
+  ],
+  "rulepack": {
+    "rule_id": "rulepack.cccp.research_plan.core",
+    "version": "1"
+  },
+  "schema_version": 1,
+  "steps": [
+    {
+      "capability_requirement": {
+        "description": "a thermochemical correction derived from existing frequency products",
+        "preferred_capability_ids": [
+          "thermochemistry.ensemble"
+        ]
+      },
+      "depends_on": [],
+      "diagnostic_only": false,
+      "input_roles": [
+        "product.vibrational_frequencies"
+      ],
+      "intent": "derive the ensemble thermochemistry of the compared species",
+      "output_roles": [
+        "product.thermochemistry"
+      ],
+      "quality_gates": [],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 0,
+            "multiplicity": 1,
+            "state_id": "state.cccp.plan.singlet.neutral"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "wB97X-D4/def2-TZVP",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.plan.reactant",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": {
+          "charge": 0,
+          "multiplicity": 1,
+          "state_id": "state.cccp.plan.singlet.neutral"
+        },
+        "method": "wB97X-D4/def2-TZVP",
+        "unknown_state_reason": null
+      },
+      "step_id": "sp_1"
+    }
+  ],
+  "stopping_rules": []
+}

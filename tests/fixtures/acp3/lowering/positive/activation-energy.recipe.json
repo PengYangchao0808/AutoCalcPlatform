@@ -1,0 +1,134 @@
+{
+  "alternatives": [],
+  "applicability": {
+    "preconditions": [],
+    "supported_reaction_classes": [],
+    "unsupported_when": []
+  },
+  "edges": [
+    {
+      "edge_id": "edge.sp_1.sp_3",
+      "from_step": "sp_1",
+      "to_step": "sp_3"
+    },
+    {
+      "edge_id": "edge.sp_2.sp_3",
+      "from_step": "sp_2",
+      "to_step": "sp_3"
+    }
+  ],
+  "limits": {
+    "max_alternatives": 0,
+    "max_edges": 2,
+    "max_steps": 3
+  },
+  "recipe_id": "recipe.292bbeb5634a335625fc0e3928357d6e",
+  "schema_version": 1,
+  "science_identity": "v2:462f7b5d10e3de03df4f4bde9102f0f2",
+  "steps": [
+    {
+      "alternatives": [],
+      "capability_ref": "geometry.optimize",
+      "consumes": [],
+      "diagnostic_only": false,
+      "intent": "relax both declared path endpoints and record which species they are",
+      "parameters": null,
+      "produces": [
+        {
+          "from_step": "sp_1",
+          "product_kind": "structure.endpoint_forward",
+          "selector": {
+            "selector_kind": "whole_product"
+          }
+        },
+        {
+          "from_step": "sp_1",
+          "product_kind": "structure.endpoint_reverse",
+          "selector": {
+            "selector_kind": "whole_product"
+          }
+        }
+      ],
+      "required": true,
+      "step_id": "sp_1",
+      "task_kind": null,
+      "validators": [
+        {
+          "required": true,
+          "validator_id": "check.optimization_convergence",
+          "validator_version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "alternatives": [],
+      "capability_ref": "geometry.optimize",
+      "consumes": [],
+      "diagnostic_only": false,
+      "intent": "locate the transition-state geometry on the mapped reaction coordinate",
+      "parameters": null,
+      "produces": [
+        {
+          "from_step": "sp_2",
+          "product_kind": "structure.transition_state",
+          "selector": {
+            "selector_kind": "whole_product"
+          }
+        }
+      ],
+      "required": true,
+      "step_id": "sp_2",
+      "task_kind": null,
+      "validators": [
+        {
+          "required": true,
+          "validator_id": "check.optimization_convergence",
+          "validator_version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "alternatives": [],
+      "capability_ref": "electronic.energy",
+      "consumes": [
+        {
+          "from_step": "sp_2",
+          "product_kind": "structure.transition_state",
+          "selector": {
+            "selector_kind": "whole_product"
+          }
+        },
+        {
+          "from_step": "sp_1",
+          "product_kind": "structure.endpoint_forward",
+          "selector": {
+            "selector_kind": "whole_product"
+          }
+        }
+      ],
+      "diagnostic_only": false,
+      "intent": "determine the activation energy as the comparable energy difference between the transition state and the declared reference endpoint",
+      "parameters": null,
+      "produces": [
+        {
+          "from_step": "sp_3",
+          "product_kind": "product.relative_energies",
+          "selector": {
+            "selector_kind": "whole_product"
+          }
+        }
+      ],
+      "required": true,
+      "step_id": "sp_3",
+      "task_kind": null,
+      "validators": [
+        {
+          "required": true,
+          "validator_id": "check.energy_comparability",
+          "validator_version": "1.0.0"
+        }
+      ]
+    }
+  ],
+  "validators": []
+}

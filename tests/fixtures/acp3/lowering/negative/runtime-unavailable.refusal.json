@@ -1,0 +1,27 @@
+{
+  "code": "capability_runtime_unavailable",
+  "context": {
+    "capability_requirement": "a thermochemical correction derived from existing frequency products",
+    "gap_count": "1",
+    "preferred_capability_ids": "thermochemistry.ensemble",
+    "step_ids": "sp_1"
+  },
+  "gaps": [
+    {
+      "blocked_capability_ids": [
+        "thermochemistry.ensemble"
+      ],
+      "blocked_reasons": [
+        "runtime_unavailable"
+      ],
+      "capability_requirement": "a thermochemical correction derived from existing frequency products",
+      "code": "capability_runtime_unavailable",
+      "preferred_capability_ids": [
+        "thermochemistry.ensemble"
+      ],
+      "step_id": "sp_1"
+    }
+  ],
+  "message": "1 of 1 plan step(s) declare a capability requirement nothing in the catalog satisfies; the adapter never invents a capability id and never drops a step",
+  "where": "plan.steps[sp_1]"
+}

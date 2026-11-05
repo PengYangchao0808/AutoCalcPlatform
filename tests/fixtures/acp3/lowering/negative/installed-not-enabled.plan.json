@@ -1,0 +1,68 @@
+{
+  "compiler_version": "cccp.compiler.chemical.v1",
+  "diagnostics": [],
+  "ir_ref": {
+    "ir_digest": "v2:00000000000000000000000000000000",
+    "kind": "research_ir",
+    "revision": 1
+  },
+  "plan_id": "v2:e9d59cc96ee8c39c0c512833dcfd88a8",
+  "required_evidence_types": [
+    "imaginary_frequency"
+  ],
+  "rulepack": {
+    "rule_id": "rulepack.cccp.research_plan.core",
+    "version": "1"
+  },
+  "schema_version": 1,
+  "steps": [
+    {
+      "capability_requirement": {
+        "description": "a pure-analysis step over an existing computed product",
+        "preferred_capability_ids": [
+          "vibration.analyze"
+        ]
+      },
+      "depends_on": [],
+      "diagnostic_only": false,
+      "input_roles": [
+        "product.vibrational_frequencies"
+      ],
+      "intent": "apply the declared post-processing analysis to the stored spectra",
+      "output_roles": [
+        "product.vibrational_analysis"
+      ],
+      "quality_gates": [],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 0,
+            "multiplicity": 1,
+            "state_id": "state.cccp.plan.singlet.neutral"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "wB97X-D4/def2-TZVP",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.plan.reactant",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": {
+          "charge": 0,
+          "multiplicity": 1,
+          "state_id": "state.cccp.plan.singlet.neutral"
+        },
+        "method": "wB97X-D4/def2-TZVP",
+        "unknown_state_reason": null
+      },
+      "step_id": "sp_1"
+    }
+  ],
+  "stopping_rules": []
+}

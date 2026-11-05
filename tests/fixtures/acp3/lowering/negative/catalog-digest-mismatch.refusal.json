@@ -1,0 +1,9 @@
+{
+  "code": "catalog_digest_mismatch",
+  "context": {
+    "catalog_error": "CatalogDigestMismatchError"
+  },
+  "gaps": [],
+  "message": "the capability catalog snapshot did not verify: declared snapshot_digest is not the digest of the snapshot body (declared 'v2:0123456789abcdef0123456789abcdef', recomputed 'v2:6f622daab022d9d545ceb4bcbbda2125'); a hand-edited snapshot never passes",
+  "where": "capability_catalog.snapshot_digest"
+}

@@ -1,0 +1,70 @@
+{
+  "capabilities": [
+    {
+      "capability_id": "electronic.energy",
+      "enabled": true,
+      "installed": true,
+      "kind": "compute",
+      "method_domains": [
+        "electronic_structure"
+      ],
+      "runtime_available": true,
+      "scientifically_supported": true,
+      "task_kind": "singlepoint"
+    },
+    {
+      "capability_id": "geometry.optimize",
+      "enabled": true,
+      "installed": true,
+      "kind": "compute",
+      "method_domains": [
+        "geometry",
+        "stationary_point"
+      ],
+      "runtime_available": true,
+      "scientifically_supported": true,
+      "task_kind": "optimize"
+    },
+    {
+      "capability_id": "vibration.compute",
+      "enabled": true,
+      "installed": true,
+      "kind": "compute",
+      "method_domains": [
+        "vibration"
+      ],
+      "runtime_available": true,
+      "scientifically_supported": true,
+      "task_kind": "frequency"
+    },
+    {
+      "capability_id": "vibration.analyze",
+      "enabled": false,
+      "installed": true,
+      "kind": "pure_analysis",
+      "method_domains": [
+        "vibration"
+      ],
+      "runtime_available": true,
+      "scientifically_supported": true,
+      "task_kind": null
+    },
+    {
+      "capability_id": "thermochemistry.ensemble",
+      "enabled": true,
+      "installed": true,
+      "kind": "pure_analysis",
+      "method_domains": [
+        "thermochemistry"
+      ],
+      "runtime_available": false,
+      "scientifically_supported": true,
+      "task_kind": null
+    }
+  ],
+  "freshness": "fresh",
+  "retrieved_at": "2026-11-05T00:00:00Z",
+  "schema_version": 1,
+  "snapshot_digest": "v2:0123456789abcdef0123456789abcdef",
+  "source": "fixture"
+}

@@ -1,0 +1,55 @@
+{
+  "code": "no_capability_for_step",
+  "context": {
+    "capability_requirement": "a geometry relaxation per declared endpoint returning a minimum together with the species it corresponds to",
+    "gap_count": "3",
+    "preferred_capability_ids": "geometry.optimize",
+    "step_ids": "sp_1,sp_2,sp_3"
+  },
+  "gaps": [
+    {
+      "blocked_capability_ids": [
+        "geometry.optimize"
+      ],
+      "blocked_reasons": [
+        "not_in_catalog"
+      ],
+      "capability_requirement": "a geometry relaxation per declared endpoint returning a minimum together with the species it corresponds to",
+      "code": "no_capability_for_step",
+      "preferred_capability_ids": [
+        "geometry.optimize"
+      ],
+      "step_id": "sp_1"
+    },
+    {
+      "blocked_capability_ids": [
+        "geometry.optimize"
+      ],
+      "blocked_reasons": [
+        "not_in_catalog"
+      ],
+      "capability_requirement": "a stationary-point search that returns one first-order saddle geometry on the mapped reaction coordinate",
+      "code": "no_capability_for_step",
+      "preferred_capability_ids": [
+        "geometry.optimize"
+      ],
+      "step_id": "sp_2"
+    },
+    {
+      "blocked_capability_ids": [
+        "electronic.energy"
+      ],
+      "blocked_reasons": [
+        "not_in_catalog"
+      ],
+      "capability_requirement": "an energy evaluation at fixed geometries whose results are comparable under the declared comparison envelope and reported in its energy unit",
+      "code": "no_capability_for_step",
+      "preferred_capability_ids": [
+        "electronic.energy"
+      ],
+      "step_id": "sp_3"
+    }
+  ],
+  "message": "3 of 3 plan step(s) declare a capability requirement nothing in the catalog satisfies; the adapter never invents a capability id and never drops a step",
+  "where": "plan.steps[sp_1]"
+}

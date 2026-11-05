@@ -1,0 +1,14 @@
+{
+  "code": "recipe_validation_failed",
+  "context": {
+    "detail": "{'upstream_step': 'sp_1', 'downstream_step': 'sp_2', 'reason': 'diagnostic_cannot_satisfy_required_dependency'}",
+    "error": "DiagnosticDependencyError",
+    "error_code": "invalid_scientific_input",
+    "message": "required step 'sp_2' cannot use diagnostic-only step 'sp_1' as required evidence",
+    "plan_id": "v2:100ac0244fe56e8b095c30291f383014",
+    "step_id": "sp_2"
+  },
+  "gaps": [],
+  "message": "the lowered recipe does not satisfy the frozen ACP2 recipe contract",
+  "where": "plan.steps"
+}

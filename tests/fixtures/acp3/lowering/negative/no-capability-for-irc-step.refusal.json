@@ -1,0 +1,29 @@
+{
+  "code": "no_capability_for_step",
+  "context": {
+    "capability_requirement": "an intrinsic-reaction-coordinate integration started along the sign-selected imaginary mode and followed to a declared endpoint",
+    "gap_count": "2",
+    "preferred_capability_ids": "",
+    "step_ids": "sp_3,sp_4"
+  },
+  "gaps": [
+    {
+      "blocked_capability_ids": [],
+      "blocked_reasons": [],
+      "capability_requirement": "an intrinsic-reaction-coordinate integration started along the sign-selected imaginary mode and followed to a declared endpoint",
+      "code": "no_capability_for_step",
+      "preferred_capability_ids": [],
+      "step_id": "sp_3"
+    },
+    {
+      "blocked_capability_ids": [],
+      "blocked_reasons": [],
+      "capability_requirement": "an intrinsic-reaction-coordinate integration started along the sign-selected imaginary mode and followed to a declared endpoint",
+      "code": "no_capability_for_step",
+      "preferred_capability_ids": [],
+      "step_id": "sp_4"
+    }
+  ],
+  "message": "2 of 4 plan step(s) declare a capability requirement nothing in the catalog satisfies; the adapter never invents a capability id and never drops a step",
+  "where": "plan.steps[sp_3]"
+}

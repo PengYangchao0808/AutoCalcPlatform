@@ -1,0 +1,27 @@
+{
+  "code": "capability_not_enabled",
+  "context": {
+    "capability_requirement": "a pure-analysis step over an existing computed product",
+    "gap_count": "1",
+    "preferred_capability_ids": "vibration.analyze",
+    "step_ids": "sp_1"
+  },
+  "gaps": [
+    {
+      "blocked_capability_ids": [
+        "vibration.analyze"
+      ],
+      "blocked_reasons": [
+        "not_enabled"
+      ],
+      "capability_requirement": "a pure-analysis step over an existing computed product",
+      "code": "capability_not_enabled",
+      "preferred_capability_ids": [
+        "vibration.analyze"
+      ],
+      "step_id": "sp_1"
+    }
+  ],
+  "message": "1 of 1 plan step(s) declare a capability requirement nothing in the catalog satisfies; the adapter never invents a capability id and never drops a step",
+  "where": "plan.steps[sp_1]"
+}

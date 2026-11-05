@@ -1,0 +1,117 @@
+{
+  "compiler_version": "cccp.compiler.chemical.v1",
+  "diagnostics": [],
+  "ir_ref": {
+    "ir_digest": "v2:00000000000000000000000000000000",
+    "kind": "research_ir",
+    "revision": 1
+  },
+  "plan_id": "v2:100ac0244fe56e8b095c30291f383014",
+  "required_evidence_types": [
+    "transition_state_geometry"
+  ],
+  "rulepack": {
+    "rule_id": "rulepack.cccp.research_plan.core",
+    "version": "1"
+  },
+  "schema_version": 1,
+  "steps": [
+    {
+      "capability_requirement": {
+        "description": "a stationary-point search on an undeclared electronic state",
+        "preferred_capability_ids": [
+          "geometry.optimize"
+        ]
+      },
+      "depends_on": [],
+      "diagnostic_only": true,
+      "input_roles": [
+        "structure.reactant"
+      ],
+      "intent": "collect a geometry whose electronic state is not yet declared",
+      "output_roles": [
+        "structure.candidate"
+      ],
+      "quality_gates": [],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 0,
+            "multiplicity": 1,
+            "state_id": "state.cccp.plan.singlet.neutral"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "wB97X-D4/def2-TZVP",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.plan.reactant",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": {
+          "charge": 0,
+          "multiplicity": 1,
+          "state_id": "state.cccp.plan.singlet.neutral"
+        },
+        "method": "wB97X-D4/def2-TZVP",
+        "unknown_state_reason": null
+      },
+      "step_id": "sp_1"
+    },
+    {
+      "capability_requirement": {
+        "description": "an energy evaluation comparable under a declared envelope",
+        "preferred_capability_ids": [
+          "electronic.energy"
+        ]
+      },
+      "depends_on": [
+        "sp_1"
+      ],
+      "diagnostic_only": false,
+      "input_roles": [
+        "structure.candidate"
+      ],
+      "intent": "compare the energies of the collected candidates",
+      "output_roles": [
+        "product.relative_energies"
+      ],
+      "quality_gates": [],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 0,
+            "multiplicity": 1,
+            "state_id": "state.cccp.plan.singlet.neutral"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "wB97X-D4/def2-TZVP",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.plan.reactant",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": {
+          "charge": 0,
+          "multiplicity": 1,
+          "state_id": "state.cccp.plan.singlet.neutral"
+        },
+        "method": "wB97X-D4/def2-TZVP",
+        "unknown_state_reason": null
+      },
+      "step_id": "sp_2"
+    }
+  ],
+  "stopping_rules": []
+}

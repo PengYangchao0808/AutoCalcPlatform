@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "case": "no-capability-for-irc-step",
+      "catalog": "fixture",
+      "plan": "research_plan/path-connectivity",
+      "refusal": "no-capability-for-irc-step.refusal.json"
+    },
+    {
+      "case": "empty-catalog",
+      "catalog": "empty.capability_catalog_snapshot.json",
+      "plan": "research_plan/activation-energy",
+      "refusal": "empty-catalog.refusal.json"
+    },
+    {
+      "case": "installed-not-enabled",
+      "catalog": "fixture",
+      "plan": "installed-not-enabled.plan.json",
+      "refusal": "installed-not-enabled.refusal.json"
+    },
+    {
+      "case": "runtime-unavailable",
+      "catalog": "fixture",
+      "plan": "runtime-unavailable.plan.json",
+      "refusal": "runtime-unavailable.refusal.json"
+    },
+    {
+      "case": "validation-failure",
+      "catalog": "fixture",
+      "plan": "validation-failure.plan.json",
+      "refusal": "validation-failure.refusal.json"
+    },
+    {
+      "case": "catalog-digest-mismatch",
+      "catalog": "tampered.capability_catalog_snapshot.json",
+      "plan": "research_plan/activation-energy",
+      "refusal": "catalog-digest-mismatch.refusal.json"
+    }
+  ]
+}
