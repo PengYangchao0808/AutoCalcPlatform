@@ -37,6 +37,12 @@
  * Shell wiring: descriptor provides `chemistry.diagnostics`, binds
  * `structureRef`; `loadSource(ref)` is the instance method a navigation command
  * (or structure-import) calls with the same source reference.
+ *
+ * COMPOSITION (ACP3 A-PR9 / UI-06a, §13.16.8)
+ *   The task-configuration drawer hosts this panel inside its 化学体系 region, so
+ *   `deps.embedded === true` marks the root for the denser drawer layout. The
+ *   panel still owns its own request and its own states — embedding changes no
+ *   fact and adds no read.
  */
 (function () {
   "use strict";
@@ -406,6 +412,8 @@
     // Optional seam: { runDiagnostics(params) } with the chemistryPreview result
     // envelope. Defaults to ACPClient.chemistryPreview when the shell is loaded.
     var diagnosticsSource = deps.diagnosticsSource || null;
+    // Composition seam (UI-06a): the drawer host asks for the denser layout.
+    var embedded = deps.embedded === true;
 
     var state = {
       mounted: false,
@@ -472,6 +480,7 @@
       root.setAttribute("data-module", MODULE_ID);
       root.setAttribute("data-acp-module-state", "empty");
       root.setAttribute("data-diag-width", state.widthBucket);
+      root.setAttribute("data-diag-embedded", embedded ? "true" : "false");
       root.setAttribute("role", "group");
       root.setAttribute("aria-label", t("next.diag.aria.panel"));
 

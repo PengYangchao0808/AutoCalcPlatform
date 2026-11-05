@@ -42,6 +42,17 @@
  * Shell wiring: descriptor provides `chemistry.plan`, binds `structureRef`;
  * `loadSource(ref)` is the instance method a navigation command (or
  * structure-import) calls with the same source reference.
+ *
+ * COMPOSITION (ACP3 A-PR9 / UI-06a, §13.16.8)
+ *   The task-configuration drawer hosts this panel and must NOT ask the server
+ *   a second time. Two seams exist for that, and nothing else:
+ *     - `deps.onPreview(report)` is called whenever the phase or the payload
+ *       changes, with the same read-only object `instance.preview()` returns;
+ *     - `deps.embedded === true` marks the root so the host CSS can flatten the
+ *       panel chrome inside a 480px column.
+ *   A report is a VIEW of this panel's state, never a copy: consumers read
+ *   `steps` / `refusal` / `lowering` / `fingerprint` from it instead of
+ *   re-reading the wire themselves.
  */
 (function () {
   "use strict";
@@ -523,6 +534,10 @@
     var context = deps.context || null;
     var previewSource = deps.previewSource || null;
     var catalogSource = deps.catalogSource || null;
+    // Composition seams (UI-06a): a host may observe the report and ask for a
+    // denser layout. Neither one adds a request.
+    var onPreview = typeof deps.onPreview === "function" ? deps.onPreview : null;
+    var embedded = deps.embedded === true;
 
     var state = {
       mounted: false,
@@ -600,6 +615,7 @@
       root.setAttribute("data-module", MODULE_ID);
       root.setAttribute("data-acp-module-state", "empty");
       root.setAttribute("data-plan-width", state.widthBucket);
+      root.setAttribute("data-plan-embedded", embedded ? "true" : "false");
       root.setAttribute("role", "group");
       root.setAttribute("aria-label", t("next.plan.aria.panel"));
 
@@ -660,6 +676,42 @@
       state.ui.root.setAttribute("data-plan-phase", phase);
       state.ui.root.setAttribute("data-acp-module-state",
         phase === "ready" ? "ready" : phase === "running" ? "loading" : phase === "error" || phase === "unavailable" ? "error" : "empty");
+      publish();
+    }
+
+    /** The server's own plan fingerprint, verbatim (never derived here). */
+    function fingerprintOf(payload) {
+      if (!payload || typeof payload !== "object") return "";
+      return typeof payload.preview_fingerprint === "string" ? payload.preview_fingerprint : "";
+    }
+
+    /**
+     * Read-only report of what this panel is showing. A consumer (the task
+     * configuration drawer) reads one object instead of repeating the wire
+     * readers — there is exactly one compile-preview read per input.
+     */
+    function previewReport() {
+      return {
+        phase: state.phase,
+        payload: state.payload,
+        steps: state.steps,
+        capabilities: state.capabilities,
+        catalog: state.catalog,
+        lowering: state.lowering,
+        refusal: state.refusal,
+        stale: state.stale,
+        unavailable: state.unavailable,
+        failure: state.failure,
+        fingerprint: fingerprintOf(state.payload),
+        plan_id: state.payload && typeof state.payload.plan_id === "string" ? state.payload.plan_id : "",
+        compiler_version: state.payload && typeof state.payload.compiler_version === "string" ? state.payload.compiler_version : "",
+      };
+    }
+
+    /** Notify the host. A throwing consumer never breaks this panel. */
+    function publish() {
+      if (!onPreview) return;
+      try { onPreview(previewReport()); } catch (error) { /* host callback is advisory */ }
     }
 
     function announce(message) {
@@ -1319,6 +1371,7 @@
           state.ui.root.setAttribute("data-plan-lowering", state.lowering && state.lowering.present
             ? (state.lowering.ok ? "ok" : "gaps") : "absent");
         }
+        publish();
         render();
         return loadCatalog(token).then(function () {
           if (state.disposed || !state.mounted || state.token !== token) return { ok: true, stale: true };
@@ -1438,6 +1491,8 @@
       updateContext: updateContext,
       loadSource: loadSource,
       runPreview: run,
+      // UI-06a composition: the host reads this instead of re-asking the wire.
+      preview: previewReport,
       suspend: suspend,
       resume: resume,
       dispose: dispose,

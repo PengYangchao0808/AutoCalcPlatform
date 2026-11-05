@@ -28,14 +28,14 @@
     },
     {
       "path": "adapters/theme.js",
-      "sha256": "7cf202a9b9d486067ffb1ac47919ee67a8293680044ee0b4e05f0662fda24e80",
-      "size_bytes": 7651,
+      "sha256": "382e1a1f8d5b5a0198057717d9105445bd82802d5469aa3a38a112305cb5e766",
+      "size_bytes": 21146,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
       "path": "core.bundle.js",
-      "sha256": "f755a604427dc91df264b987f0b01628e445bb4a0e58f5beac2ddec4251f3bae",
-      "size_bytes": 3498149,
+      "sha256": "86d4bd4fdd4cf6fb5c04fcc00238ee90d468a611fd4d0cf4d24eef8e41c32b7b",
+      "size_bytes": 3719043,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -58,14 +58,14 @@
     },
     {
       "path": "modules/chemistry-diagnostics.js",
-      "sha256": "03e7e8b811f08b30a6bec7683a4eff8b499af4e91f328b8cb5e74869944f4d76",
-      "size_bytes": 55199,
+      "sha256": "5371d140e8f943a56e5f615caa032c633dd89cad634d309528f4d3fd1ced1ae5",
+      "size_bytes": 55723,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
       "path": "modules/config-workspace.js",
-      "sha256": "b32da4d6f193431f5f52f753f166db6ea464e51313b34186555b3acdaec7b4d2",
-      "size_bytes": 6209,
+      "sha256": "34c7f716e5208529564ea969a8ac26b8e3e1e150b70683c472c6e7b15561d1a4",
+      "size_bytes": 92587,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -130,14 +130,26 @@
     },
     {
       "path": "modules/plan-preview.js",
-      "sha256": "6c10408986cf760a4590f3bef3e67f5201074a4819f0704378021f48e6806d9c",
-      "size_bytes": 68489,
+      "sha256": "3eec974cb3062e449bd20f74ea1b2c0d836b8feddad36c456b61c84b3b019700",
+      "size_bytes": 71057,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
       "path": "modules/reaction-network.js",
       "sha256": "bef7bfc8c577e435414ae326acd081fe711f45b7f0ea93632fc5c4d826c44bcd",
       "size_bytes": 216838,
+      "media_type": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "modules/research-canvas.js",
+      "sha256": "c706be389b073ef790332e673fb42ba1f04f51d6abb7255895079ba67e2eeb6b",
+      "size_bytes": 61405,
+      "media_type": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "modules/research-guide.js",
+      "sha256": "1eeabad39338191c4022a3b5d1247c626fe100562ad0c0c1d37b22f551155500",
+      "size_bytes": 14571,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -196,8 +208,8 @@
     },
     {
       "path": "panels.css",
-      "sha256": "8224e7353f86b35276424aee4ad13690cb4c099ba9fac8923b954c43c70b5afa",
-      "size_bytes": 417632,
+      "sha256": "75275214176396c0c80c26876b86d792297d1be26b75eaa255f8a0e3c860c40f",
+      "size_bytes": 469323,
       "media_type": "text/css; charset=utf-8"
     },
     {
@@ -219,7 +231,7 @@
       "media_type": "text/javascript; charset=utf-8"
     }
   ],
-  "digest": "b50a02351a8e7548d5e92f84f8d1e437723208881454948b01f7050cfe9d654b",
+  "digest": "eab9d48045ec23e12c0285a474207b730d0886f3c54149fc883b6b7e0b69fc65",
   "core": [
     "js/shell/host-env.js",
     "js/client/transport.js",
@@ -324,6 +336,12 @@
     "reaction-network": [
       "js/modules/reaction-network/module.js"
     ],
+    "research-canvas": [
+      "js/modules/research-canvas/module.js"
+    ],
+    "research-guide": [
+      "js/modules/research-guide/module.js"
+    ],
     "research-record": [
       "js/modules/research-record/module.js"
     ],
@@ -380,6 +398,9 @@
     "css/modules/structure-import.css",
     "css/modules/chemistry-diagnostics.css",
     "css/modules/plan-preview.css",
+    "css/modules/config-workspace.css",
+    "css/modules/research-guide.css",
+    "css/modules/research-canvas.css",
     "css/shell/next-layout.css"
   ],
   "mount": "present",
