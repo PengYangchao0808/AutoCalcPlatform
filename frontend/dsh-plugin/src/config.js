@@ -49,9 +49,22 @@ export const DEFAULTS = Object.freeze({
   maxFocusBodyBytes: 65_536,
   maxFocusSessions: 32,
   allowedApiPrefixes: DEFAULT_ALLOWED_API_PREFIXES,
+  /* Only the NAME of the variable holding the launcher executable. The value
+   * is read from the host process env at request time and never echoed. */
+  launcherEnv: 'ACP_LAUNCHER',
+  /* Launcher profile id; validated with the launcher's own id grammar. */
+  launcherProfile: 'default',
+  launcherTimeoutMs: 45_000,
 });
 
+/** Hard bounds for `launcherTimeoutMs` — a launcher call must never hang. */
+export const LAUNCHER_TIMEOUT_MIN_MS = 100;
+export const LAUNCHER_TIMEOUT_MAX_MS = 300_000;
+
 const ENV_NAME_RE = /^[A-Z][A-Z0-9_]*$/;
+/* Same grammar as the launcher's own ProfileId (^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$):
+ * a profile id is a NAME, never a path, so `--profile` can never be re-targeted. */
+const PROFILE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const API_PREFIX_SEGMENT_RE = /^[a-z0-9-]+$/;
 /* Control characters plus the whitespace/path-metachar set we refuse in a mount
  * path. Mount paths are only ever concatenated, so this is a guard rail, not
@@ -68,6 +81,9 @@ const KNOWN_KEYS = Object.freeze([
   'maxFocusBodyBytes',
   'maxFocusSessions',
   'allowedApiPrefixes',
+  'launcherEnv',
+  'launcherProfile',
+  'launcherTimeoutMs',
 ]);
 
 /** @returns {boolean} true for a plain non-array object (null prototype allowed). */
@@ -197,6 +213,49 @@ export function normalizeConfig(raw) {
     config[key] = raw[key];
   }
 
+  if (raw.launcherEnv === undefined) {
+    config.launcherEnv = DEFAULTS.launcherEnv;
+  } else {
+    if (typeof raw.launcherEnv !== 'string' || !ENV_NAME_RE.test(raw.launcherEnv)) {
+      return invalid(
+        'invalid_launcherEnv',
+        'launcherEnv',
+        'launcherEnv must match /^[A-Z][A-Z0-9_]*$/ (an environment variable NAME, never a launcher path)',
+      );
+    }
+    config.launcherEnv = raw.launcherEnv;
+  }
+
+  if (raw.launcherProfile === undefined) {
+    config.launcherProfile = DEFAULTS.launcherProfile;
+  } else {
+    if (typeof raw.launcherProfile !== 'string' || !PROFILE_ID_RE.test(raw.launcherProfile)) {
+      return invalid(
+        'invalid_launcherProfile',
+        'launcherProfile',
+        'launcherProfile must match /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/ (an id, never a path)',
+      );
+    }
+    config.launcherProfile = raw.launcherProfile;
+  }
+
+  if (raw.launcherTimeoutMs === undefined) {
+    config.launcherTimeoutMs = DEFAULTS.launcherTimeoutMs;
+  } else {
+    if (
+      !Number.isInteger(raw.launcherTimeoutMs)
+      || raw.launcherTimeoutMs < LAUNCHER_TIMEOUT_MIN_MS
+      || raw.launcherTimeoutMs > LAUNCHER_TIMEOUT_MAX_MS
+    ) {
+      return invalid(
+        'invalid_launcherTimeoutMs',
+        'launcherTimeoutMs',
+        `launcherTimeoutMs must be an integer between ${LAUNCHER_TIMEOUT_MIN_MS} and ${LAUNCHER_TIMEOUT_MAX_MS}`,
+      );
+    }
+    config.launcherTimeoutMs = raw.launcherTimeoutMs;
+  }
+
   if (raw.allowedApiPrefixes === undefined) {
     config.allowedApiPrefixes = DEFAULT_ALLOWED_API_PREFIXES;
   } else {
@@ -259,4 +318,24 @@ export function resolveApiKey(config, env) {
   const value = bag[config.apiKeyEnv];
   if (typeof value !== 'string' || value.length === 0) return undefined;
   return value;
+}
+
+/**
+ * Resolve the launcher executable from an environment bag by NAME only, exactly
+ * like {@link resolveApiKey}. Returns `undefined` when the variable is absent or
+ * empty — the caller answers 503 instead of guessing a path.
+ * The value is a host path: it is never logged, never echoed in a response and
+ * never accepted from a client.
+ * @param {{launcherEnv:string}} config
+ * @param {Record<string,string|undefined>} env
+ * @returns {string|undefined}
+ */
+export function resolveLauncherPath(config, env) {
+  if (!config || typeof config.launcherEnv !== 'string') return undefined;
+  const bag = env ?? {};
+  const value = bag[config.launcherEnv];
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return undefined;
+  return trimmed;
 }

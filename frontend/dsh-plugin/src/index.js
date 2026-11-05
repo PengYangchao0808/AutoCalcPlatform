@@ -6,6 +6,7 @@
  *      registers no routes (a broken config must be visible, not silent);
  *   2. registers, on the DSH web server:
  *        GET  <apiPrefix>/health      liveness probe of the controller
+ *        ANY  <apiPrefix>/launcher    launcher status/ensure (GET status, POST ensure)
  *        ANY  <apiPrefix>/ui/focus    focus-bridge store (GET/POST)
  *        *    <apiPrefix>/*           same-origin reverse proxy to the controller
  *        GET  <uiBase>/*              committed asset tree
@@ -23,6 +24,7 @@ import { normalizeConfig, resolveApiKey, upstreamUrl } from './config.js';
 import { createProxyHandler } from './proxy.js';
 import { createAssetHandler, loadManifest } from './static-assets.js';
 import { createFocusStore } from './focus-store.js';
+import { createLauncherHandler } from './launcher.js';
 import { assertNoSecret, buildInjectionRows } from './injection.js';
 
 export const name = '@acp/dsh-panels';
@@ -243,6 +245,9 @@ export function apply(ctx, config) {
   const focusStore = createFocusStore({ maxSessions: cfg.maxFocusSessions });
   const healthHandler = createHealthHandler(cfg, apiKey, log);
   const focusHandler = createFocusHandler(cfg, focusStore, log);
+  /* The launcher executable is resolved per request from `process.env` by the
+   * NAMED variable, so `apply()` never depends on it being present. */
+  const launcher = createLauncherHandler({ config: cfg, env, log });
   const proxyHandler = createProxyHandler({ config: cfg, env, log });
   const assetHandler = createAssetHandler({
     config: cfg,
@@ -263,6 +268,19 @@ export function apply(ctx, config) {
       () => ctx.webServer.register({ kind: 'exact', path: `${cfg.apiPrefix}/health`, handler: healthHandler }),
       'acp-panels: route-health',
     );
+    /* Exact route, registered BEFORE the apiPrefix proxy so the proxy never
+     * sees `/launcher`. The disposer aborts an in-flight launcher call. */
+    ctx.effect(() => {
+      const off = ctx.webServer.register({
+        kind: 'exact',
+        path: `${cfg.apiPrefix}/launcher`,
+        handler: launcher.handler,
+      });
+      return () => {
+        launcher.dispose();
+        if (typeof off === 'function') off();
+      };
+    }, 'acp-panels: route-launcher');
     ctx.effect(
       () => ctx.webServer.register({ kind: 'exact', path: `${cfg.apiPrefix}/ui/focus`, handler: focusHandler }),
       'acp-panels: route-focus',

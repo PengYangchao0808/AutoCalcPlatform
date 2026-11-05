@@ -22,3 +22,9 @@
         apiPrefix: /acp-api
         apiKeyEnv: ACP_API_KEY
         readOnly: true
+        # The launcher executable is NOT configured here: only the NAME of the
+        # environment variable the host reads it from. No absolute path belongs
+        # in this file.
+        launcherEnv: ACP_LAUNCHER
+        launcherProfile: default
+        launcherTimeoutMs: 45000

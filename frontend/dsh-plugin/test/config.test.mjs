@@ -4,11 +4,15 @@ import assert from 'node:assert/strict';
 import {
   DEFAULTS,
   DEFAULT_ALLOWED_API_PREFIXES,
+  LAUNCHER_TIMEOUT_MAX_MS,
+  LAUNCHER_TIMEOUT_MIN_MS,
   normalizeConfig,
   resolveApiKey,
+  resolveLauncherPath,
   upstreamUrl,
 } from '../src/config.js';
 import { apply } from '../src/index.js';
+import { buildInjectionRows } from '../src/injection.js';
 
 const BASE = { controller: 'http://127.0.0.1:8765' };
 
@@ -29,6 +33,12 @@ test('defaults are applied to an otherwise empty config', () => {
   assert.equal(config.maxFocusBodyBytes, DEFAULTS.maxFocusBodyBytes);
   assert.equal(config.maxFocusSessions, DEFAULTS.maxFocusSessions);
   assert.deepEqual(config.allowedApiPrefixes, DEFAULT_ALLOWED_API_PREFIXES);
+  assert.equal(config.launcherEnv, DEFAULTS.launcherEnv);
+  assert.equal(config.launcherEnv, 'ACP_LAUNCHER');
+  assert.equal(config.launcherProfile, 'default');
+  assert.equal(config.launcherTimeoutMs, 45_000);
+  assert.ok(LAUNCHER_TIMEOUT_MIN_MS > 0);
+  assert.ok(LAUNCHER_TIMEOUT_MAX_MS >= config.launcherTimeoutMs);
   assert.ok(Object.isFrozen(config));
   assert.ok(Object.isFrozen(DEFAULT_ALLOWED_API_PREFIXES));
 });
@@ -119,6 +129,70 @@ test('unknown keys are ignored (forward compatible)', () => {
   const config = normalise({ futureFlag: true, another: { nested: 1 } });
   assert.equal('futureFlag' in config, false);
   assert.equal('another' in config, false);
+});
+
+test('launcherEnv must be an env var NAME, never a launcher path', () => {
+  for (const value of ['acp_launcher', '1LAUNCHER', 'ACP-LAUNCHER', 'ACP LAUNCHER', '', 'C:\\ACP\\acp-launcher.exe', 'C:/ACP/acp-launcher.exe']) {
+    const result = normalizeConfig({ ...BASE, launcherEnv: value });
+    assert.equal(result.ok, false, `launcherEnv=${JSON.stringify(value)} should be rejected`);
+    assert.equal(result.field, 'launcherEnv');
+    assert.equal(result.code, 'invalid_launcherEnv');
+  }
+  assert.equal(normalise({ launcherEnv: 'ACP_LAUNCHER_2' }).launcherEnv, 'ACP_LAUNCHER_2');
+});
+
+test('launcherProfile must be a launcher profile ID, never a path', () => {
+  for (const value of ['', '../escape', 'a/b', 'a b', '-lead', '.lead', 'x'.repeat(65), 'C:\\profiles\\x', 'lab;rm', 42]) {
+    const result = normalizeConfig({ ...BASE, launcherProfile: value });
+    assert.equal(result.ok, false, `launcherProfile=${JSON.stringify(value)} should be rejected`);
+    assert.equal(result.field, 'launcherProfile');
+    assert.equal(result.code, 'invalid_launcherProfile');
+  }
+  for (const value of ['default', 'lab-1', 'lab_1.a', 'A1', 'x'.repeat(64)]) {
+    assert.equal(normalise({ launcherProfile: value }).launcherProfile, value);
+  }
+});
+
+test('launcherTimeoutMs is a bounded positive integer', () => {
+  for (const value of [0, -1, LAUNCHER_TIMEOUT_MIN_MS - 1, LAUNCHER_TIMEOUT_MAX_MS + 1, 1.5, '45000', null, true]) {
+    const result = normalizeConfig({ ...BASE, launcherTimeoutMs: value });
+    assert.equal(result.ok, false, `launcherTimeoutMs=${JSON.stringify(value)} should be rejected`);
+    assert.equal(result.field, 'launcherTimeoutMs');
+    assert.equal(result.code, 'invalid_launcherTimeoutMs');
+  }
+  for (const value of [LAUNCHER_TIMEOUT_MIN_MS, 45_000, LAUNCHER_TIMEOUT_MAX_MS]) {
+    assert.equal(normalise({ launcherTimeoutMs: value }).launcherTimeoutMs, value);
+  }
+});
+
+test('resolveLauncherPath mirrors resolveApiKey: by name, never invented', () => {
+  const config = normalise({ launcherEnv: 'ACP_LAUNCHER' });
+  assert.equal(resolveLauncherPath(config, { ACP_LAUNCHER: 'C:\\ACP\\acp-launcher.exe' }), 'C:\\ACP\\acp-launcher.exe');
+  assert.equal(resolveLauncherPath(config, { ACP_LAUNCHER: '  /opt/acp/acp-launcher  ' }), '/opt/acp/acp-launcher');
+  assert.equal(resolveLauncherPath(config, { ACP_LAUNCHER: '' }), undefined);
+  assert.equal(resolveLauncherPath(config, { ACP_LAUNCHER: '   ' }), undefined);
+  assert.equal(resolveLauncherPath(config, { ACP_LAUNCHER: 42 }), undefined);
+  assert.equal(resolveLauncherPath(config, { ACP_API_KEY: 'secret' }), undefined);
+  assert.equal(resolveLauncherPath(config, undefined), undefined);
+});
+
+test('the browser row carries a derived launcherEndpoint and no new required config', () => {
+  const config = normalise();
+  const rows = buildInjectionRows(config);
+  const global = rows.find((row) => row.name === '__ACP_PANELS_CONFIG__');
+  assert.equal(global.value.launcherEndpoint, `${config.apiPrefix}/launcher`);
+  assert.equal(global.value.launcherEndpoint, '/acp-api/launcher');
+  assert.equal(global.value.apiPrefix, '/acp-api');
+
+  /* A remounted prefix moves the endpoint with it — nothing else to configure. */
+  const moved = normalise({ apiPrefix: '/x-api' });
+  const movedGlobal = buildInjectionRows(moved).find((row) => row.name === '__ACP_PANELS_CONFIG__');
+  assert.equal(movedGlobal.value.launcherEndpoint, '/x-api/launcher');
+
+  /* The launcher executable is host-only: no env value or path reaches the browser. */
+  const serialised = JSON.stringify(rows);
+  assert.equal(serialised.includes('ACP_LAUNCHER'), false);
+  assert.equal(serialised.includes('launcher.exe'), false);
 });
 
 test('upstreamUrl concatenates and never re-parses the remainder', () => {

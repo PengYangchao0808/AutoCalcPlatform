@@ -56,11 +56,14 @@ async function main() {
     <button id="host-sentinel">Host sentinel</button><div class="acp-dsh-panel-root" style="height:740px;width:575px"><div id="panel" class="acp-dsh-mount"></div></div>
     <script>window.__ACP_PANELS_CONFIG__=${JSON.stringify(rows[0].value)};window.hostFetch=window.fetch;window.hostES=window.EventSource;</script>${scripts}</body></html>`;
   const requests = [];
+  const launcherRequests = [];
   const focus = createFocusStore();
   let slowHealth = false;
+  let healthReady = false;
   const server = http.createServer((req, res) => {
     requests.push(req.url);
     if (req.url === '/fixture/slow-health') { slowHealth = true; res.end('ok'); return; }
+    if (req.url === '/fixture/recover-health') { healthReady = true; res.end('ok'); return; }
     if (req.url === '/') { res.setHeader('content-type', 'text/html'); res.end(html); return; }
     if (req.url.startsWith('/acp/')) {
       const rel = req.url.slice(5).split('?')[0];
@@ -74,6 +77,13 @@ async function main() {
       setTimeout(() => res.end(JSON.stringify({ ok: true, upstream: { status: 200 } })), 250);
       return;
     }
+    if (req.url === '/acp-api/launcher') {
+      launcherRequests.push({ method: req.method, url: req.url });
+      const result = { schema: 'acp.launcher.result.v1', ok: true,
+        backend: { state: 'ready', action: req.method === 'POST' ? 'reused' : 'none', url: 'http://127.0.0.1:8765',
+          workbenchUrl: 'http://127.0.0.1:8765/acp', version: '0.3.0' }, browser: { state: 'skipped' }, warnings: [] };
+      res.end(JSON.stringify({ ok: true, result })); return;
+    }
     if (req.url.startsWith('/acp-api/ui/focus')) {
       if (req.method === 'GET') {
         const record = focus.get(new URL(req.url, 'http://fixture').searchParams.get('session'));
@@ -86,7 +96,9 @@ async function main() {
         res.writeHead(result.status || 200); res.end(JSON.stringify(result));
       }); return;
     }
-    res.end(JSON.stringify(req.url === '/acp-api/health' ? { ok: true, upstream: { code: 'upstream_unreachable' } } : { ok: true, projects: [{project_id:'p-fixture',name:'Native project'}], jobs: [], items: [] }));
+    res.end(JSON.stringify(req.url === '/acp-api/health'
+      ? (healthReady ? { ok: true, upstream: { status: 200 } } : { ok: true, upstream: { code: 'upstream_unreachable' } })
+      : { ok: true, projects: [{project_id:'p-fixture',name:'Native project'}], jobs: [], items: [] }));
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const browser = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
@@ -193,6 +205,26 @@ async function main() {
     assert.equal(cancelled.late.code, 'mount_cancelled');
     assert.equal(cancelled.live.ok, true); assert.equal(cancelled.state.degraded, true);
     assert.equal(cancelled.state.sessionId, 'live-after-cancel');
+    const recoveryBefore = await cdp.evaluate(`(()=>{
+      window.__fixtureRecoveryHost=document.querySelector('#panel .acp-dsh-host');
+      window.__fixtureRecoveryShell=document.querySelector('#panel #acp-shell');
+      return {degraded:ACPDSH.state().degraded,banner:document.querySelector('#panel [data-acp-dsh-banner]')?.textContent||''};
+    })()`);
+    assert.equal(recoveryBefore.degraded,true);
+    assert.ok(recoveryBefore.banner.includes('连接中断不代表计算已停止'));
+    await cdp.evaluate('fetch("/fixture/recover-health")');
+    for (let i=0;i<60&&!await cdp.evaluate('ACPDSH.state().degraded===false');i++) await delay(100);
+    const recovered = await cdp.evaluate(`({
+      degraded:ACPDSH.state().degraded,
+      banners:document.querySelectorAll('#panel [data-acp-dsh-banner]').length,
+      sameHost:document.querySelector('#panel .acp-dsh-host')===window.__fixtureRecoveryHost,
+      sameShell:document.querySelector('#panel #acp-shell')===window.__fixtureRecoveryShell
+    })`);
+    assert.equal(recovered.degraded,false,JSON.stringify(recovered));
+    assert.equal(recovered.banners,0,'health recovery clears the banner in place');
+    assert.equal(recovered.sameHost,true);assert.equal(recovered.sameShell,true);
+    assert.equal(launcherRequests.filter((entry)=>entry.method==='POST').length,0,'health recovery never starts the backend');
+    assert.equal(launcherRequests.length,0,'mount and recovery need only the original health endpoint');
     await cdp.evaluate('ACPDSH.unmount()');
     /* Window-level pinned workbench: reassociation is an identity handoff, not
      * a rebuild. The shipped runtime must keep its host, shell and DOM. */
@@ -216,7 +248,7 @@ async function main() {
     assert.equal(reassociated.after.sameHost,true,'reassociation must not rebuild the runtime host');
     assert.equal(reassociated.after.sameShell,true,'reassociation must not rebuild the shell');
     assert.equal(reassociated.after.hosts,1);
-    console.log(JSON.stringify({ status: 'PASS', scope: 'shipped assets in real Chromium, fixture API', widths: [1480,1100,850,575,390], mounted, state, retained, reopened, reassociated, projectRestored: true, uncaughtErrors: errors.length }, null, 2));
+    console.log(JSON.stringify({ status: 'PASS', scope: 'shipped assets in real Chromium, fixture API', widths: [1480,1100,850,575,390], mounted, state, retained, reopened, recovered, reassociated, launcherRequests, projectRestored: true, uncaughtErrors: errors.length }, null, 2));
   } finally {
     if (cdp) cdp.close(); browser.kill(); server.closeAllConnections(); server.close();
     // Chromium may still hold its isolated profile briefly after shutdown.

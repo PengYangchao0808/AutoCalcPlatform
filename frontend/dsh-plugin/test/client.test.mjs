@@ -37,8 +37,33 @@ const DEFAULT_CONFIG = {
   controllerAvailable: true,
   focusEndpoint: "/acp-api/ui/focus",
   healthEndpoint: "/acp-api/health",
+  launcherEndpoint: "/acp-api/launcher",
   assetBase: "/acp"
 };
+
+function launcherResult(overrides = {}) {
+  return {
+    schema: "acp.launcher.result.v1",
+    ok: true,
+    backend: {
+      state: "ready",
+      action: "reused",
+      url: "http://127.0.0.1:8765",
+      workbenchUrl: "http://127.0.0.1:8765/acp",
+      version: "0.3.0"
+    },
+    browser: { state: "skipped" },
+    ...overrides
+  };
+}
+
+function launcherEnvelope(overrides = {}) {
+  return { ok: true, result: launcherResult(overrides) };
+}
+
+function launcherResponse(overrides = {}) {
+  return { ok: true, status: 200, json: () => Promise.resolve(launcherEnvelope(overrides)) };
+}
 
 /* ------------------------------------------------------------ fake DOM */
 
@@ -285,6 +310,8 @@ function createFakeCtx(options = {}) {
   const disposers = [];
   const injected = [];
   let effectDepth = 0;
+  let effectSequence = 0;
+  let activeEffect = 0;
   const declared = new Set();
   const pending = new Map();
   const tabTypes = [];
@@ -326,10 +353,14 @@ function createFakeCtx(options = {}) {
     effect(fn) {
       effects.push(fn);
       effectDepth += 1;
+      effectSequence += 1;
+      const previousEffect = activeEffect;
+      activeEffect = effectSequence;
       let disposer;
       try {
         disposer = fn();
       } finally {
+        activeEffect = previousEffect;
         effectDepth -= 1;
       }
       if (typeof disposer === "function") {
@@ -348,9 +379,10 @@ function createFakeCtx(options = {}) {
       },
       register(opts, component) {
         assert.ok(declared.has(opts.name), "slot must be declared before registration");
-        if (opts.name.startsWith("sidebar.right.pane.tab")) assert.equal(typeof opts.key, "string", "keyed slot requires options.key");
+        if (opts.name.startsWith("sidebar.right.pane.tab") || opts.name === "main") assert.equal(typeof opts.key, "string", "keyed slot requires options.key");
+        if (opts.name === "sidebar.panellist") assert.equal(typeof opts.id, "string", "panel list requires options.id");
         const disposer = () => {};
-        registrations.push({ opts, component, disposer, inEffect: effectDepth > 0 });
+        registrations.push({ opts, component, disposer, inEffect: effectDepth > 0, effect: activeEffect });
         return disposer;
       }
     }
@@ -447,8 +479,30 @@ function createFakeAdapters(log) {
 }
 
 function createFakeShell(log, doc, onBoot) {
+  const connectionListeners = [];
+  let connectionState = "unknown";
+  function setConnection(next) {
+    if (connectionState === next) return;
+    connectionState = next;
+    for (const fn of connectionListeners.slice()) fn(next);
+  }
   return {
     context: { subscribe() { return () => {}; } },
+    connection: {
+      state: () => connectionState,
+      subscribe(fn) {
+        connectionListeners.push(fn);
+        return () => {
+          const at = connectionListeners.indexOf(fn);
+          if (at >= 0) connectionListeners.splice(at, 1);
+        };
+      },
+      noteSuccess() { setConnection("online"); },
+      noteFailure(error) {
+        if (Number(error && (error.status || error.statusCode)) === 503) setConnection("offline");
+      }
+    },
+    __emitConnection: setConnection,
     bootstrap: {
       boot() {
         onBoot();
@@ -532,18 +586,65 @@ function createFakeEnv(options = {}) {
   doc.body.appendChild(container);
 
   /* Opt-in private runtime scope, mirroring the real ACPDSHScope seam. This
-   * exercises the focus-lease (CAS acquire) branch of attachBridge. */
+   * exercises the focus-lease (CAS acquire) branch of attachBridge and keeps
+   * managed timer ownership observable for in-place health recovery. */
   let scopeWindow = null;
+  const scopeTimers = new Map();
+  let scopeTimerSequence = 0;
+  let scopePaused = false;
+  let scopeDisposed = false;
   if (options.scope) {
+    function clearScopeTimer(id) {
+      const record = scopeTimers.get(id);
+      if (!record) return;
+      if (record.native !== null) clearTimeout(record.native);
+      scopeTimers.delete(id);
+    }
+    function armScopeTimer(record) {
+      if (scopePaused || scopeDisposed) return;
+      record.native = setTimeout(() => {
+        scopeTimers.delete(record.id);
+        record.native = null;
+        if (!scopePaused && !scopeDisposed) record.fn();
+      }, record.delay);
+    }
+    function scopeSetTimeout(fn, delay) {
+      if (scopeDisposed) return null;
+      const record = { id: ++scopeTimerSequence, fn, delay: Number(delay) || 0, native: null };
+      scopeTimers.set(record.id, record);
+      armScopeTimer(record);
+      return record.id;
+    }
     win.ACPDSHScope = {
       create(base) {
         const scoped = Object.create(base);
         scoped.document = base.document;
+        scoped.setTimeout = scopeSetTimeout;
+        scoped.clearTimeout = clearScopeTimer;
         scoped.pause = () => {};
         scoped.resume = () => {};
         scoped.dispose = () => {};
         scopeWindow = scoped;
-        return { window: scoped, pause() {}, resume() {}, dispose() {} };
+        scopePaused = false;
+        scopeDisposed = false;
+        return {
+          window: scoped,
+          pause() {
+            scopePaused = true;
+            for (const record of scopeTimers.values()) {
+              if (record.native !== null) clearTimeout(record.native);
+              record.native = null;
+            }
+          },
+          resume() {
+            scopePaused = false;
+            for (const record of scopeTimers.values()) armScopeTimer(record);
+          },
+          dispose() {
+            scopeDisposed = true;
+            for (const id of [...scopeTimers.keys()]) clearScopeTimer(id);
+          }
+        };
       }
     };
     win.ACP_DSH_CREATE_RUNTIME = function () {};
@@ -557,12 +658,33 @@ function createFakeEnv(options = {}) {
     originalClient,
     bootCount: () => bootCount,
     storage,
-    scopeWindow: () => scopeWindow
+    scopeWindow: () => scopeWindow,
+    scopeTimers,
+    scopePaused: () => scopePaused,
+    scopeDisposed: () => scopeDisposed
   };
 }
 
 function stepEntries(log, step) {
   return log.filter((entry) => entry.step === step);
+}
+
+function createRecoveryFetch(health, healthCalls, writeCalls) {
+  let generation = 20;
+  return (url, opts = {}) => {
+    if (url === "/acp-api/health") {
+      healthCalls.push({ url, opts });
+      return Promise.resolve(health.value
+        ? { ok: true, status: 200, json: () => Promise.resolve({ ok: true }) }
+        : { ok: false, status: 503, json: () => Promise.resolve({ ok: false, code: "offline" }) });
+    }
+    if (String(url).startsWith("/acp-api/ui/focus")) {
+      if ((opts.method || "GET") !== "GET") writeCalls.push({ url, opts });
+      if ((opts.method || "GET") === "GET") return Promise.resolve({ ok: false, status: 404 });
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ generation: ++generation }) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) });
+  };
 }
 
 /* ------------------------------------------------------- script loading */
@@ -623,8 +745,11 @@ function createFakeWindow(options = {}) {
     },
     setTimeout,
     clearTimeout,
-    fetch: () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) })
+    __ACP_PANELS_CONFIG__: { ...DEFAULT_CONFIG, ...(options.config || {}) },
+    fetch: options.fetch || (() => Promise.resolve(launcherResponse()))
   };
+  if (options.config === null) delete win.__ACP_PANELS_CONFIG__;
+  if (options.clipboard) win.navigator = { clipboard: options.clipboard };
   Object.defineProperty(win, "__storage", { value: storage, enumerable: false });
   Object.defineProperty(win, "__listeners", { value: listeners, enumerable: false });
   Object.defineProperty(win, "__emit", {
@@ -682,6 +807,13 @@ function elementsWith(elements, prop) {
   return elements.filter((el) => el.props && el.props[prop] !== undefined);
 }
 
+function reactText(node) {
+  if (node === null || node === undefined || typeof node === "boolean") return "";
+  if (Array.isArray(node)) return node.map(reactText).join(" ");
+  if (typeof node === "object") return reactText(node.children || []);
+  return String(node);
+}
+
 /* Render one component, set the ACP host ref (when present) and run every
  * effect once, exactly like React would on mount. */
 function renderRail(react, Component) {
@@ -723,6 +855,18 @@ function plain(value) {
     return undefined;
   }
   return JSON.parse(JSON.stringify(value));
+}
+
+async function settleClient() {
+  for (let i = 0; i < 8; i += 1) await Promise.resolve();
+}
+
+async function waitFor(predicate, timeoutMs = 3000) {
+  const deadline = Date.now() + timeoutMs;
+  while (!predicate()) {
+    if (Date.now() >= deadline) throw new Error("waitFor timed out");
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
 }
 
 /* =========================================================== client.js */
@@ -780,14 +924,21 @@ test("factory touches no DOM, installs no global and only requires react", () =>
 test("native ACP type registers real keyed body and header without an overlay", () => {
   const react = createFakeReact(), win = createFakeWindow();
   const { mod } = materializeClient(win, react), fake = createFakeCtx(); mod.apply(fake.ctx);
-  assert.deepEqual(fake.registrations.map(r=>r.opts.name), ["sidebar.right.pane.tab","sidebar.right.pane.tab.title","conversation.session.header.utilities"]);
+  assert.deepEqual(fake.registrations.map(r=>r.opts.name), ["sidebar.panellist","main","sidebar.right.pane.tab","sidebar.right.pane.tab.title","conversation.session.header.utilities"]);
+  const panelEntry=fake.registrations[0],mainEntry=fake.registrations[1];
+  assert.equal(panelEntry.opts.id,"acp");
+  assert.equal(panelEntry.opts.label,"ACP");
+  assert.equal(mainEntry.opts.key,panelEntry.opts.id,"left navigation and root main use the same key");
+  assert.equal(mainEntry.effect,panelEntry.effect,"the pair is registered by the same effect");
+  assert.ok(mainEntry.effect>0);
+  assert.equal(react.__render(panelEntry.component,{size:20}).out.type,"svg","the entry is a simple DSH-style outline icon");
   assert.equal(fake.tabTypes[0].keepMounted, true);
-  assert.equal(fake.tabTypes[0].id, fake.registrations[0].opts.key);
+  assert.equal(fake.tabTypes[0].id, registrationByName(fake,"sidebar.right.pane.tab").opts.key);
   assert.equal(fake.tabTypes[0].canOpen("dsh-resource://acp-workbench/session-1"),true);
   assert.equal(fake.tabTypes[0].canOpen("https://other"),false);
   for (const r of fake.registrations) assert.equal(r.inEffect,true);
   assert.equal(fake.injected.includes("shell.overlay"), false, "the window workbench must stay a native tab");
-  assert.deepEqual([...fake.injected], ["sidebar.right.pane.tab","sidebar.right.pane.tab.title","conversation.session.header.utilities"]);
+  assert.deepEqual([...fake.injected], ["sidebar.panellist","main","sidebar.right.pane.tab","sidebar.right.pane.tab.title","conversation.session.header.utilities"]);
   assert.equal(fake.mountedListeners.length, 1, "pinned docking subscribes to sidebarRight.mounted");
   assert.ok(fake.closeHandlers.has("acp-workbench"), "closing the tab must be observable");
   assert.equal(fs.readFileSync(CLIENT_SRC,"utf8").includes("shell.overlay"), false);
@@ -796,13 +947,14 @@ test("native ACP type registers real keyed body and header without an overlay", 
   assert.equal(css.includes("padding-right"),false);
 });
 
-test("late native slots register when declared and entry navigates the actual session", () => {
+test("late native slots register when declared and the header ensures before navigation", async () => {
   const react=createFakeReact(), win=createFakeWindow();
   const {mod}=materializeClient(win,react), fake=createFakeCtx({delayed:true});mod.apply(fake.ctx);
   assert.equal(fake.registrations.length,0);
-  for(const slot of ["sidebar.right.pane.tab","sidebar.right.pane.tab.title","conversation.session.header.utilities"]) fake.declare(slot);
+  for(const slot of ["sidebar.panellist","main","sidebar.right.pane.tab","sidebar.right.pane.tab.title","conversation.session.header.utilities"]) fake.declare(slot);
   const Header=registrationByName(fake,"conversation.session.header.utilities").component;
-  react.__render(Header,{sessionId:"session with space"}).out.props.onClick();
+  await react.__render(Header,{sessionId:"session with space"}).out.props.onClick();
+  await settleClient();
   assert.deepEqual(fake.opened,["dsh-resource://acp-workbench/session%20with%20space"]);
   assert.equal(react.__render(Header,{}).out.props.disabled,true);
 });
@@ -813,6 +965,102 @@ function nativeBody(react, Component, sessionId, visible, container) {
   const cleanups=rendered.effects.map(e=>e.fn()).filter(x=>typeof x==="function");
   return {rendered,cleanups};
 }
+
+function mainBody(react, Component, container, props = {}) {
+  const rendered=react.__render(Component,props);
+  const host=rendered.created.find(e=>e.props.className==="acp-dsh-main-mount");
+  assert.ok(host,"main renders its stable mount host immediately");
+  host.props.ref.current=container;
+  const cleanups=rendered.effects.map(e=>e.fn()).filter(x=>typeof x==="function");
+  return {rendered,cleanups,host};
+}
+
+test("autoDock restoration never POSTs the launcher", () => {
+  const calls=[];
+  const react=createFakeReact(),win=createFakeWindow({fetch(url,opts){calls.push({url,opts});return Promise.resolve(launcherResponse());}});
+  const {mod}=materializeClient(win,react),fake=createFakeCtx({mounted:"startup-session"});
+  mod.apply(fake.ctx);
+  assert.deepEqual(fake.opened,["dsh-resource://acp-workbench/startup-session"],"existing pinned restore still docks natively");
+  assert.equal(calls.filter(call=>call.opts&&call.opts.method==="POST").length,0);
+  assert.equal(calls.length,0,"registration and autoDock alone do not even need a launcher status call");
+});
+
+test("left main ensures once and ready moves the existing workbench root without remounting", async () => {
+  const calls=[];
+  const react=createFakeReact(),win=createFakeWindow({fetch(url,opts){calls.push({url,opts});return Promise.resolve(launcherResponse());}});
+  const runtime=installFakeRuntime(win);
+  const {mod}=materializeClient(win,react),fake=createFakeCtx();mod.apply(fake.ctx);
+  const Right=registrationByName(fake,"sidebar.right.pane.tab").component;
+  const Main=registrationByName(fake,"main").component;
+  const rightContainer=win.document.createElement("div"),mainContainer=win.document.createElement("div");
+  nativeBody(react,Right,"conv-main",true,rightContainer);await settleClient();
+  assert.equal(runtime.mountCalls.length,1);
+  const root=rightContainer.children[0];
+  react.__reset();
+  const main=mainBody(react,Main,mainContainer);
+  const checking=react.__render(Main,{});
+  assert.equal(checking.out.props["data-acp-launcher-phase"],"checking");
+  assert.ok(reactText(main.rendered.out).includes("Checking the ACP service"));
+  assert.ok(reactText(checking.out).includes("Waiting for the ACP service"),"the outstanding request is described as waiting, without fake progress");
+  assert.equal(reactText(checking.out).includes("%"),false,"no fabricated percentage is rendered");
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].url,"/acp-api/launcher");
+  assert.equal(calls[0].opts.method,"POST");
+  await settleClient();
+  assert.equal(calls.length,1,"ready reuses the shared ensure rather than posting again");
+  assert.equal(runtime.mountCalls.length,1,"the existing runtime is reused");
+  assert.equal(mainContainer.children[0],root,"the exact same root moves into main");
+  assert.equal(rightContainer.children.length,0);
+  assert.equal(win.document.__all.filter(el=>el.attributes["data-acp-workbench-root"]==="1").length,1);
+  const ready=react.__render(Main,{});
+  assert.equal(ready.out.props["data-acp-launcher-phase"],"ready");
+  assert.ok(reactText(ready.out).includes("Current entry: read-only"));
+  main.cleanups.forEach(fn=>fn());
+});
+
+test("a late ready result does not steal focus and re-entry mounts it directly", async () => {
+  let resolveLauncher;
+  const calls=[];
+  const react=createFakeReact(),win=createFakeWindow({fetch(url,opts){
+    calls.push({url,opts});return new Promise(resolve=>{resolveLauncher=resolve;});
+  }});
+  const runtime=installFakeRuntime(win);
+  const {mod}=materializeClient(win,react),fake=createFakeCtx();mod.apply(fake.ctx);
+  const Main=registrationByName(fake,"main").component;
+  const firstContainer=win.document.createElement("div");
+  const first=mainBody(react,Main,firstContainer);
+  first.cleanups.forEach(fn=>fn());
+  resolveLauncher(launcherResponse());await settleClient();
+  assert.equal(runtime.mountCalls.length,0,"leaving main prevents the late response from attaching");
+  assert.equal(firstContainer.children.length,0);
+  react.__reset();
+  const secondContainer=win.document.createElement("div");
+  const second=mainBody(react,Main,secondContainer);await settleClient();
+  assert.equal(calls.length,1,"re-entry consumes the existing ready outcome without another ensure");
+  assert.equal(runtime.mountCalls.length,1);
+  assert.equal(secondContainer.children[0].getAttribute("data-acp-workbench-root"),"1");
+  second.cleanups.forEach(fn=>fn());
+});
+
+test("launcher_unconfigured keeps the degraded workbench path and explains permissions", async () => {
+  const react=createFakeReact(),win=createFakeWindow({config:{readOnly:false},fetch(){
+    return Promise.resolve({ok:false,status:503,json:()=>Promise.resolve({ok:false,error:{code:"launcher_unconfigured",message:"not configured",retryable:false}})});
+  }});
+  win.document.documentElement.lang="zh-CN";
+  const runtime=installFakeRuntime(win);
+  const {mod}=materializeClient(win,react),fake=createFakeCtx();mod.apply(fake.ctx);
+  const Main=registrationByName(fake,"main").component;
+  const container=win.document.createElement("div");
+  const main=mainBody(react,Main,container);await settleClient();
+  assert.equal(runtime.mountCalls.length,1,"the explicit entry may still open the existing degraded workbench");
+  const rendered=react.__render(Main,{});
+  assert.equal(rendered.out.props["data-acp-launcher-phase"],"unconfigured");
+  const text=reactText(rendered.out);
+  assert.ok(text.includes("不会自动启动后端"));
+  assert.ok(text.includes("当前入口可写"));
+  assert.ok(text.includes("可写不意味着任何计算都已授权。"));
+  main.cleanups.forEach(fn=>fn());
+});
 
 /* Depth-first lookup of the first node carrying the given attribute. */
 function findAttr(node, name) {
@@ -1280,7 +1528,7 @@ test("degraded path mounts with an amber banner when health fails", async () => 
   const banners = env.container.children.filter((el) => el.attributes[BANNER_ATTR] === "degraded");
   assert.equal(banners.length, 1);
   assert.equal(banners[0].className, "acp-dsh-banner");
-  assert.equal(banners[0].textContent, "ACP Controller unreachable");
+  assert.equal(banners[0].textContent, "ACP service disconnected. A lost connection does not mean calculations have stopped; verify task status after recovery.");
   assert.equal(env.container.children[0], banners[0], "banner must render above the shell");
 
   const hosts = env.container.children.filter((el) => el.attributes["data-acp-host"] === "dsh");
@@ -1297,6 +1545,75 @@ test("degraded path also triggers on a not-ok health payload", async () => {
 
   assert.equal(result.ok, true);
   assert.equal(result.degraded, true);
+});
+
+test("degraded health recovery clears the banner in place and disposes every managed timer", async () => {
+  const health={value:false},healthCalls=[],writeCalls=[];
+  const env=createFakeEnv({scope:true,fetch:createRecoveryFetch(health,healthCalls,writeCalls)});
+  const runtime=loadMountRuntime(env.win);
+  const result=await runtime.mount(env.container,{sessionId:"recover-in-place"});
+  assert.equal(result.ok,true);assert.equal(result.degraded,true);
+  const host=env.container.children.find(el=>el.attributes["data-acp-host"]==="dsh");
+  const shell=env.doc.getElementById("acp-shell");
+  assert.ok(findAttr(env.container,BANNER_ATTR));
+  const writesAfterMount=writeCalls.length;
+  health.value=true;
+  await waitFor(()=>runtime.state().degraded===false);
+  assert.equal(env.bootCount(),1,"recovery never reboots the shell");
+  assert.equal(env.container.children.find(el=>el.attributes["data-acp-host"]==="dsh"),host);
+  assert.equal(env.doc.getElementById("acp-shell"),shell);
+  assert.equal(findAttr(env.container,BANNER_ATTR),null,"the degraded banner is removed");
+  assert.equal(env.scopeWindow().ACP_ENV.degraded,false);
+  assert.equal(writeCalls.length,writesAfterMount,"recovery replays no write request");
+  assert.ok(healthCalls.length>=2);
+  assert.ok(healthCalls.every(call=>(call.opts.method||"GET")==="GET"));
+  const callsBeforeDispose=healthCalls.length;
+  runtime.unmount();
+  assert.equal(env.scopeDisposed(),true);
+  assert.equal(env.scopeTimers.size,0,"scope-owned retry and timeout handles are cleared");
+  await new Promise(resolve=>setTimeout(resolve,600));
+  assert.equal(healthCalls.length,callsBeforeDispose,"disposal prevents late re-probes");
+});
+
+test("suspend pauses degraded recovery and resume restarts only GET health probes", async () => {
+  const health={value:false},healthCalls=[],writeCalls=[];
+  const env=createFakeEnv({scope:true,fetch:createRecoveryFetch(health,healthCalls,writeCalls)});
+  const runtime=loadMountRuntime(env.win);
+  await runtime.mount(env.container,{sessionId:"recover-suspend"});
+  const callsBeforeSuspend=healthCalls.length;
+  const parked=runtime.suspend(env.container);
+  assert.equal(parked.retained,true);
+  assert.equal(env.scopePaused(),true);
+  assert.equal(env.scopeTimers.size,0);
+  await new Promise(resolve=>setTimeout(resolve,600));
+  assert.equal(healthCalls.length,callsBeforeSuspend,"a retained inactive scope cannot poll");
+  const resumed=await runtime.resume(env.container);
+  assert.equal(resumed.ok,true);
+  assert.equal(env.scopePaused(),false);
+  await waitFor(()=>healthCalls.length>callsBeforeSuspend);
+  assert.ok(healthCalls.slice(callsBeforeSuspend).every(call=>(call.opts.method||"GET")==="GET"));
+  runtime.unmount();
+  assert.equal(env.scopeDisposed(),true);
+  assert.equal(env.scopeTimers.size,0);
+});
+
+test("an existing connection offline event shows the warning and online recovery keeps the same shell", async () => {
+  const health={value:true},healthCalls=[],writeCalls=[];
+  const env=createFakeEnv({scope:true,fetch:createRecoveryFetch(health,healthCalls,writeCalls)});
+  const runtime=loadMountRuntime(env.win);
+  await runtime.mount(env.container,{sessionId:"recover-event"});
+  const shell=env.doc.getElementById("acp-shell");
+  health.value=false;
+  env.win.ACPShell.__emitConnection("offline");
+  assert.equal(runtime.state().degraded,true);
+  assert.ok(findAttr(env.container,BANNER_ATTR));
+  health.value=true;
+  env.win.ACPShell.__emitConnection("online");
+  await waitFor(()=>runtime.state().degraded===false);
+  assert.equal(findAttr(env.container,BANNER_ATTR),null);
+  assert.equal(env.doc.getElementById("acp-shell"),shell);
+  assert.equal(env.bootCount(),1);
+  runtime.unmount();
 });
 
 test("a second mount is refused with already_mounted", async () => {

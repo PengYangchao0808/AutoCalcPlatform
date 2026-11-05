@@ -20,7 +20,8 @@ ctx.reflect.provide('webServer', {
 });
 const fiber = ctx.plugin(plugin, { controller: 'http://127.0.0.1:8765' });
 await fiber.await();
-assert.equal(routes.size, 4, 'real Cordis must activate the host half');
+assert.equal(routes.size, 5, 'real Cordis must activate the host half');
+assert.ok(routes.has('exact:/acp-api/launcher'), 'the launcher control route must be registered');
 const rows = [];
 ctx.emit('webserver/index-inject', rows);
 assert.ok(rows.some((r) => r.name === '__ACP_PANELS_CONFIG__'));

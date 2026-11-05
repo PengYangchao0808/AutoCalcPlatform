@@ -65,6 +65,11 @@ export function buildInjectionRows(config) {
         controllerAvailable: true,
         focusEndpoint: `${apiPrefix}/ui/focus`,
         healthEndpoint: `${apiPrefix}/health`,
+        /* Derived, never configured separately: the browser half only needs to
+         * know where the host's launcher control route lives. Whether the host
+         * can actually run the launcher is answered by that route itself (503
+         * launcher_unconfigured), so no new REQUIRED config is introduced. */
+        launcherEndpoint: `${apiPrefix}/launcher`,
         assetBase: uiBase,
       },
     },
