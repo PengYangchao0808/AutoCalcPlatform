@@ -452,7 +452,7 @@ pytest tests/test_cccp_isolation.py -q && python scripts/verify_cccp_isolation.p
 | A-PR5 预览 API | A-PR5 | `src/acp/api/{chemistry_preview,v2_chemistry}` | 零副作用、preview_only、两级返回 | **DONE** `b61f9cac` |
 | A-PR6 网络/claim API | A-PR6 | `v2_chemistry_network`、`store/chemistry_claims` | 分层图、CAS、旧枚举零变更 | **DONE** `d4ebd02e` |
 | A-PR7 诊断/预览面板基础 | A-PR7 | `modules/{chemistry-diagnostics,plan-preview}` | 诊断/预览/未就绪/refusal/gaps | **DONE** `65ce14be` |
-| **import → 权威 IR（§13.16.10 的 A 交付）** | A-PR7 | `src/acp/api/chemistry_import.py` + `v2_chemistry` | IR bundle（digest/index map/bonds/unknown provenance），无键态可区分 | **IN_PROGRESS** |
+| import → 权威 IR（§13.16.10 的 A 交付） | A-PR7 | `src/acp/api/chemistry_import.py` + `v2_chemistry` | IR bundle（digest/index map/bonds/unknown provenance），无键态可区分 | **DONE** `dfdefb5e`（XYZ 感知留后续 A 切片） |
 | **UI-03 极简网络 + Hover 2D + 固定 Inspector** | A-PR8 | `modules/reaction-network`、`css/modules/reaction-network.css` | 名称主图/层折叠/缺失证据文案/360px Inspector/键盘等价 | **IN_PROGRESS** |
 | UI-01 三导航 + Guide 判定 + returnContext | A-PR7+8 | `shell/{workspace-context,commands,recipes,topbar,layout-preferences,bootstrap}`、拟 `research-navigation.js`、`next/index.html` | 旧路由兼容、三导航、跨项目清理、返回恢复 | TODO（**下一批首项**） |
 | UI-02 tokens/字体/断点/深浅主题 | A-PR7+8 | `css/shell/{shell,next-layout}.css`、`adapters/dsh/theme.js`、模块 CSS | `--next-*` 别名到现有变量、容器断点、200% 缩放 | TODO（可与 UI-01 并行，CSS 独立评审） |

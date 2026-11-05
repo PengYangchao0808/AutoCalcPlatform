@@ -89,3 +89,22 @@ tests/
 - **Un-prefixed `_acp2_*` helpers must stay un-prefixed** — `_acp2_external_plugin_harness.py`/`_acp2_external_plugin_probe.py`/`_acp2_upgrade_plugin_probe.py` build plugin fixtures; renaming to `test_*` would collect build scripts
 - **Duplicate `sample_config` fixtures** — `test_acp_workflows_energy.py` and `test_acp_workflows_ensemble.py` define local ones shadowing conftest's
 - **Standalone executables**: 14 files carry `if __name__ == "__main__"` (6 `test_remote_phase*` + 2 `_acp2_*` probes + CLI/scheduler helpers) — tests double as scripts, runnable via `PYTHONPATH=src python3 tests/test_remote_phase1.py`
+
+
+## ACP3 A 线测试文件（2026-11-05 增补）
+
+本轮新增的 A 线测试文件（本文件顶部的 534 文件/前缀计数为 2026-10 快照，本次未重计）：
+
+| 文件 | 覆盖 |
+|---|---|
+| `test_cccp_chemistry_ir.py` | 中性 IR 往返、Unknown 不被填 0/单重态、闭形状 |
+| `test_cccp_chemistry_semantic.py` | 23 码 ↔ 23 检查、开放体系守恒、报告确定性 |
+| `test_cccp_chemistry_foundation.py` | 无工具链可导入、typed refusal、身份只借用、ANTI-CORE-01 |
+| `test_acp3_chemistry_contract_corpus.py` | 化学契约语料 in-package ↔ docs 字节一致（独立于冻结的 acp2 14 文件集） |
+| `test_acp3_research_plan_compiler.py` / `test_acp3_research_plan_corpus.py` | 计划确定性 golden、5 个闭集 refusal、语料漂移 |
+| `test_acp3_recipe_lowering.py` | 四态不合并、缺口清单、ANTI-COMPILER-01、语料字节一致 |
+| `test_acp_chemistry_graph_projection.py` | 结构→物种嵌套键、冲突键全量上报、layer/truncated |
+| `test_acp_api_chemistry_claims.py` / `test_acp_api_chemistry_preview.py` / `test_acp_api_chemistry_import.py` | 图/claim CAS、预览零副作用、import→IR 溯源与 XYZ 限制 |
+| `test_frontend_sync_chemistry_ui.py` | ANTI-UI-01/02：frontend 不注册 CCCP 插件、不组装 IR、不对四态赋值 |
+
+约定：新测试继续按层前缀（`test_cccp_*` / `test_acp_*` / `test_acp2_*` / `test_acp3_*` / `test_frontend_sync_*`）；Windows 上缺 `fcntl` 的用例只允许 SKIP/NOT_VERIFIED，禁止垫片进仓库。

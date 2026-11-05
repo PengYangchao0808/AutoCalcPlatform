@@ -100,3 +100,21 @@ api/
 - **Hardcoded workflow metadata**: `routes.py::_build_workflow_info()` must stay registry-derived (`acp.workflows.registry.list_workflow_entries` / `PUBLIC_WORKFLOWS`); do not reintroduce a static `_WORKFLOW_INFO` list (old drift bug)
 - **Deleting legacy GET before F0 gate**: `/availability` and `/prepared/{resource}` are additive; old GET paths stay until the F0/F1×S0/S1 matrix and zero-consumer evidence close (closure L2-03/§7.4)
 - **Trusting the stale `v2_science.py` docstring**: it claims the router is "not mounted by `server.py`" — `server.py` L438 mounts it. Server wiring is the authority; fix the docstring when touching that module
+
+
+## ACP3 化学路由（2026-11-05 增补）
+
+A 线本轮新增的五个 chemistry 路由，全部只读或显式 CAS 写，模块与守卫如下（本文件顶部的 `.py`/router 计数为 2026-10 快照，本次未重计）：
+
+| 路由 | 模块 | 语义 |
+|---|---|---|
+| `GET /api/v2/projects/{id}/chemistry/graph` | `v2_chemistry_network.py` + `chemistry_graph_projection.py` | `acp3.chemistry.graph.v1`；五层节点；边只取持久化 `lineage` + 已存 claim 关系；cache-only |
+| `POST/PATCH /api/v2/chemistry/claims` | 同上 + `acp_services/store/chemistry_claims.py` | `expected_revision` CAS + `(project_id, idempotency_key)` 唯一；claim 不是执行事实 |
+| `POST /api/v2/chemistry/import` | `chemistry_import.py` | 导入 → 权威 `MolecularIR`；digest 为真实字节 sha256；bonds 只来自 Foundation provider |
+| `POST /api/v2/chemistry/diagnostics` | `v2_chemistry.py` + `chemistry_preview.py` | `acp3.chemistry.diagnostics.v1`；零副作用 |
+| `POST /api/v2/chemistry/compile-preview` | 同上 | `acp3.chemistry.plan-preview.v1`；两阶段：科学计划 + lowering 缺口；`preview_fingerprint` 即 `plan_id` |
+| `GET /api/v2/chemistry/catalog` | 同上 | 能力四态 + 快照 `source`/`freshness`；默认 `builtin-default`/`unknown` 且 `runtime_available=false` |
+
+不变量：这些路由不建 job/attempt/draft、不 prepare、不抓远端、不探测软件（测试用 `manager.store.counts()` 与 `list_by_project` 断言）；未知与越权同 404 同 detail；响应内不得出现执行侧字段。
+
+**已知限制**：XYZ 不在 Foundation port 的闭集格式（`ir|mol|smiles`）内，故 XYZ 导入恒为 atoms-only + `bonds: []` + `bond_perception_skipped`；该空列表只能读作"未感知到键"。补 XYZ 感知是后续 A 切片，见 `chemistry_import.py` 模块 docstring。
