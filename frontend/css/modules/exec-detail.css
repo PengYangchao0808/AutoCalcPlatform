@@ -1,5 +1,5 @@
-/*
- * ACP Next — exec-detail / evidence panel styles (UI-03).
+﻿/*
+ * ACP Next 鈥?exec-detail / evidence panel styles (UI-03).
  * Scope: `.acp-ev*` only; tokens come from base.css / shell.css.
  */
 
@@ -46,25 +46,83 @@
   text-transform: uppercase;
 }
 
-.acp-ev-status[data-status="ok"] {
+.acp-ev-status[data-status="completed"] {
   border-color: rgba(var(--green-rgb), 0.5);
   background: rgba(var(--green-rgb), 0.12);
   color: var(--green);
 }
 
-.acp-ev-status[data-status="bad"] {
+.acp-ev-status[data-status="failed"],
+.acp-ev-status[data-status="cancelled"] {
   border-color: rgba(var(--red-rgb), 0.55);
   background: rgba(var(--red-rgb), 0.12);
   color: var(--red);
 }
 
-.acp-ev-status[data-status="run"] {
+.acp-ev-status[data-status="running"],
+.acp-ev-status[data-status="queued"] {
   border-color: rgba(var(--accent-rgb), 0.5);
   background: rgba(var(--accent-rgb), 0.12);
   color: var(--accent);
 }
 
-.acp-ev-status[data-status="idle"] {
+/* UI-04 (搂13.16.7): paused and waiting-review are NOT "running". The pill
+   keeps its own dashed border, so the state is legible without colour too. */
+.acp-ev-status[data-status="paused"] {
+  border-style: dashed;
+  border-color: rgba(var(--amber-rgb, 242, 184, 75), 0.6);
+  color: var(--amber, #f2b84b);
+}
+
+.acp-ev-status[data-status="review"] {
+  border-style: dotted;
+  border-color: rgba(var(--amber-rgb, 242, 184, 75), 0.6);
+  color: var(--amber, #f2b84b);
+}
+
+.acp-ev-status[data-status="unknown"] {
+  color: var(--text-secondary, #9fb0c3);
+}
+
+/* The spelled-out state next to the machine value: never colour-only. */
+.acp-ev-status-label {
+  justify-self: start;
+  color: var(--text-secondary, #9fb0c3);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-ev-status-label[data-status="paused"],
+.acp-ev-status-label[data-status="review"] {
+  color: var(--amber, #f2b84b);
+}
+
+/* ---- UI-04 artifact availability gate ---------------------------------- */
+
+.acp-ev-artifact-availability {
+  font-size: 11px;
+  color: var(--text-secondary, #9fb0c3);
+  white-space: nowrap;
+}
+
+.acp-ev-artifact[data-acp-artifact-state="readable"] .acp-ev-artifact-availability {
+  color: var(--green);
+}
+
+.acp-ev-artifact[data-acp-artifact-state="preparing"] .acp-ev-artifact-availability,
+.acp-ev-artifact[data-acp-artifact-state="unprepared"] .acp-ev-artifact-availability {
+  color: var(--amber, #f2b84b);
+}
+
+.acp-ev-artifact-gate {
+  grid-column: 1 / -1;
+  color: var(--text-tertiary, #74859a);
+  font-size: 11px;
+}
+
+.acp-ev-artifact-prepare-status {
+  grid-column: 1 / -1;
+  font-size: 11px;
   color: var(--text-secondary, #9fb0c3);
 }
 

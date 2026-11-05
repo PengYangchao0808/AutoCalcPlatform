@@ -163,6 +163,21 @@ GET /api/v1/jobs/{id}/irc/log-tail?offset=40        # 仅 IRC
 - 工件：`.acp-ev-artifact[data-acp-artifact-id]` / `.acp-ev-artifact-checksum`；
 - 模块不提交任何写操作；工件下载走既有 `GET /artifacts/{artifact_id}/download`。
 
+### 3b. ACP3 A-PR8 / UI-04 增量（plan §13.16.7）
+
+- **执行状态胶囊用全枚举**：`QUEUED / RUNNING / PAUSED / WAITING_REVIEW / FAILED /
+  CANCELLED / COMPLETED`。`data-status` 是具体 kind（`paused`、`review` …），
+  `data-status-value` 是服务端原始字符串（badge 文本保持原值），旁的
+  `.acp-ev-status-label` 用文字写出中文状态——不靠颜色区分，且 **PAUSED /
+  WAITING_REVIEW 不等于 running**。COMPLETED 也不代表科学 `supported`。
+- **工件可用性闸门**：当响应带 `availability`（四态 `unprepared / preparing /
+  readable / failed`）时，只有 `readable` 才给出下载链接；其余显示可用性 + “准备数据”
+  按钮。`deps.prepareArtifact` 未注入时按钮 `disabled` 并写明原因；注入后
+  **只有** `{ ok:true, availability:"readable" }` 才解锁读取，拒绝/失败保持关闭。
+  响应没有 `availability` 时保留原行为（旧响应没有该字段）。
+- 新增 i18n：`next.detail.status_*`、`next.detail.availability_*`、
+  `next.detail.prepare*`（zh-CN + en-US 同步）。
+
 ## 4. 测试
 
 ```bash

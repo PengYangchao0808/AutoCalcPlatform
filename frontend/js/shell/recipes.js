@@ -66,7 +66,23 @@ ACPShell.recipes = (function () {
       // availability — fills the bottom strip where a plan is readable.
       { instanceId: "chemistry-diagnostics", moduleId: "chemistry-diagnostics", slot: "side", titleKey: "shell.module.chemistry_diagnostics", loading: "list", binding: "follow-focus", flush: true },
       { instanceId: "plan-preview", moduleId: "plan-preview", slot: "bottom", titleKey: "shell.module.plan_preview", loading: "list", binding: "follow-focus", flush: true }]),
-    execution: recipe("execution", [{ instanceId: "exec-results", moduleId: "results-workspace", slot: "main", titleKey: "shell.module.results_workspace", loading: "canvas", binding: "follow-focus", flush: true }, Object.assign({}, VIEWER, { slot: "side" })]),
+    // ACP3 A-PR8 / UI-04 (§13.16.7): ONE viewer, ONE current task.
+    //   main = the Validation composition (results-workspace): the surface
+    //          header (返回网络 · 对象 · 结构 · 任务·attempt · 执行状态), the
+    //          science rail (claim / criteria / provenance / artifacts), the
+    //          applicable specialist result tabs and the collapsed mini network;
+    //   side = the ONE shared viewer (`shared-viewer`), showing structure /
+    //          trajectory / vibration / IRC frames.
+    // The viewer keeps the `shared-viewer` instance id, so arriving from
+    // `molecular` (the compat alias) MOVES the same instance here — a second
+    // same-named viewer is never built and `execution.side` hosts exactly one.
+    // The slot assignment is the shipped layout contract (main = the wide
+    // column); the composition drives the side viewer through the shared
+    // ViewerSlot ownership model (acquire / attach / detach in molecule-viewer).
+    execution: recipe("execution", [
+      { instanceId: "exec-results", moduleId: "results-workspace", slot: "main", titleKey: "shell.module.results_workspace", loading: "canvas", binding: "follow-focus", flush: true },
+      Object.assign({}, VIEWER, { slot: "side" })
+    ]),
     files: recipe("files", [{ instanceId: "files-workspace", moduleId: "files-workspace", slot: "main", titleKey: "shell.module.files_workspace", loading: "list", binding: "follow-focus", flush: true }])
   };
   function getDemoRecipe() { return { id: "demo", workspaceId: "research", panels: [{ instanceId: "demo-alpha", moduleId: "mock-alpha", slot: "main", titleKey: "shell.module.agent_workspace", loading: "card", binding: "follow-focus" }, { instanceId: "demo-beta", moduleId: "mock-beta", slot: "side", titleKey: "shell.module.molecule_viewer", loading: "canvas", binding: "follow-focus", flush: true }] }; }

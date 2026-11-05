@@ -454,9 +454,9 @@ pytest tests/test_cccp_isolation.py -q && python scripts/verify_cccp_isolation.p
 | A-PR7 诊断/预览面板基础 | A-PR7 | `modules/{chemistry-diagnostics,plan-preview}` | 诊断/预览/未就绪/refusal/gaps | **DONE** `65ce14be` |
 | import → 权威 IR（§13.16.10 的 A 交付） | A-PR7 | `src/acp/api/chemistry_import.py` + `v2_chemistry` | IR bundle（digest/index map/bonds/unknown provenance），无键态可区分 | **DONE** `dfdefb5e`（XYZ 感知留后续 A 切片） |
 | UI-03 极简网络 + Hover 2D + 固定 Inspector | A-PR8 | `modules/reaction-network`、`css/modules/reaction-network.css` | 名称主图/层折叠/缺失证据文案/360px Inspector/键盘等价 | **DONE** `8d444bc5`（像素与真实 depiction 未验） |
-| UI-01 三导航 + Guide 判定 + returnContext | A-PR7+8 | `shell/{workspace-context,commands,recipes,topbar,layout-preferences,bootstrap}`、拟 `research-navigation.js`、`next/index.html` | 旧路由兼容、三导航、跨项目清理、返回恢复 | TODO（**下一批首项**） |
+| UI-01 三导航 + Guide 判定 + returnContext | A-PR7+8 | `shell/{workspace-context,commands,recipes,topbar,layout-preferences,bootstrap}`、`research-navigation.js`、`next/index.html` | 旧路由兼容、三导航、Guide 判定、跨项目清理、返回恢复 | **DONE** `03f53286`（像素与真实 DSH 未验；顺带把 module 套件的 30s 超时改为 240s） |
 | UI-02 tokens/字体/断点/深浅主题 | A-PR7+8 | `css/shell/{shell,next-layout}.css`、`adapters/dsh/theme.js`、模块 CSS | `--next-*` 别名到现有变量、容器断点、200% 缩放 | TODO（可与 UI-01 并行，CSS 独立评审） |
-| UI-04 单 Viewer 验证台 | A-PR8 | `recipes.js`、`modules/{molecule-viewer,results-workspace,exec-detail}`、`shell/global-regions.js` | 一份 Viewer、取消重复常驻任务列表、返回网络上下文 | TODO（依赖 UI-01 状态接口） |
+| UI-04 单 Viewer 验证台 | A-PR8 | `recipes.js`、`modules/{molecule-viewer,results-workspace,exec-detail}`、`shell/global-regions.js` | 一份 Viewer、取消重复常驻任务列表、返回网络上下文 | **实现完成、待提交**：`ACPViewerSlot` 单所有权、两维状态分离、迷你网络 cache-only、侧栏单一策略；1304/0 已复跑。提交被并发写入者阻塞（见 §10.6） |
 | UI-05a Guide / Canvas 外壳 | A-PR7 | 拟 `modules/{research-guide,research-canvas}` | 引导、本地草稿、真实导入替代、未就绪原因 | TODO（可与 UI-02 并行） |
 | UI-05b 导入→IR → 语义确认 → 保存进网络 | A-PR7 | import→IR 接入、canvas 薄 adapter、两面板 | 权威 IR→语义确认→canonical refs/revision | **部分 DONE** `800c440a`：导入→IR→诊断/预览已通；**保存进网络**仍 BLOCKED（`ChemicalDocument`/对象保存协议未冻结） |
 | UI-06a 问题驱动配置抽屉 | A-PR9 | `config-workspace`、`task-wizard`、两面板 | 唯一配置抽屉、问题横幅、provenance、只读预览 | BLOCKED：待 UI-01 状态接口 |
@@ -493,3 +493,20 @@ pytest tests/test_cccp_isolation.py -q && python scripts/verify_cccp_isolation.p
 - 本次新增 UI 与 import→IR 一律初始 **NOT_VERIFIED**；模块测试通过只证明模块层，不关闭 UJ-12（多尺寸/主题）、UJ-13（P01—P24 对等）或任何真实 DSH/QC 门。
 - 本机无 Chromium/Playwright：**像素级与真实宿主旅程一律 NOT_VERIFIED**，不用截图占位、不把 fixture 当实算。
 - §7 的里程碑状态表是 11-04 时点；**已实现单元以上表（§10.1）为准**，阶段退出门仍按 §10.6 判。
+
+
+### 10.6 并发写入者与未决集成项（2026-11-05 14:3x）
+
+**并发写入者**：`frontend/dsh-plugin/**` 在本轮被另一个非 A 线任务修改（新增
+`src/launcher.js`、`cordis.patch.yml` 与 `client/client.js` 的 Windows launcher
+宿主端点，伴随 `packaging/windows/src/Json.cs`）。因此 UI-04 的提交被暂缓，
+避免把在飞代码与生成物、静态清单一起落盘。处理顺序：等该写入者静默 → 重新
+`build.mjs` → 重新生成 static-assets 与 release-manifest → 一次性提交 UI-04。
+
+**UI-04 遗留的三项集成决定（未静默接受）**：
+
+| 项 | 现状 | 需要谁 |
+|---|---|---|
+| 列几何与 §13.16.7 不一致 | 规格是"Viewer 左 / 科学结论右"，但既有三个测试（`acp2_layout_preferences`、`acp2_shell_a11y`、`acp2_shell_bootstrap`）钉的是 `execution.main = results-workspace`、`side = molecule-viewer`，宽度由 shell CSS 持有 | 需一次 UI-02 + 测试改动的小切片；UI-04 保持既有契约绿 |
+| `results-workspace.css` 未 `<link>` | 新样式表未被 `next/index.html` 引用 → DSH 构建不打包，rail 暂用已链接的 `.acp-result-*`/`.acp-ev-*` | 集成提交时加 link + 重建 + 重生成清单 |
+| 迷你网络缓存生产者缺失 | `reaction-network` 不发布其缓存图（本轮对 UI-04 只读）→ 迷你网络只能显示"尚未缓存该项目网络"的诚实状态 | 需网络模块 owner 发布 `peek({projectId, focus})` 缓存接缝；未接前不伪造图 |

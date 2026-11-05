@@ -39,6 +39,10 @@
     var STORAGE_PREFIX = "acp-dsh:";
     var GENERATION = Date.now();
     var HEALTH_TIMEOUT_MS = 2500;
+    /* Re-probes never overlap and their delay is capped. The timer and the
+     * health request both belong to the mount's private runtime scope. */
+    var HEALTH_RETRY_BASE_MS = 500;
+    var HEALTH_RETRY_MAX_MS = 15000;
 
     /* Ids the ACP shell skeleton must provide in the live document before
      * ACPShell.bootstrap.boot() is allowed to run. The tab and slot ids are
@@ -92,7 +96,7 @@
      */
     var TEXT = {
         zh: {
-            degraded: "ACP Controller 未连接",
+            degraded: "ACP 服务未连接。连接中断不代表计算已停止，恢复后请核对任务状态。",
             alreadyMounted: "ACP 面板已在本页挂载，请使用现有实例。",
             hostConfigUnavailable: "ACP 宿主配置不可用，面板无法挂载。",
             skeletonIncomplete: "ACP 界面骨架不完整，面板无法挂载。",
@@ -104,7 +108,7 @@
             invalidContainer: "ACP 挂载目标不是有效的 DOM 容器。"
         },
         en: {
-            degraded: "ACP Controller unreachable",
+            degraded: "ACP service disconnected. A lost connection does not mean calculations have stopped; verify task status after recovery.",
             alreadyMounted: "ACP panel is already mounted on this page.",
             hostConfigUnavailable: "ACP host configuration is unavailable; the panel cannot mount.",
             skeletonIncomplete: "ACP shell skeleton is incomplete; the panel cannot mount.",
@@ -384,6 +388,135 @@
                 finish({ ok: false, code: "health_unreachable", message: textOf(err) });
             });
         });
+    }
+
+    /* --------------------------------------------- in-place health recovery */
+
+    function stopHealthRetry(session) {
+        var win;
+        if (!session) return;
+        win = session.runtime || (session.scope && session.scope.window) || root;
+        if (session.healthTimer !== null && session.healthTimer !== undefined && win && typeof win.clearTimeout === "function") {
+            try { win.clearTimeout(session.healthTimer); } catch (err) { /* best effort */ }
+        }
+        session.healthTimer = null;
+        session.healthProbe = false;
+        session.healthSerial = (session.healthSerial || 0) + 1;
+    }
+
+    function setDegraded(session, degraded, healthCode) {
+        var win = session.runtime || root;
+        var container = session.container;
+        session.degraded = degraded === true;
+        session.healthCode = healthCode || null;
+        if (_session === session) _state.degraded = session.degraded;
+        if (win.ACP_ENV) win.ACP_ENV.degraded = session.degraded;
+        if (root.ACP_ENV && root.ACP_ENV !== win.ACP_ENV) root.ACP_ENV.degraded = session.degraded;
+        if (session.degraded) {
+            if (!session.banner) session.banner = createBanner(win);
+            if (session.banner && container && !session.banner.parentNode) {
+                try {
+                    if (session.host && typeof container.insertBefore === "function") container.insertBefore(session.banner, session.host);
+                    else container.appendChild(session.banner);
+                } catch (err) { /* the visible shell connection state remains available */ }
+            }
+        } else {
+            stopHealthRetry(session);
+            session.healthDelay = HEALTH_RETRY_BASE_MS;
+            if (session.banner) removeNode(session.banner);
+            session.banner = null;
+        }
+    }
+
+    function recoverBridge(session) {
+        var win = session.runtime || root;
+        var pending;
+        if (!session.booted || session.bridge || session.bridgeRecoveryPending) return;
+        session.bridgeRecoveryPending = true;
+        try { pending = attachBridge(win, session); } catch (err) { pending = { ok: true }; }
+        Promise.resolve(pending).then(function () {
+            if (_session !== session || session.cancelled) return;
+            session.bridgeRecoveryPending = false;
+        });
+    }
+
+    function scheduleHealthRetry(session, delay) {
+        var win = session.runtime || (session.scope && session.scope.window);
+        var wait;
+        if (!win || !session.scope || session.cancelled || _session !== session) return;
+        if (session.healthTimer !== null && session.healthTimer !== undefined) return;
+        if (session.healthProbe) return;
+        wait = typeof delay === "number" ? delay : (session.healthDelay || HEALTH_RETRY_BASE_MS);
+        wait = Math.max(0, Math.min(HEALTH_RETRY_MAX_MS, wait));
+        try {
+            session.healthTimer = win.setTimeout(function () {
+                session.healthTimer = null;
+                if (session.cancelled || _session !== session) return;
+                var serial = (session.healthSerial || 0) + 1;
+                session.healthSerial = serial;
+                session.healthProbe = true;
+                probeHealth(win, session.config).then(function (health) {
+                    var next;
+                    if (serial !== session.healthSerial || session.cancelled || _session !== session) return;
+                    session.healthProbe = false;
+                    if (health.ok) {
+                        setDegraded(session, false, null);
+                        /* Existing clients and SSE reconnect themselves. No
+                         * task/research request is replayed by this recovery. */
+                        recoverBridge(session);
+                        if (win.ACPShell && win.ACPShell.connection && typeof win.ACPShell.connection.noteSuccess === "function") {
+                            try { win.ACPShell.connection.noteSuccess(); } catch (err) { /* health state is already updated */ }
+                        }
+                        return;
+                    }
+                    setDegraded(session, true, health.code || "health_unreachable");
+                    next = session.healthDelay || HEALTH_RETRY_BASE_MS;
+                    session.healthDelay = Math.min(HEALTH_RETRY_MAX_MS, Math.max(HEALTH_RETRY_BASE_MS, next * 2));
+                    scheduleHealthRetry(session, next);
+                }, function () {
+                    if (serial !== session.healthSerial || session.cancelled || _session !== session) return;
+                    session.healthProbe = false;
+                    setDegraded(session, true, "health_unreachable");
+                    scheduleHealthRetry(session);
+                });
+            }, wait);
+        } catch (err) {
+            session.healthTimer = null;
+        }
+    }
+
+    function watchConnection(session) {
+        var win = session.runtime || root;
+        var connection = win.ACPShell && win.ACPShell.connection;
+        var doc = win.document;
+        function active() { return !session.cancelled && _session === session; }
+        function lost() {
+            if (!active()) return;
+            setDegraded(session, true, "connection_offline");
+            scheduleHealthRetry(session, 0);
+        }
+        function probe() {
+            if (!active()) return;
+            scheduleHealthRetry(session, 0);
+        }
+        if (session.connectionUnsubscribe) return;
+        if (connection && typeof connection.subscribe === "function") {
+            try {
+                var unsubscribe = connection.subscribe(function (state) {
+                    if (state === "offline") lost();
+                    else if (state === "online" && session.degraded) probe();
+                });
+                session.connectionUnsubscribe = typeof unsubscribe === "function" ? unsubscribe : null;
+                if (typeof connection.state === "function" && connection.state() === "offline") lost();
+            } catch (err) { /* bounded health retry still covers connection loss */ }
+        }
+        /* These are existing shell/browser events. Scoped listener ownership
+         * removes them on dispose and suppresses them while paused. */
+        if (doc && typeof doc.addEventListener === "function") doc.addEventListener("acp:connection-retry", probe);
+        if (typeof win.addEventListener === "function") {
+            win.addEventListener("offline", lost);
+            win.addEventListener("online", probe);
+        }
     }
 
     /* ------------------------------------------------------- asset loading */
@@ -828,7 +961,12 @@
     function disposeSession(win, session) {
         win = session.runtime || win;
         session.cancelled = true;
+        stopHealthRetry(session);
         var disposed = [];
+        if (typeof session.connectionUnsubscribe === "function") {
+            try { session.connectionUnsubscribe(); disposed.push("connection.unsubscribe"); } catch (err) { /* best effort */ }
+            session.connectionUnsubscribe = null;
+        }
         if (win.ACPShell && win.ACPShell.globalRegions && win.ACPShell.globalRegions.dispose) {
             win.ACPShell.globalRegions.dispose();
             disposed.push("shell.globalRegions.dispose");
@@ -989,6 +1127,11 @@
                 return attachBridge(win, session);
             },
             function () {
+                watchConnection(session);
+                if (session.degraded) scheduleHealthRetry(session, HEALTH_RETRY_BASE_MS);
+                return { ok: true };
+            },
+            function () {
                 _state.booted = session.booted === true;
                 return {
                     ok: true,
@@ -1087,6 +1230,13 @@
             sessionId: sessionId,
             readOnly: readOnly,
             degraded: false,
+            healthTimer: null,
+            healthProbe: false,
+            healthSerial: 0,
+            healthDelay: HEALTH_RETRY_BASE_MS,
+            healthCode: null,
+            connectionUnsubscribe: null,
+            bridgeRecoveryPending: false,
             config: config,
             booted: false,
             namespaces: [],
@@ -1152,6 +1302,7 @@
         modulesVisible(session, false);
         if (session.bridge && session.bridge.detach) session.bridge.detach();
         session.bridge = null;
+        stopHealthRetry(session);
         session.scope.pause();
         _retained.push(session);
         resetState(session);
@@ -1171,6 +1322,7 @@
         _state = { mounted: true, readOnly: session.readOnly, degraded: session.degraded,
             sessionId: session.sessionId, namespaces: session.namespaces, booted: session.booted };
         session.scope.resume();
+        if (session.degraded) scheduleHealthRetry(session, 0);
         return Promise.resolve(attachBridge(session.runtime, session)).then(function () {
             if (_session !== session || activation !== session.activation) return { ok: false, code: "mount_cancelled" };
             modulesVisible(session, true);

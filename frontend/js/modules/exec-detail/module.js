@@ -143,6 +143,29 @@
     "next.detail.log_state_error": "读取失败",
     "next.detail.errorTitle": "任务详情不可用",
     "next.detail.errorMessage": "exec-detail 模块加载失败，请查看控制台。",
+    // UI-04 (§13.16.7): the execution pill carries the FULL job enum. Paused
+    // and waiting-review are their own states, never folded into "running".
+    "next.detail.status_queued": "排队中",
+    "next.detail.status_running": "运行中",
+    "next.detail.status_paused": "已暂停",
+    "next.detail.status_waiting_review": "等待评审",
+    "next.detail.status_failed": "失败",
+    "next.detail.status_cancelled": "已取消",
+    "next.detail.status_completed": "已完成",
+    "next.detail.status_unknown": "状态未知",
+    // UI-04: artifact availability gate (four-state contract vocabulary).
+    "next.detail.availability_unprepared": "数据未准备",
+    "next.detail.availability_preparing": "数据准备中",
+    "next.detail.availability_readable": "可读取",
+    "next.detail.availability_failed": "数据准备失败",
+    "next.detail.availability_unknown": "可用性未知",
+    "next.detail.availability_gate": "可用性为「{state}」，读取前必须先完成服务端准备。",
+    "next.detail.prepare": "准备数据",
+    "next.detail.prepare_pending": "正在请求服务端准备…",
+    "next.detail.prepare_ok": "服务端已准备就绪，现在可以读取。",
+    "next.detail.prepare_refused": "准备未成功：{message}",
+    "next.detail.prepare_unavailable": "数据准备接口未接入，无法在此读取。",
+    "next.detail.prepared_now": "已准备 · 可读取",
   };
 
   var LOG_POLL_MS = 5000;
@@ -238,12 +261,55 @@
     return error.message ? String(error.message) : String(error);
   }
 
+  // The seven job states (jobs.py::JobStatus). Each gets its OWN pill kind:
+  // PAUSED and WAITING_REVIEW are not "running" (§13.16.7), and a completed
+  // execution is not a scientific conclusion.
+  var EXEC_KINDS = {
+    queued: "queued",
+    running: "running",
+    paused: "paused",
+    waiting_review: "review",
+    failed: "failed",
+    cancelled: "cancelled",
+    completed: "completed",
+  };
+  var EXEC_STATUS_LABEL_KEYS = {
+    queued: "next.detail.status_queued",
+    running: "next.detail.status_running",
+    paused: "next.detail.status_paused",
+    review: "next.detail.status_waiting_review",
+    failed: "next.detail.status_failed",
+    cancelled: "next.detail.status_cancelled",
+    completed: "next.detail.status_completed",
+    unknown: "next.detail.status_unknown",
+  };
+
+  /** A raw job status → its pill kind ("paused" | "review" | ... | "unknown"). */
   function statusKind(status) {
     var text = String(status || "").toLowerCase();
-    if (text === "completed") return "ok";
-    if (text === "failed" || text === "cancelled") return "bad";
-    if (text === "running" || text === "queued" || text === "paused" || text === "waiting_review") return "run";
-    return "idle";
+    if (Object.prototype.hasOwnProperty.call(EXEC_KINDS, text)) return EXEC_KINDS[text];
+    return "unknown";
+  }
+
+  /** The user-facing label of a pill kind (never colour-only). */
+  function statusLabelKey(kind) {
+    return EXEC_STATUS_LABEL_KEYS[kind] || EXEC_STATUS_LABEL_KEYS.unknown;
+  }
+
+  // Artifact availability: the four contract states. Only `readable` may be
+  // read; everything else needs an explicit, successful server-side prepare.
+  var AVAILABILITY = { unprepared: true, preparing: true, readable: true, failed: true };
+  function availabilityOf(artifact) {
+    var value = artifact && artifact.availability;
+    if (value == null || value === "") return null; // legacy payload: no gate
+    return Object.prototype.hasOwnProperty.call(AVAILABILITY, String(value)) ? String(value) : "failed";
+  }
+  function availabilityLabelKey(state) {
+    if (state === "unprepared") return "next.detail.availability_unprepared";
+    if (state === "preparing") return "next.detail.availability_preparing";
+    if (state === "readable") return "next.detail.availability_readable";
+    if (state === "failed") return "next.detail.availability_failed";
+    return "next.detail.availability_unknown";
   }
 
   var TERMINAL_STATUSES = {
@@ -457,6 +523,11 @@
       var badge = el(doc, "span", "acp-ev-status", "");
       badge.hidden = true;
       head.appendChild(badge);
+      // UI-04: the pill is never colour-only — the state is spelled out.
+      var badgeLabel = el(doc, "span", "acp-ev-status-label", "");
+      badgeLabel.hidden = true;
+      badgeLabel.setAttribute("aria-live", "polite");
+      head.appendChild(badgeLabel);
       head.appendChild(el(doc, "p", "acp-ev-sub", ""));
       root.appendChild(head);
 
@@ -616,7 +687,8 @@
         root: root,
         title: head.children[0],
         badge: badge,
-        sub: head.children[2],
+        badgeLabel: badgeLabel,
+        sub: head.children[3],
         stageSection: stageSection,
         stageCount: stageCount,
         stageBar: stageBar,
@@ -1796,6 +1868,43 @@
       sum.setAttribute("title",
         checksum || t("next.detail.artifact_checksum_missing"));
       item.appendChild(sum);
+      // UI-04 (§13.16.7): a COMPLETED task may still have remote/archived
+      // artifacts. Availability is shown, and the artifact is read ONLY when
+      // the server reports `readable` — or after an explicit, successful
+      // prepare. A payload without `availability` keeps the legacy link (the
+      // field simply is not part of that older response).
+      var availability = availabilityOf(artifact);
+      if (availability) {
+        item.setAttribute("data-acp-artifact-state", availability);
+        var stateLabel = el(doc, "span", "acp-ev-artifact-availability", t(availabilityLabelKey(availability)));
+        stateLabel.setAttribute("data-acp-artifact-availability", availability);
+        item.appendChild(stateLabel);
+      }
+      if (availability && availability !== "readable") {
+        var gate = el(doc, "span", "acp-ev-artifact-gate", t("next.detail.availability_gate", { state: t(availabilityLabelKey(availability)) }));
+        item.appendChild(gate);
+        if (id) {
+          var prepare = el(doc, "button", "acp-btn acp-btn--ghost acp-ev-inline-btn", t("next.detail.prepare"));
+          prepare.type = "button";
+          prepare.setAttribute("data-acp-artifact-prepare", id);
+          var seam = typeof deps.prepareArtifact === "function" ? deps.prepareArtifact : null;
+          prepare.disabled = !seam;
+          prepare.setAttribute("data-acp-prepare-available", seam ? "true" : "false");
+          if (!seam) prepare.setAttribute("title", t("next.detail.prepare_unavailable"));
+          prepare.addEventListener("click", function () { prepareArtifact(artifact, item, prepare); });
+          item.appendChild(prepare);
+          if (!seam) {
+            var unavailable = el(doc, "span", "acp-ev-artifact-gate", t("next.detail.prepare_unavailable"));
+            unavailable.setAttribute("data-acp-prepare-available", "false");
+            item.appendChild(unavailable);
+          }
+          var noRead = el(doc, "span", "acp-ev-artifact-nodl", "—");
+          noRead.setAttribute("title", t("next.detail.prepare_unavailable"));
+          noRead.setAttribute("data-acp-artifact-gated", id);
+          item.appendChild(noRead);
+          return item;
+        }
+      }
       if (id) {
         var link = el(doc, "a", "acp-ev-artifact-link", t("next.detail.download"));
         link.setAttribute("href", "/api/v1/artifacts/" + encodeURIComponent(id) + "/download");
@@ -1809,6 +1918,48 @@
         item.appendChild(none);
       }
       return item;
+    }
+
+    /**
+     * Explicit prepare → then (and only then) the artifact becomes readable in
+     * this panel. A refused/failed prepare keeps the gate closed; the UI never
+     * assumes success.
+     */
+    function prepareArtifact(artifact, item, button) {
+      if (typeof deps.prepareArtifact !== "function" || state.disposed) return;
+      var id = artifact && artifact.artifact_id ? String(artifact.artifact_id) : "";
+      button.disabled = true;
+      var status = el(doc, "span", "acp-ev-artifact-prepare-status", t("next.detail.prepare_pending"));
+      status.setAttribute("aria-live", "polite");
+      item.appendChild(status);
+      var token = state.artifactToken;
+      var gen = state.generation;
+      Promise.resolve(deps.prepareArtifact({
+        artifactId: id,
+        role: artifact.role == null ? null : String(artifact.role),
+        taskRef: state.currentRef ? { jobId: String(state.currentRef.jobId), attempt: state.currentRef.attempt } : null,
+      })).then(function (result) {
+        if (state.disposed || gen !== state.generation || token !== state.artifactToken) return;
+        var ok = !!(result && result.ok === true && result.availability === "readable");
+        if (ok) {
+          status.textContent = t("next.detail.prepare_ok");
+          item.setAttribute("data-acp-artifact-state", "readable");
+          var link = el(doc, "a", "acp-ev-artifact-link", t("next.detail.download"));
+          link.setAttribute("href", "/api/v1/artifacts/" + encodeURIComponent(id) + "/download");
+          link.setAttribute("download", "");
+          link.setAttribute("data-acp-artifact-download", id);
+          item.appendChild(link);
+          return;
+        }
+        status.textContent = t("next.detail.prepare_refused", {
+          message: (result && (result.message || result.reason)) || "—",
+        });
+        button.disabled = false;
+      }, function (error) {
+        if (state.disposed || gen !== state.generation) return;
+        status.textContent = t("next.detail.prepare_refused", { message: describeError(error) });
+        button.disabled = false;
+      });
     }
 
     function renderArtifacts(result) {
@@ -1887,8 +2038,18 @@
       var displayName = job.custom_name || job.resolved_name || spec.name || job.name || job.id || ref.jobId;
       state.ui.title.textContent = String(displayName);
       state.ui.badge.hidden = false;
+      // The raw machine value stays verbatim (it is the server's field); the
+      // pill kind and the local label are what the user reads.
       state.ui.badge.textContent = status;
-      state.ui.badge.setAttribute("data-status", statusKind(status));
+      var kind = statusKind(status);
+      state.ui.badge.setAttribute("data-status", kind);
+      state.ui.badge.setAttribute("data-status-value", status);
+      state.ui.badge.setAttribute("aria-label", t("next.detail.status") + "：" + t(statusLabelKey(kind)));
+      if (state.ui.badgeLabel) {
+        state.ui.badgeLabel.hidden = false;
+        state.ui.badgeLabel.setAttribute("data-status", kind);
+        state.ui.badgeLabel.textContent = t(statusLabelKey(kind));
+      }
       state.ui.sub.textContent = [workflow || "—", t("next.detail.attempt") + " " + String(attempt || 1)]
         .join(" · ");
       state.ui.grid.hidden = false;

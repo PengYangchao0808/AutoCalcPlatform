@@ -34,8 +34,8 @@
     },
     {
       "path": "core.bundle.js",
-      "sha256": "500b73a9fcdecf648f2f2a6947f780f02a12719ae7a23ab3246f4eef86fa0274",
-      "size_bytes": 3417443,
+      "sha256": "f755a604427dc91df264b987f0b01628e445bb4a0e58f5beac2ddec4251f3bae",
+      "size_bytes": 3498149,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -76,8 +76,8 @@
     },
     {
       "path": "modules/exec-detail.js",
-      "sha256": "33f12f43be6229f000d28f7d32e6fff3c6b79035ee2560960dac88ce791ec05c",
-      "size_bytes": 81566,
+      "sha256": "ee805d50307ee03040cd4be4a578de4a969e425a59b81d0666fc1458cb9c5961",
+      "size_bytes": 90031,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -100,8 +100,8 @@
     },
     {
       "path": "modules/molecule-viewer.js",
-      "sha256": "8e4459a466f053527758d2d4c116205933ab78221cd3b0b8f8d91f34960ea22d",
-      "size_bytes": 175855,
+      "sha256": "2370c084874353da3768bee4000c29655b5f8ad74ceb6e00c8b8569ba8d62622",
+      "size_bytes": 187248,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -148,8 +148,8 @@
     },
     {
       "path": "modules/results-workspace.js",
-      "sha256": "57eb21e5a3bb9fe766c6a43240cd666461d5c317138e558d77a9b06ba0a11ee2",
-      "size_bytes": 7008,
+      "sha256": "5c94e7be6a622659a369deef6ba3c465a8cfe1fb727197fb238c7c634c742736",
+      "size_bytes": 53239,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -190,14 +190,14 @@
     },
     {
       "path": "mount.js",
-      "sha256": "0947f6c8c01782a54a907807ca5ed8a0c94570a529b8d0cb01f92bdb728a1475",
-      "size_bytes": 45965,
+      "sha256": "8da44095cc7a5b93250fe28a82988bf666406f0c64644aa03f3bd85374fb9117",
+      "size_bytes": 53768,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
       "path": "panels.css",
-      "sha256": "fd08eeb547a9d6314508204baabd7baac20873619d7efb8b7a6a8ec5cdd36643",
-      "size_bytes": 404911,
+      "sha256": "8224e7353f86b35276424aee4ad13690cb4c099ba9fac8923b954c43c70b5afa",
+      "size_bytes": 417632,
       "media_type": "text/css; charset=utf-8"
     },
     {
@@ -219,7 +219,7 @@
       "media_type": "text/javascript; charset=utf-8"
     }
   ],
-  "digest": "2080e7f154c8e263c0bd2905d4c7b0d3e03d3649fd9a4bce0254c3a0c706cdcd",
+  "digest": "b50a02351a8e7548d5e92f84f8d1e437723208881454948b01f7050cfe9d654b",
   "core": [
     "js/shell/host-env.js",
     "js/client/transport.js",
@@ -376,6 +376,7 @@
     "css/modules/path-view.css",
     "css/modules/pes-handoff.css",
     "css/modules/files-workspace.css",
+    "css/modules/results-workspace.css",
     "css/modules/structure-import.css",
     "css/modules/chemistry-diagnostics.css",
     "css/modules/plan-preview.css",

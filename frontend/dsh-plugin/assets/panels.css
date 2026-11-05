@@ -5505,8 +5505,8 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 }
 
 /* source: css/modules/exec-detail.css */
-/*
- * ACP Next — exec-detail / evidence panel styles (UI-03).
+﻿/*
+ * ACP Next 鈥?exec-detail / evidence panel styles (UI-03).
  * Scope: `.acp-ev*` only; tokens come from base.css / shell.css.
  */
 
@@ -5553,25 +5553,83 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   text-transform: uppercase;
 }
 
-.acp-ev-status[data-status="ok"] {
+.acp-ev-status[data-status="completed"] {
   border-color: rgba(var(--green-rgb), 0.5);
   background: rgba(var(--green-rgb), 0.12);
   color: var(--green);
 }
 
-.acp-ev-status[data-status="bad"] {
+.acp-ev-status[data-status="failed"],
+.acp-ev-status[data-status="cancelled"] {
   border-color: rgba(var(--red-rgb), 0.55);
   background: rgba(var(--red-rgb), 0.12);
   color: var(--red);
 }
 
-.acp-ev-status[data-status="run"] {
+.acp-ev-status[data-status="running"],
+.acp-ev-status[data-status="queued"] {
   border-color: rgba(var(--accent-rgb), 0.5);
   background: rgba(var(--accent-rgb), 0.12);
   color: var(--accent);
 }
 
-.acp-ev-status[data-status="idle"] {
+/* UI-04 (搂13.16.7): paused and waiting-review are NOT "running". The pill
+   keeps its own dashed border, so the state is legible without colour too. */
+.acp-ev-status[data-status="paused"] {
+  border-style: dashed;
+  border-color: rgba(var(--amber-rgb, 242, 184, 75), 0.6);
+  color: var(--amber, #f2b84b);
+}
+
+.acp-ev-status[data-status="review"] {
+  border-style: dotted;
+  border-color: rgba(var(--amber-rgb, 242, 184, 75), 0.6);
+  color: var(--amber, #f2b84b);
+}
+
+.acp-ev-status[data-status="unknown"] {
+  color: var(--text-secondary, #9fb0c3);
+}
+
+/* The spelled-out state next to the machine value: never colour-only. */
+.acp-ev-status-label {
+  justify-self: start;
+  color: var(--text-secondary, #9fb0c3);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-ev-status-label[data-status="paused"],
+.acp-ev-status-label[data-status="review"] {
+  color: var(--amber, #f2b84b);
+}
+
+/* ---- UI-04 artifact availability gate ---------------------------------- */
+
+.acp-ev-artifact-availability {
+  font-size: 11px;
+  color: var(--text-secondary, #9fb0c3);
+  white-space: nowrap;
+}
+
+.acp-ev-artifact[data-acp-artifact-state="readable"] .acp-ev-artifact-availability {
+  color: var(--green);
+}
+
+.acp-ev-artifact[data-acp-artifact-state="preparing"] .acp-ev-artifact-availability,
+.acp-ev-artifact[data-acp-artifact-state="unprepared"] .acp-ev-artifact-availability {
+  color: var(--amber, #f2b84b);
+}
+
+.acp-ev-artifact-gate {
+  grid-column: 1 / -1;
+  color: var(--text-tertiary, #74859a);
+  font-size: 11px;
+}
+
+.acp-ev-artifact-prepare-status {
+  grid-column: 1 / -1;
+  font-size: 11px;
   color: var(--text-secondary, #9fb0c3);
 }
 
@@ -13271,6 +13329,423 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   .acp-files-tree-head .acp-files-tree-action:last-child { display: inline-flex; }
   .acp-files-terminal-resize { display: none; }
   .acp-files-reader-body { grid-template-columns: 40px minmax(0, 1fr); }
+}
+
+/* source: css/modules/results-workspace.css */
+﻿/* ACP Next 鈥?Validation workspace (ACP3 A-PR8 / UI-04, plan 搂13.16.7).
+ *
+ * Rendered by js/modules/results-workspace/module.js. The rules are SCOPED to
+ * this container: nothing here reaches the shell, the host page or another
+ * module. Only presentation facts live here 鈥?no state, no visibility policy
+ * (the task-rail policy stays in shell/global-regions.js).
+ *
+ * NOTE (integration): /next/index.html is the shared entry that links module
+ * stylesheets, and it is owned by the integration slice. Until that link is
+ * added the module still reads correctly because it reuses the already-linked
+ * `.acp-result-*` and `.acp-ev-*` classes; the extra polish below is the part
+ * that needs the link.
+ *
+ * Token policy (搂13.16.4): map onto the existing shell variables, never
+ * hard-code a second palette; the fallbacks only keep contrast when a host
+ * does not provide them.
+ */
+
+.acp-validation {
+  --acp-v-gap: 12px;
+  --acp-v-radius: 8px;
+  --acp-v-line: 1px solid var(--border-default, #16273a);
+  --acp-v-focus: 2px solid var(--accent);
+  --acp-v-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "tabs" "note" "head" "rail";
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+/* ---------- surface header (杩斿洖缃戠粶 路 瀵硅薄 路 缁撴瀯 路 浠诲姟路attempt 路 鐘舵€? -- */
+
+.acp-validation-head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-bottom: var(--acp-v-line);
+  background: var(--bg-subtle, #131a23);
+}
+
+.acp-validation-back,
+.acp-validation-console {
+  flex: none;
+  min-height: 32px;
+}
+
+.acp-validation-object,
+.acp-validation-structure,
+.acp-validation-task {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary, #9fb0c3);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.acp-validation-object[data-acp-object-linked="false"] {
+  font-style: italic;
+  color: var(--text-tertiary, #74859a);
+}
+
+.acp-validation-task {
+  font-family: var(--acp-v-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* The execution pill: full job enum, and it is never colour-only 鈥?the label
+   is always text. Paused / waiting-review carry their own border style. */
+.acp-validation-status {
+  margin-left: auto;
+  flex: none;
+  padding: 2px 10px;
+  border: 1px solid var(--border-default, #16273a);
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 18px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.acp-validation-status[data-acp-exec-state="completed"] {
+  border-color: rgba(var(--green-rgb, 63, 185, 80), 0.55);
+  background: rgba(var(--green-rgb, 63, 185, 80), 0.12);
+  color: var(--green);
+}
+
+.acp-validation-status[data-acp-exec-state="failed"],
+.acp-validation-status[data-acp-exec-state="cancelled"] {
+  border-color: rgba(var(--red-rgb, 248, 81, 73), 0.55);
+  background: rgba(var(--red-rgb, 248, 81, 73), 0.12);
+  color: var(--red);
+}
+
+.acp-validation-status[data-acp-exec-state="running"],
+.acp-validation-status[data-acp-exec-state="queued"] {
+  border-color: rgba(var(--accent-rgb, 78, 161, 255), 0.5);
+  background: rgba(var(--accent-rgb, 78, 161, 255), 0.12);
+  color: var(--accent);
+}
+
+.acp-validation-status[data-acp-exec-state="paused"] {
+  border-style: dashed;
+  border-color: rgba(var(--amber-rgb, 242, 184, 75), 0.6);
+  color: var(--amber);
+}
+
+.acp-validation-status[data-acp-exec-state="review"] {
+  border-style: dotted;
+  border-color: rgba(var(--amber-rgb, 242, 184, 75), 0.6);
+  color: var(--amber);
+}
+
+.acp-validation-status[data-acp-exec-state="unknown"] {
+  color: var(--text-secondary, #9fb0c3);
+}
+
+/* ---------- science column ---------------------------------------------- */
+
+.acp-validation-rail {
+  grid-area: rail;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--acp-v-gap);
+  padding: 12px 14px 24px;
+}
+
+.acp-validation-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary, #9fb0c3);
+  text-transform: none;
+}
+
+.acp-validation-body {
+  display: grid;
+  gap: 6px;
+}
+
+.acp-validation-note {
+  margin: 0;
+  color: var(--text-tertiary, #74859a);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.acp-validation-hint {
+  margin: 0;
+  padding: 6px 8px;
+  border-left: 2px solid var(--amber);
+  background: rgba(var(--amber-rgb, 242, 184, 75), 0.08);
+  color: var(--text-secondary, #9fb0c3);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.acp-validation-mono {
+  font-family: var(--acp-v-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- claim ------------------------------------------------------- */
+
+.acp-validation-claim-state {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-family: var(--acp-v-mono);
+  letter-spacing: 0.02em;
+}
+
+.acp-validation-claim-state[data-acp-claim-state="none"] {
+  color: var(--text-secondary, #9fb0c3);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.acp-validation-claim-state[data-acp-claim-state="supported"] { color: var(--green); }
+.acp-validation-claim-state[data-acp-claim-state="refuted"] { color: var(--red); }
+.acp-validation-claim-state[data-acp-claim-state="inconclusive"] { color: var(--amber); }
+.acp-validation-claim-state[data-acp-claim-state="not_evaluated"],
+.acp-validation-claim-state[data-acp-claim-state="unknown"] { color: var(--text-secondary, #9fb0c3); }
+
+.acp-validation-claim {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border: var(--acp-v-line);
+  border-radius: var(--acp-v-radius);
+  background: var(--bg-subtle, #131a23);
+}
+
+.acp-validation-claim-status {
+  font-family: var(--acp-v-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary, #9fb0c3);
+}
+
+.acp-validation-claim[data-acp-claim-state="refuted"] .acp-validation-claim-status { color: var(--red); }
+.acp-validation-claim[data-acp-claim-state="supported"] .acp-validation-claim-status { color: var(--green); }
+
+.acp-validation-claim-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.acp-validation-claim-count {
+  color: var(--text-tertiary, #74859a);
+  font-size: 11px;
+}
+
+/* ---------- evidence criteria (counts only, no local verdict) ----------- */
+
+.acp-validation-counts {
+  margin: 0;
+  font-family: var(--acp-v-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-primary);
+}
+
+.acp-validation-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary, #9fb0c3);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* ---------- provenance rows -------------------------------------------- */
+
+.acp-validation-row {
+  display: grid;
+  grid-template-columns: minmax(72px, 108px) minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.acp-validation-row-label {
+  color: var(--text-tertiary, #74859a);
+  font-size: 11px;
+}
+
+.acp-validation-row-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* ---------- artifacts -------------------------------------------------- */
+
+.acp-validation-artifact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: var(--acp-v-line);
+  border-radius: var(--acp-v-radius);
+  background: var(--bg-subtle, #131a23);
+}
+
+.acp-validation-artifact-role {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.acp-validation-artifact-availability {
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--text-secondary, #9fb0c3);
+}
+
+.acp-validation-artifact[data-acp-artifact-state="readable"] .acp-validation-artifact-availability {
+  color: var(--green);
+}
+
+.acp-validation-artifact[data-acp-artifact-state="unprepared"] .acp-validation-artifact-availability,
+.acp-validation-artifact[data-acp-artifact-state="preparing"] .acp-validation-artifact-availability {
+  color: var(--amber);
+}
+
+.acp-validation-artifact-action {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid var(--border-default, #16273a);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.acp-validation-artifact-action[disabled] {
+  color: var(--text-tertiary, #74859a);
+  cursor: not-allowed;
+}
+
+.acp-validation-artifact .acp-validation-note {
+  grid-column: 1 / -1;
+}
+
+/* ---------- mini network (collapsed by default, 260x180 expanded) ------- */
+
+.acp-validation-mini-toggle {
+  min-height: 32px;
+}
+
+.acp-validation-mini-frame {
+  margin-top: 8px;
+}
+
+.acp-validation-mini-frame[hidden] {
+  display: none;
+}
+
+.acp-validation-mini-box {
+  position: relative;
+  width: 260px;
+  max-width: 100%;
+  height: 180px;
+  border: var(--acp-v-line);
+  border-radius: var(--acp-v-radius);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(var(--accent-rgb, 78, 161, 255), 0.08), transparent 60%),
+    var(--bg-canvas);
+  overflow: hidden;
+}
+
+.acp-validation-mini-node {
+  position: absolute;
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  padding: 1px 6px;
+  border: 1px solid var(--border-default, #16273a);
+  border-radius: 999px;
+  background: var(--bg-subtle, #131a23);
+  color: var(--text-secondary, #9fb0c3);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.acp-validation-mini-node.is-focus {
+  border-color: rgba(var(--accent-rgb, 78, 161, 255), 0.75);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ---------- responsive container behaviour (搂13.16.4 breakpoints) ------- */
+
+@container (max-width: 1023px) {
+  .acp-validation-head { gap: 6px 8px; padding: 8px 10px; }
+  .acp-validation-status { margin-left: 0; }
+  .acp-validation-rail { padding: 10px 12px 20px; }
+}
+
+@container (max-width: 849px) {
+  .acp-validation { grid-template-rows: auto auto auto minmax(0, 1fr); }
+  .acp-validation-object,
+  .acp-validation-structure { flex: 1 1 140px; }
+  .acp-validation-artifact { grid-template-columns: minmax(0, 1fr) auto; }
+  .acp-validation-mini-box { width: 100%; }
+}
+
+@container (max-width: 640px) {
+  .acp-validation-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .acp-validation-object,
+  .acp-validation-structure,
+  .acp-validation-task { grid-column: 1 / -1; }
+  .acp-validation-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keyboard focus is always visible (never shadow-only). */
+.acp-validation :is(button, a, [tabindex="0"]):focus-visible {
+  outline: var(--acp-v-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acp-validation *,
+  .acp-validation *::before,
+  .acp-validation *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* source: css/modules/structure-import.css */

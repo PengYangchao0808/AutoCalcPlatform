@@ -42,6 +42,40 @@ ModuleInstance：`mount(host, initial) → Promise<void>`、`updateContext(next)
 - 迟到异步结果带 generation 守卫：dispose / A→B→A 切换后的迟到 fetch/解析结果
   整体作废，不写 DOM、不写 store。
 
+## 1b. 共享 Viewer 所有权（ACP3 A-PR8 / UI-04，plan §13.16.7）
+
+整个 Shell 只有**一个** Viewer 实例。`molecular` 是 Validation 的兼容别名，不是第二个带
+自己 Viewer 的界面；`execution` 配方的 `shared-viewer` 面板是唯一实例，`side` 不会出现
+第二个同名 Viewer。
+
+模块导出的 `window.ACPViewerSlot` 是唯一所有权权威（`SLOT_ID = "shared-viewer"`）：
+
+```js
+ACPViewerSlot = {
+  SLOT_ID, MODULE_ID,
+  acquire(owner)  -> { ok, token } | { ok:false, code:"E_VIEWER_HELD", holder }
+  attach(token, host?) -> { ok, previousDetached }   // 必先 detach 上一个 active
+  detach(token, reason) -> { ok, detached }          // 实例存活（相机/帧/WebGL 保留）
+  release(token)      -> { ok }                      // dispose 时交还租约
+  subscribeResults(listener, context) -> unsubscribe // 全部消费者复用一个 context 订阅
+  stats(), events(), reset()
+}
+```
+
+- 实例在 `mount()` 内 `acquire` + `attach`，`suspend()` 内 `detach`，`resume()` 内重新
+  `attach`，`dispose()` 内 `release`；第二个活跃 owner 会被**拒绝**（`E_VIEWER_HELD`，
+  本地渲染诚实错误态），不会悄悄共享 scene。
+- 结果订阅只有一个：各消费者的 listener 以引用计数复用同一个 `context.subscribe`，
+  最后一个消费者离开时才释放（`stats().resultSubscriptions` 可断言）。
+- `events()` 记录 acquire/attach/detach/refuse 顺序，测试据此证明 **detach 先于
+  re-attach**。
+- `rootElement()` / `structureSource()` 供宿主搬到另一槽位与标注结构来源
+  （`inline-xyz` = 初始输入结构，`structure-entry` = 计算结果，`job-file` = 任务文件，
+  不自称计算帧）。
+- 离开界面时的 dirty 由 `ACPShell.researchNavigation.registerDirtyProvider` 处理：
+  `decide()` 返回 `keep-draft`（导航只 suspend 不 dispose），`discard` 才回滚到不可变
+  结果帧；整个过程不写任何请求。
+
 ## 2. structureRef 冻结形状（v0）
 
 ```js

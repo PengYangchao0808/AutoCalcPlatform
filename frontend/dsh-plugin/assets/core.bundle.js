@@ -14,6 +14,7 @@ var ACPNextTaskConfigModel = window.ACPNextTaskConfigModel = {};
 var ACPShell = window.ACPShell = {};
 var ACPView = window.ACPView = {};
 var ACPViewFixtures = window.ACPViewFixtures = {};
+var ACPViewerSlot = window.ACPViewerSlot = {};
 var ACPVisualization = window.ACPVisualization = {};
 var ACPWorkbench = window.ACPWorkbench = {};
 /* file: js/adapters/dsh/env.js */
@@ -135,6 +136,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -398,6 +400,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -543,6 +546,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -776,6 +780,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -1066,6 +1071,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -1235,6 +1241,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -1391,6 +1398,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -1550,6 +1558,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -1708,6 +1717,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -2160,6 +2170,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -2349,6 +2360,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -2583,6 +2595,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -2854,6 +2867,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -3278,6 +3292,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -3532,6 +3547,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -3732,6 +3748,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -3810,6 +3827,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -4084,6 +4102,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -4593,6 +4612,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -4809,6 +4829,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -5265,6 +5286,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -5656,6 +5678,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -6137,6 +6160,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -6243,6 +6267,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -6319,6 +6344,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -6506,7 +6532,7 @@ ACPShell.i18n = (function () {
       "shell.guide.offline": "未连接服务端时只能编辑与导出草稿；解析与保存需要在线服务，不会创建占位项目。",
       "shell.network.first_object": "绘制/导入第一项研究对象",
       "shell.network.first_object_hint": "还没有选中的研究对象。",
-      "shell.validation.unlinked_object": "未关联研究对象：该任务没有关联的化学对象，不按任务名推断物种。",
+      "shell.validation.unlinked_object": "未关联研究对象：此任务尚未关联化学对象，不按任务名推断物种。",
       "shell.nav.back_to_network": "返回网络",
       "shell.flush.cancelled": "已取消，未切换页面。",
       "shell.conn.unknown": "未知",
@@ -7342,6 +7368,30 @@ ACPShell.i18n = (function () {
       "next.detail.artifacts_truncated": "仅显示前 {count} 项（共 {total} 项）。",
       "next.detail.artifact_checksum_missing": "无校验和",
       "next.detail.artifact_no_id": "缺少 artifact_id，没有下载链接。",
+      // UI-04 (§13.16.7): execution pill carries the full job enum; paused and
+      // waiting-review are their own states, never "running".
+      "next.detail.status_queued": "排队中",
+      "next.detail.status_running": "运行中",
+      "next.detail.status_paused": "已暂停",
+      "next.detail.status_waiting_review": "等待评审",
+      "next.detail.status_failed": "失败",
+      "next.detail.status_cancelled": "已取消",
+      "next.detail.status_completed": "已完成",
+      "next.detail.status_unknown": "状态未知",
+      // UI-04: artifact availability gate — only a successful prepare unlocks
+      // reading a remote/archived artifact.
+      "next.detail.availability_unprepared": "数据未准备",
+      "next.detail.availability_preparing": "数据准备中",
+      "next.detail.availability_readable": "可读取",
+      "next.detail.availability_failed": "数据准备失败",
+      "next.detail.availability_unknown": "可用性未知",
+      "next.detail.availability_gate": "可用性为「{state}」，读取前必须先完成服务端准备。",
+      "next.detail.prepare": "准备数据",
+      "next.detail.prepare_pending": "正在请求服务端准备…",
+      "next.detail.prepare_ok": "服务端已准备就绪，现在可以读取。",
+      "next.detail.prepare_refused": "准备未成功：{message}",
+      "next.detail.prepare_unavailable": "数据准备接口未接入，无法在此读取。",
+      "next.detail.prepared_now": "已准备 · 可读取",
       "next.detail.files": "文件",
       "next.detail.files_local": "本地",
       "next.detail.files_remote": "远程 · {node}",
@@ -8855,7 +8905,7 @@ ACPShell.i18n = (function () {
       "shell.guide.offline": "Without a server you can only edit and export drafts; parsing and saving need an online service and never create a placeholder project.",
       "shell.network.first_object": "Draw/import the first research object",
       "shell.network.first_object_hint": "No research object is selected yet.",
-      "shell.validation.unlinked_object": "No linked research object: this task has no associated chemical object, so no species is inferred from the task name.",
+      "shell.validation.unlinked_object": "No linked research object: this task has no associated chemical object yet, so no species is inferred from the task name.",
       "shell.nav.back_to_network": "Back to the network",
       "shell.flush.cancelled": "Cancelled — the page did not change.",
       "shell.conn.unknown": "Unknown",
@@ -9684,6 +9734,30 @@ ACPShell.i18n = (function () {
       "next.detail.artifacts_truncated": "Showing the first {count} of {total} items.",
       "next.detail.artifact_checksum_missing": "No checksum",
       "next.detail.artifact_no_id": "Missing artifact_id — no download link.",
+      // UI-04 (§13.16.7): execution pill carries the full job enum; paused and
+      // waiting-review are their own states, never "running".
+      "next.detail.status_queued": "Queued",
+      "next.detail.status_running": "Running",
+      "next.detail.status_paused": "Paused",
+      "next.detail.status_waiting_review": "Waiting review",
+      "next.detail.status_failed": "Failed",
+      "next.detail.status_cancelled": "Cancelled",
+      "next.detail.status_completed": "Completed",
+      "next.detail.status_unknown": "Unknown state",
+      // UI-04: artifact availability gate — only a successful prepare unlocks
+      // reading a remote/archived artifact.
+      "next.detail.availability_unprepared": "Not prepared",
+      "next.detail.availability_preparing": "Preparing",
+      "next.detail.availability_readable": "Readable",
+      "next.detail.availability_failed": "Preparation failed",
+      "next.detail.availability_unknown": "Availability unknown",
+      "next.detail.availability_gate": "Availability is {state}; reading requires a successful server-side prepare first.",
+      "next.detail.prepare": "Prepare data",
+      "next.detail.prepare_pending": "Requesting the server-side prepare…",
+      "next.detail.prepare_ok": "The server finished preparing; reading is now available.",
+      "next.detail.prepare_refused": "Prepare did not succeed: {message}",
+      "next.detail.prepare_unavailable": "No prepare endpoint is wired, so this artifact cannot be read here.",
+      "next.detail.prepared_now": "Prepared · readable",
       "next.detail.files": "Files",
       "next.detail.files_local": "Local",
       "next.detail.files_remote": "Remote · {node}",
@@ -11170,6 +11244,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -11402,6 +11477,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -11687,6 +11763,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -11874,6 +11951,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -12332,6 +12410,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -13748,6 +13827,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -13821,7 +13901,23 @@ ACPShell.recipes = (function () {
       // availability — fills the bottom strip where a plan is readable.
       { instanceId: "chemistry-diagnostics", moduleId: "chemistry-diagnostics", slot: "side", titleKey: "shell.module.chemistry_diagnostics", loading: "list", binding: "follow-focus", flush: true },
       { instanceId: "plan-preview", moduleId: "plan-preview", slot: "bottom", titleKey: "shell.module.plan_preview", loading: "list", binding: "follow-focus", flush: true }]),
-    execution: recipe("execution", [{ instanceId: "exec-results", moduleId: "results-workspace", slot: "main", titleKey: "shell.module.results_workspace", loading: "canvas", binding: "follow-focus", flush: true }, Object.assign({}, VIEWER, { slot: "side" })]),
+    // ACP3 A-PR8 / UI-04 (§13.16.7): ONE viewer, ONE current task.
+    //   main = the Validation composition (results-workspace): the surface
+    //          header (返回网络 · 对象 · 结构 · 任务·attempt · 执行状态), the
+    //          science rail (claim / criteria / provenance / artifacts), the
+    //          applicable specialist result tabs and the collapsed mini network;
+    //   side = the ONE shared viewer (`shared-viewer`), showing structure /
+    //          trajectory / vibration / IRC frames.
+    // The viewer keeps the `shared-viewer` instance id, so arriving from
+    // `molecular` (the compat alias) MOVES the same instance here — a second
+    // same-named viewer is never built and `execution.side` hosts exactly one.
+    // The slot assignment is the shipped layout contract (main = the wide
+    // column); the composition drives the side viewer through the shared
+    // ViewerSlot ownership model (acquire / attach / detach in molecule-viewer).
+    execution: recipe("execution", [
+      { instanceId: "exec-results", moduleId: "results-workspace", slot: "main", titleKey: "shell.module.results_workspace", loading: "canvas", binding: "follow-focus", flush: true },
+      Object.assign({}, VIEWER, { slot: "side" })
+    ]),
     files: recipe("files", [{ instanceId: "files-workspace", moduleId: "files-workspace", slot: "main", titleKey: "shell.module.files_workspace", loading: "list", binding: "follow-focus", flush: true }])
   };
   function getDemoRecipe() { return { id: "demo", workspaceId: "research", panels: [{ instanceId: "demo-alpha", moduleId: "mock-alpha", slot: "main", titleKey: "shell.module.agent_workspace", loading: "card", binding: "follow-focus" }, { instanceId: "demo-beta", moduleId: "mock-beta", slot: "side", titleKey: "shell.module.molecule_viewer", loading: "canvas", binding: "follow-focus", flush: true }] }; }
@@ -13889,6 +13985,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -15032,6 +15129,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -15325,6 +15423,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -15566,6 +15665,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -15758,6 +15858,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -16194,6 +16295,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -16201,13 +16303,40 @@ ACPWorkbench = window.ACPWorkbench;
 (function () {
 /* Persistent task region: one module instance, three dock modes, a draggable
  * separator and accessible collapse. The instance is never remounted when the
- * mode or width changes; only CSS geometry changes. */
+ * mode or width changes; only CSS geometry changes.
+ *
+ * ACP3 A-PR8 / UI-04 (§13.16.7) — ONE visibility policy for this region.
+ * The Validation surface shows the current task in its own science rail, so an
+ * always-on right task list would be a second copy of the same facts. Which
+ * surface keeps the region unfolded is decided HERE, in `SURFACE_POLICY`, and
+ * nowhere else: the `is-task-hidden` / `is-task-collapsed` classes below are
+ * only the rendering of that decision, never the decision itself (a CSS-only
+ * hide would leave the poller, the context subscription and keyboard focus
+ * alive behind an invisible panel).
+ *
+ * Visibility is a LIFECYCLE, not a paint: when the policy hides the region the
+ * region's context subscription is dropped, the module is suspended (its poll
+ * timers stop) and focus is handed back to the opener. The run facts keep
+ * being managed by the platform (job store / scheduler): hiding a viewer of
+ * those facts never cancels or advances a task. */
 window.ACPShell = window.ACPShell || {};
 ACPShell.globalRegions = (function () {
   "use strict";
   var deps = {}, records = {}, initialized = false, unsubscribe = null, current = {};
   var dock = { mode: "right", width: 320, height: 280, collapsed: false, drawerOpen: false };
   var filesActive = false, listeners = [], resizeObserver = null;
+  /* Surface → default dock visibility. `auto` keeps the historical behaviour;
+   * `hidden` folds the region away by policy because that surface already owns
+   * the current-task facts. An unknown/absent surface is `auto`. */
+  var SURFACE_POLICY = {
+    validation: { rail: "hidden", reason: "validation-owns-current-task" },
+    "chemical-network": { rail: "auto", reason: "network-needs-task-list" },
+    "research-canvas": { rail: "auto", reason: "canvas-needs-task-list" }
+  };
+  var DEFAULT_POLICY = { rail: "auto", reason: "default" };
+  var surfaceId = null, surfacePolicy = DEFAULT_POLICY, userOverride = false;
+  var lifecycle = { subscribed: false, suspended: false, hiddenByPolicy: false }; 
+  var navUnsubscribe = null;
   function doc() { return ACPShell.env ? ACPShell.env.doc() : document; }
   function el(tag, cls, text) { var n = doc().createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function shellEl() { return doc().getElementById("acp-shell"); }
@@ -16255,7 +16384,78 @@ ACPShell.globalRegions = (function () {
   function clampHeight(value) { return Math.max(180, Math.min(480, Math.round(Number(value) || 280))); }
   function visible() {
     if (filesActive) return false;
+    if (!userOverride && surfacePolicy.rail === "hidden" && effectiveMode() !== "drawer") return false;
     return effectiveMode() === "drawer" ? dock.drawerOpen : !dock.collapsed;
+  }
+  /** The policy decision (not its rendering) — used by applyDock + syncLifecycle. */
+  function hiddenByPolicy() {
+    return !filesActive && !userOverride && surfacePolicy.rail === "hidden";
+  }
+  function policy() {
+    return { surface: surfaceId, rail: surfacePolicy.rail, reason: surfacePolicy.reason, override: userOverride, hidden: hiddenByPolicy() };
+  }
+  /**
+   * Switch the surface policy. Called on boot from the navigation model and on
+   * every navigation commit; `userOverride` (an explicit setTasks(true)) is
+   * cleared so a surface change always re-applies its own default.
+   */
+  function setSurface(id) {
+    var next = id == null || id === "" ? null : String(id);
+    var nextPolicy = (next && SURFACE_POLICY[next]) || DEFAULT_POLICY;
+    if (next === surfaceId && nextPolicy === surfacePolicy) return { changed: false, policy: policy() };
+    surfaceId = next;
+    surfacePolicy = nextPolicy;
+    userOverride = false;
+    applyDock();
+    syncLifecycle();
+    return { changed: true, policy: policy() };
+  }
+  /** One place that binds visibility → subscription/suspend/focus lifecycle. */
+  function syncLifecycle() {
+    var shown = visible();
+    var ctx = deps.context;
+    if (shown) {
+      if (!lifecycle.subscribed && ctx && typeof ctx.subscribe === "function") {
+        unsubscribe = ctx.subscribe(context);
+        lifecycle.subscribed = true;
+        context(ctx.getSnapshot());
+      }
+      if (lifecycle.suspended) {
+        lifecycle.suspended = false;
+        eachInstance(function (instance) { if (typeof instance.resume === "function") instance.resume(); if (typeof instance.resize === "function") instance.resize(); });
+      }
+    } else {
+      if (lifecycle.subscribed) {
+        lifecycle.subscribed = false;
+        if (typeof unsubscribe === "function") { try { unsubscribe(); } catch (e) { /* already gone */ } }
+        unsubscribe = null;
+      }
+      if (!lifecycle.suspended) {
+        lifecycle.suspended = true;
+        eachInstance(function (instance) { if (typeof instance.suspend === "function") instance.suspend(); });
+      }
+      // Focus cleanup: a hidden region must not keep the keyboard.
+      var rail = railEl();
+      var active = doc().activeElement;
+      if (rail && active && isInside(active, rail)) {
+        var open = openBtn();
+        if (open && open.focus) open.focus();
+        else if (active.blur) active.blur();
+      }
+    }
+    lifecycle.hiddenByPolicy = hiddenByPolicy();
+    return { shown: shown, subscribed: lifecycle.subscribed, suspended: lifecycle.suspended, hiddenByPolicy: lifecycle.hiddenByPolicy };
+  }
+  function eachInstance(fn) {
+    Object.keys(records).forEach(function (key) {
+      var instance = records[key].instance;
+      if (instance) { try { fn(instance); } catch (e) { /* per-instance best effort */ } }
+    });
+  }
+  function isInside(node, ancestor) {
+    var cur = node, guard = 0;
+    while (cur && guard < 200) { if (cur === ancestor) return true; cur = cur.parentNode; guard += 1; }
+    return false;
   }
   function applyDock() {
     var shell = shellEl(), body = bodyEl(), rail = railEl(), sash = sashEl(), open = openBtn(), select = modeSelect();
@@ -16264,6 +16464,8 @@ ACPShell.globalRegions = (function () {
     dock.width = clampWidth(dock.width);
     dock.height = clampHeight(dock.height);
     shell.setAttribute("data-task-mode", mode);
+    shell.setAttribute("data-task-policy", surfacePolicy.rail);
+    shell.setAttribute("data-task-policy-reason", surfacePolicy.reason);
     shell.classList.toggle("is-task-hidden", !shown);
     body.classList.toggle("is-task-open", mode === "drawer" && shown);
     body.classList.toggle("is-task-collapsed", !shown && mode !== "drawer");
@@ -16293,18 +16495,22 @@ ACPShell.globalRegions = (function () {
     dock.mode = mode;
     dock.collapsed = false;
     if (mode === "drawer") dock.drawerOpen = true;
-    storageSet(); applyDock();
+    storageSet(); applyDock(); syncLifecycle();
   }
   function closeTasks() {
     if (effectiveMode() === "drawer") dock.drawerOpen = false;
     else dock.collapsed = true;
-    storageSet(); applyDock();
+    userOverride = false;
+    storageSet(); applyDock(); syncLifecycle();
     var open = openBtn(); if (open && open.focus) open.focus();
   }
   function openTasks() {
+    // An explicit open is the user's wish and outranks a policy default; the
+    // next surface change re-applies that surface's own policy.
+    userOverride = true;
     if (effectiveMode() === "drawer") dock.drawerOpen = true;
     else dock.collapsed = false;
-    storageSet(); applyDock();
+    storageSet(); applyDock(); syncLifecycle();
     var rail = railEl();
     var target = closeBtn() || (rail && rail.querySelector ? rail.querySelector("button,select,[tabindex='0']") : null);
     if (target && target.focus) target.focus();
@@ -16335,6 +16541,7 @@ ACPShell.globalRegions = (function () {
       doc().removeEventListener("pointermove", move);
       doc().removeEventListener("pointerup", up);
       storageSet();
+      syncLifecycle();
     }
     doc().addEventListener("pointermove", move);
     doc().addEventListener("pointerup", up);
@@ -16362,6 +16569,10 @@ ACPShell.globalRegions = (function () {
   }
   function syncResponsive() { applyDock(); }
   function context(snapshot) {
+    // A hidden region keeps no live view of the shell focus: the policy already
+    // dropped the subscription, and a late direct call is ignored so a hidden
+    // task list never re-renders behind the user's back.
+    if (!visible() && deps.context && typeof deps.context.subscribe === "function") return;
     current = snapshot || {};
     Object.keys(records).forEach(function (key) { var r = records[key]; if (r.instance && r.instance.updateContext) r.instance.updateContext(snapshot); });
     var status = doc().getElementById("acp-next-status"), ref = snapshot && snapshot.taskRef, edit = doc().getElementById("acp-next-job-edit");
@@ -16369,7 +16580,7 @@ ACPShell.globalRegions = (function () {
     if (status) status.textContent = label;
     if (edit) edit.hidden = !(ref && ref.jobId);
   }
-  function setFilesView(active) { filesActive = !!active; applyDock(); }
+  function setFilesView(active) { filesActive = !!active; applyDock(); syncLifecycle(); }
   function init(options) {
     if (initialized) return;
     deps = options || {}; initialized = true;
@@ -16383,7 +16594,7 @@ ACPShell.globalRegions = (function () {
     listen(modeSelect(), "change", function () { setMode(modeSelect().value); });
     listen(sashEl(), "pointerdown", onSashPointerDown);
     listen(sashEl(), "keydown", onSashKey);
-    listen(sashEl(), "dblclick", function () { dock.width = 320; dock.height = 280; dock.collapsed = false; storageSet(); applyDock(); });
+    listen(sashEl(), "dblclick", function () { dock.width = 320; dock.height = 280; dock.collapsed = false; storageSet(); applyDock(); syncLifecycle(); });
     listen(doc(), "keydown", function (e) {
       if (!visible() || effectiveMode() !== "drawer") return;
       if (e.key === "Escape") { e.preventDefault(); closeTasks(); return; }
@@ -16400,16 +16611,41 @@ ACPShell.globalRegions = (function () {
       try { resizeObserver = new ResizeObserver(syncResponsive); resizeObserver.observe(shellEl()); } catch (e) { resizeObserver = null; }
     }
     if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("resize", syncResponsive);
-    unsubscribe = deps.context.subscribe(context);
-    context(deps.context.getSnapshot());
+    // The navigation model is the ONE surface authority (§13.16.9); the region
+    // only reads its committed state. Without it (unit shells) the policy stays
+    // at its `auto` default.
+    if (deps.context && typeof deps.context.subscribe === "function") {
+      unsubscribe = deps.context.subscribe(context);
+      lifecycle.subscribed = true;
+    }
+    var firstSnapshot = deps.context && typeof deps.context.getSnapshot === "function"
+      ? deps.context.getSnapshot() : null;
     applyDock();
+    bindNavigation();
+    if (lifecycle.subscribed) context(firstSnapshot);
+    syncLifecycle();
+  }
+  function bindNavigation() {
+    var nav = (window.ACPShell && ACPShell.researchNavigation) || deps.navigation || null;
+    if (!nav || typeof nav.subscribe !== "function" || typeof nav.getState !== "function") return null;
+    var state = null;
+    try { state = nav.getState(); } catch (e) { state = null; }
+    setSurface(state && state.primaryView);
+    try {
+      navUnsubscribe = nav.subscribe(function (next) { setSurface(next && next.primaryView); });
+    } catch (e) { navUnsubscribe = null; }
+    return navUnsubscribe;
   }
   function dispose() {
     unlisten();
     if (resizeObserver) { try { resizeObserver.disconnect(); } catch (e) { /* gone */ } resizeObserver = null; }
     if (typeof window !== "undefined" && typeof window.removeEventListener === "function") window.removeEventListener("resize", syncResponsive);
+    if (typeof navUnsubscribe === "function") { try { navUnsubscribe(); } catch (e) { /* gone */ } }
+    navUnsubscribe = null;
     Object.keys(records).forEach(function (k) { var r = records[k]; r.disposed = true; if (r.instance && r.instance.dispose) r.instance.dispose(); });
-    records = {}; if (unsubscribe) unsubscribe(); initialized = false;
+    records = {}; if (unsubscribe) unsubscribe(); unsubscribe = null;
+    lifecycle = { subscribed: false, suspended: false, hiddenByPolicy: false };
+    initialized = false;
   }
   function setActive(active) {
     Object.keys(records).forEach(function (key) {
@@ -16418,7 +16654,20 @@ ACPShell.globalRegions = (function () {
       if (active && instance && typeof instance.resize === "function") instance.resize();
     });
   }
-  return { init: init, dispose: dispose, setTasks: setTasks, setActive: setActive, setFilesView: setFilesView, mode: function () { return effectiveMode(); }, width: function () { return dock.width; } };
+  return { init: init, dispose: dispose, setTasks: setTasks, setActive: setActive, setFilesView: setFilesView,
+    mode: function () { return effectiveMode(); }, width: function () { return dock.width; },
+    // UI-04 (§13.16.7) — the one visibility policy and the lifecycle it drives.
+    setSurface: setSurface,
+    policy: policy,
+    isVisible: visible,
+    lifecycle: function () {
+      return { surface: surfaceId, policy: policy(), subscribed: lifecycle.subscribed,
+        suspended: lifecycle.suspended, hiddenByPolicy: lifecycle.hiddenByPolicy,
+        surfacePolicy: Object.keys(SURFACE_POLICY).reduce(function (out, id) {
+          out[id] = { rail: SURFACE_POLICY[id].rail, reason: SURFACE_POLICY[id].reason };
+          return out;
+        }, {}) };
+    } };
 })();
 
 }).call(window);
@@ -16433,6 +16682,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -16534,6 +16784,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -16622,6 +16873,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -16943,6 +17195,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -17362,6 +17615,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -17439,6 +17693,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -17587,6 +17842,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -18299,6 +18555,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -19347,6 +19604,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -20120,6 +20378,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -20831,6 +21090,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -20894,6 +21154,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -20981,6 +21242,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -21066,6 +21328,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -21205,6 +21468,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -21388,6 +21652,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -21547,6 +21812,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -22330,6 +22596,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -22447,6 +22714,20 @@ ACPWorkbench = window.ACPWorkbench;
   /** Normalize a structureRef into a concrete request, or an invalid marker. */
   function normalizeRef(ref) {
     return requireModel().normalizeStructureRef(ref);
+  }
+
+  /**
+   * UI-04 (§13.16.7): the wire kind of the structure currently on screen.
+   * `inline-xyz` is the user/task INPUT text, `structure-entry` is a computed
+   * catalog frame, `job-file` / `job-remote-file` are task files whose role
+   * (input or output) this viewer cannot know — the caller must label them by
+   * their source, never call them a computed frame.
+   */
+  function structureKindOf(ref) {
+    if (!ref) return null;
+    if (typeof ref === "string") return null;
+    var kind = ref.kind != null ? ref.kind : ref.type;
+    return kind == null || kind === "" ? null : String(kind);
   }
 
   function resolveApiBase() {
@@ -23047,6 +23328,174 @@ ACPWorkbench = window.ACPWorkbench;
     return text || "未知错误";
   }
 
+  /* ── shared-viewer slot (ACP3 A-PR8 / UI-04, plan §13.16.7) ─────────────
+   *
+   * ONE viewer for the whole shell. The Validation surface, its `molecular`
+   * compat alias and any later host all resolve to this slot; none of them may
+   * build a second WebGL stack, and none of them opens a second result
+   * subscription.
+   *
+   * Ownership model (explicit, one holder at a time):
+   *   acquire(owner)  → a lease {ok:true, token}. A second live owner is
+   *                     REFUSED (E_VIEWER_HELD) instead of silently sharing
+   *                     the scene; the caller renders an honest local state.
+   *   attach(token)   → the holder is the active viewer; a previous holder's
+   *                     `detach` is always recorded BEFORE the new attach
+   *                     (`events()` proves the order: detach → attach).
+   *   detach(token)   → the viewer stays alive (camera, styles, cached frames,
+   *                     WebGL context) but is no longer the active surface.
+   *   release(token)  → dispose-time hand-back; a disposed instance never
+   *                     leaves a lease behind.
+   *
+   * Results: `subscribeResults(listener, context)` multiplexes every consumer
+   * over exactly ONE underlying context subscription. Re-subscribing with the
+   * same listener (or a second consumer) never opens a second subscription;
+   * the underlying one is released when the last consumer leaves.
+   *
+   * Counters (`stats()`) are the machine-checkable proof used by
+   * acp2_module_validation_viewer_slot.test.js: instances created, attaches,
+   * detaches, refusals and live result subscriptions. */
+  var SHARED_SLOT_ID = "shared-viewer";
+  var slot = (function () {
+    var holder = null;          // { owner, token, active }
+    var seq = 0;
+    var events = [];
+    var counters = { created: 0, attaches: 0, detaches: 0, refusals: 0, releases: 0 };
+    var resultConsumers = [];
+    var resultsContext = null;
+    var resultsUnsub = null;
+    var resultSubscriptions = 0;
+
+    function record(type, detail) {
+      events.push({ type: type, seq: events.length + 1, owner: holder ? holder.owner : null, detail: detail || null });
+      if (events.length > 64) events.shift();
+    }
+    function acquire(owner, meta) {
+      var id = owner == null || owner === "" ? SHARED_SLOT_ID : String(owner);
+      if (holder && holder.active) {
+        counters.refusals += 1;
+        record("refused", { owner: id, heldBy: holder.owner });
+        return { ok: false, code: "E_VIEWER_HELD", holder: holder.owner, message: "shared viewer already acquired by " + holder.owner };
+      }
+      seq += 1;
+      holder = { owner: id, token: "viewer-" + seq, active: false };
+      counters.created += 1;
+      record("acquire", { owner: id, previous: meta && meta.previous ? meta.previous : null });
+      return { ok: true, token: holder.token, owner: id };
+    }
+    function ownedBy(token) {
+      return !!(holder && token && holder.token === token);
+    }
+    function attach(token, host) {
+      if (!ownedBy(token)) return { ok: false, code: "E_NOT_OWNER" };
+      // Detach-before-attach: the previous active state is closed first so at
+      // most one viewer is ever "active" (a re-attach of this holder included).
+      if (holder.active) { counters.detaches += 1; record("detach", { reason: "reattach" }); }
+      holder.active = true;
+      if (host) holder.host = host;
+      counters.attaches += 1;
+      record("attach", { host: !!host });
+      return { ok: true, token: token, previousDetached: true };
+    }
+    function detach(token, reason) {
+      if (!ownedBy(token)) return { ok: false, code: "E_NOT_OWNER" };
+      if (!holder.active) return { ok: true, detached: false };
+      holder.active = false;
+      counters.detaches += 1;
+      record("detach", { reason: reason || "detach" });
+      return { ok: true, detached: true };
+    }
+    function release(token) {
+      if (!ownedBy(token)) return { ok: false, code: "E_NOT_OWNER" };
+      if (holder.active) { counters.detaches += 1; record("detach", { reason: "release" }); }
+      record("release", { owner: holder.owner });
+      holder = null;
+      counters.releases += 1;
+      return { ok: true };
+    }
+    function bindResults(context) {
+      if (!context || typeof context.subscribe !== "function") return { ok: false, code: "E_NO_CONTEXT" };
+      if (resultsUnsub && resultsContext === context) return { ok: true, rebind: false, subscriptions: resultSubscriptions };
+      if (resultsUnsub) { try { resultsUnsub(); } catch (e) { /* previous context is gone */ } resultsUnsub = null; resultSubscriptions = 0; }
+      resultsContext = context;
+      var dispatch = function (snapshot) {
+        resultConsumers.slice().forEach(function (entry) {
+          try { entry.fn(snapshot); } catch (e) { if (typeof console !== "undefined" && console.error) console.error("shared-viewer result consumer failed", e); }
+        });
+      };
+      resultsUnsub = context.subscribe(dispatch);
+      resultSubscriptions = 1;
+      return { ok: true, rebind: true, subscriptions: 1 };
+    }
+    /** One consumer per listener identity; the underlying subscription is shared.
+     *  Ref-counted: two mounts of the same consumer (a rail remount) share the
+     *  entry and the underlying subscription is only released by the last one. */
+    function subscribeResults(listener, context) {
+      if (typeof listener !== "function") return function () {};
+      if (context) bindResults(context);
+      var entry = null;
+      for (var i = 0; i < resultConsumers.length; i += 1) {
+        if (resultConsumers[i].fn === listener) { entry = resultConsumers[i]; break; }
+      }
+      if (!entry) {
+        entry = { fn: listener, refs: 0 };
+        resultConsumers.push(entry);
+      }
+      entry.refs += 1;
+      var released = false;
+      return function unsubscribe() {
+        if (released) return;
+        released = true;
+        entry.refs -= 1;
+        if (entry.refs > 0) return;
+        var idx = resultConsumers.indexOf(entry);
+        if (idx >= 0) resultConsumers.splice(idx, 1);
+        if (!resultConsumers.length && resultsUnsub) {
+          try { resultsUnsub(); } catch (e) { /* already released */ }
+          resultsUnsub = null;
+          resultsContext = null;
+          resultSubscriptions = 0;
+        }
+      };
+    }
+    function stats() {
+      return {
+        slot: SHARED_SLOT_ID,
+        moduleId: MODULE_ID,
+        holder: holder ? holder.owner : null,
+        active: !!(holder && holder.active),
+        instancesCreated: counters.created,
+        attaches: counters.attaches,
+        detaches: counters.detaches,
+        refusals: counters.refusals,
+        releases: counters.releases,
+        resultSubscriptions: resultSubscriptions,
+        resultConsumers: resultConsumers.length
+      };
+    }
+    function reset() {
+      if (resultsUnsub) { try { resultsUnsub(); } catch (e) { /* gone */ } }
+      holder = null; seq = 0; events = [];
+      counters = { created: 0, attaches: 0, detaches: 0, refusals: 0, releases: 0 };
+      resultConsumers = []; resultsContext = null; resultsUnsub = null; resultSubscriptions = 0;
+      return stats();
+    }
+    return {
+      SLOT_ID: SHARED_SLOT_ID,
+      MODULE_ID: MODULE_ID,
+      acquire: acquire,
+      attach: attach,
+      detach: detach,
+      release: release,
+      subscribeResults: subscribeResults,
+      bindResults: bindResults,
+      stats: stats,
+      events: function () { return events.slice(); },
+      reset: reset
+    };
+  })();
+  window.ACPViewerSlot = slot;
+
   /* ── module instance ──────────────────────────────────────────────────── */
 
   function createInstance(deps) {
@@ -23196,6 +23645,8 @@ ACPWorkbench = window.ACPWorkbench;
     var scene = null;
     var framingState = null;
     var unsubscribeContext = null;
+    // UI-04: navigation-model dirty provider (unsaved 3D edit) registration.
+    var unregisterDirty = null;
     var generation = 0;
     var currentRef = null;
     var currentRefKey = null;
@@ -23209,6 +23660,14 @@ ACPWorkbench = window.ACPWorkbench;
     var selectedEntryId = null;
     var storeOwned = false;
     var ready = false;
+    // Shared-viewer lease (see `slot` above). Non-null only while this instance
+    // holds the ONE shared viewer.
+    var slotToken = null;
+    // Where the currently displayed structure came from ("inline-xyz",
+    // "structure-entry", "job-file", "job-remote-file" or null). Rendered as an
+    // attribute so a host (the Validation rail) can label the source honestly
+    // instead of calling an input structure a computed frame.
+    var structureSourceKind = null;
 
     /* ------------------------- DOM (self-rendered) ----------------------- */
 
@@ -26394,6 +26853,10 @@ ACPWorkbench = window.ACPWorkbench;
       if (!alive || !mounted) return;
       var nextRef = snap == null ? null : snap.structureRef;
       var nextTask = snap == null ? null : snap.taskRef;
+      structureSourceKind = structureKindOf(nextRef);
+      if (root && typeof root.setAttribute === "function") {
+        root.setAttribute("data-acp-structure-source", structureSourceKind || "none");
+      }
       currentProjectId = snap && snap.projectId ? String(snap.projectId) : null;
       if (!nextTask && nextRef && nextRef.jobId) nextTask = { jobId: nextRef.jobId };
       var nextTaskKey = taskKeyOf(nextTask);
@@ -26441,6 +26904,30 @@ ACPWorkbench = window.ACPWorkbench;
 
     /* ------------------------------ lifecycle ---------------------------- */
 
+    /**
+     * UI-04 (§13.16.7): leaving the surface must resolve an unsaved 3D edit.
+     * The viewer keeps its local edit while it is merely hidden ("keep-draft" is
+     * safe: navigation only suspends this instance), and a "discard" decision
+     * restores the immutable result frame. Nothing here writes anywhere.
+     */
+    function registerDirtyProvider() {
+      var model = window.ACPShell && window.ACPShell.researchNavigation;
+      if (!model || typeof model.registerDirtyProvider !== "function") return;
+      if (unregisterDirty) return;
+      unregisterDirty = model.registerDirtyProvider({
+        id: "molecule-viewer",
+        dirty: function () { return alive && hasLocalEditGeometry(); },
+        decide: function () { return "keep-draft"; },
+        flush: function (decision) {
+          if (!alive || decision !== "discard") return;
+          try {
+            clearEditState();
+            rebuildOriginalFrameGeometry();
+          } catch (e) { /* the frame stays as it was */ }
+        }
+      });
+    }
+
     function cleanupMount() {
       if (typeof window.removeEventListener === "function") {
         try { window.removeEventListener("resize", onWindowResize); } catch (e) { /* best effort */ }
@@ -26448,6 +26935,10 @@ ACPWorkbench = window.ACPWorkbench;
       if (unsubscribeContext) {
         try { unsubscribeContext(); } catch (e) { /* unsubscribe is best-effort */ }
         unsubscribeContext = null;
+      }
+      if (unregisterDirty) {
+        try { unregisterDirty(); } catch (e) { /* navigation model is gone */ }
+        unregisterDirty = null;
       }
       generation += 1;
       stopIrcPlayback();
@@ -26583,9 +27074,20 @@ ACPWorkbench = window.ACPWorkbench;
           if (!window.ACPVisualization || !window.ACPVisualization.scene) {
             throw new Error("ACPVisualization.scene 未加载（检查 visualization 脚本顺序）");
           }
+          // UI-04: take the ONE shared-viewer lease before the scene is used.
+          // A refused lease (another live owner) is a local, honest state — the
+          // viewer never joins a scene it does not own.
+          var lease = slot.acquire(deps.instanceId || SHARED_SLOT_ID, { previous: null });
+          if (lease.ok) {
+            slotToken = lease.token;
+            slot.attach(slotToken, host);
+          } else {
+            setState("error", "共享 3D 视图已被另一个视图占用（" + String(lease.holder || "?") + "），本视图未激活。");
+          }
           if (context && typeof context.subscribe === "function") {
             unsubscribeContext = context.subscribe(onContextNotify);
           }
+          registerDirtyProvider();
           var snap = initial;
           if (snap == null && context && typeof context.getSnapshot === "function") {
             snap = context.getSnapshot();
@@ -26599,7 +27101,6 @@ ACPWorkbench = window.ACPWorkbench;
         }
         return Promise.resolve();
       },
-
       updateContext: function (next) {
         // P0 read-only: react to structureRef/taskRef changes; never write back.
         applySnapshot(next || null);
@@ -26611,9 +27112,16 @@ ACPWorkbench = window.ACPWorkbench;
         try { scene.resize(); scene.render(); } catch (e) { /* resize is best-effort */ }
       },
 
+      /** The rendered root, so a host can move the ONE viewer between slots. */
+      rootElement: function () { return root; },
+
+      /** Where the displayed structure came from (null when nothing is shown). */
+      structureSource: function () { return structureSourceKind; },
+
       suspend: function () {
         if (!alive || suspended) return;
         suspended = true;
+        slot.detach(slotToken, "suspend");
         if (ircState.playing || ircState.loading) {
           stopIrcPlayback();
           setIrcStatus("IRC");
@@ -26629,6 +27137,7 @@ ACPWorkbench = window.ACPWorkbench;
       resume: function () {
         if (!alive || !suspended) return;
         suspended = false;
+        slot.attach(slotToken, host);
         if (scene) {
           try { scene.setHidden(false); } catch (e) { /* hidden is best-effort */ }
           if (ready && !hasRestoredView) scheduleFraming();
@@ -26639,6 +27148,8 @@ ACPWorkbench = window.ACPWorkbench;
         if (!alive && !mounted && !root) return; // idempotent
         alive = false;
         mounted = false;
+        slot.release(slotToken);
+        slotToken = null;
         cleanupMount();
         removeDom();
         host = null;
@@ -26673,6 +27184,9 @@ ACPWorkbench = window.ACPWorkbench;
     refKey: refKey,
     normalizeRef: normalizeRef,
     buildUrl: buildUrl,
+    // UI-04: wire-kind of the displayed structure (input vs computed vs file).
+    structureKindOf: structureKindOf,
+    SHARED_SLOT_ID: SHARED_SLOT_ID,
     // A-45 pure measurement math (hand-computed test surface only).
     MEASUREMENT_ARITY: MEASUREMENT_ARITY,
     measurementValue: measurementValue,
@@ -26711,6 +27225,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -27877,14 +28392,114 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
 /* file: js/modules/results-workspace/module.js */
 (function () {
-/* F results router: applicability from real workflow; product states stay in existing modules. */
+/*
+ * ACP Next — results-workspace / VALIDATION WORKSPACE composition
+ * (ACP3 A-PR8 / UI-04, plan §13.16.7 "一份 Viewer、一份当前任务").
+ *
+ * This module is the Validation surface. It owns the surface HEADER, the
+ * science column and the applicable-result tabs; it does NOT own a 3D stack.
+ * The one Viewer is the `shared-viewer` panel of the same recipe, reached
+ * through `window.ACPViewerSlot` (molecule-viewer): this module asks the slot
+ * for the result feed and never constructs a second viewer, a second scene or
+ * a second subscription.
+ *
+ * Surface header (§13.16.7):
+ *   返回网络 · 物种或反应 · 结构 · 任务·attempt | 执行状态
+ *
+ * Science column, in the order the plan lists it:
+ *   科学结论（针对 claim） · 证据判据与诊断 · 原始来源 ·
+ *   结构与帧 / 频率 / IRC / 输出 / 日志 · 适用的 NMR/PES 等专用结果 ·
+ *   Artifact 可用性 / 查看 / 下载 · 迷你网络（默认折叠）
+ *
+ * TWO SEPARATE DIMENSIONS — never folded into one another:
+ *   1. EXECUTION status is the full job enum
+ *      QUEUED / RUNNING / PAUSED / WAITING_REVIEW / FAILED / CANCELLED /
+ *      COMPLETED. PAUSED and WAITING_REVIEW are their own pill kinds; they are
+ *      NOT "running" (§13.16.7). COMPLETED never means "supported".
+ *   2. SCIENTIFIC conclusion is the claim's server status
+ *      supported / refuted / inconclusive / not_evaluated, projected verbatim.
+ *      With NO linked claim the column says 尚无关联判断 — the UI never writes
+ *      `not_evaluated` on the server's behalf.
+ *
+ * SCIENCE HONESTY:
+ *   - the UI never defines a verdict: it shows the claim status the evidence
+ *     projection already carries and the COUNT of server-declared criteria
+ *     (evidence refs) plus the server-declared missing checks;
+ *   - "无显著虚频" is not a confirmation and a high energy is not a refutation;
+ *     neither rule exists in this file;
+ *   - a TS focus only adds a hint that the relevant mode AND the applicable
+ *     connectivity evidence are required — it never decides.
+ *
+ * EMPTY / PARTIAL STATES:
+ *   - no frames yet → 初始输入结构 (labelled with its source) is distinguished
+ *     from 计算结果尚未生成;
+ *   - no structure at all → task status + logs only; no sample molecule, no
+ *     fixture, no fabricated geometry;
+ *   - COMPLETED but the artifact is remote/archived (`availability` != readable)
+ *     → availability is shown and the artifact is read ONLY after an explicit,
+ *     successful prepare.
+ *
+ * Everything read comes from the existing seams: `ACPClient.science` (view:
+ * claims + artifacts + provenance), `ACPClient.jobDetail` (task identity /
+ * status) and the applicable result modules. Nothing is inferred, and no write
+ * route is called from this module.
+ */
 (function () {
   "use strict";
+
+  var MODULE_ID = "results-workspace";
+  var PANEL_ID = "acp-result-panel";
+
+  // The seven job states (jobs.py::JobStatus). Copied for display ONLY — the
+  // run facts themselves are managed by the platform, never by this module.
+  var EXEC_STATUSES = ["QUEUED", "RUNNING", "PAUSED", "WAITING_REVIEW", "FAILED", "CANCELLED", "COMPLETED"];
+  // status → pill kind. PAUSED / WAITING_REVIEW deliberately get their own
+  // kinds: they must never be presented as "running".
+  var EXEC_KIND = {
+    QUEUED: "queued",
+    RUNNING: "running",
+    PAUSED: "paused",
+    WAITING_REVIEW: "review",
+    FAILED: "failed",
+    CANCELLED: "cancelled",
+    COMPLETED: "completed"
+  };
+  var EXEC_STATE_LABEL = {
+    queued: "排队中",
+    running: "运行中",
+    paused: "已暂停",
+    review: "等待评审",
+    failed: "失败",
+    cancelled: "已取消",
+    completed: "已完成",
+    unknown: "状态未知"
+  };
+  // Claim states come from the experience contract (view-model.schema.json).
+  // This is the local fallback only; the contract wins when it is loaded.
+  var CLAIM_STATES = ["supported", "refuted", "inconclusive", "not_evaluated"];
+  var CLAIM_STATE_LABEL = {
+    supported: "supported",
+    refuted: "refuted",
+    inconclusive: "inconclusive",
+    not_evaluated: "not_evaluated"
+  };
+  // Artifact availability is the four-state contract vocabulary.
+  var ARTIFACT_STATES = ["unprepared", "preparing", "readable", "failed"];
+  var ARTIFACT_STATE_LABEL = {
+    unprepared: "数据未准备",
+    preparing: "数据准备中",
+    readable: "可读取",
+    failed: "读取失败",
+    unknown: "可用性未知"
+  };
+  // Result modules per workflow: applicability is never guessed, it follows the
+  // real workflow name (unchanged from the A-45 router).
   var DEFS = [
     { id: "energy", moduleId: "energy-profile", label: "能量与轨迹", workflows: { pessearch: 1, scan: 1, irc: 1, confsearch: 1, batchoptimize: 1, optimize: 1, xtb_optimize: 1, xtbpathsearch: 1, xtbconstrainedopt: 1, orcagradient: 1, tsmode: 1 } },
     { id: "path", moduleId: "path-view", label: "路径与结构", workflows: { pessearch: 1, scan: 1, irc: 1, xtbpathsearch: 1 } },
@@ -27893,47 +28508,1054 @@ ACPWorkbench = window.ACPWorkbench;
     { id: "mechanism", moduleId: "mechanism-plan", label: "历史机理（只读）", workflows: { mechanism: 1 }, historyOnly: true },
     { id: "evidence", moduleId: "research-record", label: "研究证据", all: true }
   ];
-  function applicable(workflow) { var name = String(workflow || "").toLowerCase(); return DEFS.filter(function (d) { return d.all || d.workflows[name]; }); }
+
+  function applicable(workflow) {
+    var name = String(workflow || "").toLowerCase();
+    return DEFS.filter(function (d) { return d.all || d.workflows[name]; });
+  }
+
+  /* ── pure projection helpers (exported through `_internals`) ───────────── */
+
+  /** A job status string → { status, kind, label }. Unknown stays unknown. */
+  function execStatus(value) {
+    var raw = value == null ? "" : String(value).trim();
+    var upper = raw.toUpperCase();
+    if (EXEC_STATUSES.indexOf(upper) < 0) {
+      return { status: raw || null, kind: "unknown", label: EXEC_STATE_LABEL.unknown, known: false };
+    }
+    var kind = EXEC_KIND[upper];
+    return { status: upper, kind: kind, label: EXEC_STATE_LABEL[kind], known: true };
+  }
+
+  /** Known claim states, from the contract when it is loaded. */
+  function claimStates() {
+    var contract = window.ACPWorkbench && window.ACPWorkbench.contracts && window.ACPWorkbench.contracts.experience;
+    var states = contract && Array.isArray(contract.CLAIM_STATES) ? contract.CLAIM_STATES : CLAIM_STATES;
+    return states.slice();
+  }
+  function isClaimState(value) {
+    return claimStates().indexOf(String(value)) >= 0;
+  }
+
+  /**
+   * The scientific summary for a task.
+   * NO linked claim → state "none" (rendered as 尚无关联判断). `not_evaluated`
+   * is only ever shown when a server claim literally carries it.
+   */
+  function claimSummary(claims) {
+    var list = Array.isArray(claims) ? claims : [];
+    var out = { state: "none", label: "尚无关联判断", count: list.length, claims: [] };
+    if (!list.length) return out;
+    var primary = list[0] || {};
+    var status = isClaimState(primary.status) ? String(primary.status) : null;
+    out.state = status || "unknown";
+    out.label = status ? (CLAIM_STATE_LABEL[status] || status) : "服务端状态不可识别";
+    out.statement = primary.statement == null ? "" : String(primary.statement);
+    out.claim_id = primary.claim_id == null ? "" : String(primary.claim_id);
+    out.claims = list.map(function (item) {
+      var state = isClaimState(item.status) ? String(item.status) : "unknown";
+      return {
+        claim_id: item.claim_id == null ? "" : String(item.claim_id),
+        statement: item.statement == null ? "" : String(item.statement),
+        state: state,
+        label: state === "unknown" ? "服务端状态不可识别" : (CLAIM_STATE_LABEL[state] || state),
+        evidence: Array.isArray(item.evidence_refs) ? item.evidence_refs.length : 0,
+        primary: item === primary
+      };
+    });
+    return out;
+  }
+
+  /**
+   * The evidence/diagnostic COUNTS only. This function must never contain a
+   * scientific verdict of its own: `declared` is how many evidence refs the
+   * server attached to the claim, `missing` is how many blocking checks the
+   * server declares as outstanding.
+   */
+  function criteriaSummary(claim) {
+    var out = { available: false, declared: 0, missing: 0, evidence_status: null, note: "尚无关联判断，无可展示的判据。" };
+    if (!claim || typeof claim !== "object") return out;
+    var refs = Array.isArray(claim.evidence_refs) ? claim.evidence_refs : [];
+    var blocking = Array.isArray(claim.blocking_missing_checks) ? claim.blocking_missing_checks : [];
+    out.available = true;
+    out.declared = refs.length;
+    out.missing = blocking.length;
+    out.blocking = blocking.map(function (item) {
+      return typeof item === "string" ? item : String((item && (item.check || item.code || item.id)) || "");
+    }).filter(function (text) { return text !== ""; });
+    out.evidence_status = typeof claim.evidence_status === "string" ? claim.evidence_status : null;
+    out.note = "判据与结论由服务端证据投影给出；本界面只统计，不计算科学判定。";
+    return out;
+  }
+
+  /**
+   * What the LEFT (viewer) side is showing, labelled with its real source.
+   * `input` = the initial structure the task was started from; `computed` = a
+   * computed catalog frame; `task-file` = a task file whose role this module
+   * cannot know; `none` = nothing to show (never a sample molecule).
+   */
+  function structureSource(ref, options) {
+    options = options || {};
+    var kind = ref && typeof ref === "object" ? (ref.kind || ref.type || null) : (typeof ref === "string" ? null : null);
+    if (!kind) {
+      return {
+        kind: "none", state: "none",
+        label: "尚未选择结构",
+        detail: options.taskStatus
+          ? "当前只有任务状态与日志可用；不会加载示例分子。"
+          : "尚未选择任务或结构。",
+        computed: false
+      };
+    }
+    var wire = String(kind);
+    if (wire === "inline-xyz") {
+      return { kind: "input", wire: wire, label: "初始输入结构", detail: "来源：任务输入的 XYZ 文本（不是计算结果帧）。", computed: false };
+    }
+    if (wire === "structure-entry") {
+      return { kind: "computed", wire: wire, label: "计算结果结构", detail: "来源：任务结构条目（计算产物）。", computed: true };
+    }
+    if (wire === "job-file" || wire === "job-remote-file") {
+      return { kind: "task-file", wire: wire, label: "任务文件结构", detail: "来源：任务文件；输入还是产物由文件来源决定，界面不推断。", computed: false };
+    }
+    return { kind: "unknown", wire: wire, label: "结构来源未知", detail: "无法识别该结构引用的来源。", computed: false };
+  }
+
+  /**
+   * First-order neighbourhood of the focus, from an ALREADY CACHED graph.
+   * Pure: no request, no layout engine. Positions come from a deterministic
+   * ring formula so the mini map can never re-run a full layout.
+   */
+  function miniNetworkModel(cached, focusId, options) {
+    options = options || {};
+    var limit = options.limit > 0 ? Math.floor(options.limit) : 8;
+    if (!cached || cached.ok !== true) {
+      return { ok: false, reason: (cached && cached.reason) || "not_cached", nodes: [], edges: [], focus: focusId || null };
+    }
+    var nodes = Array.isArray(cached.nodes) ? cached.nodes : [];
+    var edges = Array.isArray(cached.edges) ? cached.edges : [];
+    var focus = focusId == null ? null : String(focusId);
+    if (!nodes.length) return { ok: false, reason: "empty", nodes: [], edges: [], focus: focus };
+    var byId = {};
+    nodes.forEach(function (node) {
+      var id = node && node.id != null ? String(node.id) : null;
+      if (id) byId[id] = node;
+    });
+    if (!focus || !byId[focus]) {
+      // No focus: show the cached first node and its neighbours rather than a
+      // silently different graph.
+      focus = nodes[0] && nodes[0].id != null ? String(nodes[0].id) : null;
+    }
+    var keep = {};
+    if (focus) keep[focus] = true;
+    var picked = [];
+    edges.forEach(function (edge) {
+      var source = edge && edge.source != null ? String(edge.source) : null;
+      var target = edge && edge.target != null ? String(edge.target) : null;
+      if (!source || !target) return;
+      if (source === focus || target === focus) {
+        var other = source === focus ? target : source;
+        if (!keep[other] && picked.length < limit) { keep[other] = true; picked.push(other); }
+      }
+    });
+    var ordered = (focus && keep[focus] ? [focus] : []).concat(picked);
+    var width = options.width > 0 ? options.width : 260;
+    var height = options.height > 0 ? options.height : 180;
+    var cx = width / 2, cy = height / 2, radius = Math.min(cx, cy) - 26;
+    var out = ordered.map(function (id, index) {
+      var node = byId[id] || {};
+      var angle = ordered.length <= 1 ? 0 : (2 * Math.PI * (index - 1)) / (ordered.length - 1);
+      return {
+        id: id,
+        label: node.label == null ? "" : String(node.label),
+        kind: node.kind == null ? "" : String(node.kind),
+        focus: id === focus,
+        x: id === focus ? cx : cx + radius * Math.cos(angle),
+        y: id === focus ? cy : cy + radius * Math.sin(angle)
+      };
+    });
+    var kept = {};
+    out.forEach(function (n) { kept[n.id] = true; });
+    var keptEdges = edges.filter(function (edge) {
+      var s = edge && edge.source != null ? String(edge.source) : null;
+      var t = edge && edge.target != null ? String(edge.target) : null;
+      return !!(s && t && kept[s] && kept[t]);
+    }).slice(0, limit * 2).map(function (edge) {
+      return { source: String(edge.source), target: String(edge.target), label: edge.label == null ? "" : String(edge.label) };
+    });
+    return {
+      ok: true,
+      reason: null,
+      focus: focus,
+      nodes: out,
+      edges: keptEdges,
+      width: width,
+      height: height,
+      truncated: picked.length >= limit
+    };
+  }
+
+  /* ── module instance ──────────────────────────────────────────────────── */
+
   function create(deps) {
-    deps = deps || {}; var doc = deps.doc || document, host = null, snapshot = {}, generation = 0, active = "energy", available = [], current = null, currentHost = null, suspended = false, disposed = false, root = null, tablist = null, content = null, note = null;
+    deps = deps || {};
+    var doc = deps.doc || document;
+    var host = null, root = null, chrome = null, tablist = null, content = null, note = null;
+    var head = null, returnBtn = null, objectEl = null, structureEl = null, taskEl = null, statusEl = null;
+    var statusLive = null, engineBtn = null;
+    var claimSection = null, claimBody = null, claimHint = null;
+    var criteriaSection = null, criteriaBody = null;
+    var provenanceSection = null, provenanceBody = null;
+    var framesSection = null, framesBody = null, detailHost = null;
+    var artifactSection = null, artifactBody = null, artifactNote = null;
+    var miniSection = null, miniToggle = null, miniFrame = null, miniNote = null;
+    var snapshot = {}, generation = 0, active = "energy", available = [], current = null;
+    var suspended = false, disposed = false, mounted = false;
+    var view = null, viewKey = "", viewToken = 0;
+    var task = null, taskKey = "", taskToken = 0;
+    var renderedWorkflow = null;
+    var detailModule = null;
+    var resultsListener = null, resultsUnsub = null, resultsViaSlot = false;
+    var miniExpanded = false, miniCache = null;
+    // Artifact ids the server confirmed as prepared in this instance's life.
+    var prepared = Object.create(null);
     var modules = deps.modules || window.ACPNextModules || {};
-    function el(tag, cls, text) { var n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-    function clearCurrent() { if (current && current.instance && current.instance.dispose) current.instance.dispose(); current = null; if (content) content.replaceChildren(); }
-    function panelApi(h) { return { setState: function (s) { h.setAttribute("data-acp-state", s || "ready"); }, reportError: function (e) { h.setAttribute("data-acp-state", "error"); var p = el("p", "acp-next-error", (e && e.message) || String(e)); p.setAttribute("role", "alert"); h.replaceChildren(p); }, el: h, bodyEl: h, statusEl: null }; }
-    function moduleDeps(h, def) { return { doc: doc, context: deps.context, commands: deps.commands, i18n: deps.i18n, client: deps.client || window.ACPClient, panel: panelApi(h), historyOnly: !!(def && def.historyOnly) }; }
-    function select(id) {
-      if (available.indexOf(id) < 0) return;
-      active = id; clearCurrent();
-      Array.prototype.forEach.call(tablist.children, function (b) { var on = b.getAttribute("data-result-tab") === id; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
-      var def = DEFS.filter(function (d) { return d.id === id; })[0], entry = modules[def.moduleId];
-      currentHost = el("div", "acp-result-module"); currentHost.setAttribute("data-result-module", def.moduleId); content.appendChild(currentHost);
-      if (!entry || typeof entry.factory !== "function") { panelApi(currentHost).reportError(new Error("结果模块未注册：" + def.moduleId)); return; }
-      var gen = generation;
-      try { var instance = entry.factory(moduleDeps(currentHost, def)); current = { id: id, instance: instance }; Promise.resolve(instance.mount(currentHost, snapshot)).then(function () { if (gen !== generation || disposed) return; if (instance.updateContext) instance.updateContext(snapshot); if (suspended && instance.suspend) instance.suspend(); }).catch(function (e) { if (gen === generation) panelApi(currentHost).reportError(e); }); } catch (e) { panelApi(currentHost).reportError(e); }
+
+    function el(tag, cls, text) {
+      var node = doc.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
     }
-    function renderTabs(workflow) {
-      clearCurrent(); available = applicable(workflow).map(function (d) { return d.id; }); tablist.replaceChildren(); note.hidden = available.length > 0;
-      if (!available.length) { note.textContent = workflow ? "该工作流没有已装配的结果模块。" : "未选择任务。"; return; }
-      available.forEach(function (id) { var def = DEFS.filter(function (d) { return d.id === id; })[0], b = el("button", "acp-result-tab", def.label); b.type = "button"; b.id = "acp-result-tab-" + id; b.setAttribute("role", "tab"); b.setAttribute("data-result-tab", id); b.setAttribute("aria-controls", "acp-result-panel"); b.addEventListener("click", function () { select(id); }); b.addEventListener("keydown", function (e) { var i = available.indexOf(id), next = e.key === "ArrowRight" ? (i + 1) % available.length : e.key === "ArrowLeft" ? (i - 1 + available.length) % available.length : -1; if (next >= 0) { e.preventDefault(); select(available[next]); tablist.children[next].focus(); } }); tablist.appendChild(b); });
-      select(available.indexOf(active) >= 0 ? active : available[0]);
+    function section(cls, titleKey, title) {
+      var node = el("section", cls);
+      var heading = el("h4", "acp-validation-title", title);
+      if (titleKey) heading.setAttribute("data-i18n", titleKey);
+      node.appendChild(heading);
+      var body = el("div", "acp-validation-body");
+      node.appendChild(body);
+      return { section: node, body: body, heading: heading };
     }
+    function setState(name) { if (root && root.setAttribute) root.setAttribute("data-acp-module-state", name || "ready"); }
+    function clear(node) { if (node && typeof node.replaceChildren === "function") node.replaceChildren(); else if (node) node.textContent = ""; }
+
+    /* ---- clients ------------------------------------------------------- */
+
+    function science() { return deps.science || (window.ACPClient && window.ACPClient.science) || null; }
+    function jobDetail() { return deps.jobDetail || (window.ACPClient && window.ACPClient.jobDetail) || null; }
+    function slot() { return window.ACPViewerSlot || null; }
+    function commands() { return deps.commands || (window.ACPShell && window.ACPShell.commands) || null; }
+    function nav() { return window.ACPShell && window.ACPShell.researchNavigation ? window.ACPShell.researchNavigation : null; }
+    function scope() {
+      var projectId = snapshot && snapshot.projectId ? String(snapshot.projectId) : null;
+      var permission = (deps.scope && deps.scope.permission) || "read";
+      return projectId ? { projectId: projectId, permission: permission } : null;
+    }
+    function taskRefOf(snap) {
+      var ref = snap && snap.taskRef ? snap.taskRef : null;
+      if (!ref || !ref.jobId) return null;
+      return { jobId: String(ref.jobId), attempt: ref.attempt == null ? null : Number(ref.attempt), workflow: ref.workflow || null };
+    }
+
+    /* ---- header -------------------------------------------------------- */
+
+    function renderHeader() {
+      if (!head) return;
+      var snap = snapshot || {};
+      var focus = snap.objectFocus || null;
+      var ctx = deps.context || (window.ACPShell && window.ACPShell.context) || null;
+      var objectText;
+      if (focus && focus.kind && focus.id) {
+        var kindLabel = ctx && typeof ctx.objectFocusLabel === "function" ? ctx.objectFocusLabel(focus.kind) : String(focus.kind);
+        objectText = (kindLabel ? kindLabel + " · " : "") + String(focus.id);
+        if (focus.revision != null) objectText += " · r" + String(focus.revision);
+      } else if (snap.networkNodeId) {
+        objectText = String(snap.networkNodeId);
+      } else {
+        objectText = "未关联化学对象";
+      }
+      if (objectEl) {
+        objectEl.textContent = objectText;
+        objectEl.setAttribute("data-acp-object-linked", focus || snap.networkNodeId ? "true" : "false");
+      }
+      var source = structureSource(snap.structureRef, { taskStatus: task && task.status });
+      if (structureEl) {
+        structureEl.textContent = source.label;
+        structureEl.setAttribute("data-acp-structure-source", source.kind);
+      }
+      if (taskEl) {
+        var ref = taskRefOf(snap);
+        taskEl.textContent = ref
+          ? ref.jobId + " · attempt " + String(ref.attempt == null ? "—" : ref.attempt)
+          : "未选择任务";
+      }
+      renderStatusPill();
+      if (returnBtn) returnBtn.hidden = false;
+      if (engineBtn) engineBtn.hidden = false;
+    }
+
+    function renderStatusPill() {
+      if (!statusEl) return;
+      var status = task && task.status ? task.status : null;
+      var info = execStatus(status);
+      statusEl.textContent = info.label;
+      statusEl.setAttribute("data-acp-exec-state", info.kind);
+      statusEl.setAttribute("data-acp-exec-status", info.status || "");
+      statusEl.setAttribute("aria-label", "执行状态：" + info.label);
+      if (statusLive) statusLive.textContent = info.known ? "执行状态：" + info.label : "";
+    }
+
+    /* ---- science: claim / criteria / provenance / artifacts ------------- */
+
+    function renderClaim() {
+      if (!claimBody) return;
+      clear(claimBody);
+      var claims = view && Array.isArray(view.claims) ? view.claims : [];
+      var summary = claimSummary(claims);
+      // §13.16.7: NO linked claim → 尚无关联判断. `not_evaluated` is never
+      // written here on the server's behalf.
+      var stateLine = el("p", "acp-validation-claim-state", summary.label);
+      stateLine.setAttribute("data-acp-claim-state", summary.state);
+      claimBody.appendChild(stateLine);
+      if (claimHint) claimHint.hidden = summary.state !== "none";
+      if (summary.state === "none") return;
+      summary.claims.forEach(function (claim) {
+        var row = el("article", "acp-validation-claim");
+        row.setAttribute("data-acp-claim-id", claim.claim_id);
+        row.setAttribute("data-acp-claim-state", claim.state);
+        row.appendChild(el("span", "acp-validation-claim-status", claim.label));
+        row.appendChild(el("p", "acp-validation-claim-text", claim.statement || "（服务端未提供命题文本）"));
+        row.appendChild(el("span", "acp-validation-claim-count", "引用证据 " + claim.evidence + " 项"));
+        claimBody.appendChild(row);
+      });
+    }
+
+    // The criteria panel shows COUNTS the server already declared. It must not
+    // contain a scientific verdict of its own (no local supported/refuted).
+    function renderCriteria() {
+      if (!criteriaBody) return;
+      clear(criteriaBody);
+      var claims = view && Array.isArray(view.claims) ? view.claims : [];
+      var summary = criteriaSummary(claims.length ? claims[0] : null);
+      if (!summary.available) {
+        criteriaBody.appendChild(el("p", "acp-validation-note", summary.note));
+        return;
+      }
+      var counts = el("p", "acp-validation-counts",
+        "服务端声明的证据判据 " + summary.declared + " 项 · 未完成检查 " + summary.missing + " 项");
+      counts.setAttribute("data-acp-criteria-declared", String(summary.declared));
+      counts.setAttribute("data-acp-criteria-missing", String(summary.missing));
+      criteriaBody.appendChild(counts);
+      if (summary.evidence_status) {
+        var evidence = el("p", "acp-validation-note", "证据状态：" + summary.evidence_status);
+        evidence.setAttribute("data-acp-evidence-status", summary.evidence_status);
+        criteriaBody.appendChild(evidence);
+      }
+      if (summary.blocking.length) {
+        var list = el("ul", "acp-validation-list");
+        summary.blocking.forEach(function (check) {
+          var item = el("li", "acp-validation-list-item", check);
+          item.setAttribute("data-acp-blocking-check", check);
+          list.appendChild(item);
+        });
+        criteriaBody.appendChild(list);
+      }
+      if (isTransitionStateFocus()) {
+        var ts = el("p", "acp-validation-hint",
+          "TS 结论需要相关振动模式与适用的连通性证据；虚频数量本身不构成判定。");
+        ts.setAttribute("data-acp-ts-hint", "true");
+        criteriaBody.appendChild(ts);
+      }
+      criteriaBody.appendChild(el("p", "acp-validation-note", summary.note));
+    }
+
+    function isTransitionStateFocus() {
+      var focus = snapshot && snapshot.objectFocus ? snapshot.objectFocus : null;
+      return !!(focus && String(focus.kind) === "transition_state");
+    }
+
+    function renderProvenance() {
+      if (!provenanceBody) return;
+      clear(provenanceBody);
+      var provenance = view && view.provenance ? view.provenance : null;
+      var ref = taskRefOf(snapshot);
+      var rows = 0;
+      if (ref) {
+        provenanceBody.appendChild(row("任务", ref.jobId + (ref.attempt == null ? "" : " · attempt " + ref.attempt), true));
+        rows += 1;
+      }
+      if (provenance) {
+        ["source", "producer_revision", "produced_at", "digest"].forEach(function (key) {
+          if (provenance[key] == null || provenance[key] === "") return;
+          provenanceBody.appendChild(row(key, String(provenance[key]), true));
+          rows += 1;
+        });
+      }
+      if (!rows) {
+        provenanceBody.appendChild(el("p", "acp-validation-note", "原始来源尚未提供（服务端未返回 provenance 或任务）。"));
+      }
+    }
+    function row(label, value, mono) {
+      var wrap = el("div", "acp-validation-row");
+      wrap.appendChild(el("span", "acp-validation-row-label", label));
+      var val = el("span", "acp-validation-row-value" + (mono ? " acp-validation-mono" : ""), value);
+      val.setAttribute("title", value);
+      wrap.appendChild(val);
+      return wrap;
+    }
+
+    /** Artifact availability gate: only `readable` may be read/downloaded. */
+    function renderArtifacts() {
+      if (!artifactBody) return;
+      clear(artifactBody);
+      var artifacts = view && Array.isArray(view.artifacts) ? view.artifacts : [];
+      if (!view) {
+        if (artifactNote) { artifactNote.textContent = "尚未读取证据视图（缺 project 或任务）。"; artifactNote.hidden = false; }
+        return;
+      }
+      if (!artifacts.length) {
+        if (artifactNote) { artifactNote.textContent = "该任务没有登记工件。"; artifactNote.hidden = false; }
+        return;
+      }
+      var readable = 0;
+      artifacts.forEach(function (artifact) {
+        var reported = ARTIFACT_STATES.indexOf(artifact.availability) >= 0 ? artifact.availability : "unknown";
+        // A successful prepare is remembered locally; the artifact entry the
+        // server returned is never mutated.
+        var state = prepared[String(artifact.artifact_id)] ? "readable" : reported;
+        var item = el("div", "acp-validation-artifact");
+        item.setAttribute("data-acp-artifact-id", artifact.artifact_id == null ? "" : String(artifact.artifact_id));
+        item.setAttribute("data-acp-artifact-state", state);
+        item.appendChild(el("span", "acp-validation-artifact-role", artifact.role == null ? "—" : String(artifact.role)));
+        item.appendChild(el("span", "acp-validation-artifact-availability", ARTIFACT_STATE_LABEL[state]));
+        if (state === "readable") {
+          readable += 1;
+          var link = el("a", "acp-validation-artifact-action", "查看 / 下载");
+          link.setAttribute("href", "/api/v1/artifacts/" + encodeURIComponent(String(artifact.artifact_id)) + "/download");
+          link.setAttribute("data-acp-artifact-download", String(artifact.artifact_id));
+          item.appendChild(link);
+        } else {
+          var prepare = el("button", "acp-validation-artifact-action");
+          prepare.type = "button";
+          prepare.textContent = "准备数据";
+          prepare.setAttribute("data-acp-artifact-prepare", String(artifact.artifact_id));
+          prepare.setAttribute("aria-label", "准备数据（可用性：" + ARTIFACT_STATE_LABEL[state] + "）");
+          var seam = typeof deps.prepareArtifact === "function";
+          prepare.disabled = !seam;
+          prepare.setAttribute("data-acp-prepare-available", seam ? "true" : "false");
+          if (!seam) prepare.setAttribute("title", "数据准备接口未接入，无法在此读取。");
+          prepare.addEventListener("click", function () { prepareArtifact(artifact, item, prepare); });
+          item.appendChild(prepare);
+          item.appendChild(el("span", "acp-validation-note", "可用性为「" + ARTIFACT_STATE_LABEL[state] + "」，读取前必须先完成服务端准备。"));
+        }
+        artifactBody.appendChild(item);
+      });
+      if (artifactNote) {
+        artifactNote.textContent = "可读取 " + readable + " / " + artifacts.length + " 项。";
+        artifactNote.hidden = false;
+      }
+    }
+
+    function prepareArtifact(artifact, item, button) {
+      if (typeof deps.prepareArtifact !== "function" || disposed) return;
+      button.disabled = true;
+      var note = el("span", "acp-validation-note", "正在请求服务端准备…");
+      item.appendChild(note);
+      Promise.resolve(deps.prepareArtifact({
+        artifactId: artifact.artifact_id == null ? null : String(artifact.artifact_id),
+        role: artifact.role == null ? null : String(artifact.role),
+        taskRef: taskRefOf(snapshot)
+      })).then(function (result) {
+        if (disposed) return;
+        var ok = !!(result && result.ok === true && result.availability === "readable");
+        note.textContent = ok
+          ? "服务端已准备就绪，现在可以读取。"
+          : "准备未成功：" + ((result && (result.message || result.reason)) || "服务端未确认可用");
+        item.setAttribute("data-acp-artifact-state", ok ? "readable" : "unprepared");
+        if (!ok) button.disabled = false;
+        if (ok) {
+          // The successful prepare is remembered locally: the server's artifact
+          // entry is left untouched, and a later re-render keeps the read open.
+          prepared[String(artifact.artifact_id)] = true;
+          renderArtifacts();
+        }
+      }, function (error) {
+        if (disposed) return;
+        note.textContent = "准备未成功：" + ((error && error.message) || String(error));
+        button.disabled = false;
+      });
+    }
+
+    /* ---- structure / frames / output / logs ----------------------------- */
+
+    function renderFrames() {
+      if (!framesBody) return;
+      clear(framesBody);
+      var source = structureSource(snapshot && snapshot.structureRef, { taskStatus: task && task.status });
+      var state = el("p", "acp-validation-source", source.label);
+      state.setAttribute("data-acp-frame-source", source.kind);
+      framesBody.appendChild(state);
+      framesBody.appendChild(el("p", "acp-validation-note", source.detail));
+      if (source.kind === "input") {
+        var partial = el("p", "acp-validation-note", "计算结果尚未生成：当前显示的是任务输入结构。");
+        partial.setAttribute("data-acp-frames", "input-only");
+        framesBody.appendChild(partial);
+      } else if (!source.computed) {
+        var none = el("p", "acp-validation-note",
+          task && task.status
+            ? "计算结果尚未生成；本区只显示任务状态与日志，不会加载示例分子。"
+            : "尚未选择任务或结构，不会加载示例分子。");
+        none.setAttribute("data-acp-frames", "none");
+        framesBody.appendChild(none);
+      } else {
+        var ready = el("p", "acp-validation-note", "帧、频率与 IRC 由左侧共享视图显示。");
+        ready.setAttribute("data-acp-frames", "computed");
+        framesBody.appendChild(ready);
+      }
+    }
+
+    /** The task detail/logs module (logs + file tree + stage progress). */
+    function mountDetail() {
+      if (detailModule || !detailHost) return;
+      var entry = modules["exec-detail"];
+      if (!entry || typeof entry.factory !== "function") {
+        detailHost.appendChild(el("p", "acp-validation-note", "任务详情/日志模块不可用。"));
+        return;
+      }
+      try {
+        detailModule = entry.factory({
+          doc: doc, context: deps.context, commands: deps.commands, i18n: deps.i18n,
+          client: deps.client || window.ACPClient, panel: panelApi(detailHost)
+        });
+        Promise.resolve(detailModule.mount(detailHost, snapshot)).then(function () {
+          if (disposed) return;
+          if (detailModule.updateContext) detailModule.updateContext(snapshot);
+          if (suspended && detailModule.suspend) detailModule.suspend();
+        }).catch(function (e) { if (!disposed) panelApi(detailHost).reportError(e); });
+      } catch (e) {
+        panelApi(detailHost).reportError(e);
+      }
+    }
+    function panelApi(h) {
+      return {
+        setState: function (s) { h.setAttribute("data-acp-state", s || "ready"); },
+        reportError: function (e) {
+          h.setAttribute("data-acp-state", "error");
+          var p = el("p", "acp-next-error", (e && e.message) || String(e));
+          p.setAttribute("role", "alert");
+          h.replaceChildren ? h.replaceChildren(p) : null;
+        },
+        el: h, bodyEl: h, statusEl: null
+      };
+    }
+
+    /* ---- mini network --------------------------------------------------- */
+
+    function peekCache() {
+      if (!miniCache) return { ok: false, reason: "no_project" };
+      return miniCache;
+    }
+    /** Cache-only: never issues a project-network request, never re-lays out. */
+    function refreshMini() {
+      if (!miniFrame) return;
+      clear(miniFrame);
+      var cached = deps.networkCache && typeof deps.networkCache.peek === "function"
+        ? deps.networkCache.peek({ projectId: snapshot && snapshot.projectId, focus: focusId() })
+        : { ok: false, reason: "not_cached" };
+      var model = miniNetworkModel(cached, focusId(), { limit: 8, width: 260, height: 180 });
+      if (!model.ok) {
+        var reason = model.reason === "not_cached"
+          ? "尚未缓存该项目网络；请先在网络界面打开本项目（不会为此发起新的项目网络请求）。"
+          : "该位置没有可复用的邻域。";
+        miniFrame.appendChild(el("p", "acp-validation-note", reason));
+        miniFrame.setAttribute("data-acp-mini-network", model.reason);
+        if (miniNote) { miniNote.textContent = "复用已缓存的一阶邻域；不重排布。"; miniNote.hidden = false; }
+        return;
+      }
+      var box = el("div", "acp-validation-mini-box");
+      box.setAttribute("data-acp-mini-network", "ready");
+      box.setAttribute("data-acp-mini-nodes", String(model.nodes.length));
+      box.setAttribute("data-acp-mini-edges", String(model.edges.length));
+      box.setAttribute("role", "img");
+      box.setAttribute("aria-label", "一阶邻域迷你图，共 " + model.nodes.length + " 个对象");
+      model.nodes.forEach(function (node) {
+        var dot = el("span", "acp-validation-mini-node" + (node.focus ? " is-focus" : ""), node.label || node.id);
+        dot.setAttribute("data-acp-mini-node", node.id);
+        dot.setAttribute("style", "left:" + Math.round(node.x) + "px;top:" + Math.round(node.y) + "px;");
+        box.appendChild(dot);
+      });
+      miniFrame.appendChild(box);
+      if (miniNote) {
+        miniNote.textContent = "复用已缓存的一阶邻域（" + model.nodes.length + " 个对象）· 不重排布。";
+        miniNote.hidden = false;
+      }
+    }
+    function focusId() {
+      var focus = snapshot && snapshot.objectFocus ? snapshot.objectFocus : null;
+      if (focus && focus.id) return String(focus.id);
+      return snapshot && snapshot.networkNodeId ? String(snapshot.networkNodeId) : null;
+    }
+    function toggleMini() {
+      miniExpanded = !miniExpanded;
+      if (miniToggle) {
+        miniToggle.setAttribute("aria-expanded", miniExpanded ? "true" : "false");
+        miniToggle.textContent = miniExpanded ? "收起迷你网络" : "展开迷你网络";
+      }
+      if (miniFrame) miniFrame.hidden = !miniExpanded;
+      if (miniExpanded) refreshMini();
+    }
+
+    /* ---- data ---------------------------------------------------------- */
+
     function resolveWorkflow(ref) {
       if (ref && ref.workflow) return Promise.resolve(String(ref.workflow));
-      var client = deps.client || window.ACPClient;
-      if (!ref || !ref.jobId || !client || !client.jobDetail || typeof client.jobDetail.fetchDetail !== "function") return Promise.resolve("");
-      return client.jobDetail.fetchDetail(ref.jobId).then(function (detail) { return detail && detail.job && detail.job.workflow ? String(detail.job.workflow) : ""; }, function () { return ""; });
+      if (deps.taskStatus && typeof deps.taskStatus === "function") {
+        return Promise.resolve(deps.taskStatus(ref)).then(function (facts) {
+          return facts && facts.workflow ? String(facts.workflow) : "";
+        }, function () { return ""; });
+      }
+      var detail = jobDetail();
+      if (!ref || !ref.jobId || !detail || typeof detail.fetchDetail !== "function") return Promise.resolve("");
+      return detail.fetchDetail(ref.jobId).then(function (payload) {
+        var job = payload && payload.job ? payload.job : null;
+        return job && job.workflow ? String(job.workflow) : "";
+      }, function () { return ""; });
     }
+
+    /** The execution status pill: job detail first, then a task-status seam. */
+    function resolveTask(ref, token) {
+      if (!ref || !ref.jobId) return Promise.resolve(null);
+      var detail = jobDetail();
+      var loadFacts = null;
+      if (deps.taskStatus && typeof deps.taskStatus === "function") {
+        loadFacts = function () { return Promise.resolve(deps.taskStatus(ref)); };
+      } else if (detail && typeof detail.fetchDetail === "function") {
+        loadFacts = function () {
+          return detail.fetchDetail(ref.jobId).then(function (payload) {
+            var job = payload && payload.job ? payload.job : {};
+            return { status: job.status || null, workflow: job.workflow || (job.spec && job.spec.workflow) || null, attempt: job.attempt };
+          });
+        };
+      }
+      if (!loadFacts) return Promise.resolve(null);
+      return loadFacts().then(function (facts) {
+        if (disposed || token !== taskToken) return null;
+        return facts || null;
+      }, function () { return null; });
+    }
+
+    function applyTask(ref) {
+      var key = ref ? String(ref.jobId) + ":" + String(ref.attempt == null ? "" : ref.attempt) : "";
+      if (key === taskKey) { renderHeader(); return; }
+      taskKey = key;
+      task = null;
+      taskToken += 1;
+      var token = taskToken;
+      renderHeader();
+      if (!ref) {
+        renderMiniSection();
+        return;
+      }
+      resolveTask(ref, token).then(function (facts) {
+        if (disposed || token !== taskToken) return;
+        task = facts || null;
+        renderHeader();
+        renderFrames();
+        renderMiniSection();
+      });
+    }
+
+    function viewScopeKey() {
+      var ref = taskRefOf(snapshot);
+      var scopeRef = scope();
+      if (!ref || !ref.attempt || !scopeRef) return "";
+      return scopeRef.projectId + ":" + ref.jobId + ":" + ref.attempt;
+    }
+
+    function bindResults() {
+      if (resultsUnsub) return;
+      var ctx = deps.context || (window.ACPShell && window.ACPShell.context) || null;
+      resultsListener = function (next) { if (!disposed) update(next); };
+      var shared = slot();
+      if (shared && typeof shared.subscribeResults === "function") {
+        // ONE underlying subscription for the whole Validation surface: the
+        // viewer's consumers and this rail share it.
+        resultsUnsub = shared.subscribeResults(resultsListener, ctx && typeof ctx.subscribe === "function" ? ctx : null);
+        resultsViaSlot = true;
+        return;
+      }
+      if (ctx && typeof ctx.subscribe === "function") {
+        resultsUnsub = ctx.subscribe(resultsListener);
+      }
+    }
+
+    function loadView() {
+      var ref = taskRefOf(snapshot);
+      var scopeRef = scope();
+      var key = viewScopeKey();
+      if (!ref || !scopeRef) { view = null; viewKey = ""; renderView(); return; }
+      if (ref.attempt == null) { view = null; viewKey = ""; renderView(); return; }
+      if (key === viewKey && view) { renderView(); return; }
+      var client = science();
+      if (!client || typeof client.fetchView !== "function") { view = null; viewKey = ""; renderView(); return; }
+      viewKey = key;
+      viewToken += 1;
+      var token = viewToken;
+      var promise;
+      try {
+        promise = client.fetchView({ jobId: ref.jobId, attempt: ref.attempt }, scopeRef);
+      } catch (e) { view = null; renderView(); return; }
+      Promise.resolve(promise).then(function (payload) {
+        if (disposed || token !== viewToken) return;
+        view = payload || null;
+        renderView();
+      }, function () {
+        if (disposed || token !== viewToken) return;
+        view = null;
+        renderView();
+      });
+    }
+
+    function renderView() {
+      renderClaim();
+      renderCriteria();
+      renderProvenance();
+      renderArtifacts();
+      renderFrames();
+      renderMiniSection();
+    }
+
+    function renderMiniSection() {
+      if (!miniSection) return;
+      if (miniToggle) miniToggle.setAttribute("aria-expanded", miniExpanded ? "true" : "false");
+      if (miniFrame) miniFrame.hidden = !miniExpanded;
+      if (miniExpanded) refreshMini();
+    }
+
+    /* ---- result tabs (unchanged applicability contract) ----------------- */
+
+    function clearCurrent() {
+      if (current && current.instance && current.instance.dispose) current.instance.dispose();
+      current = null;
+      if (content) clear(content);
+    }
+
+    function moduleDeps(h, def) {
+      return {
+        doc: doc, context: deps.context, commands: deps.commands, i18n: deps.i18n,
+        client: deps.client || window.ACPClient, panel: panelApi(h),
+        historyOnly: !!(def && def.historyOnly)
+      };
+    }
+
+    function select(id) {
+      if (available.indexOf(id) < 0) return;
+      active = id;
+      clearCurrent();
+      Array.prototype.forEach.call(tablist.children, function (b) {
+        var on = b.getAttribute("data-result-tab") === id;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+      });
+      var def = DEFS.filter(function (d) { return d.id === id; })[0];
+      var entry = modules[def.moduleId];
+      var currentHost = el("div", "acp-result-module");
+      currentHost.setAttribute("data-result-module", def.moduleId);
+      content.appendChild(currentHost);
+      if (!entry || typeof entry.factory !== "function") {
+        panelApi(currentHost).reportError(new Error("结果模块未注册：" + def.moduleId));
+        return;
+      }
+      var gen = generation;
+      try {
+        var instance = entry.factory(moduleDeps(currentHost, def));
+        current = { id: id, instance: instance };
+        Promise.resolve(instance.mount(currentHost, snapshot)).then(function () {
+          if (gen !== generation || disposed) return;
+          if (instance.updateContext) instance.updateContext(snapshot);
+          if (suspended && instance.suspend) instance.suspend();
+        }).catch(function (e) { if (gen === generation) panelApi(currentHost).reportError(e); });
+      } catch (e) { panelApi(currentHost).reportError(e); }
+    }
+
+    function renderTabs(workflow) {
+      clearCurrent();
+      available = applicable(workflow).map(function (d) { return d.id; });
+      clear(tablist);
+      note.hidden = available.length > 0;
+      if (!available.length) {
+        note.textContent = workflow ? "该工作流没有已装配的结果模块。" : "未选择任务。";
+        setState(snapshot.taskRef ? "ready" : "empty");
+        return;
+      }
+      available.forEach(function (id) {
+        var def = DEFS.filter(function (d) { return d.id === id; })[0];
+        var b = el("button", "acp-result-tab", def.label);
+        b.type = "button";
+        b.id = "acp-result-tab-" + id;
+        b.setAttribute("role", "tab");
+        b.setAttribute("data-result-tab", id);
+        b.setAttribute("aria-controls", PANEL_ID);
+        b.addEventListener("click", function () { select(id); });
+        b.addEventListener("keydown", function (e) {
+          var i = available.indexOf(id);
+          var next = e.key === "ArrowRight" ? (i + 1) % available.length
+            : e.key === "ArrowLeft" ? (i - 1 + available.length) % available.length : -1;
+          if (next >= 0) { e.preventDefault(); select(available[next]); tablist.children[next].focus(); }
+        });
+        tablist.appendChild(b);
+      });
+      setState("ready");
+      select(available.indexOf(active) >= 0 ? active : available[0]);
+    }
+
     function update(next) {
-      snapshot = next || {}; var ref = snapshot.taskRef, gen = ++generation;
-      if (!ref || !ref.jobId) { renderTabs(""); return; }
-      note.hidden = false; note.textContent = "正在确认任务与适用产物…";
-      resolveWorkflow(ref).then(function (workflow) { if (disposed || gen !== generation) return; renderTabs(workflow); });
+      snapshot = next || {};
+      var ref = taskRefOf(snapshot);
+      generation += 1;
+      renderHeader();
+      applyTask(ref);
+      loadView();
+      if (!ref) { renderedWorkflow = null; renderTabs(""); return; }
+      var gen = generation;
+      note.hidden = false;
+      note.textContent = "正在确认任务与适用产物…";
+      var workflowHint = ref.workflow;
+      resolveWorkflow(ref).then(function (workflow) {
+        if (disposed || gen !== generation) return;
+        var name = workflow || workflowHint || "";
+        // A context change (a structure focus, a status push) must not tear the
+        // specialist result module down and rebuild it: only a real workflow
+        // change re-renders the tabs.
+        if (name === renderedWorkflow && available.length) {
+          note.hidden = true;
+          setState("ready");
+          return;
+        }
+        renderedWorkflow = name;
+        renderTabs(name);
+      });
     }
-    function mount(h) { host = h; root = el("div", "acp-results-workspace"); tablist = el("div", "acp-result-tabs"); tablist.setAttribute("role", "tablist"); tablist.setAttribute("aria-label", "结果视图"); note = el("p", "acp-result-note", "未选择任务"); note.setAttribute("role", "status"); content = el("div", "acp-result-content"); content.id = "acp-result-panel"; content.setAttribute("role", "tabpanel"); root.appendChild(tablist); root.appendChild(note); root.appendChild(content); host.appendChild(root); update(deps.context && deps.context.getSnapshot ? deps.context.getSnapshot() : {}); }
-    return { mount: mount, updateContext: update, suspend: function () { suspended = true; if (current && current.instance.suspend) current.instance.suspend(); }, resume: function () { suspended = false; if (current && current.instance.resume) current.instance.resume(); }, dispose: function () { disposed = true; generation += 1; clearCurrent(); if (host) host.replaceChildren(); } };
+
+    /* ---- DOM ----------------------------------------------------------- */
+
+    function build() {
+      root = el("div", "acp-validation");
+      root.setAttribute("data-module", MODULE_ID);
+      setState("empty");
+
+      // [0] the result tab strip (the stable first child: the shipped
+      //     applicability contract is anchored on it), [1] the state line,
+      //     [2] the surface header, [3] the scrollable science column.
+      tablist = el("div", "acp-result-tabs");
+      tablist.setAttribute("role", "tablist");
+      tablist.setAttribute("aria-label", "结果视图");
+      root.appendChild(tablist);
+      note = el("p", "acp-result-note", "未选择任务");
+      note.setAttribute("role", "status");
+      root.appendChild(note);
+
+      head = el("div", "acp-validation-head");
+      returnBtn = el("button", "acp-btn acp-btn--ghost acp-validation-back", "返回网络");
+      returnBtn.type = "button";
+      returnBtn.setAttribute("data-acp-nav-action", "return-network");
+      returnBtn.addEventListener("click", onReturnToNetwork);
+      head.appendChild(returnBtn);
+
+      objectEl = el("span", "acp-validation-object", "未关联化学对象");
+      objectEl.setAttribute("data-acp-header-field", "object");
+      head.appendChild(objectEl);
+      structureEl = el("span", "acp-validation-structure", "尚未选择结构");
+      structureEl.setAttribute("data-acp-header-field", "structure");
+      head.appendChild(structureEl);
+      taskEl = el("span", "acp-validation-task", "未选择任务");
+      taskEl.setAttribute("data-acp-header-field", "task");
+      head.appendChild(taskEl);
+      statusLive = el("span", "acp-visually-hidden", "");
+      statusLive.setAttribute("aria-live", "polite");
+      head.appendChild(statusLive);
+      statusEl = el("span", "acp-validation-status", "状态未知");
+      statusEl.setAttribute("data-acp-header-field", "status");
+      statusEl.setAttribute("data-acp-exec-state", "unknown");
+      head.appendChild(statusEl);
+      engineBtn = el("button", "acp-btn acp-btn--ghost acp-validation-console", "在任务台查询");
+      engineBtn.type = "button";
+      engineBtn.addEventListener("click", onOpenTaskConsole);
+      head.appendChild(engineBtn);
+      root.appendChild(head);
+
+      // [3] the science column.
+      var rail = el("div", "acp-validation-rail");
+      root.appendChild(rail);
+
+      var claim = section("acp-validation-claim-section", null, "科学结论");
+      claimSection = claim.section; claimBody = claim.body;
+      claimHint = el("p", "acp-validation-note",
+        "该任务尚未关联判断（claim）；结论只来自服务端证据投影，界面不补写。");
+      claimSection.appendChild(claimHint);
+      rail.appendChild(claimSection);
+
+      var criteria = section("acp-validation-criteria-section", null, "证据判据与诊断");
+      criteriaSection = criteria.section; criteriaBody = criteria.body;
+      rail.appendChild(criteriaSection);
+
+      var provenance = section("acp-validation-provenance-section", null, "原始来源");
+      provenanceSection = provenance.section; provenanceBody = provenance.body;
+      rail.appendChild(provenanceSection);
+
+      var frames = section("acp-validation-frames-section", null, "结构与帧 · 频率 · IRC · 输出 · 日志");
+      framesSection = frames.section; framesBody = frames.body;
+      detailHost = el("div", "acp-validation-detail");
+      detailHost.setAttribute("data-acp-detail-host", "exec-detail");
+      framesSection.appendChild(detailHost);
+      rail.appendChild(framesSection);
+
+      var artifacts = section("acp-validation-artifact-section", null, "Artifact 可用性 / 查看 / 下载");
+      artifactSection = artifacts.section; artifactBody = artifacts.body;
+      artifactNote = el("p", "acp-validation-note", "");
+      artifactNote.setAttribute("aria-live", "polite");
+      artifactNote.hidden = true;
+      artifactSection.appendChild(artifactNote);
+      rail.appendChild(artifactSection);
+
+      content = el("div", "acp-result-content");
+      content.setAttribute("id", PANEL_ID);
+      content.setAttribute("role", "tabpanel");
+      var specialist = el("section", "acp-validation-specialist");
+      specialist.appendChild(el("h4", "acp-validation-title", "适用的专用结果"));
+      specialist.appendChild(content);
+      rail.appendChild(specialist);
+
+      miniSection = el("section", "acp-validation-mini");
+      miniToggle = el("button", "acp-btn acp-btn--ghost acp-validation-mini-toggle", "展开迷你网络");
+      miniToggle.type = "button";
+      miniToggle.setAttribute("aria-expanded", "false");
+      miniToggle.setAttribute("aria-controls", "acp-validation-mini-frame");
+      miniToggle.addEventListener("click", toggleMini);
+      miniSection.appendChild(miniToggle);
+      miniNote = el("p", "acp-validation-note", "复用已缓存的一阶邻域；不重排布。");
+      miniNote.hidden = true;
+      miniSection.appendChild(miniNote);
+      miniFrame = el("div", "acp-validation-mini-frame");
+      miniFrame.setAttribute("id", "acp-validation-mini-frame");
+      miniFrame.hidden = true;
+      miniFrame.setAttribute("data-acp-mini-network", "collapsed");
+      miniSection.appendChild(miniFrame);
+      rail.appendChild(miniSection);
+
+      if (host && typeof host.appendChild === "function") host.appendChild(root);
+    }
+
+    function onReturnToNetwork() {
+      var api = commands();
+      if (!api || typeof api.returnToNetwork !== "function") return;
+      try { api.returnToNetwork({ source: MODULE_ID }); } catch (e) { /* navigation stays local */ }
+    }
+    function onOpenTaskConsole() {
+      var ref = taskRefOf(snapshot);
+      var api = commands();
+      var regions = window.ACPShell && window.ACPShell.globalRegions;
+      if (regions && typeof regions.setTasks === "function") regions.setTasks(true);
+      if (api && typeof api.openTask === "function" && ref) {
+        try { api.openTask({ jobId: ref.jobId, attempt: ref.attempt, source: MODULE_ID }); } catch (e) { /* no-op */ }
+      }
+    }
+
+    /* ---- lifecycle ----------------------------------------------------- */
+
+    function mount(hostEl) {
+      host = hostEl;
+      mounted = true;
+      build();
+      bindResults();
+      var initial = deps.context && typeof deps.context.getSnapshot === "function"
+        ? deps.context.getSnapshot() : {};
+      update(initial);
+      mountDetail();
+      return Promise.resolve();
+    }
+
+    function updateContext(next) {
+      if (disposed) return;
+      update(next || {});
+      if (detailModule && detailModule.updateContext) detailModule.updateContext(next || {});
+    }
+
+    function resize() {
+      if (disposed) return;
+      if (miniExpanded) refreshMini();
+    }
+
+    function suspend() {
+      suspended = true;
+      if (current && current.instance && current.instance.suspend) current.instance.suspend();
+      if (detailModule && detailModule.suspend) detailModule.suspend();
+    }
+
+    function resume() {
+      suspended = false;
+      if (current && current.instance && current.instance.resume) current.instance.resume();
+      if (detailModule && detailModule.resume) detailModule.resume();
+    }
+
+    function dispose() {
+      if (disposed) return;
+      disposed = true;
+      generation += 1;
+      viewToken += 1;
+      taskToken += 1;
+      if (typeof resultsUnsub === "function") { try { resultsUnsub(); } catch (e) { /* already released */ } }
+      resultsUnsub = null;
+      clearCurrent();
+      if (detailModule && detailModule.dispose) detailModule.dispose();
+      detailModule = null;
+      if (host && typeof host.replaceChildren === "function") {
+        try { host.replaceChildren(); } catch (e) { /* host gone */ }
+      }
+      host = null;
+      view = null;
+      task = null;
+    }
+
+    return {
+      mount: mount,
+      updateContext: updateContext,
+      resize: resize,
+      suspend: suspend,
+      resume: resume,
+      dispose: dispose,
+      /** Explicit "open this task" delivery from `commands.openTask`. */
+      openTask: function (ref) {
+        if (!ref || !ref.jobId) return;
+        var next = {
+          projectId: snapshot ? snapshot.projectId : null,
+          taskRef: { jobId: String(ref.jobId), attempt: ref.attempt == null ? null : Number(ref.attempt), workflow: ref.workflow || null }
+        };
+        applyTask(next.taskRef);
+        loadView();
+      }
+    };
   }
+
   window.ACPNextModules = window.ACPNextModules || {};
-  window.ACPNextModules["results-workspace"] = { descriptor: { id: "results-workspace", interfaceVersion: 1, version: "0.1.0", provides: ["energy.profile"], binds: ["taskRef"], hosts: ["acp-web"], supportedInstancing: "single" }, factory: create, _internals: { applicable: applicable } };
+  window.ACPNextModules[MODULE_ID] = {
+    descriptor: {
+      id: MODULE_ID, interfaceVersion: 1, version: "0.2.0",
+      provides: ["energy.profile"], binds: ["taskRef"],
+      hosts: ["acp-web"], supportedInstancing: "single"
+    },
+    factory: create,
+    _internals: {
+      applicable: applicable,
+      execStatus: execStatus,
+      execStatuses: function () { return EXEC_STATUSES.slice(); },
+      claimStates: claimStates,
+      claimSummary: claimSummary,
+      criteriaSummary: criteriaSummary,
+      structureSource: structureSource,
+      miniNetworkModel: miniNetworkModel,
+      ARTIFACT_STATES: ARTIFACT_STATES.slice()
+    }
+  };
 })();
 
 }).call(window);
@@ -27948,6 +29570,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -28525,6 +30148,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -32819,6 +34443,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -33790,6 +35415,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -34449,6 +36075,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -37036,6 +38663,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -37186,6 +38814,29 @@ ACPWorkbench = window.ACPWorkbench;
     "next.detail.log_state_error": "读取失败",
     "next.detail.errorTitle": "任务详情不可用",
     "next.detail.errorMessage": "exec-detail 模块加载失败，请查看控制台。",
+    // UI-04 (§13.16.7): the execution pill carries the FULL job enum. Paused
+    // and waiting-review are their own states, never folded into "running".
+    "next.detail.status_queued": "排队中",
+    "next.detail.status_running": "运行中",
+    "next.detail.status_paused": "已暂停",
+    "next.detail.status_waiting_review": "等待评审",
+    "next.detail.status_failed": "失败",
+    "next.detail.status_cancelled": "已取消",
+    "next.detail.status_completed": "已完成",
+    "next.detail.status_unknown": "状态未知",
+    // UI-04: artifact availability gate (four-state contract vocabulary).
+    "next.detail.availability_unprepared": "数据未准备",
+    "next.detail.availability_preparing": "数据准备中",
+    "next.detail.availability_readable": "可读取",
+    "next.detail.availability_failed": "数据准备失败",
+    "next.detail.availability_unknown": "可用性未知",
+    "next.detail.availability_gate": "可用性为「{state}」，读取前必须先完成服务端准备。",
+    "next.detail.prepare": "准备数据",
+    "next.detail.prepare_pending": "正在请求服务端准备…",
+    "next.detail.prepare_ok": "服务端已准备就绪，现在可以读取。",
+    "next.detail.prepare_refused": "准备未成功：{message}",
+    "next.detail.prepare_unavailable": "数据准备接口未接入，无法在此读取。",
+    "next.detail.prepared_now": "已准备 · 可读取",
   };
 
   var LOG_POLL_MS = 5000;
@@ -37281,12 +38932,55 @@ ACPWorkbench = window.ACPWorkbench;
     return error.message ? String(error.message) : String(error);
   }
 
+  // The seven job states (jobs.py::JobStatus). Each gets its OWN pill kind:
+  // PAUSED and WAITING_REVIEW are not "running" (§13.16.7), and a completed
+  // execution is not a scientific conclusion.
+  var EXEC_KINDS = {
+    queued: "queued",
+    running: "running",
+    paused: "paused",
+    waiting_review: "review",
+    failed: "failed",
+    cancelled: "cancelled",
+    completed: "completed",
+  };
+  var EXEC_STATUS_LABEL_KEYS = {
+    queued: "next.detail.status_queued",
+    running: "next.detail.status_running",
+    paused: "next.detail.status_paused",
+    review: "next.detail.status_waiting_review",
+    failed: "next.detail.status_failed",
+    cancelled: "next.detail.status_cancelled",
+    completed: "next.detail.status_completed",
+    unknown: "next.detail.status_unknown",
+  };
+
+  /** A raw job status → its pill kind ("paused" | "review" | ... | "unknown"). */
   function statusKind(status) {
     var text = String(status || "").toLowerCase();
-    if (text === "completed") return "ok";
-    if (text === "failed" || text === "cancelled") return "bad";
-    if (text === "running" || text === "queued" || text === "paused" || text === "waiting_review") return "run";
-    return "idle";
+    if (Object.prototype.hasOwnProperty.call(EXEC_KINDS, text)) return EXEC_KINDS[text];
+    return "unknown";
+  }
+
+  /** The user-facing label of a pill kind (never colour-only). */
+  function statusLabelKey(kind) {
+    return EXEC_STATUS_LABEL_KEYS[kind] || EXEC_STATUS_LABEL_KEYS.unknown;
+  }
+
+  // Artifact availability: the four contract states. Only `readable` may be
+  // read; everything else needs an explicit, successful server-side prepare.
+  var AVAILABILITY = { unprepared: true, preparing: true, readable: true, failed: true };
+  function availabilityOf(artifact) {
+    var value = artifact && artifact.availability;
+    if (value == null || value === "") return null; // legacy payload: no gate
+    return Object.prototype.hasOwnProperty.call(AVAILABILITY, String(value)) ? String(value) : "failed";
+  }
+  function availabilityLabelKey(state) {
+    if (state === "unprepared") return "next.detail.availability_unprepared";
+    if (state === "preparing") return "next.detail.availability_preparing";
+    if (state === "readable") return "next.detail.availability_readable";
+    if (state === "failed") return "next.detail.availability_failed";
+    return "next.detail.availability_unknown";
   }
 
   var TERMINAL_STATUSES = {
@@ -37500,6 +39194,11 @@ ACPWorkbench = window.ACPWorkbench;
       var badge = el(doc, "span", "acp-ev-status", "");
       badge.hidden = true;
       head.appendChild(badge);
+      // UI-04: the pill is never colour-only — the state is spelled out.
+      var badgeLabel = el(doc, "span", "acp-ev-status-label", "");
+      badgeLabel.hidden = true;
+      badgeLabel.setAttribute("aria-live", "polite");
+      head.appendChild(badgeLabel);
       head.appendChild(el(doc, "p", "acp-ev-sub", ""));
       root.appendChild(head);
 
@@ -37659,7 +39358,8 @@ ACPWorkbench = window.ACPWorkbench;
         root: root,
         title: head.children[0],
         badge: badge,
-        sub: head.children[2],
+        badgeLabel: badgeLabel,
+        sub: head.children[3],
         stageSection: stageSection,
         stageCount: stageCount,
         stageBar: stageBar,
@@ -38839,6 +40539,43 @@ ACPWorkbench = window.ACPWorkbench;
       sum.setAttribute("title",
         checksum || t("next.detail.artifact_checksum_missing"));
       item.appendChild(sum);
+      // UI-04 (§13.16.7): a COMPLETED task may still have remote/archived
+      // artifacts. Availability is shown, and the artifact is read ONLY when
+      // the server reports `readable` — or after an explicit, successful
+      // prepare. A payload without `availability` keeps the legacy link (the
+      // field simply is not part of that older response).
+      var availability = availabilityOf(artifact);
+      if (availability) {
+        item.setAttribute("data-acp-artifact-state", availability);
+        var stateLabel = el(doc, "span", "acp-ev-artifact-availability", t(availabilityLabelKey(availability)));
+        stateLabel.setAttribute("data-acp-artifact-availability", availability);
+        item.appendChild(stateLabel);
+      }
+      if (availability && availability !== "readable") {
+        var gate = el(doc, "span", "acp-ev-artifact-gate", t("next.detail.availability_gate", { state: t(availabilityLabelKey(availability)) }));
+        item.appendChild(gate);
+        if (id) {
+          var prepare = el(doc, "button", "acp-btn acp-btn--ghost acp-ev-inline-btn", t("next.detail.prepare"));
+          prepare.type = "button";
+          prepare.setAttribute("data-acp-artifact-prepare", id);
+          var seam = typeof deps.prepareArtifact === "function" ? deps.prepareArtifact : null;
+          prepare.disabled = !seam;
+          prepare.setAttribute("data-acp-prepare-available", seam ? "true" : "false");
+          if (!seam) prepare.setAttribute("title", t("next.detail.prepare_unavailable"));
+          prepare.addEventListener("click", function () { prepareArtifact(artifact, item, prepare); });
+          item.appendChild(prepare);
+          if (!seam) {
+            var unavailable = el(doc, "span", "acp-ev-artifact-gate", t("next.detail.prepare_unavailable"));
+            unavailable.setAttribute("data-acp-prepare-available", "false");
+            item.appendChild(unavailable);
+          }
+          var noRead = el(doc, "span", "acp-ev-artifact-nodl", "—");
+          noRead.setAttribute("title", t("next.detail.prepare_unavailable"));
+          noRead.setAttribute("data-acp-artifact-gated", id);
+          item.appendChild(noRead);
+          return item;
+        }
+      }
       if (id) {
         var link = el(doc, "a", "acp-ev-artifact-link", t("next.detail.download"));
         link.setAttribute("href", "/api/v1/artifacts/" + encodeURIComponent(id) + "/download");
@@ -38852,6 +40589,48 @@ ACPWorkbench = window.ACPWorkbench;
         item.appendChild(none);
       }
       return item;
+    }
+
+    /**
+     * Explicit prepare → then (and only then) the artifact becomes readable in
+     * this panel. A refused/failed prepare keeps the gate closed; the UI never
+     * assumes success.
+     */
+    function prepareArtifact(artifact, item, button) {
+      if (typeof deps.prepareArtifact !== "function" || state.disposed) return;
+      var id = artifact && artifact.artifact_id ? String(artifact.artifact_id) : "";
+      button.disabled = true;
+      var status = el(doc, "span", "acp-ev-artifact-prepare-status", t("next.detail.prepare_pending"));
+      status.setAttribute("aria-live", "polite");
+      item.appendChild(status);
+      var token = state.artifactToken;
+      var gen = state.generation;
+      Promise.resolve(deps.prepareArtifact({
+        artifactId: id,
+        role: artifact.role == null ? null : String(artifact.role),
+        taskRef: state.currentRef ? { jobId: String(state.currentRef.jobId), attempt: state.currentRef.attempt } : null,
+      })).then(function (result) {
+        if (state.disposed || gen !== state.generation || token !== state.artifactToken) return;
+        var ok = !!(result && result.ok === true && result.availability === "readable");
+        if (ok) {
+          status.textContent = t("next.detail.prepare_ok");
+          item.setAttribute("data-acp-artifact-state", "readable");
+          var link = el(doc, "a", "acp-ev-artifact-link", t("next.detail.download"));
+          link.setAttribute("href", "/api/v1/artifacts/" + encodeURIComponent(id) + "/download");
+          link.setAttribute("download", "");
+          link.setAttribute("data-acp-artifact-download", id);
+          item.appendChild(link);
+          return;
+        }
+        status.textContent = t("next.detail.prepare_refused", {
+          message: (result && (result.message || result.reason)) || "—",
+        });
+        button.disabled = false;
+      }, function (error) {
+        if (state.disposed || gen !== state.generation) return;
+        status.textContent = t("next.detail.prepare_refused", { message: describeError(error) });
+        button.disabled = false;
+      });
     }
 
     function renderArtifacts(result) {
@@ -38930,8 +40709,18 @@ ACPWorkbench = window.ACPWorkbench;
       var displayName = job.custom_name || job.resolved_name || spec.name || job.name || job.id || ref.jobId;
       state.ui.title.textContent = String(displayName);
       state.ui.badge.hidden = false;
+      // The raw machine value stays verbatim (it is the server's field); the
+      // pill kind and the local label are what the user reads.
       state.ui.badge.textContent = status;
-      state.ui.badge.setAttribute("data-status", statusKind(status));
+      var kind = statusKind(status);
+      state.ui.badge.setAttribute("data-status", kind);
+      state.ui.badge.setAttribute("data-status-value", status);
+      state.ui.badge.setAttribute("aria-label", t("next.detail.status") + "：" + t(statusLabelKey(kind)));
+      if (state.ui.badgeLabel) {
+        state.ui.badgeLabel.hidden = false;
+        state.ui.badgeLabel.setAttribute("data-status", kind);
+        state.ui.badgeLabel.textContent = t(statusLabelKey(kind));
+      }
       state.ui.sub.textContent = [workflow || "—", t("next.detail.attempt") + " " + String(attempt || 1)]
         .join(" · ");
       state.ui.grid.hidden = false;
@@ -39116,6 +40905,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -44048,6 +45838,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -44694,6 +46485,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -45926,6 +47718,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -47425,6 +49218,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -48836,6 +50630,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -50145,6 +51940,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -52342,6 +54138,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -54311,6 +56108,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -61314,6 +63112,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -61395,6 +63194,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -64029,6 +65829,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -65988,6 +67789,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -68511,6 +70313,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -70860,6 +72663,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -73136,6 +74940,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -75039,6 +76844,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 ;
@@ -77307,6 +79113,7 @@ ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
 ACPVisualization = window.ACPVisualization;
 ACPWorkbench = window.ACPWorkbench;
 return window;

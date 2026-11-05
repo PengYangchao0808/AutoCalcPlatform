@@ -113,6 +113,20 @@
     return requireModel().normalizeStructureRef(ref);
   }
 
+  /**
+   * UI-04 (§13.16.7): the wire kind of the structure currently on screen.
+   * `inline-xyz` is the user/task INPUT text, `structure-entry` is a computed
+   * catalog frame, `job-file` / `job-remote-file` are task files whose role
+   * (input or output) this viewer cannot know — the caller must label them by
+   * their source, never call them a computed frame.
+   */
+  function structureKindOf(ref) {
+    if (!ref) return null;
+    if (typeof ref === "string") return null;
+    var kind = ref.kind != null ? ref.kind : ref.type;
+    return kind == null || kind === "" ? null : String(kind);
+  }
+
   function resolveApiBase() {
     if (typeof window !== "undefined" && window.API_BASE) return String(window.API_BASE);
     return DEFAULT_API_BASE;
@@ -711,6 +725,174 @@
     return text || "未知错误";
   }
 
+  /* ── shared-viewer slot (ACP3 A-PR8 / UI-04, plan §13.16.7) ─────────────
+   *
+   * ONE viewer for the whole shell. The Validation surface, its `molecular`
+   * compat alias and any later host all resolve to this slot; none of them may
+   * build a second WebGL stack, and none of them opens a second result
+   * subscription.
+   *
+   * Ownership model (explicit, one holder at a time):
+   *   acquire(owner)  → a lease {ok:true, token}. A second live owner is
+   *                     REFUSED (E_VIEWER_HELD) instead of silently sharing
+   *                     the scene; the caller renders an honest local state.
+   *   attach(token)   → the holder is the active viewer; a previous holder's
+   *                     `detach` is always recorded BEFORE the new attach
+   *                     (`events()` proves the order: detach → attach).
+   *   detach(token)   → the viewer stays alive (camera, styles, cached frames,
+   *                     WebGL context) but is no longer the active surface.
+   *   release(token)  → dispose-time hand-back; a disposed instance never
+   *                     leaves a lease behind.
+   *
+   * Results: `subscribeResults(listener, context)` multiplexes every consumer
+   * over exactly ONE underlying context subscription. Re-subscribing with the
+   * same listener (or a second consumer) never opens a second subscription;
+   * the underlying one is released when the last consumer leaves.
+   *
+   * Counters (`stats()`) are the machine-checkable proof used by
+   * acp2_module_validation_viewer_slot.test.js: instances created, attaches,
+   * detaches, refusals and live result subscriptions. */
+  var SHARED_SLOT_ID = "shared-viewer";
+  var slot = (function () {
+    var holder = null;          // { owner, token, active }
+    var seq = 0;
+    var events = [];
+    var counters = { created: 0, attaches: 0, detaches: 0, refusals: 0, releases: 0 };
+    var resultConsumers = [];
+    var resultsContext = null;
+    var resultsUnsub = null;
+    var resultSubscriptions = 0;
+
+    function record(type, detail) {
+      events.push({ type: type, seq: events.length + 1, owner: holder ? holder.owner : null, detail: detail || null });
+      if (events.length > 64) events.shift();
+    }
+    function acquire(owner, meta) {
+      var id = owner == null || owner === "" ? SHARED_SLOT_ID : String(owner);
+      if (holder && holder.active) {
+        counters.refusals += 1;
+        record("refused", { owner: id, heldBy: holder.owner });
+        return { ok: false, code: "E_VIEWER_HELD", holder: holder.owner, message: "shared viewer already acquired by " + holder.owner };
+      }
+      seq += 1;
+      holder = { owner: id, token: "viewer-" + seq, active: false };
+      counters.created += 1;
+      record("acquire", { owner: id, previous: meta && meta.previous ? meta.previous : null });
+      return { ok: true, token: holder.token, owner: id };
+    }
+    function ownedBy(token) {
+      return !!(holder && token && holder.token === token);
+    }
+    function attach(token, host) {
+      if (!ownedBy(token)) return { ok: false, code: "E_NOT_OWNER" };
+      // Detach-before-attach: the previous active state is closed first so at
+      // most one viewer is ever "active" (a re-attach of this holder included).
+      if (holder.active) { counters.detaches += 1; record("detach", { reason: "reattach" }); }
+      holder.active = true;
+      if (host) holder.host = host;
+      counters.attaches += 1;
+      record("attach", { host: !!host });
+      return { ok: true, token: token, previousDetached: true };
+    }
+    function detach(token, reason) {
+      if (!ownedBy(token)) return { ok: false, code: "E_NOT_OWNER" };
+      if (!holder.active) return { ok: true, detached: false };
+      holder.active = false;
+      counters.detaches += 1;
+      record("detach", { reason: reason || "detach" });
+      return { ok: true, detached: true };
+    }
+    function release(token) {
+      if (!ownedBy(token)) return { ok: false, code: "E_NOT_OWNER" };
+      if (holder.active) { counters.detaches += 1; record("detach", { reason: "release" }); }
+      record("release", { owner: holder.owner });
+      holder = null;
+      counters.releases += 1;
+      return { ok: true };
+    }
+    function bindResults(context) {
+      if (!context || typeof context.subscribe !== "function") return { ok: false, code: "E_NO_CONTEXT" };
+      if (resultsUnsub && resultsContext === context) return { ok: true, rebind: false, subscriptions: resultSubscriptions };
+      if (resultsUnsub) { try { resultsUnsub(); } catch (e) { /* previous context is gone */ } resultsUnsub = null; resultSubscriptions = 0; }
+      resultsContext = context;
+      var dispatch = function (snapshot) {
+        resultConsumers.slice().forEach(function (entry) {
+          try { entry.fn(snapshot); } catch (e) { if (typeof console !== "undefined" && console.error) console.error("shared-viewer result consumer failed", e); }
+        });
+      };
+      resultsUnsub = context.subscribe(dispatch);
+      resultSubscriptions = 1;
+      return { ok: true, rebind: true, subscriptions: 1 };
+    }
+    /** One consumer per listener identity; the underlying subscription is shared.
+     *  Ref-counted: two mounts of the same consumer (a rail remount) share the
+     *  entry and the underlying subscription is only released by the last one. */
+    function subscribeResults(listener, context) {
+      if (typeof listener !== "function") return function () {};
+      if (context) bindResults(context);
+      var entry = null;
+      for (var i = 0; i < resultConsumers.length; i += 1) {
+        if (resultConsumers[i].fn === listener) { entry = resultConsumers[i]; break; }
+      }
+      if (!entry) {
+        entry = { fn: listener, refs: 0 };
+        resultConsumers.push(entry);
+      }
+      entry.refs += 1;
+      var released = false;
+      return function unsubscribe() {
+        if (released) return;
+        released = true;
+        entry.refs -= 1;
+        if (entry.refs > 0) return;
+        var idx = resultConsumers.indexOf(entry);
+        if (idx >= 0) resultConsumers.splice(idx, 1);
+        if (!resultConsumers.length && resultsUnsub) {
+          try { resultsUnsub(); } catch (e) { /* already released */ }
+          resultsUnsub = null;
+          resultsContext = null;
+          resultSubscriptions = 0;
+        }
+      };
+    }
+    function stats() {
+      return {
+        slot: SHARED_SLOT_ID,
+        moduleId: MODULE_ID,
+        holder: holder ? holder.owner : null,
+        active: !!(holder && holder.active),
+        instancesCreated: counters.created,
+        attaches: counters.attaches,
+        detaches: counters.detaches,
+        refusals: counters.refusals,
+        releases: counters.releases,
+        resultSubscriptions: resultSubscriptions,
+        resultConsumers: resultConsumers.length
+      };
+    }
+    function reset() {
+      if (resultsUnsub) { try { resultsUnsub(); } catch (e) { /* gone */ } }
+      holder = null; seq = 0; events = [];
+      counters = { created: 0, attaches: 0, detaches: 0, refusals: 0, releases: 0 };
+      resultConsumers = []; resultsContext = null; resultsUnsub = null; resultSubscriptions = 0;
+      return stats();
+    }
+    return {
+      SLOT_ID: SHARED_SLOT_ID,
+      MODULE_ID: MODULE_ID,
+      acquire: acquire,
+      attach: attach,
+      detach: detach,
+      release: release,
+      subscribeResults: subscribeResults,
+      bindResults: bindResults,
+      stats: stats,
+      events: function () { return events.slice(); },
+      reset: reset
+    };
+  })();
+  window.ACPViewerSlot = slot;
+
   /* ── module instance ──────────────────────────────────────────────────── */
 
   function createInstance(deps) {
@@ -860,6 +1042,8 @@
     var scene = null;
     var framingState = null;
     var unsubscribeContext = null;
+    // UI-04: navigation-model dirty provider (unsaved 3D edit) registration.
+    var unregisterDirty = null;
     var generation = 0;
     var currentRef = null;
     var currentRefKey = null;
@@ -873,6 +1057,14 @@
     var selectedEntryId = null;
     var storeOwned = false;
     var ready = false;
+    // Shared-viewer lease (see `slot` above). Non-null only while this instance
+    // holds the ONE shared viewer.
+    var slotToken = null;
+    // Where the currently displayed structure came from ("inline-xyz",
+    // "structure-entry", "job-file", "job-remote-file" or null). Rendered as an
+    // attribute so a host (the Validation rail) can label the source honestly
+    // instead of calling an input structure a computed frame.
+    var structureSourceKind = null;
 
     /* ------------------------- DOM (self-rendered) ----------------------- */
 
@@ -4058,6 +4250,10 @@
       if (!alive || !mounted) return;
       var nextRef = snap == null ? null : snap.structureRef;
       var nextTask = snap == null ? null : snap.taskRef;
+      structureSourceKind = structureKindOf(nextRef);
+      if (root && typeof root.setAttribute === "function") {
+        root.setAttribute("data-acp-structure-source", structureSourceKind || "none");
+      }
       currentProjectId = snap && snap.projectId ? String(snap.projectId) : null;
       if (!nextTask && nextRef && nextRef.jobId) nextTask = { jobId: nextRef.jobId };
       var nextTaskKey = taskKeyOf(nextTask);
@@ -4105,6 +4301,30 @@
 
     /* ------------------------------ lifecycle ---------------------------- */
 
+    /**
+     * UI-04 (§13.16.7): leaving the surface must resolve an unsaved 3D edit.
+     * The viewer keeps its local edit while it is merely hidden ("keep-draft" is
+     * safe: navigation only suspends this instance), and a "discard" decision
+     * restores the immutable result frame. Nothing here writes anywhere.
+     */
+    function registerDirtyProvider() {
+      var model = window.ACPShell && window.ACPShell.researchNavigation;
+      if (!model || typeof model.registerDirtyProvider !== "function") return;
+      if (unregisterDirty) return;
+      unregisterDirty = model.registerDirtyProvider({
+        id: "molecule-viewer",
+        dirty: function () { return alive && hasLocalEditGeometry(); },
+        decide: function () { return "keep-draft"; },
+        flush: function (decision) {
+          if (!alive || decision !== "discard") return;
+          try {
+            clearEditState();
+            rebuildOriginalFrameGeometry();
+          } catch (e) { /* the frame stays as it was */ }
+        }
+      });
+    }
+
     function cleanupMount() {
       if (typeof window.removeEventListener === "function") {
         try { window.removeEventListener("resize", onWindowResize); } catch (e) { /* best effort */ }
@@ -4112,6 +4332,10 @@
       if (unsubscribeContext) {
         try { unsubscribeContext(); } catch (e) { /* unsubscribe is best-effort */ }
         unsubscribeContext = null;
+      }
+      if (unregisterDirty) {
+        try { unregisterDirty(); } catch (e) { /* navigation model is gone */ }
+        unregisterDirty = null;
       }
       generation += 1;
       stopIrcPlayback();
@@ -4247,9 +4471,20 @@
           if (!window.ACPVisualization || !window.ACPVisualization.scene) {
             throw new Error("ACPVisualization.scene 未加载（检查 visualization 脚本顺序）");
           }
+          // UI-04: take the ONE shared-viewer lease before the scene is used.
+          // A refused lease (another live owner) is a local, honest state — the
+          // viewer never joins a scene it does not own.
+          var lease = slot.acquire(deps.instanceId || SHARED_SLOT_ID, { previous: null });
+          if (lease.ok) {
+            slotToken = lease.token;
+            slot.attach(slotToken, host);
+          } else {
+            setState("error", "共享 3D 视图已被另一个视图占用（" + String(lease.holder || "?") + "），本视图未激活。");
+          }
           if (context && typeof context.subscribe === "function") {
             unsubscribeContext = context.subscribe(onContextNotify);
           }
+          registerDirtyProvider();
           var snap = initial;
           if (snap == null && context && typeof context.getSnapshot === "function") {
             snap = context.getSnapshot();
@@ -4263,7 +4498,6 @@
         }
         return Promise.resolve();
       },
-
       updateContext: function (next) {
         // P0 read-only: react to structureRef/taskRef changes; never write back.
         applySnapshot(next || null);
@@ -4275,9 +4509,16 @@
         try { scene.resize(); scene.render(); } catch (e) { /* resize is best-effort */ }
       },
 
+      /** The rendered root, so a host can move the ONE viewer between slots. */
+      rootElement: function () { return root; },
+
+      /** Where the displayed structure came from (null when nothing is shown). */
+      structureSource: function () { return structureSourceKind; },
+
       suspend: function () {
         if (!alive || suspended) return;
         suspended = true;
+        slot.detach(slotToken, "suspend");
         if (ircState.playing || ircState.loading) {
           stopIrcPlayback();
           setIrcStatus("IRC");
@@ -4293,6 +4534,7 @@
       resume: function () {
         if (!alive || !suspended) return;
         suspended = false;
+        slot.attach(slotToken, host);
         if (scene) {
           try { scene.setHidden(false); } catch (e) { /* hidden is best-effort */ }
           if (ready && !hasRestoredView) scheduleFraming();
@@ -4303,6 +4545,8 @@
         if (!alive && !mounted && !root) return; // idempotent
         alive = false;
         mounted = false;
+        slot.release(slotToken);
+        slotToken = null;
         cleanupMount();
         removeDom();
         host = null;
@@ -4337,6 +4581,9 @@
     refKey: refKey,
     normalizeRef: normalizeRef,
     buildUrl: buildUrl,
+    // UI-04: wire-kind of the displayed structure (input vs computed vs file).
+    structureKindOf: structureKindOf,
+    SHARED_SLOT_ID: SHARED_SLOT_ID,
     // A-45 pure measurement math (hand-computed test surface only).
     MEASUREMENT_ARITY: MEASUREMENT_ARITY,
     measurementValue: measurementValue,

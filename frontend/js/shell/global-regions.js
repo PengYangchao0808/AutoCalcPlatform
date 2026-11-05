@@ -1,12 +1,39 @@
 /* Persistent task region: one module instance, three dock modes, a draggable
  * separator and accessible collapse. The instance is never remounted when the
- * mode or width changes; only CSS geometry changes. */
+ * mode or width changes; only CSS geometry changes.
+ *
+ * ACP3 A-PR8 / UI-04 (§13.16.7) — ONE visibility policy for this region.
+ * The Validation surface shows the current task in its own science rail, so an
+ * always-on right task list would be a second copy of the same facts. Which
+ * surface keeps the region unfolded is decided HERE, in `SURFACE_POLICY`, and
+ * nowhere else: the `is-task-hidden` / `is-task-collapsed` classes below are
+ * only the rendering of that decision, never the decision itself (a CSS-only
+ * hide would leave the poller, the context subscription and keyboard focus
+ * alive behind an invisible panel).
+ *
+ * Visibility is a LIFECYCLE, not a paint: when the policy hides the region the
+ * region's context subscription is dropped, the module is suspended (its poll
+ * timers stop) and focus is handed back to the opener. The run facts keep
+ * being managed by the platform (job store / scheduler): hiding a viewer of
+ * those facts never cancels or advances a task. */
 window.ACPShell = window.ACPShell || {};
 ACPShell.globalRegions = (function () {
   "use strict";
   var deps = {}, records = {}, initialized = false, unsubscribe = null, current = {};
   var dock = { mode: "right", width: 320, height: 280, collapsed: false, drawerOpen: false };
   var filesActive = false, listeners = [], resizeObserver = null;
+  /* Surface → default dock visibility. `auto` keeps the historical behaviour;
+   * `hidden` folds the region away by policy because that surface already owns
+   * the current-task facts. An unknown/absent surface is `auto`. */
+  var SURFACE_POLICY = {
+    validation: { rail: "hidden", reason: "validation-owns-current-task" },
+    "chemical-network": { rail: "auto", reason: "network-needs-task-list" },
+    "research-canvas": { rail: "auto", reason: "canvas-needs-task-list" }
+  };
+  var DEFAULT_POLICY = { rail: "auto", reason: "default" };
+  var surfaceId = null, surfacePolicy = DEFAULT_POLICY, userOverride = false;
+  var lifecycle = { subscribed: false, suspended: false, hiddenByPolicy: false }; 
+  var navUnsubscribe = null;
   function doc() { return ACPShell.env ? ACPShell.env.doc() : document; }
   function el(tag, cls, text) { var n = doc().createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function shellEl() { return doc().getElementById("acp-shell"); }
@@ -54,7 +81,78 @@ ACPShell.globalRegions = (function () {
   function clampHeight(value) { return Math.max(180, Math.min(480, Math.round(Number(value) || 280))); }
   function visible() {
     if (filesActive) return false;
+    if (!userOverride && surfacePolicy.rail === "hidden" && effectiveMode() !== "drawer") return false;
     return effectiveMode() === "drawer" ? dock.drawerOpen : !dock.collapsed;
+  }
+  /** The policy decision (not its rendering) — used by applyDock + syncLifecycle. */
+  function hiddenByPolicy() {
+    return !filesActive && !userOverride && surfacePolicy.rail === "hidden";
+  }
+  function policy() {
+    return { surface: surfaceId, rail: surfacePolicy.rail, reason: surfacePolicy.reason, override: userOverride, hidden: hiddenByPolicy() };
+  }
+  /**
+   * Switch the surface policy. Called on boot from the navigation model and on
+   * every navigation commit; `userOverride` (an explicit setTasks(true)) is
+   * cleared so a surface change always re-applies its own default.
+   */
+  function setSurface(id) {
+    var next = id == null || id === "" ? null : String(id);
+    var nextPolicy = (next && SURFACE_POLICY[next]) || DEFAULT_POLICY;
+    if (next === surfaceId && nextPolicy === surfacePolicy) return { changed: false, policy: policy() };
+    surfaceId = next;
+    surfacePolicy = nextPolicy;
+    userOverride = false;
+    applyDock();
+    syncLifecycle();
+    return { changed: true, policy: policy() };
+  }
+  /** One place that binds visibility → subscription/suspend/focus lifecycle. */
+  function syncLifecycle() {
+    var shown = visible();
+    var ctx = deps.context;
+    if (shown) {
+      if (!lifecycle.subscribed && ctx && typeof ctx.subscribe === "function") {
+        unsubscribe = ctx.subscribe(context);
+        lifecycle.subscribed = true;
+        context(ctx.getSnapshot());
+      }
+      if (lifecycle.suspended) {
+        lifecycle.suspended = false;
+        eachInstance(function (instance) { if (typeof instance.resume === "function") instance.resume(); if (typeof instance.resize === "function") instance.resize(); });
+      }
+    } else {
+      if (lifecycle.subscribed) {
+        lifecycle.subscribed = false;
+        if (typeof unsubscribe === "function") { try { unsubscribe(); } catch (e) { /* already gone */ } }
+        unsubscribe = null;
+      }
+      if (!lifecycle.suspended) {
+        lifecycle.suspended = true;
+        eachInstance(function (instance) { if (typeof instance.suspend === "function") instance.suspend(); });
+      }
+      // Focus cleanup: a hidden region must not keep the keyboard.
+      var rail = railEl();
+      var active = doc().activeElement;
+      if (rail && active && isInside(active, rail)) {
+        var open = openBtn();
+        if (open && open.focus) open.focus();
+        else if (active.blur) active.blur();
+      }
+    }
+    lifecycle.hiddenByPolicy = hiddenByPolicy();
+    return { shown: shown, subscribed: lifecycle.subscribed, suspended: lifecycle.suspended, hiddenByPolicy: lifecycle.hiddenByPolicy };
+  }
+  function eachInstance(fn) {
+    Object.keys(records).forEach(function (key) {
+      var instance = records[key].instance;
+      if (instance) { try { fn(instance); } catch (e) { /* per-instance best effort */ } }
+    });
+  }
+  function isInside(node, ancestor) {
+    var cur = node, guard = 0;
+    while (cur && guard < 200) { if (cur === ancestor) return true; cur = cur.parentNode; guard += 1; }
+    return false;
   }
   function applyDock() {
     var shell = shellEl(), body = bodyEl(), rail = railEl(), sash = sashEl(), open = openBtn(), select = modeSelect();
@@ -63,6 +161,8 @@ ACPShell.globalRegions = (function () {
     dock.width = clampWidth(dock.width);
     dock.height = clampHeight(dock.height);
     shell.setAttribute("data-task-mode", mode);
+    shell.setAttribute("data-task-policy", surfacePolicy.rail);
+    shell.setAttribute("data-task-policy-reason", surfacePolicy.reason);
     shell.classList.toggle("is-task-hidden", !shown);
     body.classList.toggle("is-task-open", mode === "drawer" && shown);
     body.classList.toggle("is-task-collapsed", !shown && mode !== "drawer");
@@ -92,18 +192,22 @@ ACPShell.globalRegions = (function () {
     dock.mode = mode;
     dock.collapsed = false;
     if (mode === "drawer") dock.drawerOpen = true;
-    storageSet(); applyDock();
+    storageSet(); applyDock(); syncLifecycle();
   }
   function closeTasks() {
     if (effectiveMode() === "drawer") dock.drawerOpen = false;
     else dock.collapsed = true;
-    storageSet(); applyDock();
+    userOverride = false;
+    storageSet(); applyDock(); syncLifecycle();
     var open = openBtn(); if (open && open.focus) open.focus();
   }
   function openTasks() {
+    // An explicit open is the user's wish and outranks a policy default; the
+    // next surface change re-applies that surface's own policy.
+    userOverride = true;
     if (effectiveMode() === "drawer") dock.drawerOpen = true;
     else dock.collapsed = false;
-    storageSet(); applyDock();
+    storageSet(); applyDock(); syncLifecycle();
     var rail = railEl();
     var target = closeBtn() || (rail && rail.querySelector ? rail.querySelector("button,select,[tabindex='0']") : null);
     if (target && target.focus) target.focus();
@@ -134,6 +238,7 @@ ACPShell.globalRegions = (function () {
       doc().removeEventListener("pointermove", move);
       doc().removeEventListener("pointerup", up);
       storageSet();
+      syncLifecycle();
     }
     doc().addEventListener("pointermove", move);
     doc().addEventListener("pointerup", up);
@@ -161,6 +266,10 @@ ACPShell.globalRegions = (function () {
   }
   function syncResponsive() { applyDock(); }
   function context(snapshot) {
+    // A hidden region keeps no live view of the shell focus: the policy already
+    // dropped the subscription, and a late direct call is ignored so a hidden
+    // task list never re-renders behind the user's back.
+    if (!visible() && deps.context && typeof deps.context.subscribe === "function") return;
     current = snapshot || {};
     Object.keys(records).forEach(function (key) { var r = records[key]; if (r.instance && r.instance.updateContext) r.instance.updateContext(snapshot); });
     var status = doc().getElementById("acp-next-status"), ref = snapshot && snapshot.taskRef, edit = doc().getElementById("acp-next-job-edit");
@@ -168,7 +277,7 @@ ACPShell.globalRegions = (function () {
     if (status) status.textContent = label;
     if (edit) edit.hidden = !(ref && ref.jobId);
   }
-  function setFilesView(active) { filesActive = !!active; applyDock(); }
+  function setFilesView(active) { filesActive = !!active; applyDock(); syncLifecycle(); }
   function init(options) {
     if (initialized) return;
     deps = options || {}; initialized = true;
@@ -182,7 +291,7 @@ ACPShell.globalRegions = (function () {
     listen(modeSelect(), "change", function () { setMode(modeSelect().value); });
     listen(sashEl(), "pointerdown", onSashPointerDown);
     listen(sashEl(), "keydown", onSashKey);
-    listen(sashEl(), "dblclick", function () { dock.width = 320; dock.height = 280; dock.collapsed = false; storageSet(); applyDock(); });
+    listen(sashEl(), "dblclick", function () { dock.width = 320; dock.height = 280; dock.collapsed = false; storageSet(); applyDock(); syncLifecycle(); });
     listen(doc(), "keydown", function (e) {
       if (!visible() || effectiveMode() !== "drawer") return;
       if (e.key === "Escape") { e.preventDefault(); closeTasks(); return; }
@@ -199,16 +308,41 @@ ACPShell.globalRegions = (function () {
       try { resizeObserver = new ResizeObserver(syncResponsive); resizeObserver.observe(shellEl()); } catch (e) { resizeObserver = null; }
     }
     if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("resize", syncResponsive);
-    unsubscribe = deps.context.subscribe(context);
-    context(deps.context.getSnapshot());
+    // The navigation model is the ONE surface authority (§13.16.9); the region
+    // only reads its committed state. Without it (unit shells) the policy stays
+    // at its `auto` default.
+    if (deps.context && typeof deps.context.subscribe === "function") {
+      unsubscribe = deps.context.subscribe(context);
+      lifecycle.subscribed = true;
+    }
+    var firstSnapshot = deps.context && typeof deps.context.getSnapshot === "function"
+      ? deps.context.getSnapshot() : null;
     applyDock();
+    bindNavigation();
+    if (lifecycle.subscribed) context(firstSnapshot);
+    syncLifecycle();
+  }
+  function bindNavigation() {
+    var nav = (window.ACPShell && ACPShell.researchNavigation) || deps.navigation || null;
+    if (!nav || typeof nav.subscribe !== "function" || typeof nav.getState !== "function") return null;
+    var state = null;
+    try { state = nav.getState(); } catch (e) { state = null; }
+    setSurface(state && state.primaryView);
+    try {
+      navUnsubscribe = nav.subscribe(function (next) { setSurface(next && next.primaryView); });
+    } catch (e) { navUnsubscribe = null; }
+    return navUnsubscribe;
   }
   function dispose() {
     unlisten();
     if (resizeObserver) { try { resizeObserver.disconnect(); } catch (e) { /* gone */ } resizeObserver = null; }
     if (typeof window !== "undefined" && typeof window.removeEventListener === "function") window.removeEventListener("resize", syncResponsive);
+    if (typeof navUnsubscribe === "function") { try { navUnsubscribe(); } catch (e) { /* gone */ } }
+    navUnsubscribe = null;
     Object.keys(records).forEach(function (k) { var r = records[k]; r.disposed = true; if (r.instance && r.instance.dispose) r.instance.dispose(); });
-    records = {}; if (unsubscribe) unsubscribe(); initialized = false;
+    records = {}; if (unsubscribe) unsubscribe(); unsubscribe = null;
+    lifecycle = { subscribed: false, suspended: false, hiddenByPolicy: false };
+    initialized = false;
   }
   function setActive(active) {
     Object.keys(records).forEach(function (key) {
@@ -217,5 +351,18 @@ ACPShell.globalRegions = (function () {
       if (active && instance && typeof instance.resize === "function") instance.resize();
     });
   }
-  return { init: init, dispose: dispose, setTasks: setTasks, setActive: setActive, setFilesView: setFilesView, mode: function () { return effectiveMode(); }, width: function () { return dock.width; } };
+  return { init: init, dispose: dispose, setTasks: setTasks, setActive: setActive, setFilesView: setFilesView,
+    mode: function () { return effectiveMode(); }, width: function () { return dock.width; },
+    // UI-04 (§13.16.7) — the one visibility policy and the lifecycle it drives.
+    setSurface: setSurface,
+    policy: policy,
+    isVisible: visible,
+    lifecycle: function () {
+      return { surface: surfaceId, policy: policy(), subscribed: lifecycle.subscribed,
+        suspended: lifecycle.suspended, hiddenByPolicy: lifecycle.hiddenByPolicy,
+        surfacePolicy: Object.keys(SURFACE_POLICY).reduce(function (out, id) {
+          out[id] = { rail: SURFACE_POLICY[id].rail, reason: SURFACE_POLICY[id].reason };
+          return out;
+        }, {}) };
+    } };
 })();

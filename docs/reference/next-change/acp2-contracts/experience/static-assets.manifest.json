@@ -1,12 +1,12 @@
 {
   "counts": {
-    "bytes": 16667141,
-    "css": 40,
-    "files": 255,
+    "bytes": 17043066,
+    "css": 41,
+    "files": 260,
     "html": 4,
-    "js": 169
+    "js": 170
   },
-  "digest": "73bd605b657e32a079d851ee8e95ed5f5c3f024eff36356f36ddd03f25b860e4",
+  "digest": "c2b4146f23bcede08765a5ee3a829afca69d420f303beb33b00070515fae752c",
   "digest_rule": "sha256 over sorted lines \"<path> <sha256>\\n\"",
   "entry_points": {
     "index": "ACP_Workbench_v2.html",
@@ -59,8 +59,8 @@
     {
       "media_type": "text/css",
       "path": "css/modules/exec-detail.css",
-      "sha256": "d12c9bc0a6c9375b11f393610aadc82d64ce908fa0b24c4d2d2846597bb1af0e",
-      "size_bytes": 12263
+      "sha256": "847635fcf31a6e2a2c79d5650f52c5674dd80db7a645452e164db960391bbb89",
+      "size_bytes": 13905
     },
     {
       "media_type": "text/css",
@@ -127,6 +127,12 @@
       "path": "css/modules/research-record.css",
       "sha256": "2fb3d74222078ec05ef30eab9ea3597b3cbdf2e5aacc03fc3ceeefa0c82d3d57",
       "size_bytes": 12247
+    },
+    {
+      "media_type": "text/css",
+      "path": "css/modules/results-workspace.css",
+      "sha256": "43efbf5c2516dadcb2571e5b9bd2aed701de1ec85261827bc0ff0ec0b69a9c1d",
+      "size_bytes": 11030
     },
     {
       "media_type": "text/css",
@@ -263,8 +269,8 @@
     {
       "media_type": "text/markdown",
       "path": "dsh-plugin/README.md",
-      "sha256": "fb85c4b7543f9a76d6b529807c4cf287f54fb79ddc0ced2079955a75d5815100",
-      "size_bytes": 14085
+      "sha256": "5518475ec96c6773dbf0f72ad19e90d17d111b581d5d26f735be1f1e6b240f31",
+      "size_bytes": 23604
     },
     {
       "media_type": "text/javascript",
@@ -299,14 +305,14 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/core.bundle.js",
-      "sha256": "500b73a9fcdecf648f2f2a6947f780f02a12719ae7a23ab3246f4eef86fa0274",
-      "size_bytes": 3417443
+      "sha256": "f755a604427dc91df264b987f0b01628e445bb4a0e58f5beac2ddec4251f3bae",
+      "size_bytes": 3498149
     },
     {
       "media_type": "application/json",
       "path": "dsh-plugin/assets/manifest.json",
-      "sha256": "e59f06dea2ceca98629405fac82fab39113eb01ffe12a998d9016d7d127e61a0",
-      "size_bytes": 13927
+      "sha256": "5d9fb185c2e037a8ea088e15b875e5f3a6a9ed155c7b455ded5f246ec8f94206",
+      "size_bytes": 13969
     },
     {
       "media_type": "text/javascript",
@@ -347,8 +353,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/modules/exec-detail.js",
-      "sha256": "33f12f43be6229f000d28f7d32e6fff3c6b79035ee2560960dac88ce791ec05c",
-      "size_bytes": 81566
+      "sha256": "ee805d50307ee03040cd4be4a578de4a969e425a59b81d0666fc1458cb9c5961",
+      "size_bytes": 90031
     },
     {
       "media_type": "text/javascript",
@@ -371,8 +377,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/modules/molecule-viewer.js",
-      "sha256": "8e4459a466f053527758d2d4c116205933ab78221cd3b0b8f8d91f34960ea22d",
-      "size_bytes": 175855
+      "sha256": "2370c084874353da3768bee4000c29655b5f8ad74ceb6e00c8b8569ba8d62622",
+      "size_bytes": 187248
     },
     {
       "media_type": "text/javascript",
@@ -419,8 +425,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/modules/results-workspace.js",
-      "sha256": "57eb21e5a3bb9fe766c6a43240cd666461d5c317138e558d77a9b06ba0a11ee2",
-      "size_bytes": 7008
+      "sha256": "5c94e7be6a622659a369deef6ba3c465a8cfe1fb727197fb238c7c634c742736",
+      "size_bytes": 53239
     },
     {
       "media_type": "text/javascript",
@@ -461,14 +467,14 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/mount.js",
-      "sha256": "0947f6c8c01782a54a907807ca5ed8a0c94570a529b8d0cb01f92bdb728a1475",
-      "size_bytes": 45965
+      "sha256": "8da44095cc7a5b93250fe28a82988bf666406f0c64644aa03f3bd85374fb9117",
+      "size_bytes": 53768
     },
     {
       "media_type": "text/css",
       "path": "dsh-plugin/assets/panels.css",
-      "sha256": "fd08eeb547a9d6314508204baabd7baac20873619d7efb8b7a6a8ec5cdd36643",
-      "size_bytes": 404911
+      "sha256": "8224e7353f86b35276424aee4ad13690cb4c099ba9fac8923b954c43c70b5afa",
+      "size_bytes": 417632
     },
     {
       "media_type": "text/javascript",
@@ -491,8 +497,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/client/client.js",
-      "sha256": "5de5d50784fe025710286a6ed84b3254a9798c238ce16b79f862321a5f469dc7",
-      "size_bytes": 33846
+      "sha256": "dabc4fb60b91ca5e7c12fd728111bf54d8a79ac0a4b3a59f08ce3c47d2cfd434",
+      "size_bytes": 62731
     },
     {
       "media_type": "text/css",
@@ -503,8 +509,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/client/mount.js",
-      "sha256": "0947f6c8c01782a54a907807ca5ed8a0c94570a529b8d0cb01f92bdb728a1475",
-      "size_bytes": 45965
+      "sha256": "8da44095cc7a5b93250fe28a82988bf666406f0c64644aa03f3bd85374fb9117",
+      "size_bytes": 53768
     },
     {
       "media_type": "text/javascript",
@@ -515,8 +521,8 @@
     {
       "media_type": "application/octet-stream",
       "path": "dsh-plugin/cordis.patch.yml",
-      "sha256": "b44a1f8832315f01496de191e1cc7e3f7f1f57f47028663c09b204283556d674",
-      "size_bytes": 1097
+      "sha256": "2f9c6d12a9056025a3214574d2c98073e5d8c74487db44def6cbf83b46fcc457",
+      "size_bytes": 1380
     },
     {
       "media_type": "application/json",
@@ -533,8 +539,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/src/config.js",
-      "sha256": "68263c4fb83801984312450b5456df601a8355fc131597af24e81c63f2840063",
-      "size_bytes": 8665
+      "sha256": "ca34adad780979a09e8e2dd5a8185a8b6711ad4a15f83cf4c8efd754e2924436",
+      "size_bytes": 11707
     },
     {
       "media_type": "text/javascript",
@@ -545,14 +551,20 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/src/index.js",
-      "sha256": "3d9f8512da650de407e73617d9973d2988737f101637ce55005aa3d62be314af",
-      "size_bytes": 10124
+      "sha256": "79794091a862a03d4fdceb9ed7e9c20145823fff275af8ac83fbde5fa8832887",
+      "size_bytes": 10959
     },
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/src/injection.js",
-      "sha256": "4692d5e5d32083ffa9e35fb2a0c1db6e527e95eb3abf452ad74dbf62390dfe0f",
-      "size_bytes": 3566
+      "sha256": "a649a12598dccce52f23851a1bfe70b739c0dabf2b5b563208edb349d2fdffee",
+      "size_bytes": 3935
+    },
+    {
+      "media_type": "text/javascript",
+      "path": "dsh-plugin/src/launcher.js",
+      "sha256": "2d09d092364021eb04bd348e75b124e0c0078a119a4f4662959dd78856dbeba8",
+      "size_bytes": 13166
     },
     {
       "media_type": "text/javascript",
@@ -575,8 +587,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/test/browser-smoke.mjs",
-      "sha256": "f97a6f0b7f0157b31f7861112f20339677db68b0e69bb85c5832f3e40aa18a72",
-      "size_bytes": 15152
+      "sha256": "e9d00e8af2aa7194850ba546495e70d24aa256e870d92f77cfcd97e2a5cd5f85",
+      "size_bytes": 17366
     },
     {
       "media_type": "text/javascript",
@@ -587,14 +599,14 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/test/client.test.mjs",
-      "sha256": "034df35d33819280310a59a12eb136c43261d6a0f76d8a3e599bc81672763ad7",
-      "size_bytes": 56470
+      "sha256": "8529f10453af1124f7a9ac033f48e5043597756b8dec74c33ff7b2ab301d6b66",
+      "size_bytes": 71701
     },
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/test/config.test.mjs",
-      "sha256": "52abe6168b8d8068b6b3c34709195e04cf082cd20cbc17c1ef4ab29248d4893b",
-      "size_bytes": 7947
+      "sha256": "042fd31623582f41bb4e8b234b55f27f1a974dd6d29823e9c4dd5926f0f01be6",
+      "size_bytes": 12075
     },
     {
       "media_type": "text/javascript",
@@ -605,8 +617,20 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/test/installed-host.mjs",
-      "sha256": "f574800c8ae7be00ea9ae5c5b46a55669e8724dc06ddf611930abfa0f3a723a3",
-      "size_bytes": 1504
+      "sha256": "5945ba094d75df61988b37bf21ad1ca65fea58d0cfb3324b0af0f34c9f3ff24b",
+      "size_bytes": 1603
+    },
+    {
+      "media_type": "text/javascript",
+      "path": "dsh-plugin/test/launcher-live.mjs",
+      "sha256": "b0091d4e762436e052b72797557c19bedaa0e110af3e2cf3025777fe18d8abeb",
+      "size_bytes": 2569
+    },
+    {
+      "media_type": "text/javascript",
+      "path": "dsh-plugin/test/launcher.test.mjs",
+      "sha256": "e158473d5520c4e18755bb739ae59f62237f42590b3b8d02bb4b266d42a02ef6",
+      "size_bytes": 21193
     },
     {
       "media_type": "text/javascript",
@@ -857,14 +881,14 @@
     {
       "media_type": "text/markdown",
       "path": "js/modules/exec-detail/README.md",
-      "sha256": "059ff2a745fdb067e9aa1e62c06df806c37b364b40deccef15f3225f8d7c61ce",
-      "size_bytes": 15318
+      "sha256": "50e25753f0e90a9da589ab2456748b60275b51065bbce79ed834cd7d420376bb",
+      "size_bytes": 16429
     },
     {
       "media_type": "text/javascript",
       "path": "js/modules/exec-detail/module.js",
-      "sha256": "17abd7f48c4b4fb8a6fed5b0df5ad5fed71658c125e13ca4b016c2b8831e0605",
-      "size_bytes": 81520
+      "sha256": "7c3995b1bb365613a90c3fe9f9850458edfea588c60b609675889771edba6b67",
+      "size_bytes": 89985
     },
     {
       "media_type": "text/javascript",
@@ -899,14 +923,14 @@
     {
       "media_type": "text/markdown",
       "path": "js/modules/molecule-viewer/README.md",
-      "sha256": "17143b972b26ded8bd6e302b704041c504ec8e069f58af7664cbc910e4e5f58a",
-      "size_bytes": 28328
+      "sha256": "f3b7f0b5cf149d3e4c85db2f784bc7328c7bc0ec8d76be9556cb2eabe8c67ad1",
+      "size_bytes": 30307
     },
     {
       "media_type": "text/javascript",
       "path": "js/modules/molecule-viewer/module.js",
-      "sha256": "00419d74b6ff495ff228d1ce7c747a9c9bb6c76fcaa9929794e46f4d1c23b7bd",
-      "size_bytes": 175805
+      "sha256": "9eccbc866bd02e175d934a09dc757b4ec573eb4519c525258bb627f438a1a4ac",
+      "size_bytes": 187198
     },
     {
       "media_type": "text/markdown",
@@ -987,10 +1011,16 @@
       "size_bytes": 99725
     },
     {
+      "media_type": "text/markdown",
+      "path": "js/modules/results-workspace/README.md",
+      "sha256": "9e2d4f1868a3120d5e286f979cbef4ba3958faf4a1827d34f60904a5e3309591",
+      "size_bytes": 5819
+    },
+    {
       "media_type": "text/javascript",
       "path": "js/modules/results-workspace/module.js",
-      "sha256": "516a55fafb5155476d1e94403f22a276a04166e866bcb55153983db50ce2c7f5",
-      "size_bytes": 6956
+      "sha256": "2a9006cd3d3ffaf18d318862aeec5eab3c1ae94f0730e42bd9e4067cb67cbff5",
+      "size_bytes": 53187
     },
     {
       "media_type": "text/markdown",
@@ -1085,8 +1115,8 @@
     {
       "media_type": "text/javascript",
       "path": "js/shell/global-regions.js",
-      "sha256": "e76f65e524fcaea8ff1a5af6877623b9c7f8cdc8be33c6013982c2e4b3e0ea88",
-      "size_bytes": 13465
+      "sha256": "5df9624a8f0b5d0e086f66e6d836f1fc40b73483375d0dc32627ace1441a2755",
+      "size_bytes": 20869
     },
     {
       "media_type": "text/javascript",
@@ -1097,8 +1127,8 @@
     {
       "media_type": "text/javascript",
       "path": "js/shell/i18n.js",
-      "sha256": "670882318ca6f2554849866a258741cd18b10d102c46566ab36c59968b647f60",
-      "size_bytes": 336468
+      "sha256": "417cbdfb1e553dffeeb49bd78dfe0a248b1e26c63190424ddc55215b5e73d4dc",
+      "size_bytes": 339540
     },
     {
       "media_type": "text/javascript",
@@ -1157,8 +1187,8 @@
     {
       "media_type": "text/javascript",
       "path": "js/shell/recipes.js",
-      "sha256": "09c26b5873931a8299dc21d57e1f548de2403f7d7bf8a90690e642f864501bb6",
-      "size_bytes": 8205
+      "sha256": "cc7aaddf55e1bf01907a642be2633569161c2de239004e6536b3ae05cd9afe39",
+      "size_bytes": 9221
     },
     {
       "media_type": "text/javascript",
@@ -1541,8 +1571,8 @@
     {
       "media_type": "text/html",
       "path": "next/index.html",
-      "sha256": "3277f69d19765c0a5cfd7536aca35d4633d33f6c3b8eb165914d52cd9d6e162b",
-      "size_bytes": 36836
+      "sha256": "9f7b1670ce6c1491babe8d4e315ce79ebb914dbfa04ce9f936104b549efb7b70",
+      "size_bytes": 36902
     }
   ],
   "package_version": "0.3.0",
