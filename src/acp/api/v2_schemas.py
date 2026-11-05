@@ -72,6 +72,12 @@ __all__ = [
     "V2ChemistryDiagnosticsResponse",
     "V2ChemistryIrEnvelope",
     "V2ChemistryIrRef",
+    "V2ChemistryImportFoundation",
+    "V2ChemistryImportIrRef",
+    "V2ChemistryImportRequest",
+    "V2ChemistryImportResponse",
+    "V2ChemistryImportSource",
+    "V2ChemistryImportSourceFacts",
     "V2ChemistryLoweringRefusal",
     "V2ChemistryLoweringSuccess",
     "V2ChemistryRecipeValidation",
@@ -891,3 +897,88 @@ class V2ChemistryCatalogResponse(BaseModel):
     preview_only: bool
     catalog: V2ChemistryCatalogBlock
     capability_view: list[V2ChemistryCapabilityViewEntry] = Field(default_factory=list)
+
+
+# ── ACP3 chemistry import models (C1 loop closure) ───────────────────────
+#
+# Server-side "import → Chemical IR": the client describes the import source, the
+# server supplies the three facts only it can know (the content digest of the
+# parsed bytes, the workspace-relative path and the perceived bond graph).  The
+# models carry no execution fact — no job/attempt/queue/account/price/cost/host/
+# argv/executable — because an import is a research object, not a task.  Request
+# models are ``extra="forbid"`` so an undeclared field answers the frozen
+# ``input_invalid`` envelope instead of being silently ignored.
+
+
+class V2ChemistryImportSource(BaseModel):
+    """One import source: its kind, the document (or asset id) and caller facts.
+
+    ``charge``/``multiplicity`` stay ``None`` when the caller did not state them,
+    so "not supplied" is never confused with an explicit ``0``/``1``: the server
+    then uses what the source reported or emits the closed
+    ``{"unknown_reason": ...}`` object.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: str
+    value: str
+    relative_path: str | None = None
+    charge: int | None = None
+    multiplicity: int | None = None
+
+
+class V2ChemistryImportRequest(BaseModel):
+    """POST body of ``/api/v2/chemistry/import``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    project_id: str
+    source: V2ChemistryImportSource
+    format_hint: str | None = None
+
+
+class V2ChemistryImportIrRef(BaseModel):
+    """The built Chemical IR: its kind plus the canonical ``MolecularIR`` payload."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["molecular"] = "molecular"
+    payload: dict[str, Any]
+
+
+class V2ChemistryImportSourceFacts(BaseModel):
+    """The server-side provenance of the import the client could not claim."""
+
+    digest: str
+    relative_path: str | None = None
+    kind: str
+
+
+class V2ChemistryImportFoundation(BaseModel):
+    """Whether structural perception actually ran, and why it did not.
+
+    ``available: false`` with a closed-set ``reason`` is the honest
+    "no bonds because nothing was perceived" state; a species that genuinely has
+    no bonds answers ``available: true`` and carries no perception warning.
+    """
+
+    available: bool
+    reason: str | None = None
+
+
+class V2ChemistryImportResponse(BaseModel):
+    """``acp3.chemistry.import.v1`` response."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    schema_id: str = Field(alias="schema")
+    preview_only: bool
+    project_id: str
+    ir: V2ChemistryImportIrRef
+    ir_digest: str
+    revision: int
+    source: V2ChemistryImportSourceFacts
+    diagnostics: list[V2ChemistryDiagnosticRecord] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    foundation: V2ChemistryImportFoundation
