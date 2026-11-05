@@ -33,6 +33,7 @@ DOCS_CONTRACTS = REPO / "docs" / "reference" / "next-change" / "acp3-contracts" 
 
 EXPECTED_FILES = (
     "diagnostics.schema.json",
+    "foundation.schema.json",
     "molecular-ir.schema.json",
     "reaction-ir.schema.json",
     "research-ir.schema.json",

@@ -1,0 +1,410 @@
+{
+  "$id": "acp3.chemistry.foundation.v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Neutral wire shape of the chemistry foundation port (ACP3 A-PR2/A3). Every record is plain data: no third-party chemistry object, no coordinate, no canvas, no camera and no layout data appears anywhere in this contract. The shapes agree field-for-field with the frozen dataclasses of cccp.chemistry.foundation.types.",
+  "properties": {
+    "atom_mapping": {
+      "$ref": "#/$defs/atom_mapping"
+    },
+    "foundation_issue": {
+      "$ref": "#/$defs/foundation_issue"
+    },
+    "foundation_bond": {
+      "$ref": "#/$defs/foundation_bond"
+    },
+    "foundation_refusal": {
+      "$ref": "#/$defs/foundation_refusal"
+    },
+    "normalized_structure": {
+      "$ref": "#/$defs/normalized_structure"
+    },
+    "parsed_structure": {
+      "$ref": "#/$defs/parsed_structure"
+    },
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "structure_comparison": {
+      "$ref": "#/$defs/structure_comparison"
+    },
+    "structure_validation": {
+      "$ref": "#/$defs/structure_validation"
+    }
+  },
+  "required": [
+    "schema_version",
+    "parsed_structure",
+    "normalized_structure",
+    "structure_validation",
+    "structure_comparison",
+    "atom_mapping",
+    "foundation_issue",
+    "foundation_bond",
+    "foundation_refusal"
+  ],
+  "schema_version": 1,
+  "title": "Chemistry foundation port records",
+  "type": "object",
+  "$defs": {
+    "atom_index": {
+      "description": "A source-order atom position. It is NOT an identifier: the Chemical IR assigns opaque atom_uid values, and no software atom index ever becomes an id.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "source_digest": {
+      "description": "Lowercase sha256 of the source bytes, or an empty string when no digest was computed (never invented).",
+      "pattern": "^([0-9a-f]{64})?$",
+      "type": "string"
+    },
+    "format": {
+      "description": "'ir' means the graph was built from the Chemical IR itself (no source document).",
+      "enum": [
+        "ir",
+        "mol",
+        "smiles"
+      ],
+      "type": "string"
+    },
+    "stereo": {
+      "additionalProperties": {
+        "enum": [
+          "E",
+          "R",
+          "S",
+          "Z"
+        ],
+        "type": "string"
+      },
+      "description": "Decimal source-order atom index -> stereo tag. An absent key means nothing was assigned; an unassigned centre is never filled.",
+      "propertyNames": {
+        "pattern": "^(0|[1-9][0-9]*)$"
+      },
+      "type": "object"
+    },
+    "foundation_warning": {
+      "enum": [
+        "charge_from_formal_charges",
+        "explicit_hydrogens_present",
+        "format_inferred_from_content",
+        "radicals_from_atom_radicals",
+        "stereo_not_assigned"
+      ],
+      "type": "string"
+    },
+    "foundation_bond": {
+      "additionalProperties": false,
+      "description": "One bond of a neutral graph; endpoints are source-order positions.",
+      "properties": {
+        "a_index": {
+          "$ref": "#/$defs/atom_index"
+        },
+        "b_index": {
+          "$ref": "#/$defs/atom_index"
+        },
+        "order": {
+          "enum": [
+            1,
+            2,
+            3,
+            "aromatic"
+          ],
+          "type": [
+            "integer",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "a_index",
+        "b_index",
+        "order"
+      ],
+      "type": "object"
+    },
+    "parsed_structure": {
+      "additionalProperties": false,
+      "description": "What a source document declares, in source atom order, with no uid. The document text itself is deliberately absent: it is identified by source_digest, so user content never enters a contract payload.",
+      "properties": {
+        "atom_symbols": {
+          "items": {
+            "pattern": "^[A-Z][a-z]?$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "charge": {
+          "type": "integer"
+        },
+        "errors": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "format": {
+          "$ref": "#/$defs/format"
+        },
+        "multiplicity": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "source_digest": {
+          "$ref": "#/$defs/source_digest"
+        },
+        "stereo": {
+          "$ref": "#/$defs/stereo"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/foundation_warning"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "format",
+        "atom_symbols",
+        "charge",
+        "multiplicity",
+        "stereo",
+        "source_digest",
+        "warnings",
+        "errors"
+      ],
+      "type": "object"
+    },
+    "normalized_structure": {
+      "additionalProperties": false,
+      "description": "The neutral graph a provider can judge (valence/aromaticity/identity). Still pure data: no coordinate, no conformer, no drawing state.",
+      "properties": {
+        "atom_symbols": {
+          "items": {
+            "pattern": "^[A-Z][a-z]?$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "bonds": {
+          "items": {
+            "$ref": "#/$defs/foundation_bond"
+          },
+          "type": "array"
+        },
+        "canonical_smiles": {
+          "description": "Hydrogen-suppressed isomeric canonical SMILES; an empty string means no canonical spelling exists and identity must be refused.",
+          "type": "string"
+        },
+        "charge": {
+          "type": "integer"
+        },
+        "formal_charges": {
+          "description": "One formal charge per atom, in source order; an empty list means the charges were not provided.",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "format": {
+          "$ref": "#/$defs/format"
+        },
+        "multiplicity": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "source_digest": {
+          "$ref": "#/$defs/source_digest"
+        },
+        "stereo": {
+          "$ref": "#/$defs/stereo"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/foundation_warning"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "format",
+        "atom_symbols",
+        "formal_charges",
+        "bonds",
+        "charge",
+        "multiplicity",
+        "stereo",
+        "canonical_smiles",
+        "source_digest",
+        "warnings"
+      ],
+      "type": "object"
+    },
+    "foundation_issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "foundation.structure_empty",
+            "foundation.element_unknown",
+            "foundation.valence_violation",
+            "foundation.aromaticity_violation",
+            "foundation.charge_inconsistent",
+            "foundation.stereo_inconsistent",
+            "foundation.sanitization_failed"
+          ],
+          "type": "string"
+        },
+        "field_path": {
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message",
+        "field_path"
+      ],
+      "type": "object"
+    },
+    "structure_validation": {
+      "additionalProperties": false,
+      "description": "ok is False exactly when an error-severity issue is present; an undecidable structure is a typed refusal, not a failed validation.",
+      "properties": {
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/foundation_issue"
+          },
+          "type": "array"
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok",
+        "issues"
+      ],
+      "type": "object"
+    },
+    "structure_comparison": {
+      "additionalProperties": false,
+      "description": "Graph-level comparison. Deltas are signed integers of a.charge - b.charge and a.atom_count - b.atom_count.",
+      "properties": {
+        "atom_count_delta": {
+          "type": "integer"
+        },
+        "charge_delta": {
+          "type": "integer"
+        },
+        "same_connectivity": {
+          "type": "boolean"
+        },
+        "same_stereo": {
+          "type": "boolean"
+        },
+        "warnings": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "same_connectivity",
+        "same_stereo",
+        "charge_delta",
+        "atom_count_delta",
+        "warnings"
+      ],
+      "type": "object"
+    },
+    "atom_mapping": {
+      "additionalProperties": false,
+      "description": "A chemistry-graph atom correspondence. It is NOT an electron-flow (mechanism) mapping and must never be presented as one.",
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "pairs": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/atom_index"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "pairs",
+        "basis",
+        "complete"
+      ],
+      "type": "object"
+    },
+    "foundation_refusal": {
+      "additionalProperties": false,
+      "description": "A typed refusal. It names no third-party library: the reason is a closed-set code and detail carries neutral strings only.",
+      "properties": {
+        "detail": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "kind": {
+          "enum": [
+            "FoundationUnavailable",
+            "FoundationUnsupported"
+          ],
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "provider_not_configured",
+            "backend_not_importable",
+            "format_not_supported",
+            "parse_failed",
+            "sanitization_failed",
+            "bond_order_not_supported",
+            "structure_not_perceivable",
+            "identity_unresolved",
+            "comparison_not_supported",
+            "atom_mapping_not_supported",
+            "structure_empty",
+            "charge_undetermined"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "reason",
+        "detail"
+      ],
+      "type": "object"
+    }
+  }
+}

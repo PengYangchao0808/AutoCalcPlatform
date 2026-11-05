@@ -12,11 +12,26 @@ ledgers in :mod:`cccp.chemistry.semantic.conservation`, the closed vocabulary in
 :mod:`cccp.chemistry.semantic.diagnostics` and the check index in
 :mod:`cccp.chemistry.semantic.registry`.
 
+The perception seam is re-exported too, so a caller can type its own provider
+against :class:`~cccp.chemistry.foundation.port.ChemistryFoundationPort` and
+report its refusals without importing the foundation package directly.  The
+package keeps importing cleanly without a chemistry toolkit: the port and its
+neutral DTOs have no import-time dependency, and the default provider imports
+the toolkit lazily inside its methods.
+
 Author: QCcalc Team
 """
 
 from __future__ import annotations
 
+from cccp.chemistry.foundation.errors import (
+    UNAVAILABLE_REASONS,
+    UNSUPPORTED_REASONS,
+    FoundationError,
+    FoundationUnavailable,
+    FoundationUnsupported,
+)
+from cccp.chemistry.foundation.port import ChemistryFoundationPort
 from cccp.chemistry.semantic.checks import (
     SemanticCheckError,
     validate_all,
@@ -71,12 +86,18 @@ __all__ = [
     "OBJECT_KINDS",
     "SEMANTIC_CHECKS",
     "SEVERITIES",
+    "UNAVAILABLE_REASONS",
+    "UNSUPPORTED_REASONS",
     "ChargeLedger",
     "CheckSpec",
+    "ChemistryFoundationPort",
     "Diagnostic",
     "DiagnosticError",
     "DiagnosticReport",
     "DiagnosticSeverity",
+    "FoundationError",
+    "FoundationUnavailable",
+    "FoundationUnsupported",
     "LedgerIncompleteError",
     "SemanticCheckError",
     "UnknownElementError",

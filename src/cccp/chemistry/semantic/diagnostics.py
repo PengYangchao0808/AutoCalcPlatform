@@ -127,6 +127,14 @@ DIAGNOSTIC_CODES: tuple[str, ...] = (
     "chem.research.evidence_not_in_question",
     "chem.research.hypothesis_without_disconfirming_evidence",
     "chem.research.unresolved_unknown_field",
+    # foundation seam (A-PR2/A3): a perception-dependent check could not run
+    # because no chemistry foundation provider answered (no provider injected, or
+    # the provider refused).  This is about the *checker*, never about the input
+    # value -- an explicitly unknown input value stays ``chem.ir.unknown_state``.
+    "chem.ir.perception_unavailable",
+    # the provider answered and rejected the declared graph (valence/aromaticity),
+    # so the declaration cannot be a chemically consistent structure.
+    "chem.ir.perception_conflict",
 )
 
 _EMPTY_DETAIL: Final[Mapping[str, int | str]] = MappingProxyType({})

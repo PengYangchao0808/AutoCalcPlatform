@@ -21,6 +21,19 @@ Three rules govern every check:
    uninspectable* (explicitly unknown value, missing evidence, an incomplete
    declaration) -- a warning never blocks, and an unknown state is never
    escalated to an error just because it is inconvenient.
+4. **Perception is injected, never assumed (A-PR2/A3).**  A handful of claims
+   (the validity of a declared ``"aromatic"`` bond order, hence valence) need
+   real structural perception, which this dependency-free layer must not
+   implement.  Those checks take an optional
+   :class:`~cccp.chemistry.foundation.port.ChemistryFoundationPort`; the IR is
+   projected into neutral source-order DTOs (no toolkit object, no coordinates,
+   no canvas) and the port answers.  Without a provider -- or when the provider
+   refuses -- the check emits exactly **one** ``chem.ir.perception_unavailable``
+   warning, states that no claim was made, and skips; it never reports a pass it
+   did not compute.  When a provider answers, a rejected graph becomes
+   ``chem.ir.perception_conflict``.  ``chem.ir.unknown_state`` keeps its
+   own meaning (the *input value* is unknown); the foundation code is about the
+   *checker*.
 
 Defense-in-depth note: the IR dataclasses already reject several of these shapes
 in ``__post_init__`` (first error wins, by design).  The checks here are the
@@ -38,9 +51,15 @@ from __future__ import annotations
 import logging
 from collections.abc import Iterable, Mapping
 from dataclasses import fields, is_dataclass
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 from cccp.analysis.research._common import SchemaViolationError
+from cccp.chemistry.foundation.errors import (
+    FoundationError,
+    FoundationUnavailable,
+    FoundationUnsupported,
+)
+from cccp.chemistry.foundation.types import FoundationBond, NormalizedStructure
 from cccp.chemistry.ir.molecular import BOND_ORDERS, MolecularIR
 from cccp.chemistry.ir.reaction import ExternalParticipant, Participant, ReactionIR
 from cccp.chemistry.ir.research import ResearchIR
@@ -63,6 +82,9 @@ from cccp.chemistry.semantic.elements import (
     is_valid_isotope,
     parity_is_consistent,
 )
+
+if TYPE_CHECKING:  # pragma: no cover - annotation only, keeps the runtime surface lean
+    from cccp.chemistry.foundation.port import ChemistryFoundationPort
 
 logger = logging.getLogger(__name__)
 
@@ -463,6 +485,197 @@ def _check_stereo_consistency(ir: MolecularIR) -> list[Diagnostic]:
                     detail={"order": order if isinstance(order, int) else str(order)},
                 )
             )
+    return findings
+
+
+# ── foundation seam: perception-dependent checks ──────────────────────────────
+
+#: Field path of the perception-dependent claim.  A single path means the report
+#: carries **one** ``chem.ir.perception_unavailable`` finding per research object, no
+#: matter how many aromatic bonds declared the same hole.
+_PERCEPTION_FIELD_PATH: Final = "bonds[].order"
+
+#: Bring-your-own provider action for a caller that wants the check to run.
+_SUPPLY_FOUNDATION_ACTION: Final = "inject_a_chemistry_foundation_provider_and_revalidate"
+
+#: The bond order whose *validity* is a perception claim, not a declaration.
+_PERCEPTION_ONLY_ORDER: Final = "aromatic"
+
+
+def _perception_dependent_bonds(ir: MolecularIR) -> tuple[int, ...]:
+    """Return the positions of bonds whose declared order only perception can judge.
+
+    ``1``/``2``/``3`` are declarations a reader can verify against the source
+    document.  ``"aromatic"`` is not: aromaticity is a *ring* property that must be
+    perceived.  Claiming it was verified without a perception provider would be a
+    fabricated pass, so only these bonds make the foundation check applicable.
+    """
+    return tuple(
+        index for index, bond in enumerate(ir.bonds) if bond.order == _PERCEPTION_ONLY_ORDER
+    )
+
+
+def _atom_positions(ir: MolecularIR) -> dict[str, int] | None:
+    """Return ``atom_uid -> source position``, or ``None`` when the IR is not ordered.
+
+    A positional DTO (see :mod:`cccp.chemistry.foundation.types`) can only be built
+    from atoms in source order -- the IR documents exactly that, and this function
+    verifies it against ``SourceRef.index_map`` instead of assuming it.
+    """
+    source_index = {entry.atom_uid: entry.source_index for entry in ir.source.index_map}
+    positions: dict[str, int] = {}
+    for position, atom in enumerate(ir.atoms):
+        if source_index.get(atom.atom_uid) != position:
+            logger.debug(
+                "no positional graph for %s: atom %r is at position %d but its source index is %r",
+                _molecular_uid(ir),
+                atom.atom_uid,
+                position,
+                source_index.get(atom.atom_uid),
+            )
+            return None
+        positions[atom.atom_uid] = position
+    return positions
+
+
+def _neutral_graph(ir: MolecularIR) -> NormalizedStructure | None:
+    """Build the neutral graph of *ir*, or ``None`` when an explicit hole blocks it.
+
+    Every unknown that would have to be *filled* to build a graph (a per-atom
+    formal charge, the total charge, the multiplicity, an unperceived bond order)
+    returns ``None`` here: the caller then reports the hole instead of validating a
+    graph that no source document declared.
+    """
+    positions = _atom_positions(ir)
+    if positions is None:
+        return None
+    charges: list[int] = []
+    for atom in ir.atoms:
+        known, charge = _known(atom.formal_charge)
+        if not known:
+            return None
+        charges.append(int(charge))
+    charge_known, total_charge = _known(ir.charge)
+    multiplicity_known, multiplicity = _known(ir.multiplicity)
+    if not (charge_known and multiplicity_known):
+        return None
+    bonds: list[FoundationBond] = []
+    for bond in ir.bonds:
+        order_known, order = _known(bond.order)
+        if not order_known:
+            return None
+        bonds.append(
+            FoundationBond(
+                a_index=positions[bond.a_uid],
+                b_index=positions[bond.b_uid],
+                order=order,
+            )
+        )
+    return NormalizedStructure(
+        format="ir",
+        atom_symbols=tuple(atom.element for atom in ir.atoms),
+        formal_charges=tuple(charges),
+        bonds=tuple(bonds),
+        charge=int(total_charge),
+        multiplicity=int(multiplicity),
+    )
+
+
+def _foundation_unavailable(uid: str, refusal: FoundationError | None) -> Diagnostic:
+    """Build the single ``chem.ir.perception_unavailable`` finding for one object.
+
+    This is not a pass and not an error: it records that the perception-dependent
+    claim was **not made**, why no provider answered, and what to do about it.  The
+    reason is the refusals' closed-set code (or ``provider_not_configured`` when no
+    provider was injected at all), never a free-text guess.
+    """
+    reason = refusal.reason if refusal is not None else "provider_not_configured"
+    return _warning(
+        code="chem.ir.perception_unavailable",
+        object_kind="molecular_ir",
+        object_uid=uid,
+        field_path=_PERCEPTION_FIELD_PATH,
+        cause=(
+            "the declared bond orders include 'aromatic', whose valence/aromaticity "
+            f"only structural perception can judge, and no foundation provider "
+            f"answered ({reason}); the valence and aromaticity claim was NOT made"
+        ),
+        action=_SUPPLY_FOUNDATION_ACTION,
+        detail={"foundation_reason": reason},
+    )
+
+
+def _check_structure_perception(
+    ir: MolecularIR, foundation: ChemistryFoundationPort | None
+) -> list[Diagnostic]:
+    """Ask the foundation port to judge the perception-dependent bond orders.
+
+    Degradation is explicit in both directions:
+
+    * no provider, or a provider that refuses -> exactly **one** warning
+      (``chem.ir.perception_unavailable``) and no claim;
+    * a provider that answers -> the graph is validated for real and each rejected
+      declaration becomes a ``chem.ir.perception_conflict`` finding.
+
+    The check never pretends it passed, and it never turns a missing capability
+    into an error about the input.
+    """
+    if not _perception_dependent_bonds(ir):
+        return []
+    uid = _molecular_uid(ir)
+    graph = _neutral_graph(ir)
+    if graph is None:
+        return [
+            _warning(
+                code="chem.ir.unknown_state",
+                object_kind="molecular_ir",
+                object_uid=uid,
+                field_path=_PERCEPTION_FIELD_PATH,
+                cause=(
+                    "the declared bond orders include 'aromatic', but the graph cannot be "
+                    "rebuilt positionally (a per-atom formal charge, the total charge, the "
+                    "multiplicity or an individual bond order is explicitly unknown, or the "
+                    "atoms are not in source order); the aromaticity claim was NOT made"
+                ),
+                action=("record_the_per_atom_and_total_charge_before_claiming_aromaticity"),
+            )
+        ]
+    if foundation is None:
+        return [_foundation_unavailable(uid, None)]
+    try:
+        validation = foundation.validate_structure(graph)
+    except FoundationUnavailable as exc:
+        logger.debug("%s: foundation unavailable: %s", uid, exc)
+        return [_foundation_unavailable(uid, exc)]
+    except FoundationUnsupported as exc:
+        logger.debug("%s: foundation refused the structure: %s", uid, exc)
+        return [_foundation_unavailable(uid, exc)]
+
+    findings: list[Diagnostic] = []
+    for issue in validation.issues:
+        field_path = issue.field_path or _PERCEPTION_FIELD_PATH
+        detail: dict[str, int | str] = {
+            "foundation_issue": issue.code,
+            "issue_field_path": issue.field_path,
+        }
+        builder = _error if issue.severity == "error" else _warning
+        findings.append(
+            builder(
+                code="chem.ir.perception_conflict",
+                object_kind="molecular_ir",
+                object_uid=uid,
+                field_path=field_path,
+                cause=issue.message,
+                action=(
+                    "fix_the_declared_bond_orders_or_the_graph_so_the_structure_is_"
+                    "chemically_consistent"
+                ),
+                detail=detail,
+            )
+        )
+    logger.debug(
+        "%s: perception validation ok=%s, %d finding(s)", uid, validation.ok, len(findings)
+    )
     return findings
 
 
@@ -890,14 +1103,46 @@ def _check_research_declarations(ir: ResearchIR) -> list[Diagnostic]:
     return findings
 
 
+def _reaction_species_perception(
+    ir: ReactionIR,
+    molecular_by_uid: Mapping[str, MolecularIR] | None,
+    foundation: ChemistryFoundationPort | None,
+) -> list[Diagnostic]:
+    """Run the perception-dependent check over every supplied participant IR.
+
+    The species are visited in sorted ``species_ref`` order, so the combined report
+    is deterministic; a species that was not supplied is already reported by
+    ``chem.reaction.species_ir_missing`` and is not guessed here.
+    """
+    supplied = dict(molecular_by_uid or {})
+    refs = {participant.species_ref for participant in ir.participants}
+    refs.update(external.species_ref for external in ir.external_participants)
+    findings: list[Diagnostic] = []
+    for ref in sorted(refs):
+        species = supplied.get(ref)
+        if species is None:
+            continue
+        findings.extend(_check_structure_perception(species, foundation))
+    return findings
+
+
 # ── public entry points ────────────────────────────────────────────────────────
 
 
-def validate_molecular(ir: MolecularIR) -> DiagnosticReport:
+def validate_molecular(
+    ir: MolecularIR, *, foundation: ChemistryFoundationPort | None = None
+) -> DiagnosticReport:
     """Return every finding about one molecular IR.
 
     Args:
         ir: The molecular research object to inspect.
+        foundation: Optional chemistry foundation port.  Checks that genuinely need
+            structural perception (the validity of a declared ``"aromatic"`` bond
+            order) go through it; without a provider they report exactly one
+            ``chem.ir.perception_unavailable`` warning and make no claim, so an
+            unperceived structure is *reported* instead of passing silently.  The
+            IR itself stays neutral: the port receives source-order positions and
+            neutral DTOs only.
 
     Returns:
         A canonically ordered :class:`DiagnosticReport`; unknown charge or
@@ -915,13 +1160,17 @@ def validate_molecular(ir: MolecularIR) -> DiagnosticReport:
     findings.extend(_check_isotope_and_element(ir))
     findings.extend(_check_atom_uid_integrity(ir))
     findings.extend(_check_stereo_consistency(ir))
+    findings.extend(_check_structure_perception(ir, foundation))
     report = _report(findings)
     logger.debug("validate_molecular %s: %s", _molecular_uid(ir), report.counts)
     return report
 
 
 def validate_reaction(
-    ir: ReactionIR, *, molecular_by_uid: Mapping[str, MolecularIR] | None = None
+    ir: ReactionIR,
+    *,
+    molecular_by_uid: Mapping[str, MolecularIR] | None = None,
+    foundation: ChemistryFoundationPort | None = None,
 ) -> DiagnosticReport:
     """Return every finding about one reaction IR.
 
@@ -931,6 +1180,9 @@ def validate_reaction(
             external participant.  Element conservation and mapping coverage are
             only decidable with it; without it those checks report
             ``chem.reaction.species_ir_missing`` instead of guessing.
+        foundation: Optional chemistry foundation port, threaded to the supplied
+            participant IRs so a perception-dependent species is reported (once per
+            species) instead of silently accepted.
 
     Returns:
         A canonically ordered :class:`DiagnosticReport`.
@@ -943,6 +1195,7 @@ def validate_reaction(
     findings: list[Diagnostic] = []
     findings.extend(_check_reaction_mapping(ir, molecular_by_uid))
     findings.extend(_check_reaction_conservation(ir, molecular_by_uid))
+    findings.extend(_reaction_species_perception(ir, molecular_by_uid, foundation))
     report = _report(findings)
     logger.debug("validate_reaction %s: %s", _reaction_uid(ir), report.counts)
     return report
@@ -971,6 +1224,7 @@ def validate_all(
     reaction: ReactionIR | None = None,
     research: ResearchIR | None = None,
     molecular_by_uid: Mapping[str, MolecularIR] | None = None,
+    foundation: ChemistryFoundationPort | None = None,
 ) -> DiagnosticReport:
     """Validate every supplied research object and return one combined report.
 
@@ -979,6 +1233,14 @@ def validate_all(
     ``molecular_by_uid``) collapses to one finding per
     ``(code, object_uid, field_path)``.
 
+    Args:
+        molecular: A molecular IR to validate.
+        reaction: A reaction IR to validate.
+        research: A research IR to validate.
+        molecular_by_uid: ``species_ref -> MolecularIR`` for the reaction check.
+        foundation: Optional chemistry foundation port, threaded to every object
+            that carries a perception-dependent claim.
+
     Raises:
         SemanticCheckError: when no object was supplied at all.
     """
@@ -986,9 +1248,11 @@ def validate_all(
         raise SemanticCheckError("validate_all needs at least one of molecular/reaction/research")
     reports: list[DiagnosticReport] = []
     if molecular is not None:
-        reports.append(validate_molecular(molecular))
+        reports.append(validate_molecular(molecular, foundation=foundation))
     if reaction is not None:
-        reports.append(validate_reaction(reaction, molecular_by_uid=molecular_by_uid))
+        reports.append(
+            validate_reaction(reaction, molecular_by_uid=molecular_by_uid, foundation=foundation)
+        )
     if research is not None:
         reports.append(validate_research(research))
     return combine_reports(*reports)

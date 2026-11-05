@@ -37,7 +37,9 @@
             "chem.research.required_evidence_missing",
             "chem.research.evidence_not_in_question",
             "chem.research.hypothesis_without_disconfirming_evidence",
-            "chem.research.unresolved_unknown_field"
+            "chem.research.unresolved_unknown_field",
+            "chem.ir.perception_unavailable",
+            "chem.ir.perception_conflict"
           ],
           "type": "string"
         },

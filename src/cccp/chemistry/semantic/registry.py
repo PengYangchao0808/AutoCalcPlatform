@@ -215,6 +215,26 @@ SEMANTIC_CHECKS: Final[tuple[CheckSpec, ...]] = (
         severity="warning",
         description="an unresolved declaration points at a real field of the research IR",
     ),
+    CheckSpec(
+        check_id="molecular.foundation_answers",
+        ir_kind="molecular_ir",
+        code="chem.ir.perception_unavailable",
+        severity="warning",
+        description=(
+            "a perception-dependent check (valence/aromaticity of a declared aromatic "
+            "bond order) could not run because no foundation provider answered"
+        ),
+    ),
+    CheckSpec(
+        check_id="molecular.perception_consistent",
+        ir_kind="molecular_ir",
+        code="chem.ir.perception_conflict",
+        severity="error",
+        description=(
+            "the foundation provider answered and rejected the declared graph "
+            "(valence/aromaticity), so no consistent structure claim can be made"
+        ),
+    ),
 )
 
 
