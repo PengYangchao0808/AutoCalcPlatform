@@ -1,0 +1,139 @@
+{
+  "atoms": [
+    {
+      "atom_uid": "atom.ethene.C0",
+      "element": "C",
+      "formal_charge": 0,
+      "isotope": {
+        "unknown_reason": "not_specified"
+      },
+      "radical_electrons": {
+        "unknown_reason": "not_derived_from_bond_perception"
+      }
+    },
+    {
+      "atom_uid": "atom.ethene.C1",
+      "element": "C",
+      "formal_charge": 0,
+      "isotope": {
+        "unknown_reason": "not_specified"
+      },
+      "radical_electrons": {
+        "unknown_reason": "not_derived_from_bond_perception"
+      }
+    },
+    {
+      "atom_uid": "atom.ethene.H2",
+      "element": "H",
+      "formal_charge": 0,
+      "isotope": {
+        "unknown_reason": "not_specified"
+      },
+      "radical_electrons": {
+        "unknown_reason": "not_derived_from_bond_perception"
+      }
+    },
+    {
+      "atom_uid": "atom.ethene.H3",
+      "element": "H",
+      "formal_charge": 0,
+      "isotope": {
+        "unknown_reason": "not_specified"
+      },
+      "radical_electrons": {
+        "unknown_reason": "not_derived_from_bond_perception"
+      }
+    },
+    {
+      "atom_uid": "atom.ethene.H4",
+      "element": "H",
+      "formal_charge": 0,
+      "isotope": {
+        "unknown_reason": "not_specified"
+      },
+      "radical_electrons": {
+        "unknown_reason": "not_derived_from_bond_perception"
+      }
+    },
+    {
+      "atom_uid": "atom.ethene.H5",
+      "element": "H",
+      "formal_charge": 0,
+      "isotope": {
+        "unknown_reason": "not_specified"
+      },
+      "radical_electrons": {
+        "unknown_reason": "not_derived_from_bond_perception"
+      }
+    }
+  ],
+  "bonds": [
+    {
+      "a_uid": "atom.ethene.C0",
+      "b_uid": "atom.ethene.C1",
+      "order": 2
+    },
+    {
+      "a_uid": "atom.ethene.C0",
+      "b_uid": "atom.ethene.H2",
+      "order": 1
+    },
+    {
+      "a_uid": "atom.ethene.C0",
+      "b_uid": "atom.ethene.H3",
+      "order": 1
+    },
+    {
+      "a_uid": "atom.ethene.C1",
+      "b_uid": "atom.ethene.H4",
+      "order": 1
+    },
+    {
+      "a_uid": "atom.ethene.C1",
+      "b_uid": "atom.ethene.H5",
+      "order": 1
+    }
+  ],
+  "charge": {
+    "unknown_reason": "charge_required"
+  },
+  "multiplicity": 1,
+  "revision": 3,
+  "schema_version": 1,
+  "source": {
+    "artifact_id": "artifact.cccp.chemistry.ethene",
+    "digest": "bd2d308de2f8c53f3a35b2287c663d9a0a72096fd1138bee2868144176977d37",
+    "index_map": [
+      {
+        "atom_uid": "atom.ethene.C0",
+        "source_index": 0
+      },
+      {
+        "atom_uid": "atom.ethene.C1",
+        "source_index": 1
+      },
+      {
+        "atom_uid": "atom.ethene.H2",
+        "source_index": 2
+      },
+      {
+        "atom_uid": "atom.ethene.H3",
+        "source_index": 3
+      },
+      {
+        "atom_uid": "atom.ethene.H4",
+        "source_index": 4
+      },
+      {
+        "atom_uid": "atom.ethene.H5",
+        "source_index": 5
+      }
+    ],
+    "relative_path": "chemistry/ethene.xyz"
+  },
+  "stereo": {
+    "centers": [],
+    "double_bonds": [],
+    "status": "not_assigned"
+  }
+}

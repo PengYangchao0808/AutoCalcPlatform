@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acp.local/acp3/chemistry/molecular-ir.schema.json",
+  "schema_version": 1,
+  "title": "ACP3 Molecular Chemical IR",
+  "description": "Frozen molecular research object of the ACP3 Chemical IR family. It records an imported species: atoms, perceived bonds, stereo assignment, charge/multiplicity and the import source (including the atom_uid -> source-index map). atom_uid values are opaque import-time identifiers and are never software atom indices. Explicitly unknown values use the single convention {\"unknown_reason\": <code>}; they are never filled with 0, a singlet or any other placeholder. The payload carries no job/queue/account/price/model-role/status/timestamp/absolute-path platform state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "source",
+    "charge",
+    "multiplicity",
+    "atoms",
+    "bonds",
+    "stereo"
+  ],
+  "propertyNames": {
+    "not": {
+      "enum": [
+        "role",
+        "model_role",
+        "cost",
+        "price",
+        "job_status",
+        "queue",
+        "account"
+      ]
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Molecular IR contract major version. Unknown majors are rejected, never coerced."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic revision of this research object. 0 (or lower) is a stale/unset revision and is rejected."
+    },
+    "source": {
+      "$ref": "#/$defs/source_ref"
+    },
+    "charge": {
+      "$ref": "#/$defs/int_or_unknown"
+    },
+    "multiplicity": {
+      "$ref": "#/$defs/int_or_unknown"
+    },
+    "atoms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/atom"
+      }
+    },
+    "bonds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bond"
+      }
+    },
+    "stereo": {
+      "$ref": "#/$defs/stereo"
+    }
+  },
+  "$defs": {
+    "unknown_reason": {
+      "type": "string",
+      "enum": [
+        "not_specified",
+        "not_derived_from_bond_perception",
+        "charge_required",
+        "unresolved_import",
+        "not_applicable"
+      ]
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unknown_reason"
+      ],
+      "properties": {
+        "unknown_reason": {
+          "$ref": "#/$defs/unknown_reason"
+        }
+      },
+      "description": "The single explicit-unknown convention: an object with a closed-set reason. Never null, never 0/1 fill."
+    },
+    "int_or_unknown": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "$ref": "#/$defs/unknown"
+        }
+      ]
+    },
+    "atom_uid": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^0-9][^ ]*$",
+      "description": "Opaque stable import-time identifier. It must not look like a bare software atom index."
+    },
+    "bond_order": {
+      "oneOf": [
+        {
+          "enum": [
+            1,
+            2,
+            3,
+            "aromatic"
+          ]
+        },
+        {
+          "$ref": "#/$defs/unknown"
+        }
+      ]
+    },
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "digest",
+        "relative_path",
+        "index_map"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Lowercase sha256 hex digest of the imported artefact (cccp.analysis.identity.content_sha256), never an invented scheme."
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?![A-Za-z]:|/|\\\\)",
+          "description": "Workspace-relative posix path. Absolute paths are rejected so serialised IRs stay relocatable."
+        },
+        "index_map": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/index_map_entry"
+          },
+          "description": "atom_uid -> source-document atom index. Stored separately; it is never the same thing as atom_uid."
+        }
+      }
+    },
+    "index_map_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "atom_uid",
+        "source_index"
+      ],
+      "properties": {
+        "atom_uid": {
+          "$ref": "#/$defs/atom_uid"
+        },
+        "source_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "atom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "atom_uid",
+        "element",
+        "isotope",
+        "formal_charge",
+        "radical_electrons"
+      ],
+      "properties": {
+        "atom_uid": {
+          "$ref": "#/$defs/atom_uid"
+        },
+        "element": {
+          "type": "string",
+          "pattern": "^[A-Z][a-z]?$"
+        },
+        "isotope": {
+          "$ref": "#/$defs/int_or_unknown"
+        },
+        "formal_charge": {
+          "$ref": "#/$defs/int_or_unknown"
+        },
+        "radical_electrons": {
+          "$ref": "#/$defs/int_or_unknown"
+        }
+      }
+    },
+    "bond": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a_uid",
+        "b_uid",
+        "order"
+      ],
+      "properties": {
+        "a_uid": {
+          "$ref": "#/$defs/atom_uid"
+        },
+        "b_uid": {
+          "$ref": "#/$defs/atom_uid"
+        },
+        "order": {
+          "$ref": "#/$defs/bond_order"
+        }
+      }
+    },
+    "stereo_double_bond": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a_uid",
+        "b_uid"
+      ],
+      "properties": {
+        "a_uid": {
+          "$ref": "#/$defs/atom_uid"
+        },
+        "b_uid": {
+          "$ref": "#/$defs/atom_uid"
+        }
+      }
+    },
+    "stereo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "centers",
+        "double_bonds"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_assigned",
+            "assigned",
+            "unknown"
+          ]
+        },
+        "centers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/atom_uid"
+          }
+        },
+        "double_bonds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stereo_double_bond"
+          }
+        }
+      }
+    }
+  }
+}

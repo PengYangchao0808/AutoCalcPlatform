@@ -105,6 +105,12 @@ include = ["cccp*", "acp*", "acp_services*"]
 # cannot break a wheel now; it keeps the root `acp` distribution and the
 # independent `cccp` role in lockstep.
 "cccp.analysis.research" = ["contracts/*.json", "contracts/*.md", "contracts/examples/*.json"]
+# A-PR1 (ACP3 A line): the Chemical IR contract corpus lands under
+# `src/cccp/chemistry/contracts/` and is byte-identical to the docs copy under
+# `docs/reference/next-change/acp3-contracts/chemistry/` (drift guard
+# `tests/test_acp3_chemistry_contract_corpus.py`). Without this entry the
+# installed wheel silently loses the corpus.
+"cccp.chemistry" = ["contracts/*.json", "contracts/*.md"]
 "cccp" = ["py.typed"]
 
 [tool.pytest.ini_options]

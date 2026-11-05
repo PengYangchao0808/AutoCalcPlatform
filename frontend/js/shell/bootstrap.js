@@ -76,6 +76,7 @@ ACPShell.bootstrap = (function () {
     if (C.jobCommands) C.jobCommands.init({ v1: api, v2: apiV2 });
     if (C.frameCandidates) C.frameCandidates.init({ v1: api });
     if (C.science) C.science.init({ v1: api, v2: apiV2 });
+    if (C.chemistryGraph) C.chemistryGraph.init({ v1: api, v2: apiV2 });
     if (C.wizardEndpoints) {
       // wizardEndpoints takes { v1, direct, baseUrl } — direct = full-URL
       // transport (literal /api/backends etc.), same as compat/api.js.

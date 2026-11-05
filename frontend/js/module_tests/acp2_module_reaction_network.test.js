@@ -1018,4 +1018,727 @@ module.exports.register = async function (h) {
     await flush();
     assertEq(host.children.length, 0, "late response did not remount");
   });
+
+  /* ══════════════════════════════════════════════════════════════════════
+     Layered chemistry graph (acp3.chemistry.graph.v1)
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /**
+   * One species with two nested structures (shared molecule identity key), an
+   * orphan transition state, one task attempt, and one edge of each relation —
+   * plus records that MUST be dropped (no identity / unknown layer / unknown
+   * relation / duplicate edge id / unknown endpoint).
+   */
+  const GRAPH_WIRE = {
+    schema: "acp3.chemistry.graph.v1",
+    project_id: "proj-a",
+    identity_kind: "structure_content_v1",
+    nodes: [
+      {
+        node_id: "mol_caffeine", layer: "species", label: "caffeine",
+        identity_kind: "molecule_v1", molecule_identity_key: "mol_caffeine",
+        structure_checksum: "", revision: 3, claim_status: "supported",
+        task_ref: { job_id: "job-s1", attempt: 1, task_id: "task-1" }, metadata: {},
+      },
+      {
+        node_id: "sha256:str1", layer: "structure", label: "conf A",
+        identity_kind: "structure_content_v1", molecule_identity_key: "mol_caffeine",
+        structure_checksum: "sha256:str1", revision: 1, claim_status: "refuted",
+        task_ref: { job_id: "job-s1", attempt: 1 }, metadata: {},
+      },
+      {
+        node_id: "sha256:str2", layer: "structure", label: "conf B",
+        identity_kind: "structure_content_v1", molecule_identity_key: "mol_caffeine",
+        structure_checksum: "sha256:str2", revision: 2, claim_status: null,
+        task_ref: { job_id: "job-s2" }, metadata: {},
+      },
+      {
+        node_id: "sha256:ts1", layer: "transition_state", label: "TS1",
+        identity_kind: "unidentified", structure_checksum: "sha256:ts1",
+        claim_status: "inconclusive", task_ref: { job_id: "job-ts" }, metadata: {},
+      },
+      {
+        node_id: "task:job-s1", layer: "task_attempt", label: "job-s1",
+        claim_status: "not_evaluated", task_ref: { job_id: "job-s1", attempt: 1 }, metadata: {},
+      },
+      { node_id: "", layer: "structure", label: "no identity" },
+      { node_id: "bad-layer", layer: "molecule", label: "unknown layer" },
+    ],
+    edges: [
+      { edge_id: "e-lineage", relation: "lineage", from: "task:job-s1", to: "sha256:str1" },
+      { edge_id: "e-shared", relation: "shared_structure", from: "mol_caffeine", to: "sha256:str1" },
+      {
+        edge_id: "e-verified", relation: "verified_relation",
+        from: "mol_caffeine", to: "sha256:ts1", evidence_ref: "evidence:abc",
+      },
+      { edge_id: "e-hyp", relation: "hypothesis", from: "sha256:str1", to: "sha256:ts1" },
+      { edge_id: "e-guessed", relation: "guessed_by_ui", from: "mol_caffeine", to: "sha256:ts1" },
+      { edge_id: "e-ghost", relation: "lineage", from: "ghost", to: "sha256:str1" },
+      { edge_id: "e-lineage", relation: "lineage", from: "mol_caffeine", to: "sha256:str2" },
+    ],
+    counts: { species: 1, structures: 2, transition_states: 1, task_attempts: 1, edges: 4 },
+    truncated: false,
+    next_cursor: null,
+  };
+
+  /** Cytoscape fake with class bookkeeping (selection/visibility assertions). */
+  function makeCytoscapeV2() {
+    const instances = [];
+    function cytoscape(options) {
+      const handlers = [];
+      const elements = (options.elements || []).map((raw) => {
+        const classes = new Set(String(raw.classes || "").split(/\s+/).filter(Boolean));
+        let position = Object.assign({ x: 0, y: 0 }, raw.position || {});
+        let selected = false;
+        return {
+          raw,
+          id: () => raw.data.id,
+          data: (key) => raw.data[key],
+          position(next) { if (next) position = { x: next.x, y: next.y }; return Object.assign({}, position); },
+          select() { selected = true; },
+          unselect() { selected = false; },
+          selected: () => selected,
+          addClass(name) { String(name).split(/\s+/).filter(Boolean).forEach((c) => classes.add(c)); },
+          removeClass(name) { String(name).split(/\s+/).filter(Boolean).forEach((c) => classes.delete(c)); },
+          hasClass(name) { return classes.has(name); },
+        };
+      });
+      const cy = {
+        options, elements, layouts: [], fitCalls: [], zoomLevel: 1,
+        destroyed: false, resizeCalls: 0,
+      };
+      function collection(items) {
+        return {
+          items,
+          length: items.length,
+          filter(fn) { return collection(items.filter(fn)); },
+          add(other) {
+            const merged = items.slice();
+            other.items.forEach((item) => { if (merged.indexOf(item) === -1) merged.push(item); });
+            return collection(merged);
+          },
+          unselect() { items.forEach((item) => item.unselect()); return this; },
+          boundingBox() {
+            const points = items.map((item) => item.position());
+            return {
+              x1: Math.min(...points.map((p) => p.x - 10)),
+              y1: Math.min(...points.map((p) => p.y - 10)),
+              x2: Math.max(...points.map((p) => p.x + 10)),
+              y2: Math.max(...points.map((p) => p.y + 10)),
+            };
+          },
+          layout(layoutOptions) {
+            const record = { items, options: layoutOptions, stopped: false, runCalls: 0 };
+            cy.layouts.push(record);
+            return {
+              stop() { record.stopped = true; },
+              run() { record.runCalls += 1; return this; },
+            };
+          },
+        };
+      }
+      cy.nodes = () => collection(elements.filter((e) => e.raw.group === "nodes"));
+      cy.edges = () => collection(elements.filter((e) => e.raw.group === "edges"));
+      cy.elements = () => collection(elements);
+      cy.getElementById = (id) => elements.find((e) => e.id() === id) || null;
+      cy.on = (event, arg1, arg2) => {
+        const selector = typeof arg1 === "string" ? arg1 : null;
+        const fn = typeof arg1 === "function" ? arg1 : arg2;
+        handlers.push({ event, selector, fn });
+        return cy;
+      };
+      cy.fire = (event, selector, target) => {
+        handlers.filter((h) => h.event === event && h.selector === selector)
+          .forEach((h) => h.fn({ target }));
+      };
+      cy.fireBackground = (event) => {
+        handlers.filter((h) => h.event === event && h.selector === null)
+          .forEach((h) => h.fn({ target: cy }));
+      };
+      cy.resize = () => { cy.resizeCalls += 1; };
+      cy.fit = (eles, padding) => { cy.fitCalls.push({ eles, padding }); };
+      cy.zoom = (arg) => {
+        if (arg == null) return cy.zoomLevel;
+        cy.zoomLevel = arg.level;
+        return cy.zoomLevel;
+      };
+      cy.width = () => 900;
+      cy.height = () => 480;
+      cy.destroy = () => { cy.destroyed = true; };
+      instances.push(cy);
+      return cy;
+    }
+    cytoscape.use = () => {};
+    cytoscape.instances = instances;
+    return cytoscape;
+  }
+
+  async function mountGraph(options) {
+    options = options || {};
+    const dom = makeDom();
+    const host = dom.document.createElement("div");
+    if (options.width) {
+      host.getBoundingClientRect = () => ({ width: options.width, height: 800 });
+    }
+    const overrides = { document: dom.document, setTimeout: (fn) => { fn(); return 1; }, clearTimeout: () => {} };
+    if (options.ResizeObserver) overrides.ResizeObserver = options.ResizeObserver;
+    const sandbox = makeSandbox(overrides);
+    if (options.i18n) {
+      loadScript("js/shell/i18n.js", sandbox);
+      if (options.lang) sandbox.ACPShell.i18n.setLang(options.lang);
+    }
+    loadScript(MODULE_PATH, sandbox);
+    const calls = [];
+    const graphSource = {
+      fetchGraph(params) {
+        calls.push(params);
+        if (options.handler) return options.handler(params, calls.length);
+        return Promise.resolve({
+          schema: "acp3.chemistry.graph.v1",
+          payload: options.payload || GRAPH_WIRE,
+        });
+      },
+    };
+    const commands = makeCommands();
+    const context = makeContext(options.projectId === null ? null : "proj-a", "P");
+    const cytoscape = options.cytoscape === null ? null : (options.cytoscape || makeCytoscapeV2());
+    const instance = sandbox.ACPNextModules["reaction-network"].factory({
+      doc: dom.document,
+      request: makeRequest().request,
+      context,
+      commands,
+      graphSource,
+      cytoscape,
+      cytoscapeElk: function extension() {},
+    });
+    await instance.mount(host, { context });
+    await flush();
+    return {
+      dom, host, sandbox, commands, context, calls, cytoscape, instance,
+      root: host.children[0],
+      cy: cytoscape ? cytoscape.instances[cytoscape.instances.length - 1] : null,
+      lib: sandbox.ACPNextReactionNetwork,
+    };
+  }
+
+  function byClass(root, className) {
+    return walk(root).find((n) => String(n.className || "").split(/\s+/).indexOf(className) !== -1) || null;
+  }
+
+  function action(root, name) {
+    return walk(root).find((n) => n.getAttribute && n.getAttribute("data-net-action") === name) || null;
+  }
+
+  await test("reaction-network: graph.v1 mapping keeps only the closed enums and counts what it drops", () => {
+    const { sandbox } = load();
+    const lib = sandbox.ACPNextReactionNetwork;
+    assert(lib.isGraphPayload(GRAPH_WIRE), "graph.v1 payload recognized");
+    assert(!lib.isGraphPayload(WIRE), "the B0/B1 payload is NOT a graph.v1 payload");
+    assert(!lib.isGraphPayload(null), "null is not a graph");
+
+    const mapped = lib.mapGraphPayload(GRAPH_WIRE);
+    assertEq(mapped.ok, true);
+    assertEq(mapped.nodes.length, 5, "nodes without node_id or with an unknown layer are dropped");
+    assertEq(mapped.dropped.nodes, 2);
+    assertEq(mapped.edges.length, 4, "unknown relation / unknown endpoint / duplicate edge id are dropped");
+    assertEq(mapped.dropped.edges, 3);
+    assertEq(mapped.nodes.map((n) => n.claim.key),
+      ["supported", "refuted", "none", "inconclusive", "not_evaluated"]);
+    assertEq(mapped.counts.structures, 2);
+    assertEq(mapped.nodes[0].molecule_key, "mol_caffeine", "identity key carried verbatim");
+    assertEq(mapped.nodes[1].structure_checksum, "sha256:str1");
+    assertEq(mapped.nodes[1].task.jobId, "job-s1");
+    assertEq(mapped.nodes[1].revision, 1);
+    assertEq(mapped.nodes[0].identity_kind, "molecule_v1");
+
+    // An unregistered claim status is kept RAW — never upgraded/downgraded.
+    const foreign = lib.mapGraphPayload({
+      schema: "acp3.chemistry.graph.v1",
+      nodes: [{ node_id: "n1", layer: "structure", label: "n", claim_status: "pending_review" }],
+      edges: [],
+    });
+    assertEq(foreign.nodes[0].claim.key, "unknown");
+    assertEq(foreign.nodes[0].claim.raw, "pending_review");
+
+    // A payload without the negotiated schema is not rendered as a graph.
+    assertEq(lib.mapGraphPayload({ nodes: GRAPH_WIRE.nodes }).ok, false);
+  });
+
+  await test("reaction-network: layered layout nests structures under their species and is deterministic", () => {
+    const { sandbox } = load();
+    const lib = sandbox.ACPNextReactionNetwork;
+    const grouped = lib.groupGraph(lib.mapGraphPayload(GRAPH_WIRE));
+
+    assertEq(grouped.lanes.length, 1, "one species lane");
+    assertEq(grouped.lanes[0].id, "mol_caffeine");
+    assertEq(grouped.lanes[0].children.map((n) => n.id), ["sha256:str1", "sha256:str2"],
+      "nested by the shared molecule identity key");
+    assertEq(grouped.orphans.transition_state.map((n) => n.id), ["sha256:ts1"],
+      "a TS with no molecule key is NEVER attached to a species by guesswork");
+    assertEq(grouped.tasks.map((n) => n.id), ["task:job-s1"], "task attempts are a tertiary band");
+
+    const layout = lib.layoutLayered(grouped);
+    const again = lib.layoutLayered(grouped);
+    assertEq(layout, again, "same model → byte-stable geometry");
+    assertEq(layout, lib.layoutLayered(lib.groupGraph(lib.mapGraphPayload(GRAPH_WIRE))),
+      "re-mapping the same wire does not move anything");
+
+    const species = layout.positions.mol_caffeine;
+    const child = layout.positions["sha256:str1"];
+    assert(species.y < child.y, "the species anchor sits above its structures");
+    const lane = layout.lanes[0];
+    assert(child.x > lane.x && child.x < lane.x + lane.w, "child inside the lane horizontally");
+    assert(child.y > lane.y && child.y < lane.y + lane.h, "child inside the lane vertically");
+    assertEq(layout.bands.map((b) => b.key), ["ts", "tasks"], "bands stack below the lanes");
+    assert(layout.bands[0].y > lane.y + lane.h, "TS band is below the species lanes");
+    assert(layout.bands[1].y > layout.bands[0].y, "task band is the tertiary band");
+
+    // Expansion/filters are NOT inputs of the layout: the same model always
+    // yields the same positions, so expanding a lane cannot move the graph.
+    const collapsed = lib.groupGraph(lib.mapGraphPayload(GRAPH_WIRE));
+    assertEq(lib.layoutLayered(collapsed), layout, "expansion state is not a layout input");
+  });
+
+  await test("reaction-network: each relation and each claim is encoded by style AND text", () => {
+    const { sandbox } = load();
+    const lib = sandbox.ACPNextReactionNetwork;
+    const grouped = lib.groupGraph(lib.mapGraphPayload(GRAPH_WIRE));
+    const elements = lib.layeredElements(grouped, lib.layoutLayered(grouped));
+
+    const edges = elements.filter((e) => e.group === "edges");
+    assertEq(edges.length, 4);
+    const byRelation = {};
+    edges.forEach((edge) => { byRelation[edge.data.relation] = edge; });
+    ["lineage", "shared_structure", "verified_relation", "hypothesis"].forEach((relation) => {
+      assert(byRelation[relation], "edge present: " + relation);
+      assertEq(byRelation[relation].classes, "is-relation-" + relation, "styled per relation");
+      assert(byRelation[relation].data.label && byRelation[relation].data.label.length > 0,
+        "every edge carries its relation in text, never colour alone: " + relation);
+    });
+    assertEq(byRelation.hypothesis.data.label, "假设", "hypothesis is labelled explicitly");
+
+    const nodes = elements.filter((e) => e.group === "nodes" && e.data.nodeId);
+    const refuted = nodes.find((n) => n.data.id === "sha256:str1");
+    assert(String(refuted.classes).indexOf("is-claim-refuted") !== -1, "claim state is a class");
+    assert(refuted.data.label.indexOf("已反驳") !== -1, "and a text token, not colour only");
+    const unclaimed = nodes.find((n) => n.data.id === "sha256:str2");
+    assert(String(unclaimed.classes).indexOf("is-claim-none") !== -1, "no claim is its own state");
+    assert(unclaimed.data.label.indexOf("无声明") === -1, "an absent claim adds no label noise");
+
+    const species = nodes.find((n) => n.data.id === "mol_caffeine");
+    assert(species.data.label.indexOf("▾") === 0, "expanded lane affordance is a glyph");
+    assert(species.data.label.indexOf("2 结构") !== -1, "structure count is on the anchor");
+    assert(species.data.label.indexOf("2 任务/尝试") !== -1,
+      "distinct referencing task count is on the anchor, got: " + species.data.label);
+    assert(species.data.collapsedLabel.indexOf("▸") === 0, "collapsed variant keeps the counts");
+
+    const ts = nodes.find((n) => n.data.id === "sha256:ts1");
+    assert(String(ts.classes).indexOf("is-transition_state") !== -1, "TS has its own layer class");
+    assert(ts.data.label.indexOf("过渡态") !== -1, "and its layer text");
+
+    const bands = elements.filter((e) => e.group === "nodes" && String(e.classes).indexOf("is-band-title") !== -1);
+    assertEq(bands.map((b) => b.data.label), ["过渡态", "任务与尝试"], "band titles are text");  });
+
+  await test("reaction-network: graph.v1 renders as a layered canvas and never runs a layout", async () => {
+    const mounted = await mountGraph();
+    const root = mounted.root;
+    assertEq(root.getAttribute("data-acp-module-state"), "ready");
+    assertEq(root.getAttribute("data-acp-net-state"), "ready");
+    assertEq(root.getAttribute("data-net-renderer"), "cytoscape");
+    assertEq(mounted.cytoscape.instances.length, 1, "one canvas instance");
+    assertEq(mounted.cy.layouts.length, 0, "preset geometry — no layout engine is run at all");
+    assert(!action(root, "relayout") || action(root, "relayout").hidden === true,
+      "a deterministic layout has no re-layout control");
+
+    // The legend names every relation and every claim in text.
+    const legend = byClass(root, "acp-net-legend");
+    assert(!!legend, "persistent legend rendered");
+    const legendText = text(legend);
+    ["谱系", "同结构", "已验证", "假设"].forEach((label) => {
+      assert(legendText.indexOf(label) !== -1, "legend relation: " + label);
+    });
+    ["已支持", "已反驳", "未定论", "未评估", "无声明记录"].forEach((label) => {
+      assert(legendText.indexOf(label) !== -1, "legend claim: " + label);
+    });
+    assert(legendText.indexOf("不是反应路径") !== -1, "lineage explains it is genealogy");
+
+    // Counts come from the wire, never recomputed.
+    const countsLine = byClass(root, "acp-net-counts");
+    assertEq(text(countsLine), "1 物种 · 2 结构 · 1 过渡态 · 1 任务/尝试 · 4 边");
+    // Dropped records are reported honestly instead of vanishing.
+    assertEq(text(byClass(root, "acp-net-dropped")), "已忽略 2 个节点、3 条边（未知枚举或缺少标识）");
+    mounted.instance.dispose();
+  });
+
+  await test("reaction-network: selecting inspects in place, without switching workspace", async () => {
+    const mounted = await mountGraph();
+    const species = mounted.cy.getElementById("mol_caffeine");
+    mounted.cy.fire("tap", "node", species);
+    await flush();
+
+    const detail = byClass(mounted.root, "acp-net-detail");
+    assert(!!detail && !detail.hidden, "inspector opens on selection");
+    const body = text(detail);
+    assert(body.indexOf("分子身份") !== -1, "identity level shown");
+    assert(body.indexOf("mol_caffeine") !== -1, "molecule identity key shown");
+    assert(body.indexOf("3") !== -1, "revision shown");
+    assert(body.indexOf("已支持") !== -1, "claim status shown as text");
+    assert(body.indexOf("job-s1") !== -1, "associated task shown");
+    assert(body.indexOf("无证据记录") !== -1, "a missing evidence reference is stated, not invented");
+    assert(body.indexOf("2 个结构归属该物种") !== -1, "cluster size shown");
+
+    const call = mounted.commands.calls.find((c) => c.command === "openStructure");
+    assert(!!call, "the structure is published for the viewer");
+    assertEq(call.ref.preview, true, "as a preview — the workspace is NOT switched");
+    assertEq(call.ref.moleculeIdentityKey, "mol_caffeine", "molecule identity passed through");
+    assertEq(call.ref.jobId, "job-s1");
+    assertEq(call.ref.projectId, "proj-a");
+    assert(!("contentChecksum" in call.ref), "no checksum is invented for a molecule identity");
+    assert(mounted.cy.getElementById("mol_caffeine").selected(), "canvas selection synced");
+    assertEq(mounted.cy.layouts.length, 0, "selection does not lay the graph out");
+
+    const live = byClass(mounted.root, "acp-net-live");
+    assert(text(live).indexOf("已选择物种：caffeine") !== -1, "selection announced: " + text(live));
+    mounted.cy.fireBackground("tap");
+    await flush();
+    assertEq(text(live), "已清除选择", "clearing the canvas selection is announced too");
+    mounted.instance.dispose();
+  });
+
+  await test("reaction-network: a species lane expands and collapses without re-laying out", async () => {
+    const payload = JSON.parse(JSON.stringify(GRAPH_WIRE));
+    // Nine children: above the auto-collapse threshold, so it starts collapsed.
+    payload.nodes = payload.nodes.concat(Array.from({ length: 7 }, (_, index) => ({
+      node_id: "sha256:extra" + index,
+      layer: "structure",
+      label: "extra " + index,
+      identity_kind: "structure_content_v1",
+      molecule_identity_key: "mol_caffeine",
+      structure_checksum: "sha256:extra" + index,
+    })));
+    payload.edges = payload.edges.slice(0, 4);
+    payload.counts = null;
+    const mounted = await mountGraph({ payload });
+
+    assert(mounted.cy.getElementById("mol_caffeine").hasClass("is-collapsed"),
+      "a big lane starts collapsed");
+    assert(mounted.cy.getElementById("sha256:extra0").hasClass("is-hidden"), "children hidden");
+    const before = mounted.cy.getElementById("sha256:str1").position();
+
+    mounted.cy.fire("tap", "node", mounted.cy.getElementById("mol_caffeine"));
+    await flush();
+    const expand = walk(byClass(mounted.root, "acp-net-detail"))
+      .find((n) => n.getAttribute && n.getAttribute("data-net-inspector-action") === "next.network.expand");
+    assert(!!expand, "the inspector offers the expand action");
+    expand.fire("click", {});
+    await flush();
+
+    assert(!mounted.cy.getElementById("mol_caffeine").hasClass("is-collapsed"), "lane expanded");
+    assert(!mounted.cy.getElementById("sha256:extra0").hasClass("is-hidden"), "children visible");
+    assertEq(mounted.cy.getElementById("sha256:str1").position(), before,
+      "expanding moved nothing — positions are frozen from the first layout");
+    assertEq(mounted.cy.layouts.length, 0, "expanding never runs a layout engine");
+
+    walk(byClass(mounted.root, "acp-net-controls"))
+      .find((n) => n.getAttribute && n.getAttribute("data-net-action") === "collapse-all")
+      .fire("click", {});
+    await flush();
+    assert(mounted.cy.getElementById("mol_caffeine").hasClass("is-collapsed"), "collapse-all works");
+    assertEq(mounted.cy.layouts.length, 0);
+    mounted.instance.dispose();
+  });
+
+  await test("reaction-network: layer / relation chips and the label filter hide without re-layout", async () => {
+    const mounted = await mountGraph();
+    const root = mounted.root;
+
+    const tsChip = walk(root).find((n) => n.getAttribute && n.getAttribute("data-net-layer") === "transition_state");
+    assert(!!tsChip, "layer chip rendered");
+    assertEq(tsChip.getAttribute("aria-pressed"), "true");
+    tsChip.fire("click", {});
+    await flush();
+    assertEq(tsChip.getAttribute("aria-pressed"), "false");
+    assert(mounted.cy.getElementById("sha256:ts1").hasClass("is-hidden"), "TS node hidden");
+    assert(mounted.cy.getElementById("e-hyp").hasClass("is-hidden"),
+      "an edge touching a hidden node is hidden too");
+    assertEq(mounted.cy.layouts.length, 0, "filtering does not lay the graph out");
+
+    const edgeChip = walk(root).find((n) => n.getAttribute && n.getAttribute("data-net-relation") === "hypothesis");
+    assert(!!edgeChip, "relation chip rendered");
+    edgeChip.fire("click", {});
+    await flush();
+    assert(mounted.cy.getElementById("e-hyp").hasClass("is-hidden"), "hypothesis edge hidden");
+    assert(mounted.cy.getElementById("e-lineage").hasClass("is-relation-lineage"));
+
+    const search = walk(root).find((n) => n.getAttribute && n.getAttribute("data-net-search") === "1");
+    assert(!!search, "label filter rendered");
+    search.value = "conf A";
+    search.fire("input", {});
+    await flush();
+    assert(!mounted.cy.getElementById("sha256:str1").hasClass("is-hidden"), "matching label stays");
+    assert(mounted.cy.getElementById("task:job-s1").hasClass("is-hidden"), "non-matching node hidden");
+    assert(!mounted.cy.getElementById("mol_caffeine").hasClass("is-hidden"),
+      "the species anchor of a match stays visible");
+    assertEq(mounted.cy.layouts.length, 0);
+    mounted.instance.dispose();
+  });
+
+  await test("reaction-network: focus mode dims the neighbourhood and the legend collapses on demand", async () => {
+    const mounted = await mountGraph();
+    const root = mounted.root;
+    mounted.cy.fire("tap", "node", mounted.cy.getElementById("sha256:str2"));
+    await flush();
+
+    const focus = action(root, "focus");
+    assertEq(focus.getAttribute("aria-pressed"), "false");
+    focus.fire("click", {});
+    await flush();
+    assertEq(focus.getAttribute("aria-pressed"), "true");
+    assert(!mounted.cy.getElementById("sha256:str2").hasClass("is-dimmed"), "the selected node stays lit");
+    assert(!mounted.cy.getElementById("mol_caffeine").hasClass("is-dimmed"),
+      "its species anchor stays lit");
+    assert(mounted.cy.getElementById("task:job-s1").hasClass("is-dimmed"),
+      "an unrelated node is dimmed, never removed");
+    assertEq(mounted.cy.layouts.length, 0, "focusing is not a layout operation");
+    focus.fire("click", {});
+    await flush();
+    assert(!mounted.cy.getElementById("task:job-s1").hasClass("is-dimmed"), "turning focus off restores it");
+
+    const legendToggle = action(root, "legend");
+    const legend = byClass(root, "acp-net-legend");
+    assertEq(legend.getAttribute("data-net-legend"), "open");
+    legendToggle.fire("click", {});
+    await flush();
+    assertEq(legend.getAttribute("data-net-legend"), "collapsed", "the legend can be folded away");
+    assertEq(legendToggle.getAttribute("aria-expanded"), "false");
+    mounted.instance.dispose();
+  });
+
+  await test("reaction-network: the accessible tree view carries the same data and is keyboard driven", async () => {
+    const mounted = await mountGraph({ cytoscape: null });
+    const root = mounted.root;
+    assertEq(root.getAttribute("data-net-renderer"), "list",
+      "without a canvas the panel degrades to the list view, never to a blank canvas");
+    const list = byClass(root, "acp-net-list");
+    assert(!!list && !list.hidden, "list visible");
+    const rows = walk(list).filter((n) => n.getAttribute && n.getAttribute("role") === "treeitem");
+    assertEq(rows.length, 5, "species + 2 nested structures + TS + task attempt");
+    assertEq(rows[0].getAttribute("aria-level"), "1");
+    assertEq(rows[0].getAttribute("aria-expanded"), "true");
+    assertEq(rows[1].getAttribute("aria-level"), "2", "children are nested rows");
+    assertEq(rows[0].getAttribute("tabindex"), "0", "roving tabindex starts on the first row");
+    assertEq(rows[1].getAttribute("tabindex"), "-1");
+    assert(text(rows[0]).indexOf("caffeine") !== -1, "row labels the node");
+    assert(text(rows[1]).indexOf("已反驳") !== -1, "claim text in the row");
+
+    list.fire("keydown", { key: "ArrowDown" });
+    await flush();
+    assertEq(rows[1].getAttribute("tabindex"), "0", "arrow key moves the roving tabindex");
+    list.fire("keydown", { key: "Enter" });
+    await flush();
+    const live = byClass(root, "acp-net-live");
+    assert(text(live).indexOf("已选择结构：conf A") !== -1, "selection is announced: " + text(live));
+    assert(byClass(root, "acp-net-detail").hidden === false, "inspector opens");
+
+    list.fire("keydown", { key: "Escape" });
+    await flush();
+    assertEq(text(live), "已清除选择");
+    mounted.instance.dispose();
+
+    // The same switch works on the canvas mount: graph ⇄ list keeps the data.
+    const canvas = await mountGraph();
+    const toggle = action(canvas.root, "view");
+    assertEq(toggle.getAttribute("aria-pressed"), "false");
+    toggle.fire("click", {});
+    await flush();
+    assertEq(byClass(canvas.root, "acp-net-list").hidden, false, "list shown");
+    assert(byClass(canvas.root, "acp-net-viewport").hidden, "canvas hidden while listing");
+    assertEq(toggle.getAttribute("aria-pressed"), "true");
+    toggle.fire("click", {});
+    await flush();
+    assertEq(byClass(canvas.root, "acp-net-viewport").hidden, false, "back to the graph");
+    canvas.instance.dispose();
+  });
+
+  await test("reaction-network: truncated payload offers load-more, keeps the selection, dedupes pages", async () => {
+    const page2 = {
+      schema: "acp3.chemistry.graph.v1",
+      project_id: "proj-a",
+      identity_kind: "structure_content_v1",
+      nodes: GRAPH_WIRE.nodes.concat([{
+        node_id: "sha256:str3", layer: "structure", label: "conf C",
+        identity_kind: "structure_content_v1", molecule_identity_key: "mol_caffeine",
+        claim_status: "supported",
+      }, { node_id: "sha256:str1", layer: "structure", label: "conf A" }]),
+      edges: [{ edge_id: "e-lineage", relation: "lineage", from: "task:job-s1", to: "sha256:str3" }],
+      counts: GRAPH_WIRE.counts,
+      truncated: false,
+      next_cursor: null,
+    };
+    const truncated = Object.assign(JSON.parse(JSON.stringify(GRAPH_WIRE)), {
+      truncated: true, next_cursor: "cursor-2",
+    });
+    const mounted = await mountGraph({
+      payload: truncated,
+      handler: (params, call) => Promise.resolve({
+        schema: "acp3.chemistry.graph.v1",
+        payload: call === 1 ? truncated : page2,
+      }),
+    });
+    const root = mounted.root;
+    const partial = byClass(root, "acp-net-partial");
+    assert(!!partial && !partial.hidden, "partial banner visible");
+    assert(text(partial).indexOf("还有更多可加载") !== -1, "partial copy states what is shown");
+    assertEq(mounted.calls[0].limit, 200);
+    assertEq(mounted.calls[0].cursor, null);
+
+    mounted.cy.fire("tap", "node", mounted.cy.getElementById("sha256:str2"));
+    await flush();
+    assertEq(mounted.cy.getElementById("sha256:str2").selected(), true);
+
+    action(root, "load-more").fire("click", {});
+    await flush();
+    assertEq(mounted.calls.length, 2, "second page requested");
+    assertEq(mounted.calls[1].cursor, "cursor-2", "cursor replayed verbatim");
+    assertEq(mounted.cytoscape.instances.length, 2, "the merged page re-renders the canvas");
+
+    const cy2 = mounted.cytoscape.instances[1];
+    const ids = cy2.nodes().items.map((e) => e.id());
+    assert(ids.indexOf("sha256:str3") !== -1, "the new page's node is present");
+    assertEq(ids.filter((id) => id === "sha256:str1").length, 1, "a duplicate node id is not appended twice");
+    assert(cy2.getElementById("sha256:str2").selected(),
+      "the selection survives the re-fetch");
+    assert(byClass(root, "acp-net-partial").hidden, "the banner is gone once every page is loaded");
+
+    // Dismissing the banner is a real affordance, not a dead toast.
+    const retruncated = Object.assign(JSON.parse(JSON.stringify(GRAPH_WIRE)), {
+      truncated: true, next_cursor: "cursor-3",
+    });
+    const dismissed = await mountGraph({ payload: retruncated });
+    assert(!byClass(dismissed.root, "acp-net-partial").hidden, "banner visible again");
+    walk(byClass(dismissed.root, "acp-net-partial"))
+      .find((n) => String(n.className).indexOf("acp-net-partial-dismiss") !== -1)
+      .fire("click", {});
+    await flush();
+    assert(byClass(dismissed.root, "acp-net-partial").hidden, "banner dismissed by the user");
+    dismissed.instance.dispose();
+    mounted.instance.dispose();
+  });
+
+  await test("reaction-network: empty project offers a next action; loading is a skeleton", async () => {
+    const empty = {
+      schema: "acp3.chemistry.graph.v1",
+      project_id: "proj-a",
+      identity_kind: "structure_content_v1",
+      nodes: [],
+      edges: [],
+      counts: { species: 0, structures: 0, transition_states: 0, task_attempts: 0, edges: 0 },
+      truncated: false,
+      next_cursor: null,
+    };
+    const emptyMount = await mountGraph({ payload: empty });
+    assertEq(emptyMount.root.getAttribute("data-acp-module-state"), "empty");
+    assert(text(emptyMount.root).indexOf("该项目暂无结构") !== -1, "empty-project copy");
+    assert(!!action(emptyMount.root, "refresh"), "empty state offers a real next action");
+    assert(text(emptyMount.root).indexOf("提交一次结构任务") !== -1, "and states the pre-condition");
+    emptyMount.instance.dispose();
+
+    let release = null;
+    const dom = makeDom();
+    const host = dom.document.createElement("div");
+    const sandbox = makeSandbox({ document: dom.document, setTimeout: (fn) => { fn(); return 1; }, clearTimeout: () => {} });
+    loadScript(MODULE_PATH, sandbox);
+    const instance = sandbox.ACPNextModules["reaction-network"].factory({
+      doc: dom.document,
+      request: makeRequest().request,
+      context: makeContext("proj-a", "P"),
+      commands: makeCommands(),
+      graphSource: {
+        fetchGraph() {
+          return new Promise((resolve) => { release = () => resolve({ schema: "acp3.chemistry.graph.v1", payload: GRAPH_WIRE }); });
+        },
+      },
+      cytoscape: makeCytoscapeV2(),
+    });
+    await instance.mount(host, { context: makeContext("proj-a", "P") });
+    await flush();
+    const root = host.children[0];
+    assertEq(root.getAttribute("data-acp-module-state"), "loading");
+    assertEq(root.getAttribute("data-acp-net-state"), "loading");
+    const skeleton = byClass(root, "acp-net-skeleton");
+    assert(!!skeleton && !skeleton.hidden, "a skeleton stands in for the canvas");
+    assert(byClass(root, "acp-net-state").hidden, "no dead 'loading…' text line");
+    if (release) release();
+    await flush();
+    instance.dispose();
+  });
+
+  await test("reaction-network: mixed identity in graph.v1 still exposes both counts", async () => {
+    const mixed = JSON.parse(JSON.stringify(GRAPH_WIRE));
+    mixed.identity_kind = "mixed";
+    mixed.nodes[2].identity_kind = "unidentified";
+    mixed.nodes[3].identity_kind = "unidentified";
+    const mounted = await mountGraph({ payload: mixed });
+    const source = banner(mounted.root);
+    assert(!!source && !source.hidden, "banner visible");
+    assertEq(source.getAttribute("data-identity-kind"), "mixed");
+    const copy = text(source);
+    assert(copy.indexOf("分子网络（含未识别结构）") !== -1, "mixed copy: " + copy);
+    assert(copy.indexOf("1 个已识别") !== -1, "identified count derived from per-node identity");
+    // Contract §4: only a molecule identity is "identified"; a structure content
+    // hash — even a validated one — stays in the unidentified remainder.
+    assert(copy.indexOf("3 个未识别") !== -1, "unidentified remainder derived from per-node identity, got: " + copy);
+    assertEq(source.getAttribute("data-identified-nodes"), "1");
+    assertEq(source.getAttribute("data-unidentified-nodes"), "3");
+    mounted.instance.dispose();
+  });
+
+  await test("reaction-network: the width bucket comes from the container and the observer is released", async () => {
+    const constructed = [];
+    const observed = [];
+    let disconnected = 0;
+    function FakeResizeObserver(handler) {
+      constructed.push(handler);
+      return {
+        observe(el) { observed.push(el); },
+        disconnect() { disconnected += 1; },
+      };
+    }
+    const narrow = await mountGraph({ width: 880, ResizeObserver: FakeResizeObserver });
+    assertEq(narrow.root.getAttribute("data-net-width"), "narrow");
+    assertEq(observed.length, 1, "observed the panel container, not the window");
+    narrow.instance.dispose();
+    assertEq(disconnected, 1, "dispose disconnects the observer");
+
+    const compact = await mountGraph({ width: 700, ResizeObserver: FakeResizeObserver });
+    assertEq(compact.root.getAttribute("data-net-width"), "compact");
+    compact.instance.dispose();
+
+    const wide = await mountGraph({ width: 1440, ResizeObserver: FakeResizeObserver });
+    assertEq(wide.root.getAttribute("data-net-width"), "wide");
+    wide.instance.dispose();
+  });
+
+  await test("reaction-network: a lineage edge opens its task, a hypothesis edge never does", async () => {
+    const mounted = await mountGraph();
+    mounted.cy.fire("tap", "edge", mounted.cy.getElementById("e-lineage"));
+    await flush();
+    const taskCall = mounted.commands.calls.find((c) => c.command === "openTask");
+    assert(!!taskCall, "a lineage edge opens its downstream task");
+    assertEq(taskCall.ref.jobId, "job-s1", "genealogy points at the downstream task");
+    assertEq(taskCall.ref.source, "reaction-network");
+    const lineageBody = text(byClass(mounted.root, "acp-net-detail"));
+    assert(lineageBody.indexOf("谱系") !== -1, "the inspector names the relation");
+    assert(lineageBody.indexOf("不是反应路径") !== -1, "and says it is genealogy, not a reaction path");
+
+    // A hypothesis edge is NOT a task relationship: it must not navigate.
+    mounted.commands.calls.length = 0;
+    mounted.cy.fire("tap", "edge", mounted.cy.getElementById("e-hyp"));
+    await flush();
+    assertEq(mounted.commands.calls.length, 0, "hypothesis edges never open a task");
+    const hypothesisBody = text(byClass(mounted.root, "acp-net-detail"));
+    assert(hypothesisBody.indexOf("未验证的研究假设") !== -1,
+      "the hypothesis inspector marks it as unverified");
+    mounted.instance.dispose();
+  });
 };

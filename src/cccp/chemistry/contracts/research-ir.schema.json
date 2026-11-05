@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acp.local/acp3/chemistry/research-ir.schema.json",
+  "schema_version": 1,
+  "title": "ACP3 Research Chemical IR",
+  "description": "Frozen research research-object of the ACP3 Chemical IR family. It REUSES the ACP2 science question contracts (question.schema.json) instead of redeclaring them: the nested question object is the frozen ACP2 Question, comparison_conditions is the frozen ACP2 ComparisonConditions and a concrete electronic_state is the frozen ACP2 ElectronicStateRef. It adds only the research-object bookkeeping: competing hypotheses, required evidence types, stopping rules, an explicit-unknown electronic state and unresolved declarations. Model narration, LLM roles, cost/price, queue/account and job status are forbidden.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "question",
+    "competing_hypotheses",
+    "required_evidence_types",
+    "comparison_conditions",
+    "electronic_state"
+  ],
+  "propertyNames": {
+    "not": {
+      "enum": [
+        "role",
+        "model_role",
+        "cost",
+        "price",
+        "job_status",
+        "queue",
+        "account"
+      ]
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Research IR contract major version. Unknown majors are rejected, never coerced."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Monotonic revision of this research object. 0 (or lower) is a stale/unset revision and is rejected."
+    },
+    "question": {
+      "$ref": "#/$defs/question"
+    },
+    "competing_hypotheses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/hypothesis"
+      }
+    },
+    "required_evidence_types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/evidence_type"
+      }
+    },
+    "comparison_conditions": {
+      "$ref": "#/$defs/comparison_conditions"
+    },
+    "electronic_state": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/electronic_state_ref"
+        },
+        {
+          "$ref": "#/$defs/unknown"
+        }
+      ]
+    },
+    "stopping_rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stopping_rule"
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unresolved"
+      }
+    }
+  },
+  "$defs": {
+    "unknown_reason": {
+      "type": "string",
+      "enum": [
+        "not_specified",
+        "not_derived_from_bond_perception",
+        "charge_required",
+        "unresolved_import",
+        "not_applicable"
+      ]
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unknown_reason"
+      ],
+      "properties": {
+        "unknown_reason": {
+          "$ref": "#/$defs/unknown_reason"
+        }
+      }
+    },
+    "evidence_type": {
+      "enum": [
+        "transition_state_geometry",
+        "imaginary_frequency",
+        "irc_forward",
+        "irc_reverse",
+        "stationary_point_gradient",
+        "path_endpoints",
+        "energy_difference",
+        "thermochemistry"
+      ]
+    },
+    "electronic_state_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "charge",
+        "multiplicity",
+        "state_id"
+      ],
+      "properties": {
+        "charge": {
+          "type": "integer"
+        },
+        "multiplicity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "Frozen ACP2 ElectronicStateRef. There is exactly one definition of this science contract (cccp.analysis.research.question)."
+    },
+    "comparison_conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "electronic_state",
+        "temperature_k",
+        "pressure_pa",
+        "standard_state",
+        "reference_state",
+        "energy_unit",
+        "compatibility_requirements",
+        "unknown_fields"
+      ],
+      "properties": {
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "electronic_state": {
+          "$ref": "#/$defs/electronic_state_ref"
+        },
+        "temperature_k": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pressure_pa": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "standard_state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "1_bar_ideal_gas",
+            "1_molar_ideal_solution",
+            "unknown",
+            null
+          ]
+        },
+        "reference_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "energy_unit": {
+          "enum": [
+            "hartree",
+            "kcal_per_mol",
+            "kj_per_mol"
+          ]
+        },
+        "compatibility_requirements": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "same_method",
+              "same_electronic_state",
+              "same_temperature",
+              "same_pressure",
+              "same_standard_state",
+              "same_reference_state",
+              "same_energy_unit"
+            ]
+          }
+        },
+        "unknown_fields": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "description": "Frozen ACP2 ComparisonConditions. There is exactly one definition of this science contract (cccp.analysis.research.question)."
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "question_id",
+        "question_type",
+        "hypothesis_refs",
+        "required_evidence_types",
+        "claim_status_vocabulary",
+        "comparison_conditions"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "question_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question_type": {
+          "enum": [
+            "path_connectivity",
+            "activation_energy"
+          ]
+        },
+        "hypothesis_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required_evidence_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/evidence_type"
+          }
+        },
+        "claim_status_vocabulary": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "supported",
+              "refuted",
+              "inconclusive",
+              "not_evaluated"
+            ]
+          }
+        },
+        "comparison_conditions": {
+          "$ref": "#/$defs/comparison_conditions"
+        }
+      },
+      "description": "Frozen ACP2 Question (question.schema.json). Nested, not redeclared."
+    },
+    "hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hypothesis_id",
+        "statement"
+      ],
+      "properties": {
+        "hypothesis_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "disconfirming_evidence_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/evidence_type"
+          }
+        }
+      }
+    },
+    "stopping_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "condition",
+        "action"
+      ],
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "enum": [
+            "stop_collection",
+            "mark_inconclusive",
+            "escalate"
+          ]
+        }
+      }
+    },
+    "unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "where",
+        "reason"
+      ],
+      "properties": {
+        "where": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)*$"
+        },
+        "reason": {
+          "$ref": "#/$defs/unknown_reason"
+        }
+      }
+    }
+  }
+}

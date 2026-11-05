@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from acp.api.v1_schemas import normalize_node_tags
 
@@ -50,6 +50,17 @@ __all__ = [
     "V2ChemistryNetworkNode",
     "V2ChemistryNetworkEdge",
     "V2ChemistryNetworkResponse",
+    "V2ChemistryGraphCounts",
+    "V2ChemistryGraphEdge",
+    "V2ChemistryGraphNode",
+    "V2ChemistryGraphResponse",
+    "V2ChemistryGraphTaskRef",
+    "V2ChemistryClaimCreateRequest",
+    "V2ChemistryClaimPatchRequest",
+    "V2ChemistryClaimPayload",
+    "V2ChemistryClaimRecord",
+    "V2ChemistryClaimTaskRef",
+    "V2ChemistryEvidenceRef",
 ]
 
 
@@ -497,3 +508,171 @@ class V2ChemistryNetworkResponse(BaseModel):
     identity_kind: str = "structure_content_v1"
     identified_nodes: int = 0
     unidentified_nodes: int = 0
+
+
+# ── ACP3 chemistry graph + claims (A-PR6) ─────────────────────────────
+# Contract: docs/reference/next-change/ACP_Chemistry_Network_Contract_20261103.md §11
+# Wire schema: "acp3.chemistry.graph.v1" (the frontend lane codes against it).
+
+#: Layer vocabulary of a graph node.  A layer is a *classification* of a
+#: persisted row, never a second identity space.
+ChemistryGraphLayer = Literal[
+    "species", "structure", "conformer", "transition_state", "task_attempt"
+]
+#: Per-node identity layer (``unidentified`` for task-attempt nodes).
+ChemistryNodeIdentityKind = Literal["molecule_v1", "structure_content_v1", "unidentified"]
+#: Closed relation vocabulary: the two persisted relations plus the two claim kinds.
+ChemistryEdgeRelation = Literal[
+    "lineage", "shared_structure", "verified_relation", "hypothesis"
+]
+#: Closed claim-conclusion vocabulary (also the node ``claim_status`` domain).
+ChemistryClaimConclusion = Literal["supported", "refuted", "inconclusive", "not_evaluated"]
+#: Closed claim-relation vocabulary (only these may become edges).
+ChemistryClaimRelationKind = Literal["verified_relation", "hypothesis"]
+#: Provenance of a claim body.
+ChemistryClaimSource = Literal["manual", "agent", "imported"]
+
+
+class V2ChemistryGraphTaskRef(BaseModel):
+    """The task attempt a node or claim refers to (one frozen triple)."""
+
+    job_id: str
+    attempt: int = 1
+    task_id: str
+
+
+class V2ChemistryGraphNode(BaseModel):
+    """One graph node: a molecule group, a structure version or a task attempt."""
+
+    node_id: str
+    layer: ChemistryGraphLayer
+    label: str = ""
+    identity_kind: ChemistryNodeIdentityKind = "unidentified"
+    molecule_identity_key: str | None = None
+    structure_checksum: str | None = None
+    revision: int = 0
+    claim_status: ChemistryClaimConclusion | None = None
+    task_ref: V2ChemistryGraphTaskRef | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class V2ChemistryGraphEdge(BaseModel):
+    """One persisted relation between two emitted nodes (no speculative edges)."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    edge_id: str
+    relation: ChemistryEdgeRelation
+    from_node: str = Field(alias="from")
+    to_node: str = Field(alias="to")
+    label: str | None = None
+    evidence_ref: dict[str, Any] | None = None
+
+
+class V2ChemistryGraphCounts(BaseModel):
+    """Per-layer node counts plus the emitted edge count (this page only)."""
+
+    species: int = 0
+    structures: int = 0
+    transition_states: int = 0
+    task_attempts: int = 0
+    edges: int = 0
+
+
+class V2ChemistryGraphResponse(BaseModel):
+    """Bounded, read-only ACP3 chemistry graph (``acp3.chemistry.graph.v1``)."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    schema_id: Literal["acp3.chemistry.graph.v1"] = Field(
+        default="acp3.chemistry.graph.v1", alias="schema"
+    )
+    project_id: str
+    identity_kind: Literal["structure_content_v1", "molecule_v1", "mixed"] = (
+        "structure_content_v1"
+    )
+    nodes: list[V2ChemistryGraphNode] = Field(default_factory=list)
+    edges: list[V2ChemistryGraphEdge] = Field(default_factory=list)
+    counts: V2ChemistryGraphCounts = Field(default_factory=V2ChemistryGraphCounts)
+    truncated: bool = False
+    next_cursor: str | None = None
+
+
+class V2ChemistryClaimTaskRef(BaseModel):
+    """One task attempt referenced by a claim."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    job_id: str
+    attempt: int = Field(ge=1)
+    task_id: str
+
+
+class V2ChemistryEvidenceRef(BaseModel):
+    """One evidence document a claim is bound to (identity, never the body)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    evidence_id: str
+    kind: str
+    sha256: str
+    relative_path: str
+
+
+class V2ChemistryClaimPayload(BaseModel):
+    """A claim body: statement + relation + endpoints + conclusion + evidence.
+
+    ``extra="forbid"`` so an undeclared field is answered with the frozen
+    ``input_invalid`` envelope (``unknown_field``) rather than silently ignored.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    statement: str
+    relation_kind: ChemistryClaimRelationKind
+    species_refs: list[str] = Field(default_factory=list)
+    structure_refs: list[str] = Field(default_factory=list)
+    task_refs: list[V2ChemistryClaimTaskRef] = Field(default_factory=list)
+    conclusion: ChemistryClaimConclusion
+    evidence_refs: list[V2ChemistryEvidenceRef] = Field(default_factory=list)
+    source: ChemistryClaimSource = "manual"
+
+
+class V2ChemistryClaimCreateRequest(BaseModel):
+    """Create revision 1 of a claim (``expected_revision`` must be omitted/null)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    project_id: str
+    claim: V2ChemistryClaimPayload
+    expected_revision: int | None = None
+    idempotency_key: str | None = None
+
+
+class V2ChemistryClaimPatchRequest(BaseModel):
+    """CAS-update one claim; ``expected_revision`` is mandatory."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    project_id: str
+    claim: V2ChemistryClaimPayload
+    expected_revision: int = Field(ge=1)
+    idempotency_key: str | None = None
+
+
+class V2ChemistryClaimRecord(BaseModel):
+    """One stored claim revision as returned by create/patch."""
+
+    claim_id: str
+    project_id: str
+    revision: int
+    statement: str
+    relation_kind: ChemistryClaimRelationKind
+    species_refs: list[str] = Field(default_factory=list)
+    structure_refs: list[str] = Field(default_factory=list)
+    task_refs: list[V2ChemistryClaimTaskRef] = Field(default_factory=list)
+    conclusion: ChemistryClaimConclusion
+    evidence_refs: list[V2ChemistryEvidenceRef] = Field(default_factory=list)
+    source: ChemistryClaimSource = "manual"
+    created_at: str | None = None
+    updated_at: str | None = None

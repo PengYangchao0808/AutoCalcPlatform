@@ -23,7 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.responses import Response
 
 from acp import __version__
-from acp.api import v1_science, v2_research, v2_science
+from acp.api import v1_science, v2_chemistry_network, v2_research, v2_science
 from acp.api.batch_preview import router as batch_preview_router
 from acp.api.drafts import router as drafts_router
 from acp.api.mechanism_readonly import router as mechanism_readonly_router
@@ -573,6 +573,7 @@ def create_app(
     app.include_router(v2_science.router, prefix="/api/v2")
     app.include_router(v1_science.router, prefix="/api/v1")
     app.include_router(v2_research.router, prefix="/api/v2")
+    app.include_router(v2_chemistry_network.router, prefix="/api/v2")
     app.include_router(v1_guidance_router)
     app.include_router(api_router, prefix="/api")
 

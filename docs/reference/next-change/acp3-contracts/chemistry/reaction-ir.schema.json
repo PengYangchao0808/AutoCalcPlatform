@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acp.local/acp3/chemistry/reaction-ir.schema.json",
+  "schema_version": 1,
+  "title": "ACP3 Reaction Chemical IR",
+  "description": "Frozen reaction research object of the ACP3 Chemical IR family. It connects imported molecular IR artefacts: participants, the reactant -> product atom mapping (whose target may be explicitly unknown), bond changes, open-system external participants (H+, e-, solvent, counter-ions) and unresolved declarations. External participants are never conflated with reactants. Explicitly unknown values use the single convention {\"unknown_reason\": <code>}. The payload carries no job/queue/account/price/model-role/status/timestamp/absolute-path platform state; the only scientific use of the word role is a participant role (reactant/product/catalyst/solvent/spectator).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "participants"
+  ],
+  "propertyNames": {
+    "not": {
+      "enum": [
+        "role",
+        "model_role",
+        "cost",
+        "price",
+        "job_status",
+        "queue",
+        "account"
+      ]
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Reaction IR contract major version. Unknown majors are rejected, never coerced."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Monotonic revision of this research object. 0 (or lower) is a stale/unset revision and is rejected."
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/participant"
+      },
+      "description": "Closed-system participants. At least one reactant and one product are required by the codec."
+    },
+    "atom_mapping": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/atom_mapping_entry"
+      }
+    },
+    "bond_changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bond_change"
+      }
+    },
+    "external_participants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/external_participant"
+      },
+      "description": "Open-system partners. A species_ref here must not also appear in participants."
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unresolved"
+      },
+      "description": "Dotted IR field paths whose value is explicitly unknown."
+    }
+  },
+  "$defs": {
+    "unknown_reason": {
+      "type": "string",
+      "enum": [
+        "not_specified",
+        "not_derived_from_bond_perception",
+        "charge_required",
+        "unresolved_import",
+        "not_applicable"
+      ]
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unknown_reason"
+      ],
+      "properties": {
+        "unknown_reason": {
+          "$ref": "#/$defs/unknown_reason"
+        }
+      }
+    },
+    "int_or_unknown": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "$ref": "#/$defs/unknown"
+        }
+      ]
+    },
+    "order_or_unknown": {
+      "oneOf": [
+        {
+          "enum": [
+            1,
+            2,
+            3,
+            "aromatic"
+          ]
+        },
+        {
+          "$ref": "#/$defs/unknown"
+        }
+      ]
+    },
+    "atom_uid": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^0-9][^ ]*$"
+    },
+    "role": {
+      "enum": [
+        "reactant",
+        "product",
+        "catalyst",
+        "solvent",
+        "spectator"
+      ],
+      "description": "Scientific participant role, not a platform/model role."
+    },
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "species_ref",
+        "role",
+        "stoichiometry",
+        "charge"
+      ],
+      "properties": {
+        "species_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "artifact_id of the participant's molecular IR."
+        },
+        "role": {
+          "$ref": "#/$defs/role"
+        },
+        "stoichiometry": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "charge": {
+          "$ref": "#/$defs/int_or_unknown"
+        }
+      }
+    },
+    "external_participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "species_ref",
+        "charge",
+        "stoichiometry",
+        "side"
+      ],
+      "properties": {
+        "species_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "charge": {
+          "$ref": "#/$defs/int_or_unknown"
+        },
+        "stoichiometry": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "side": {
+          "enum": [
+            "reactant",
+            "product",
+            "neither"
+          ],
+          "description": "Stoichiometric side for the charge ledger; 'neither' for solvent/spectator partners."
+        }
+      }
+    },
+    "atom_mapping_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reactant_uid",
+        "product_uid"
+      ],
+      "properties": {
+        "reactant_uid": {
+          "$ref": "#/$defs/atom_uid"
+        },
+        "product_uid": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/atom_uid"
+            },
+            {
+              "$ref": "#/$defs/unknown"
+            }
+          ]
+        }
+      }
+    },
+    "bond_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a_uid",
+        "b_uid",
+        "change",
+        "from_order",
+        "to_order"
+      ],
+      "properties": {
+        "a_uid": {
+          "$ref": "#/$defs/atom_uid"
+        },
+        "b_uid": {
+          "$ref": "#/$defs/atom_uid"
+        },
+        "change": {
+          "enum": [
+            "formed",
+            "broken",
+            "order_change"
+          ]
+        },
+        "from_order": {
+          "$ref": "#/$defs/order_or_unknown"
+        },
+        "to_order": {
+          "$ref": "#/$defs/order_or_unknown"
+        }
+      }
+    },
+    "unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "where",
+        "reason"
+      ],
+      "properties": {
+        "where": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)*$"
+        },
+        "reason": {
+          "$ref": "#/$defs/unknown_reason"
+        }
+      }
+    }
+  }
+}

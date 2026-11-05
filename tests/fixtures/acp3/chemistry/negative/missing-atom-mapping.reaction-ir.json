@@ -1,0 +1,78 @@
+{
+  "atom_mapping": [
+    {
+      "product_uid": "atom.adduct.C0",
+      "reactant_uid": "atom.cation.C0"
+    },
+    {
+      "product_uid": "atom.adduct.C1",
+      "reactant_uid": "atom.cation.C1"
+    },
+    {
+      "product_uid": {
+        "unknown_reason": "unresolved_import"
+      },
+      "reactant_uid": "atom.cation.H3"
+    }
+  ],
+  "bond_changes": [
+    {
+      "a_uid": "atom.cation.C0",
+      "b_uid": "atom.cation.C1",
+      "change": "order_change",
+      "from_order": 2,
+      "to_order": 1
+    },
+    {
+      "a_uid": "atom.cation.C1",
+      "b_uid": "atom.cation.C2",
+      "change": "formed",
+      "from_order": {
+        "unknown_reason": "not_applicable"
+      },
+      "to_order": 1
+    }
+  ],
+  "external_participants": [
+    {
+      "charge": 1,
+      "side": "product",
+      "species_ref": "external.cccp.chemistry.proton",
+      "stoichiometry": 1
+    },
+    {
+      "charge": {
+        "unknown_reason": "not_specified"
+      },
+      "side": "neither",
+      "species_ref": "external.cccp.chemistry.solvent.thf",
+      "stoichiometry": 1
+    }
+  ],
+  "participants": [
+    {
+      "charge": 1,
+      "role": "reactant",
+      "species_ref": "artifact.cccp.chemistry.cation",
+      "stoichiometry": 1
+    },
+    {
+      "charge": 0,
+      "role": "product",
+      "species_ref": "artifact.cccp.chemistry.adduct",
+      "stoichiometry": 1
+    }
+  ],
+  "revision": 2,
+  "schema_version": 1,
+  "unresolved": [
+    {
+      "reason": "unresolved_import",
+      "where": "atom_mapping.product_uid"
+    },
+    {
+      "reason": "not_derived_from_bond_perception",
+      "where": "bond_changes.order"
+    }
+  ]
+}

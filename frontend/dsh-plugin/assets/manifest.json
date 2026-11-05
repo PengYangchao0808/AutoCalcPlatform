@@ -34,8 +34,8 @@
     },
     {
       "path": "core.bundle.js",
-      "sha256": "cc2d3888dd9e99345286a7c10810675fa804bb2f50da4fdd61a406aa98e1955b",
-      "size_bytes": 2925015,
+      "sha256": "bf808e36727353e7595e3fa8601bd3d90a07fb9495a6162fbf3aa09bebc99036",
+      "size_bytes": 3038061,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -124,8 +124,8 @@
     },
     {
       "path": "modules/reaction-network.js",
-      "sha256": "8473093186f5c7e88dd4ce097d807a0520f94569b753e33b84c96c0c4c98c162",
-      "size_bytes": 60214,
+      "sha256": "62719dacbff15803af85e4958fde1313afccdfeea8b03fa447165f0cd583e81c",
+      "size_bytes": 153628,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -184,8 +184,8 @@
     },
     {
       "path": "panels.css",
-      "sha256": "2ea3312351340a1a3d1518b6dd1943a0c3a1ecdfe9c39a8d82aae719b483e329",
-      "size_bytes": 343476,
+      "sha256": "79b39188e319efb9bffa3e4d456a75332fbcfa8030e011c7b4e1d31d2dd197db",
+      "size_bytes": 356421,
       "media_type": "text/css; charset=utf-8"
     },
     {
@@ -207,7 +207,7 @@
       "media_type": "text/javascript; charset=utf-8"
     }
   ],
-  "digest": "5d2693ee7ff2edc1d3dabab568ef29741c2fd8c322384e7d03e47244aeb490ed",
+  "digest": "2835f7e9028d1fa1ea332051e9aa05ef596359cdbcf54a0c9661799b11ec13ef",
   "core": [
     "js/shell/host-env.js",
     "js/client/transport.js",
@@ -223,6 +223,7 @@
     "js/client/frame-candidates.js",
     "js/client/wizard-endpoints.js",
     "js/client/science-query.js",
+    "js/client/chemistry-graph-query.js",
     "js/client/research-query.js",
     "js/client/research-commands.js",
     "js/client/system-endpoints.js",

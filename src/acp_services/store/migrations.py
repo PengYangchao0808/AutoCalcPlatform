@@ -423,6 +423,16 @@ CREATE TABLE IF NOT EXISTS selection_publications (
         ),
         "sql": "-- handled in Python for SQLite ALTER TABLE compatibility",
     },
+    {
+        "id": "030",
+        "description": (
+            "ACP3 A-PR6: persist chemistry claims (versioned CAS claim body with "
+            "denormalised status/relation/source and a per-project idempotency "
+            "key) plus an append-only per-revision audit table; a claim is a "
+            "statement + evidence, never an execution fact"
+        ),
+        "sql": "-- handled in Python for SQLite ALTER TABLE compatibility",
+    },
 ]
 
 
@@ -1164,6 +1174,56 @@ CREATE INDEX IF NOT EXISTS idx_structure_identities_project ON structure_identit
     return True
 
 
+def _apply_chemistry_claims(conn: sqlite3.Connection) -> bool:
+    """Create the ACP3 chemistry-claim tables (migration ``030``).
+
+    Readiness is probed on ``projects`` for the same reason as ``029``: the
+    tables are keyed by project and ``projects`` is created by migration ``001``
+    in the same run, so "projects-era DB" is the honest predicate (probing
+    ``jobs`` would make this id unrecordable on a fresh ``migrate()`` run).
+    Every statement is ``IF NOT EXISTS`` so re-running against an upgraded DB is
+    a no-op.
+
+    ``chemistry_claims`` stores one current revision per claim; the
+    ``UNIQUE(project_id, idempotency_key)`` constraint is the DB-level replay
+    guard (SQLite keeps NULL keys distinct, so keyless claims never collide).
+    ``chemistry_claim_revisions`` is the append-only audit of every stored
+    revision — a CAS update writes the new revision there in the same
+    transaction, so history is never rewritten.
+    """
+    if not _table_exists(conn, "projects"):
+        return False
+    conn.executescript(
+        """
+CREATE TABLE IF NOT EXISTS chemistry_claims (
+    project_id TEXT NOT NULL,
+    claim_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    payload_json TEXT NOT NULL,
+    status TEXT,
+    relation_kind TEXT,
+    source TEXT,
+    idempotency_key TEXT,
+    created_at TEXT,
+    updated_at TEXT,
+    PRIMARY KEY (project_id, claim_id),
+    UNIQUE (project_id, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS idx_chemistry_claims_project
+    ON chemistry_claims(project_id, created_at);
+CREATE TABLE IF NOT EXISTS chemistry_claim_revisions (
+    project_id TEXT NOT NULL,
+    claim_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (project_id, claim_id, revision)
+);
+"""
+    )
+    return True
+
+
 def _apply_migration(conn: sqlite3.Connection, migration: dict[str, str]) -> bool:
     migration_id = migration["id"]
     if migration_id == "002":
@@ -1196,6 +1256,8 @@ def _apply_migration(conn: sqlite3.Connection, migration: dict[str, str]) -> boo
         return _apply_approval_science_projection_column(conn)
     if migration_id == "029":
         return _apply_structure_identities(conn)
+    if migration_id == "030":
+        return _apply_chemistry_claims(conn)
     sql = migration["sql"].strip()
     if sql:
         conn.executescript(sql)

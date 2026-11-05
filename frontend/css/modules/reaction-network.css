@@ -1,13 +1,21 @@
 /*
  * ACP Next — reaction-network panel (UI-04, read-only).
- * Cytoscape owns the primary canvas; scoped SVG rules remain for the fallback.
+ *
+ * Two view generations share this stylesheet:
+ *   - graph.v1: a layered reader (species lanes → nested structures → TS band →
+ *     task band) with an inspector, a persistent legend, filters and an
+ *     accessible tree view;
+ *   - the B0/B1 fallback: Cytoscape (or scoped SVG) over the flat
+ *     structure-version network.
+ * Chrome follows the ACP workbench tokens only (css/workbench/base.css). Panel
+ * dividers, not floating cards: sections are separated by 1px borders.
  */
 
 .acp-net {
   --net-reactant: var(--accent);
   --net-product: var(--green);
   --net-ts: var(--amber);
-  --net-intermediate: var(--shell-violet);
+  --net-intermediate: var(--text-secondary);
   --net-unknown: var(--text-secondary);
   display: flex;
   flex-direction: column;
@@ -16,17 +24,16 @@
   box-sizing: border-box;
   background: var(--bg-base);
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-.acp-net-head[hidden],
-.acp-net-source[hidden],
-.acp-net-viewport[hidden],
-.acp-net-tools[hidden],
-.acp-net-detail[hidden],
-.acp-net-hint[hidden] {
-  display: none;
+/* `hidden` must win over the display rules this panel uses for layout. */
+.acp-net [hidden] {
+  display: none !important;
 }
+
+/* ── head / identity banner / state ──────────────────────────────────── */
 
 .acp-net-head {
   display: flex;
@@ -49,7 +56,7 @@
 .acp-net-sub {
   margin: 0;
   color: var(--text-tertiary);
-  font-size: 10px;
+  font-size: 12px;
   font-family: "SFMono-Regular", Consolas, monospace;
   overflow-wrap: anywhere;
 }
@@ -59,24 +66,338 @@
   margin: 0;
   padding: 8px 14px 0;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.45;
+}
+
+.acp-net-state {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.acp-net-state .acp-btn {
+  margin-left: 10px;
+}
+
+.acp-net-state-hint {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.acp-net-empty-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+
+.acp-net-empty-next {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  max-width: 62ch;
+}
+
+.acp-net-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Loading = skeleton of the panel, never a spinner on a blank canvas. */
+.acp-net-skeleton {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 18px;
+}
+
+.acp-net-skeleton-row {
+  height: 16px;
+  border-radius: 3px;
+  background: linear-gradient(90deg,
+    rgba(var(--white-rgb), 0.03),
+    rgba(var(--white-rgb), 0.07),
+    rgba(var(--white-rgb), 0.03));
+  background-size: 200% 100%;
+  animation: acp-net-shimmer 1.5s ease-in-out infinite;
+}
+
+.acp-net-skeleton-row:nth-child(2) { width: 82%; animation-delay: 0.12s; }
+.acp-net-skeleton-row:nth-child(3) { width: 64%; animation-delay: 0.24s; }
+.acp-net-skeleton-row:nth-child(4) { width: 71%; animation-delay: 0.36s; }
+
+@keyframes acp-net-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* ── partial result (truncated payload) ──────────────────────────────── */
+
+.acp-net-partial {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-default);
+  background: rgba(var(--amber-rgb), 0.06);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.acp-net-partial-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.acp-net-partial-msg {
+  color: var(--text-secondary);
+}
+
+.acp-net-partial-dismiss {
+  margin-left: auto;
+  min-width: 24px;
+  min-height: 24px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.acp-net-partial-dismiss:hover {
+  color: var(--text-primary);
+  border-color: var(--text-tertiary);
+}
+
+/* ── controls: summary, view toggles, filters, legend ───────────────── */
+
+.acp-net-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.acp-net-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.acp-net-counts,
+.acp-net-dropped {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-dropped {
+  color: var(--text-tertiary);
+}
+
+.acp-net-toggles,
+.acp-net-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.acp-net-filter-label {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-right: 2px;
+}
+
+.acp-net-control,
+.acp-net-chip {
+  min-height: 24px;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.acp-net-control:hover,
+.acp-net-chip:hover {
+  color: var(--text-primary);
+  border-color: var(--text-tertiary);
+}
+
+.acp-net-control:focus-visible,
+.acp-net-chip:focus-visible,
+.acp-net-search:focus-visible,
+.acp-net-row:focus-visible,
+.acp-net-detail-link:focus-visible,
+.acp-net-partial-dismiss:focus-visible,
+.acp-net-inspector-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.acp-net-control[aria-pressed="true"],
+.acp-net-chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  color: var(--text-primary);
+}
+
+/* A chip that is switched OFF is dashed + muted — the state is not colour-only
+   either: `aria-pressed` carries it for assistive tech and the dash for sight. */
+.acp-net-control[aria-pressed="false"],
+.acp-net-chip[aria-pressed="false"] {
+  color: var(--text-tertiary);
+  border-style: dashed;
+}
+
+.acp-net-chip.is-relation-hypothesis[aria-pressed="true"] {
+  background: rgba(var(--amber-rgb), 0.12);
+  border-color: rgba(var(--amber-rgb), 0.55);
+}
+
+.acp-net-search {
+  flex: 1 1 150px;
+  min-width: 120px;
+  min-height: 24px;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.acp-net-search::placeholder {
+  color: var(--text-tertiary);
+}
+
+.acp-net-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding-top: 2px;
+}
+
+.acp-net-legend[data-net-legend="collapsed"] .acp-net-legend-group {
+  display: none;
+}
+
+.acp-net-legend-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.acp-net-legend-title {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.acp-net-legend-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.acp-net-legend-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.acp-net-legend-name {
+  color: var(--text-primary);
+}
+
+.acp-net-legend-note {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+/* Edge-type swatches mirror the canvas stroke exactly (style, not colour-only). */
+.acp-net-swatch {
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 24px;
+  height: 0;
+  margin-top: 8px;
+  border-top: 2px solid var(--text-tertiary);
+}
+
+.acp-net-swatch.is-relation-lineage { border-top: 1px solid var(--text-tertiary); }
+.acp-net-swatch.is-relation-shared_structure { border-top: 2px dotted var(--viewer-overlay); }
+.acp-net-swatch.is-relation-verified_relation { border-top: 2px solid var(--accent); }
+.acp-net-swatch.is-relation-hypothesis { border-top: 2px dashed var(--amber); }
+
+/* Claim swatches: ring colour + width, matching the canvas border encoding. */
+.acp-net-swatch.is-claim-supported,
+.acp-net-swatch.is-claim-refuted,
+.acp-net-swatch.is-claim-inconclusive,
+.acp-net-swatch.is-claim-not_evaluated,
+.acp-net-swatch.is-claim-none {
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  border-radius: 3px;
+  border: 2px solid var(--border-default);
+}
+
+.acp-net-swatch.is-claim-supported { border-color: var(--green); }
+.acp-net-swatch.is-claim-refuted { border-color: var(--red); }
+.acp-net-swatch.is-claim-inconclusive { border-color: var(--amber); }
+.acp-net-swatch.is-claim-not_evaluated { border-color: var(--text-tertiary); border-style: dashed; border-width: 1.5px; }
+.acp-net-swatch.is-claim-none { border-color: var(--border-default); border-width: 1px; }
+
+/* ── body: viewport / list / inspector ───────────────────────────────── */
+
+.acp-net-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .acp-net-viewport {
   position: relative;
-  flex: 1 1 420px;
-  min-height: 360px;
-  margin: 10px 12px 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 300px;
+  margin: 10px 12px;
   overflow: hidden;
   border: 1px solid var(--border-default);
   border-radius: 8px;
   background-color: var(--bg-canvas);
   background-image:
-    linear-gradient(rgba(var(--text-secondary-rgb), .035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(var(--text-secondary-rgb), .035) 1px, transparent 1px);
+    linear-gradient(rgba(var(--text-secondary-rgb), .03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--text-secondary-rgb), .03) 1px, transparent 1px);
   background-size: 24px 24px;
-  box-shadow: inset 0 1px 0 rgba(var(--white-rgb), .018);
 }
 
 .acp-net-tools {
@@ -91,7 +412,6 @@
   border: 1px solid rgba(var(--text-secondary-rgb), .25);
   border-radius: 6px;
   background: rgba(var(--bg-base-rgb), .92);
-  box-shadow: 0 4px 16px rgba(var(--black-rgb), .2);
 }
 
 .acp-net-tool {
@@ -102,7 +422,7 @@
   border-radius: 4px;
   background: transparent;
   color: var(--text-secondary);
-  font: 500 10px/1.2 "SFMono-Regular", Consolas, monospace;
+  font: 500 11px/1.2 "SFMono-Regular", Consolas, monospace;
   cursor: pointer;
 }
 
@@ -142,30 +462,247 @@
   touch-action: auto;
 }
 
+/* ── accessible tree view (same data, keyboard traversable) ──────────── */
+
+.acp-net-list {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-canvas);
+}
+
+.acp-net-tree {
+  display: flex;
+  flex-direction: column;
+}
+
+.acp-net-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.acp-net-row[aria-level="2"] {
+  padding-left: 30px;
+}
+
+.acp-net-row:hover {
+  background: rgba(var(--white-rgb), 0.03);
+}
+
+.acp-net-row.is-selected {
+  background: var(--accent-soft);
+}
+
+.acp-net-row-layer {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border: 1px solid var(--border-default);
+  border-radius: 3px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.acp-net-row.is-claim-supported .acp-net-row-layer { border-color: var(--green); }
+.acp-net-row.is-claim-refuted .acp-net-row-layer { border-color: var(--red); }
+.acp-net-row.is-claim-inconclusive .acp-net-row-layer { border-color: var(--amber); }
+.acp-net-row.is-claim-not_evaluated .acp-net-row-layer { border-style: dashed; }
+
+.acp-net-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.acp-net-row-label {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.acp-net-row-meta {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.acp-net-row-band {
+  margin: 0;
+  padding: 8px 12px 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(var(--white-rgb), 0.015);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-net-list-empty {
+  margin: 0;
+  padding: 12px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+/* ── inspector (docked ≥1024px, drawer below 850px) ─────────────────── */
+
+.acp-net-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 0 0 322px;
+  min-width: 250px;
+  overflow: auto;
+  padding: 10px 14px 16px;
+  border-left: 1px solid var(--border-default);
+  background: var(--bg-panel);
+}
+
+.acp-net-inspector-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.acp-net-inspector-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-inspector-close {
+  flex: 0 0 auto;
+  min-width: 24px;
+  min-height: 24px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.acp-net-inspector-close:hover {
+  color: var(--text-primary);
+}
+
+.acp-net-inspector-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+
+.acp-net-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--border-default);
+  border-radius: 3px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.acp-net-badge.is-species { border-color: rgba(var(--accent-rgb), 0.55); color: var(--text-primary); }
+.acp-net-badge.is-transition_state { border-color: rgba(var(--amber-rgb), 0.55); }
+.acp-net-badge.is-claim-supported { border-color: var(--green); color: var(--text-primary); }
+.acp-net-badge.is-claim-refuted { border-color: var(--red); color: var(--text-primary); }
+.acp-net-badge.is-claim-inconclusive { border-color: var(--amber); }
+.acp-net-badge.is-claim-not_evaluated { border-style: dashed; }
+.acp-net-badge.is-claim-unknown { border-style: dotted; }
+.acp-net-badge.is-relation-hypothesis { border-color: var(--amber); border-style: dashed; }
+
+.acp-net-detail-title {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.acp-net-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.acp-net-detail-label {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.acp-net-detail-value {
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-weight: 500;
+}
+
+.acp-net-detail-link {
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  text-align: right;
+  text-decoration: underline;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.acp-net-inspector-action {
+  font-size: 12px;
+}
+
+.acp-net-hint {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 3px 14px 9px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* aria-live status: visually hidden, announced on selection changes. */
+.acp-net-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── B0/B1 SVG fallback (unchanged semantics) ────────────────────────── */
+
 .acp-net-svg {
   display: block;
   min-width: 320px;
   color: var(--text-tertiary);
 }
 
-.acp-net-state {
-  flex: 0 0 auto;
-  margin: 0;
-  padding: 10px 14px;
-  color: var(--text-tertiary);
-  font-size: 11px;
-  line-height: 1.55;
-}
-
-.acp-net-state .acp-btn {
-  margin-left: 10px;
-}
-
-.acp-net-state-hint {
-  color: var(--text-tertiary);
-}
-
-/* Deterministic SVG fallback (used only when Cytoscape is unavailable). */
 .acp-net-node .acp-net-shape {
   fill: rgba(var(--white-rgb), .035);
   stroke: var(--net-unknown);
@@ -209,46 +746,45 @@
   color: var(--accent);
 }
 
-.acp-net-detail {
-  display: grid;
+/* ── container-width modes (ResizeObserver, not window.innerWidth) ───── */
+
+.acp-net[data-net-width="mid"] .acp-net-detail {
+  flex-basis: 288px;
+}
+
+.acp-net[data-net-width="narrow"] .acp-net-detail {
+  flex-basis: 264px;
+  min-width: 236px;
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+/* < 850px: the inspector becomes a bottom drawer over the graph. */
+.acp-net[data-net-width="compact"] .acp-net-detail {
+  position: absolute;
+  z-index: 6;
+  right: 0;
+  bottom: 0;
+  left: 0;
   flex: 0 0 auto;
-  gap: 4px;
-  max-height: 132px;
-  overflow: auto;
-  padding: 8px 14px;
+  max-height: 56%;
+  min-width: 0;
+  border-left: 0;
   border-top: 1px solid var(--border-default);
-  background: rgba(var(--white-rgb), .02);
+  box-shadow: 0 -14px 34px rgba(var(--black-rgb), 0.34);
 }
 
-.acp-net-detail-title {
-  margin: 0 0 2px;
-  font-size: 11px;
-  font-weight: 600;
+.acp-net[data-net-width="compact"] .acp-net-viewport,
+.acp-net[data-net-width="compact"] .acp-net-list {
+  margin: 8px;
 }
 
-.acp-net-detail-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 11px;
+.acp-net[data-net-width="compact"] .acp-net-controls {
+  padding: 8px;
 }
 
-.acp-net-detail-label {
-  color: var(--text-tertiary);
-}
-
-.acp-net-detail-value {
-  overflow-wrap: anywhere;
-  text-align: right;
-}
-
-.acp-net-hint {
-  flex: 0 0 auto;
-  margin: 0;
-  padding: 3px 14px 9px;
-  color: var(--text-tertiary);
-  font-size: 10px;
-  line-height: 1.45;
+.acp-net[data-net-width="compact"] .acp-net-legend {
+  gap: 4px 14px;
 }
 
 @media (max-width: 720px) {
@@ -257,9 +793,7 @@
   }
 
   .acp-net-viewport {
-    min-height: 320px;
-    margin-right: 8px;
-    margin-left: 8px;
+    min-height: 280px;
   }
 
   .acp-net-tools {
@@ -283,5 +817,16 @@
 
   .acp-net-detail-value {
     text-align: left;
+  }
+}
+
+/* Motion is decoration here: the graph never animates a layout. */
+@media (prefers-reduced-motion: reduce) {
+  .acp-net-skeleton-row {
+    animation: none;
+  }
+
+  .acp-net * {
+    transition: none !important;
   }
 }
