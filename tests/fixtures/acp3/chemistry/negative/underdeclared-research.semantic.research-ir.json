@@ -1,0 +1,82 @@
+{
+  "comparison_conditions": {
+    "compatibility_requirements": [
+      "same_method",
+      "same_electronic_state"
+    ],
+    "electronic_state": {
+      "charge": 1,
+      "multiplicity": 2,
+      "state_id": "state.cccp.chemistry.doublet.cation"
+    },
+    "energy_unit": "kcal_per_mol",
+    "method": "wB97X-D4/def2-TZVP",
+    "pressure_pa": 101325.0,
+    "reference_state": "reference.cccp.chemistry.adduct",
+    "standard_state": "1_bar_ideal_gas",
+    "temperature_k": 298.15,
+    "unknown_fields": []
+  },
+  "competing_hypotheses": [
+    {
+      "disconfirming_evidence_types": [],
+      "hypothesis_id": "hypothesis.cccp.chemistry.concerted_only",
+      "statement": "The mapped path is a single concerted step."
+    }
+  ],
+  "electronic_state": {
+    "unknown_reason": "not_specified"
+  },
+  "question": {
+    "claim_status_vocabulary": [
+      "supported",
+      "refuted",
+      "inconclusive",
+      "not_evaluated"
+    ],
+    "comparison_conditions": {
+      "compatibility_requirements": [
+        "same_method",
+        "same_electronic_state"
+      ],
+      "electronic_state": {
+        "charge": 1,
+        "multiplicity": 2,
+        "state_id": "state.cccp.chemistry.doublet.cation"
+      },
+      "energy_unit": "kcal_per_mol",
+      "method": "wB97X-D4/def2-TZVP",
+      "pressure_pa": 101325.0,
+      "reference_state": "reference.cccp.chemistry.adduct",
+      "standard_state": "1_bar_ideal_gas",
+      "temperature_k": 298.15,
+      "unknown_fields": []
+    },
+    "hypothesis_refs": [
+      "hypothesis.cccp.chemistry.path_connectivity"
+    ],
+    "question_id": "question.cccp.chemistry.path_connectivity.v1",
+    "question_type": "path_connectivity",
+    "required_evidence_types": [
+      "irc_forward",
+      "irc_reverse"
+    ],
+    "schema_version": 1
+  },
+  "required_evidence_types": [],
+  "revision": 1,
+  "schema_version": 1,
+  "stopping_rules": [
+    {
+      "action": "mark_inconclusive",
+      "condition": "two consecutive IRC validations are inconclusive",
+      "rule_id": "rule.cccp.chemistry.irc_inconclusive"
+    }
+  ],
+  "unresolved": [
+    {
+      "reason": "not_specified",
+      "where": "transition_state_energy"
+    }
+  ]
+}

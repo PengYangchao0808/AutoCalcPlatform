@@ -1,0 +1,154 @@
+{
+  "$defs": {
+    "diagnostic": {
+      "additionalProperties": false,
+      "description": "One finding about one imported research object.",
+      "properties": {
+        "action": {
+          "description": "Machine-readable remediation hint.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "cause": {
+          "description": "Why the finding exists, in deterministic prose.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "code": {
+          "description": "Member of the closed diagnostic vocabulary.",
+          "enum": [
+            "chem.ir.unknown_state",
+            "chem.ir.element_unknown",
+            "chem.ir.isotope_invalid",
+            "chem.ir.charge_multiplicity_parity",
+            "chem.ir.duplicate_atom_uid",
+            "chem.ir.unknown_bond_endpoint",
+            "chem.ir.self_bond",
+            "chem.ir.duplicate_bond",
+            "chem.ir.stereo_center_unknown",
+            "chem.ir.stereo_double_bond_not_double",
+            "chem.reaction.species_ir_missing",
+            "chem.reaction.mapping_unknown_uid",
+            "chem.reaction.mapping_missing",
+            "chem.reaction.unresolved_unknown_uid",
+            "chem.reaction.charge_imbalance",
+            "chem.reaction.element_imbalance",
+            "chem.research.empty_hypotheses",
+            "chem.research.required_evidence_missing",
+            "chem.research.evidence_not_in_question",
+            "chem.research.hypothesis_without_disconfirming_evidence",
+            "chem.research.unresolved_unknown_field"
+          ],
+          "type": "string"
+        },
+        "detail": {
+          "additionalProperties": {
+            "description": "Integer or string evidence; floats are forbidden.",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "description": "Structured evidence such as a per-element delta.",
+          "type": "object"
+        },
+        "field_path": {
+          "description": "Dotted IR field path the finding points at.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "object_kind": {
+          "description": "The kind of research object the finding is about.",
+          "enum": [
+            "molecular_ir",
+            "reaction_ir",
+            "research_ir",
+            "atom",
+            "bond",
+            "participant",
+            "mapping",
+            "external_participant"
+          ],
+          "type": "string"
+        },
+        "object_uid": {
+          "description": "Stable uid of that object; never a path, job id or timestamp.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "retryable": {
+          "const": false,
+          "description": "Always false: a pure-input finding has nothing to retry.",
+          "type": "boolean"
+        },
+        "severity": {
+          "description": "Input-finding severity, not a capability limitation.",
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "cause",
+        "code",
+        "detail",
+        "field_path",
+        "object_kind",
+        "object_uid",
+        "retryable",
+        "severity"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "acp3.chemistry.diagnostics.v1",
+  "additionalProperties": false,
+  "description": "Wire shape of cccp.chemistry.semantic.diagnostics.DiagnosticReport (ACP3 A-PR2).",
+  "properties": {
+    "counts": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "info": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "warning": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "error",
+        "info",
+        "warning"
+      ],
+      "type": "object"
+    },
+    "diagnostics": {
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "counts",
+    "diagnostics",
+    "schema_version"
+  ],
+  "schema_version": 1,
+  "title": "ACP3 chemistry diagnostics report",
+  "type": "object"
+}

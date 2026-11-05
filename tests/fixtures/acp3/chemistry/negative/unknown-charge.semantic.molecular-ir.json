@@ -1,0 +1,109 @@
+{
+  "atoms": [
+    {
+      "atom_uid": "atom.methyl.C0",
+      "element": "C",
+      "formal_charge": {
+        "unknown_reason": "charge_required"
+      },
+      "isotope": {
+        "unknown_reason": "not_specified"
+      },
+      "radical_electrons": {
+        "unknown_reason": "not_derived_from_bond_perception"
+      }
+    },
+    {
+      "atom_uid": "atom.methyl.H1",
+      "element": "H",
+      "formal_charge": {
+        "unknown_reason": "charge_required"
+      },
+      "isotope": {
+        "unknown_reason": "not_specified"
+      },
+      "radical_electrons": {
+        "unknown_reason": "not_derived_from_bond_perception"
+      }
+    },
+    {
+      "atom_uid": "atom.methyl.H2",
+      "element": "H",
+      "formal_charge": {
+        "unknown_reason": "charge_required"
+      },
+      "isotope": {
+        "unknown_reason": "not_specified"
+      },
+      "radical_electrons": {
+        "unknown_reason": "not_derived_from_bond_perception"
+      }
+    },
+    {
+      "atom_uid": "atom.methyl.H3",
+      "element": "H",
+      "formal_charge": {
+        "unknown_reason": "charge_required"
+      },
+      "isotope": {
+        "unknown_reason": "not_specified"
+      },
+      "radical_electrons": {
+        "unknown_reason": "not_derived_from_bond_perception"
+      }
+    }
+  ],
+  "bonds": [
+    {
+      "a_uid": "atom.methyl.C0",
+      "b_uid": "atom.methyl.H1",
+      "order": 1
+    },
+    {
+      "a_uid": "atom.methyl.C0",
+      "b_uid": "atom.methyl.H2",
+      "order": 1
+    },
+    {
+      "a_uid": "atom.methyl.C0",
+      "b_uid": "atom.methyl.H3",
+      "order": 1
+    }
+  ],
+  "charge": {
+    "unknown_reason": "charge_required"
+  },
+  "multiplicity": {
+    "unknown_reason": "not_specified"
+  },
+  "revision": 1,
+  "schema_version": 1,
+  "source": {
+    "artifact_id": "artifact.cccp.chemistry.methyl.unknown-charge",
+    "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "index_map": [
+      {
+        "atom_uid": "atom.methyl.C0",
+        "source_index": 0
+      },
+      {
+        "atom_uid": "atom.methyl.H1",
+        "source_index": 1
+      },
+      {
+        "atom_uid": "atom.methyl.H2",
+        "source_index": 2
+      },
+      {
+        "atom_uid": "atom.methyl.H3",
+        "source_index": 3
+      }
+    ],
+    "relative_path": "chemistry/methyl-unknown-charge.xyz"
+  },
+  "stereo": {
+    "centers": [],
+    "double_bonds": [],
+    "status": "not_assigned"
+  }
+}

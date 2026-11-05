@@ -1,0 +1,73 @@
+{
+  "atom_mapping": [
+    {
+      "product_uid": "atom.ammonia.N0",
+      "reactant_uid": "atom.ammonium.N0"
+    },
+    {
+      "product_uid": "atom.ammonia.H1",
+      "reactant_uid": "atom.ammonium.H1"
+    },
+    {
+      "product_uid": "atom.ammonia.H2",
+      "reactant_uid": "atom.ammonium.H2"
+    },
+    {
+      "product_uid": "atom.ammonia.H3",
+      "reactant_uid": "atom.ammonium.H3"
+    },
+    {
+      "product_uid": {
+        "unknown_reason": "unresolved_import"
+      },
+      "reactant_uid": "atom.ammonium.H4"
+    }
+  ],
+  "bond_changes": [
+    {
+      "a_uid": "atom.ammonium.N0",
+      "b_uid": "atom.ammonium.H4",
+      "change": "broken",
+      "from_order": 1,
+      "to_order": {
+        "unknown_reason": "not_applicable"
+      }
+    }
+  ],
+  "external_participants": [
+    {
+      "charge": 1,
+      "side": "product",
+      "species_ref": "external.cccp.chemistry.proton",
+      "stoichiometry": 1
+    },
+    {
+      "charge": 0,
+      "side": "neither",
+      "species_ref": "external.cccp.chemistry.solvent.water",
+      "stoichiometry": 1
+    }
+  ],
+  "participants": [
+    {
+      "charge": 1,
+      "role": "reactant",
+      "species_ref": "artifact.cccp.chemistry.ammonium",
+      "stoichiometry": 1
+    },
+    {
+      "charge": 0,
+      "role": "product",
+      "species_ref": "artifact.cccp.chemistry.ammonia",
+      "stoichiometry": 1
+    }
+  ],
+  "revision": 1,
+  "schema_version": 1,
+  "unresolved": [
+    {
+      "reason": "unresolved_import",
+      "where": "atom_mapping.atom.ammonium.H4"
+    }
+  ]
+}

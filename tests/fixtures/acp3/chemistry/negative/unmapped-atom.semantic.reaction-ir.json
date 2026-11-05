@@ -1,0 +1,36 @@
+{
+  "atom_mapping": [
+    {
+      "product_uid": "atom.methanol.C0",
+      "reactant_uid": "atom.methyl.C0"
+    },
+    {
+      "product_uid": "atom.methanol.H1",
+      "reactant_uid": "atom.methyl.H1"
+    }
+  ],
+  "bond_changes": [],
+  "external_participants": [],
+  "participants": [
+    {
+      "charge": 0,
+      "role": "reactant",
+      "species_ref": "artifact.cccp.chemistry.methyl",
+      "stoichiometry": 1
+    },
+    {
+      "charge": 0,
+      "role": "product",
+      "species_ref": "artifact.cccp.chemistry.methanol",
+      "stoichiometry": 1
+    }
+  ],
+  "revision": 1,
+  "schema_version": 1,
+  "unresolved": [
+    {
+      "reason": "unresolved_import",
+      "where": "atom_mapping.atom.ghost.H9"
+    }
+  ]
+}

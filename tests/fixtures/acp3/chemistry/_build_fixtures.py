@@ -2,8 +2,13 @@
 
 The fixtures under ``positive/`` and ``negative/`` are the checked-in single
 source (the B line reads them by path).  This helper re-runs the canonical
-round-trip on every positive fixture and asserts that every negative fixture is
-rejected with its intended error type — it never writes a file.
+round-trip on every positive fixture and asserts that every listed negative
+fixture is rejected with its intended error type — it never writes a file.
+
+The A-PR2 semantic negatives (``*.semantic.*.json``) are deliberately **not**
+listed here: they decode successfully on purpose (the IR is well formed) and are
+rejected by ``cccp.chemistry.semantic`` instead, where
+``tests/test_cccp_chemistry_semantic.py`` asserts the exact codes.
 
 Run with ``$env:PYTHONPATH="src"; python tests/fixtures/acp3/chemistry/_build_fixtures.py``.
 (The historical file name is kept so a regeneration helper and this check share
@@ -24,6 +29,11 @@ _POSITIVE = (
     ("molecular-ir.json", codec.molecular_ir_from_json, codec.molecular_ir_to_json),
     ("reaction-ir.json", codec.reaction_ir_from_json, codec.reaction_ir_to_json),
     ("research-ir.json", codec.research_ir_from_json, codec.research_ir_to_json),
+    (
+        "open-system-charge-balanced.reaction-ir.json",
+        codec.reaction_ir_from_json,
+        codec.reaction_ir_to_json,
+    ),
 )
 
 _NEGATIVE = (

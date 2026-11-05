@@ -32,6 +32,7 @@ PACKAGE_CONTRACTS = REPO / "src" / "cccp" / "chemistry" / "contracts"
 DOCS_CONTRACTS = REPO / "docs" / "reference" / "next-change" / "acp3-contracts" / "chemistry"
 
 EXPECTED_FILES = (
+    "diagnostics.schema.json",
     "molecular-ir.schema.json",
     "reaction-ir.schema.json",
     "research-ir.schema.json",
