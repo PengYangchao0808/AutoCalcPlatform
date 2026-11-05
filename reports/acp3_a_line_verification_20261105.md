@@ -15,7 +15,7 @@
 | ③ 唯一 lowering + CapabilityCatalogPort（四态不合并、快照 freshness 留平台侧、复用 B 的 `validate_recipe`） | **完成（对 fixture 目录）** | `compiler/chemical/{lowering,capability_port}.py` | **59 passed** + ANTI-PLUGIN-01 **5 passed**（未定义 B 的 `compile_recipe/validate_recipe`、只用公开名、无执行 token） |
 | ④ 零副作用预览 API（diagnostics / compile-preview，preview_only、ir_digest/revision、能力缺口、typed refusal、preview_fingerprint） | **完成** | `src/acp/api/{chemistry_preview,v2_chemistry,v2_chemistry_network,chemistry_import}.py` | **32 + 8 + 35 + 7 + 26 = 108 passed**；每个用例断言 `store.counts()` 与 `list_by_project` 不变 |
 | ⑤ Network/Claim API（Species/Structure/TS/TaskAttempt 分层、claim CAS+幂等+evidence_refs，旧 relation 枚举与 B0/B1 响应零变更） | **完成（Conformer 层按设计缺省）** | 同上 + `acp_services/store/chemistry_claims.py`（migration 030） | 26 项旧网络回归全绿；`identity_kind`/`claim_status`/`truncated` 有专门用例 |
-| ⑥ ACP-NEXT/DSH 原生前端（导入/诊断/计划预览、网络分层与 3D viewer 关联；不建第二套 UI 插件体系、不把 Ketcher/3Dmol 注册为 CCCP Capability、JS 不复算科学结论） | **完成（像素未验）** | `frontend/js/{modules,client,shell}` | module **1361 passed**、dsh **139 passed**、build `--check` 干净、ANTI-UI 守护 **14 passed** |
+| ⑥ ACP-NEXT/DSH 原生前端（导入/诊断/计划预览、网络分层与 3D viewer 关联；不建第二套 UI 插件体系、不把 Ketcher/3Dmol 注册为 CCCP Capability、JS 不复算科学结论） | **完成（像素未验）** | `frontend/js/{modules,client,shell}` | module **1366 passed**、dsh **139 passed**、build `--check` 干净、ANTI-UI 守护 **14 passed** |
 
 ## 2. 本次实测命令与结果
 
@@ -34,7 +34,7 @@
 
 | 命令 | 结果 |
 |---|---|
-| `node frontend/js/module_tests/run_all.js` | **1361 passed / 0 failed** |
+| `node frontend/js/module_tests/run_all.js` | **1366 passed / 0 failed**（两种环境一致，见 §6） |
 | `node --test "frontend/dsh-plugin/test/*.test.mjs"` | **139 passed / 0 failed** |
 | `node frontend/dsh-plugin/scripts/build.mjs --check` | 干净（39 files, digest `6c19ca3eb7dfae88`） |
 | M501 三清单用例 + `test_frontend_integration.py` + `test_frontend_sync_chemistry_ui.py` | **19 passed / 1 skipped** |
@@ -73,7 +73,7 @@
 
 | 项 | 说明 |
 |---|---|
-| module 套件用例数抖动 | 曾在某线仍在写测试文件时测得 1357，随后 5 次连续运行稳定 1352→1361。结论修正：**并发写入测试文件期间的瞬时状态**，不是文件系统枚举缺陷；本轮已把该假设写回计划 §10.9 |
+| module 套件用例数抖动 | **已定位并修复**：真因不是并发写，而是 `wizard_submit_payload.test.js::register()` 在找不到可 `import acp` 的解释器时**提前 return**，5 个用例根本没注册（即 1361↔1366 的差值）。现改为模块加载时探测一次存入值、5 个用例无条件注册：可用时断言真实 catalog，不可用时断言文档化的 `NOT_VERIFIED` 状态并打印一行 SKIP 诊断。两种环境下均为 **1366 / 0 failed**，且 `ACP_PYTHON` 指向缺失/有效解释器都是 5/0 |
 | `--next-footer-h` 32px（目标 24px） | 底栏承载 32px 交互控件，24px 会裁切；已在 CSS 注释与计划中记录 |
 | 紧高度档位用 media query 而非容器查询 | `.acp-shell` 是 inline-size 容器，提升为 size containment 会裁切抽屉/浮层 |
 

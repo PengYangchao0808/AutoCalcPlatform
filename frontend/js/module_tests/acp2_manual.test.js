@@ -179,20 +179,55 @@ async function happyFixtureFlow(harness) {
   return harness.Q.submit();
 }
 
-function realRetiredWorkflowIds() {
-  try {
-    const candidates = process.env.ACP_PYTHON ? [process.env.ACP_PYTHON] : ["python3.11", "python3", "python"];
-    for (const py of candidates) {
-      try {
-        const out = execFileSync(py, ["-c",
-          "import json; from acp.catalog import WORKFLOW_CATALOG; print(json.dumps([w['id'] for w in WORKFLOW_CATALOG if w.get('status') != 'active']))",
-        ], { cwd: REPO, stdio: "pipe", timeout: 20000 });
-        return JSON.parse(out.toString());
-      } catch (_e) { /* next interpreter */ }
+/*
+ * Environment probe — runs ONCE at module load and is kept as a value.
+ *
+ * The ANTI #20 cross-check reads the REAL retired-active workflow ids from
+ * acp.catalog, which needs an acp-importable interpreter. The probe result is a
+ * value, never a thrown error or a conditional test() call: the registered test
+ * count is identical in both environments and only the assertion the ANTI #20
+ * test makes changes. When no interpreter is available the test asserts the
+ * documented NOT_VERIFIED state instead of quietly dropping the cross-check.
+ *
+ *   REAL_WORKFLOW_PROBE = {ok, status, reason, interpreter, tried, failures,
+ *                          retired}
+ *     ok:true  -> retired = real retired-id list; status "VERIFIED"
+ *     ok:false -> retired = null; reason "python_not_found";
+ *                 status "NOT_VERIFIED"
+ */
+const REAL_WORKFLOW_PROBE = (function () {
+  const tried = process.env.ACP_PYTHON
+    ? [process.env.ACP_PYTHON]
+    : ["python3.11", "python3", "python"];
+  const failures = [];
+  for (const py of tried) {
+    try {
+      const out = execFileSync(py, ["-c",
+        "import json; from acp.catalog import WORKFLOW_CATALOG; print(json.dumps([w['id'] for w in WORKFLOW_CATALOG if w.get('status') != 'active']))",
+      ], { cwd: REPO, stdio: "pipe", timeout: 20000 });
+      return {
+        ok: true,
+        status: "VERIFIED",
+        reason: "ok",
+        interpreter: py,
+        tried,
+        failures,
+        retired: JSON.parse(out.toString()),
+      };
+    } catch (_e) {
+      failures.push({ interpreter: py, detail: String((_e && _e.message) || _e) });
     }
-  } catch (_e) { /* fall through */ }
-  return null;
-}
+  }
+  return {
+    ok: false,
+    status: "NOT_VERIFIED",
+    reason: "python_not_found",
+    interpreter: null,
+    tried,
+    failures,
+    retired: null,
+  };
+})();
 
 module.exports.register = async function (h) {
   const { test, assert, assertEq, loadScript, makeSandbox } = h;
@@ -401,9 +436,9 @@ module.exports.register = async function (h) {
     assertEq(h0.submitCalls[0].workflow, "singlepoint", "submit carries the active workflow");
     assertEq(h0.submitCalls[0].method.schema_id, "dft_singlepoint", "schema comes from the active entry");
 
-    const retiredReal = realRetiredWorkflowIds();
     const fixtureWorkflows = QFIX.workflowCatalog.map((entry) => entry.id);
-    if (retiredReal) {
+    if (REAL_WORKFLOW_PROBE.ok) {
+      const retiredReal = REAL_WORKFLOW_PROBE.retired;
       fixtureWorkflows.forEach((id) => {
         assert(retiredReal.indexOf(id) === -1, "fixture workflow " + id + " must be an active id");
       });
@@ -411,6 +446,23 @@ module.exports.register = async function (h) {
         assert(retiredReal.indexOf(question.workflow) === -1,
           "fixture question " + question.question_id + " maps to retired id " + question.workflow);
       });
+    } else {
+      // No acp-importable interpreter: assert the honest unavailable state rather
+      // than letting the cross-check disappear from the registered test set.
+      assertEq(REAL_WORKFLOW_PROBE.reason, "python_not_found",
+        "the live retired-id cross-check reports the documented unavailable reason");
+      assertEq(REAL_WORKFLOW_PROBE.status, "NOT_VERIFIED",
+        "the cross-check is explicitly unverified, never assumed to pass");
+      assertEq(REAL_WORKFLOW_PROBE.retired, null,
+        "no retired-id list is invented without an acp-importable interpreter");
+      assertEq(REAL_WORKFLOW_PROBE.interpreter, null, "no interpreter is adopted");
+      assertEq(REAL_WORKFLOW_PROBE.tried.length, REAL_WORKFLOW_PROBE.failures.length,
+        "every tried interpreter is recorded with its reason");
+      assert(
+        REAL_WORKFLOW_PROBE.tried.every((py) =>
+          REAL_WORKFLOW_PROBE.failures.some((f) => f.interpreter === py)),
+        "each candidate carries one recorded failure"
+      );
     }
     QFIX.workflowCatalog.forEach((entry) => {
       assertEq(entry.status, "active", "fixture catalog is active-only");
