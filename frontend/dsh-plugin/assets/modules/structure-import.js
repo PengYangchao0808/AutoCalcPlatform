@@ -10,9 +10,14 @@
  *     `bonds` are facts only the server can state). The returned
  *     `{kind, payload}` rides on `structureRef.ir`, which is exactly what both
  *     preview panels read;
- *   - `charge` / `multiplicity` are sent as `null`: the parse response's 0/1 are
- *     silent dataclass defaults, so forwarding them would launder an unknown into
- *     a fact. This panel has no charge/multiplicity input, so it never states one;
+ *   - `charge` / `multiplicity` are NOT taken from the parse response: its 0/1 are
+ *     silent dataclass defaults, so forwarding or displaying them would launder an
+ *     unknown into a fact. The import body therefore always states `null`, and the
+ *     values the block SHOWS come from the IR the server built (its provider reads
+ *     `M  CHG` out of a molfile, for instance): an integer is printed as itself, the
+ *     closed `{"unknown_reason": …}` object is printed as 未知（reason）, and the row
+ *     is marked 来源：服务端 IR. A real value is never hidden, an unknown is never
+ *     invented;
  *   - the import's `warnings` are rendered as IMPORT NOTES, never as findings, and
  *     an empty `bonds` list is explained as 「未感知到键」 (or, when perception ran
  *     and simply found none, as 「该 IR 未包含任何键」) — two different claims,
@@ -105,6 +110,55 @@
     }
 
     function textOf(value) { return value == null ? "" : String(value); }
+
+    /**
+     * One IR scalar, in the two shapes the frozen schema allows:
+     *   integer            -> {state: "known", text: "0"}
+     *   {unknown_reason: X} -> {state: "unknown", text: "未知（X）"}
+     * Anything else (missing, null, a stray object) is 未提供 — never 0/1.
+     */
+    function readIrFact(value) {
+      if (typeof value === "number" && isFinite(value) && Math.floor(value) === value) {
+        return { state: "known", text: String(value), value: value };
+      }
+      if (value && typeof value === "object" && typeof value.unknown_reason === "string" && value.unknown_reason) {
+        return {
+          state: "unknown",
+          text: fill(t("next.ir.value.unknown", "未知（{reason}）"), "reason", value.unknown_reason),
+          reason: value.unknown_reason,
+        };
+      }
+      return { state: "missing", text: t("next.ir.missing", "未提供"), value: null };
+    }
+
+    /** `sha256:<hex>` → its first 12 hex characters (the part a human compares). */
+    function shortDigest(digest) {
+      var raw = textOf(digest);
+      var hex = raw.indexOf("sha256:") === 0 ? raw.slice(7) : raw;
+      return hex.slice(0, 12);
+    }
+
+    function copyDigest(live, digest) {
+      var nav = typeof window !== "undefined" ? window.navigator : null;
+      var announce = function (ok) {
+        if (!live) return;
+        live.textContent = ok
+          ? t("next.ir.source.copied", "已复制来源摘要")
+          : t("next.ir.source.copy_failed", "复制失败：请手动选择文本。");
+      };
+      if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") {
+        try {
+          Promise.resolve(nav.clipboard.writeText(textOf(digest))).then(function () { announce(true); }, function () { announce(false); });
+          return true;
+        } catch (error) {
+          announce(false);
+          return false;
+        }
+      }
+      // No clipboard API (older host / tests): never fake success.
+      announce(false);
+      return false;
+    }
 
     /**
      * Map the parse result to a closed import `source.kind`.
@@ -381,19 +435,35 @@
         return;
       }
 
-      // ready: facts, then foundation/bonds, then import notes.
+      // ready: facts, then foundation/bonds, then import notes, then the receipt.
       var info = state.importInfo || {};
       var facts = doc.createElement("dl");
       facts.className = "acp-import-ir-facts";
-      function fact(labelKey, fallbackLabel, value) {
+      function fact(labelKey, fallbackLabel, value, extra) {
         var row = doc.createElement("div");
         row.className = "acp-import-ir-row";
         row.appendChild(el("dt", "", t(labelKey, fallbackLabel)));
         row.appendChild(el("dd", "", value ? String(value) : t("next.ir.missing", "未提供")));
+        if (extra) row.setAttribute("data-import-fact-extra", extra);
         return row;
       }
       facts.appendChild(fact("next.ir.digest", "IR 摘要", info.ir_digest));
       facts.appendChild(fact("next.ir.source_kind", "导入类型", info.source && info.source.kind));
+      facts.appendChild(fact("next.ir.facts.revision", "修订", info.revision));
+      // Charge / multiplicity come from the IR the SERVER built (its provider reads
+      // `M  CHG` out of a molfile, for instance). The parse response's 0/1 are
+      // dataclass defaults and are never displayed: a real value must be shown, an
+      // unknown must be shown AS unknown, and neither may be invented here.
+      var payload = state.ir && state.ir.payload ? state.ir.payload : {};
+      [["charge", "next.ir.facts.charge", "电荷"], ["multiplicity", "next.ir.facts.multiplicity", "多重度"]]
+        .forEach(function (spec) {
+          var value = readIrFact(payload[spec[0]]);
+          var row = fact(spec[1], spec[2], value.text);
+          row.setAttribute("data-import-ir-value", spec[0]);
+          row.setAttribute("data-import-ir-value-state", value.state);
+          row.appendChild(el("span", "acp-import-ir-provenance", t("next.ir.provenance.server_ir", "来源：服务端 IR")));
+          facts.appendChild(row);
+        });
       box.appendChild(facts);
 
       var foundation = info.foundation || null;
@@ -424,6 +494,34 @@
       if (info.diagnostics_count) {
         box.appendChild(el("p", "acp-import-ir-notes-hint",
           fill(t("next.ir.diagnostics.count", "导入时诊断 {count} 条，明细见化学诊断"), "count", String(info.diagnostics_count))));
+      }
+
+      // Source receipt (§13.16.5: the import must be traceable to its source).
+      // It closes the block: the short digest is always visible, the full value
+      // stays behind <details>, and a copy control feeds its own live region.
+      var source = info.source && typeof info.source === "object" ? info.source : null;
+      var digestText = source && typeof source.digest === "string" ? source.digest : "";
+      if (digestText) {
+        var receipt = el("details", "acp-import-ir-source");
+        receipt.setAttribute("data-import-source-digest", "true");
+        receipt.appendChild(el("summary", "", t("next.ir.source.title", "来源摘要（点击展开完整摘要）")));
+        var shortRow = el("p", "acp-import-ir-detail",
+          t("next.ir.source.short", "来源摘要") + "：" + shortDigest(digestText));
+        shortRow.setAttribute("data-import-source-short", shortDigest(digestText));
+        receipt.appendChild(shortRow);
+        var code = el("code", "acp-import-ir-digest", digestText);
+        code.setAttribute("data-import-source-full", digestText);
+        receipt.appendChild(code);
+        var copyStatus = el("p", "acp-import-ir-copy-status", "");
+        copyStatus.setAttribute("role", "status");
+        copyStatus.setAttribute("aria-live", "polite");
+        var copy = el("button", "acp-import-ir-copy", t("next.ir.source.copy", "复制完整摘要"));
+        copy.type = "button";
+        copy.setAttribute("data-import-action", "copy-digest");
+        copy.addEventListener("click", function () { copyDigest(copyStatus, digestText); });
+        receipt.appendChild(copy);
+        receipt.appendChild(copyStatus);
+        box.appendChild(receipt);
       }
     }
 
@@ -517,8 +615,11 @@
     return {
       mount: mount,
       updateContext: updateContext,
-      // test seams: the closed-source mapping, the IR phase, and the live state
+      // test seams: the closed-source mapping, the IR phase, the live state, and
+      // the two pure readers behind the receipt (integer-or-unknown, short digest)
       _importSource: importSource,
+      _readIrFact: readIrFact,
+      _shortDigest: shortDigest,
       _state: state,
       dispose: function () { disposed = true; generation += 1; resetIr(); },
     };

@@ -83,10 +83,10 @@
   "schema": "acp2.experience.release-manifest.v1",
   "schema_version": "1.0.0",
   "static_assets": {
-    "bytes": 16448349,
-    "digest": "9f5d19aebfd735f3033b3d63afada12ad29a89bb752d99318bcc8451142bbb5e",
+    "bytes": 16469742,
+    "digest": "2ce43957464a594e0da52e2d1f2535b6e94e2823ac620f91090141b5c2b9be2e",
     "files": 254,
-    "note": "Regenerated from the merged frontend worktree after ACP3 UI-05b (server-side import to Chemical IR: the intake calls POST /api/v2/chemistry/import, carries the returned ir envelope on structureRef, and both preview panels render the import warnings and the bond-perception claim separately from findings). module_tests remain excluded from shipped assets, and no installed-wheel or scientific-chain acceptance is implied.",
+    "note": "Regenerated from the merged frontend worktree after ACP3 UI-05b (server-side import to Chemical IR): the intake calls POST /api/v2/chemistry/import, carries the returned ir envelope on structureRef, shows the server IR charge/multiplicity with provenance plus a short/full source-digest receipt, and both preview panels render the import warnings and the bond-perception claim separately from findings. module_tests remain excluded from shipped assets, and no installed-wheel or scientific-chain acceptance is implied.",
     "release_id": "acp2-experience-0.3.0"
   },
   "task_id": "M5-01",

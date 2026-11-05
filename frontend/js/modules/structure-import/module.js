@@ -465,34 +465,6 @@
         });
       box.appendChild(facts);
 
-      // Source receipt: §13.16.5 wants the import traceable to its source. The
-      // short digest is always visible; the full one lives behind <details>.
-      var source = info.source && typeof info.source === "object" ? info.source : null;
-      var digestText = source && typeof source.digest === "string" ? source.digest : "";
-      if (digestText) {
-        var receipt = el("details", "acp-import-ir-source");
-        receipt.setAttribute("data-import-source-digest", "true");
-        var summary = el("summary", "", t("next.ir.source.title", "来源摘要"));
-        receipt.appendChild(summary);
-        var shortRow = el("p", "acp-import-ir-detail",
-          t("next.ir.source.short", "来源摘要") + "：" + shortDigest(digestText));
-        shortRow.setAttribute("data-import-source-short", shortDigest(digestText));
-        receipt.appendChild(shortRow);
-        var code = el("code", "acp-import-ir-digest", digestText);
-        code.setAttribute("data-import-source-full", digestText);
-        receipt.appendChild(code);
-        var copy = el("button", "acp-import-ir-copy", t("next.ir.source.copy", "复制摘要"));
-        copy.type = "button";
-        copy.setAttribute("data-import-action", "copy-digest");
-        var copyStatus = el("p", "acp-import-ir-copy-status", "");
-        copyStatus.setAttribute("role", "status");
-        copyStatus.setAttribute("aria-live", "polite");
-        copy.addEventListener("click", function () { copyDigest(copyStatus, digestText); });
-        receipt.appendChild(copy);
-        receipt.appendChild(copyStatus);
-        box.appendChild(receipt);
-      }
-
       var foundation = info.foundation || null;
       var perception = perceptionWarning(info);
       if (foundation && foundation.available === false) {
@@ -521,6 +493,34 @@
       if (info.diagnostics_count) {
         box.appendChild(el("p", "acp-import-ir-notes-hint",
           fill(t("next.ir.diagnostics.count", "导入时诊断 {count} 条，明细见化学诊断"), "count", String(info.diagnostics_count))));
+      }
+
+      // Source receipt (§13.16.5: the import must be traceable to its source).
+      // It closes the block: the short digest is always visible, the full value
+      // stays behind <details>, and a copy control feeds its own live region.
+      var source = info.source && typeof info.source === "object" ? info.source : null;
+      var digestText = source && typeof source.digest === "string" ? source.digest : "";
+      if (digestText) {
+        var receipt = el("details", "acp-import-ir-source");
+        receipt.setAttribute("data-import-source-digest", "true");
+        receipt.appendChild(el("summary", "", t("next.ir.source.title", "来源摘要（点击展开完整摘要）")));
+        var shortRow = el("p", "acp-import-ir-detail",
+          t("next.ir.source.short", "来源摘要") + "：" + shortDigest(digestText));
+        shortRow.setAttribute("data-import-source-short", shortDigest(digestText));
+        receipt.appendChild(shortRow);
+        var code = el("code", "acp-import-ir-digest", digestText);
+        code.setAttribute("data-import-source-full", digestText);
+        receipt.appendChild(code);
+        var copyStatus = el("p", "acp-import-ir-copy-status", "");
+        copyStatus.setAttribute("role", "status");
+        copyStatus.setAttribute("aria-live", "polite");
+        var copy = el("button", "acp-import-ir-copy", t("next.ir.source.copy", "复制完整摘要"));
+        copy.type = "button";
+        copy.setAttribute("data-import-action", "copy-digest");
+        copy.addEventListener("click", function () { copyDigest(copyStatus, digestText); });
+        receipt.appendChild(copy);
+        receipt.appendChild(copyStatus);
+        box.appendChild(receipt);
       }
     }
 
