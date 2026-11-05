@@ -6482,6 +6482,33 @@ ACPShell.i18n = (function () {
       "shell.workspace.desc.files": "浏览项目文件、只读查看内容与命令行",
       "shell.focus.empty": "未选择结构或任务",
       "shell.focus.attempt": "第 {n} 次尝试",
+      // ACP3 A-PR7+8 / UI-01: three surfaces, two modes, Guide entry state.
+      "shell.surface.nav_label": "研究界面",
+      "shell.surface.none": "未选择界面",
+      "shell.surface.canvas": "机理绘图",
+      "shell.surface.canvas.short": "绘图",
+      "shell.surface.canvas.desc": "记录结构与假设；绘制器未接入时先导入真实结构",
+      "shell.surface.network": "化学网络",
+      "shell.surface.network.short": "网络",
+      "shell.surface.network.desc": "项目里的对象、假设与证据缺口（已选项目的默认研究主页）",
+      "shell.surface.validation": "验证工作台",
+      "shell.surface.validation.short": "验证",
+      "shell.surface.validation.desc": "这次计算说明了什么：单个任务的结果与证据",
+      "shell.guide.kicker": "未选择项目",
+      "shell.guide.title": "你想研究什么化学问题？",
+      "shell.guide.lead": "先记录结构与假设，再选择需要的计算证据",
+      "shell.guide.draw": "绘制结构",
+      "shell.guide.draw_unavailable": "绘图器尚未接入，可先导入结构",
+      "shell.guide.import": "导入结构",
+      "shell.guide.import_hint": "从文件导入真实结构，先记录研究对象",
+      "shell.guide.continue": "继续项目",
+      "shell.guide.continue_hint": "打开项目选择器，选择已存在的项目",
+      "shell.guide.offline": "未连接服务端时只能编辑与导出草稿；解析与保存需要在线服务，不会创建占位项目。",
+      "shell.network.first_object": "绘制/导入第一项研究对象",
+      "shell.network.first_object_hint": "还没有选中的研究对象。",
+      "shell.validation.unlinked_object": "未关联研究对象：该任务没有关联的化学对象，不按任务名推断物种。",
+      "shell.nav.back_to_network": "返回网络",
+      "shell.flush.cancelled": "已取消，未切换页面。",
       "shell.conn.unknown": "未知",
       "shell.conn.online": "已连接",
       "shell.conn.offline": "异常",
@@ -8804,6 +8831,33 @@ ACPShell.i18n = (function () {
       "shell.workspace.desc.files": "Browse project files, read-only content and the command line",
       "shell.focus.empty": "No structure or task selected",
       "shell.focus.attempt": "attempt {n}",
+      // ACP3 A-PR7+8 / UI-01: three surfaces, two modes, Guide entry state.
+      "shell.surface.nav_label": "Research surfaces",
+      "shell.surface.none": "No surface selected",
+      "shell.surface.canvas": "Mechanism canvas",
+      "shell.surface.canvas.short": "Canvas",
+      "shell.surface.canvas.desc": "Record structures and hypotheses; import a real structure while the editor is not wired",
+      "shell.surface.network": "Chemistry network",
+      "shell.surface.network.short": "Network",
+      "shell.surface.network.desc": "Objects, hypotheses and evidence gaps in the project (the default study home)",
+      "shell.surface.validation": "Validation workbench",
+      "shell.surface.validation.short": "Validation",
+      "shell.surface.validation.desc": "What this calculation showed: the results and evidence of one task",
+      "shell.guide.kicker": "No project selected",
+      "shell.guide.title": "What chemistry do you want to study?",
+      "shell.guide.lead": "Record the structure and the hypothesis first, then choose the calculation evidence you need",
+      "shell.guide.draw": "Draw a structure",
+      "shell.guide.draw_unavailable": "The drawing editor is not wired yet — import a structure instead",
+      "shell.guide.import": "Import a structure",
+      "shell.guide.import_hint": "Import a real structure from a file and record the research object first",
+      "shell.guide.continue": "Continue a project",
+      "shell.guide.continue_hint": "Open the project picker and choose an existing project",
+      "shell.guide.offline": "Without a server you can only edit and export drafts; parsing and saving need an online service and never create a placeholder project.",
+      "shell.network.first_object": "Draw/import the first research object",
+      "shell.network.first_object_hint": "No research object is selected yet.",
+      "shell.validation.unlinked_object": "No linked research object: this task has no associated chemical object, so no species is inferred from the task name.",
+      "shell.nav.back_to_network": "Back to the network",
+      "shell.flush.cancelled": "Cancelled — the page did not change.",
       "shell.conn.unknown": "Unknown",
       "shell.conn.online": "Connected",
       "shell.conn.offline": "Error",
@@ -11124,30 +11178,61 @@ ACPWorkbench = window.ACPWorkbench;
 /*
  * ACP Next Shell — WorkspaceContext (UI-01).
  * Authority: ACP_Frontend_UI01_Shell_Design_20261030.md + UI-00 module recipe
- * contract (embedded).
+ * contract (embedded) + ACP_Frontend_DSH_Pluginization_Plan_20261102.md §13.16.9.
  *
  * The single source of truth for "what the user is looking at": projectId,
- * researchRef, taskRef {jobId, attempt}, structureRef, networkNodeId plus a
- * monotonic `revision` and the `source` of the last write.
+ * researchRef, taskRef {jobId, attempt}, structureRef, networkNodeId, the ACP3
+ * `objectFocus` / `questionRef` pair, plus a monotonic `revision` and the
+ * `source` of the last write.
  *
  * Rules (pinned by acp2_shell_context.test.js):
- *   - getSnapshot() returns a FROZEN shallow copy (taskRef cloned) so module
+ *   - getSnapshot() returns a FROZEN shallow copy (object refs cloned) so module
  *     code cannot mutate the store;
  *   - subscribe(fn) → unsubscribe function; a throwing subscriber never
  *     breaks the others;
  *   - setFocus(patch, source) merges atomically and bumps revision exactly
  *     once per effective change;
  *   - a projectId change CLEARS taskRef / structureRef / researchRef /
- *     networkNodeId (cross-project references are never carried over);
+ *     networkNodeId / objectFocus / questionRef (cross-project references are
+ *     never carried over);
  *   - a setFocus whose values all equal the current snapshot does NOT bump
  *     revision and does NOT notify (prevents write-back feedback loops when a
  *     panel echoes the context it was handed).
+ *
+ * ACP3 (UI-01) EXTENSION — additive, never a second store:
+ *   - `objectFocus: {kind, id, revision}` is the one object the user picked in
+ *     the network/validation surface. `kind` uses WIRE names; see
+ *     OBJECT_FOCUS_KINDS below. `networkNodeId` stays readable/writable for the
+ *     legacy panels and is kept in sync by the navigation commands.
+ *   - `questionRef` is the claim/question the task configuration was opened
+ *     for. The task/structure/project facts stay here — never in
+ *     research-navigation.js, which only reads snapshots of this store.
  */
 window.ACPShell = window.ACPShell || {};
 ACPShell.context = (function () {
   "use strict";
 
-  var FOCUS_KEYS = ["researchRef", "taskRef", "structureRef", "networkNodeId", "editRef"];
+  var FOCUS_KEYS = ["researchRef", "taskRef", "structureRef", "networkNodeId", "editRef", "objectFocus", "questionRef"];
+  // Ref-valued fields are handed out as clones (a caller mutating its copy
+  // must never reach the store); scalars/strings are copied by value.
+  var CLONE_KEYS = { taskRef: true, editRef: true, objectFocus: true, questionRef: true };
+
+  /**
+   * WIRE names for `objectFocus.kind`. The graph layer calls a transition state
+   * `transition_state`; the UI label for it is "TS". The two names must never be
+   * mixed: state is written/read with the wire name, and only the label helper
+   * below turns it into user copy. No member of this map may be "ts".
+   */
+  var OBJECT_FOCUS_KINDS = {
+    species: "species",
+    structure: "structure",
+    conformer: "conformer",
+    transition_state: "transition_state",
+    reaction: "reaction",
+    task: "task"
+  };
+  // UI labels ONLY (rendered text, never stored, never sent to a server).
+  var OBJECT_KIND_LABELS = { transition_state: "TS" };
 
   var state = {
     projectId: null,
@@ -11156,13 +11241,15 @@ ACPShell.context = (function () {
     structureRef: null,
     networkNodeId: null,
     editRef: null,
+    objectFocus: null,
+    questionRef: null,
     revision: 0,
     source: "init"
   };
 
   var subscribers = [];
 
-  function cloneTaskRef(ref) {
+  function cloneRef(ref) {
     return ref && typeof ref === "object" ? Object.assign({}, ref) : ref;
   }
 
@@ -11170,10 +11257,12 @@ ACPShell.context = (function () {
     return Object.freeze({
       projectId: s.projectId,
       researchRef: s.researchRef,
-      taskRef: cloneTaskRef(s.taskRef),
+      taskRef: cloneRef(s.taskRef),
       structureRef: s.structureRef,
       networkNodeId: s.networkNodeId,
-      editRef: cloneTaskRef(s.editRef),
+      editRef: cloneRef(s.editRef),
+      objectFocus: cloneRef(s.objectFocus),
+      questionRef: cloneRef(s.questionRef),
       revision: s.revision,
       source: s.source
     });
@@ -11230,6 +11319,8 @@ ACPShell.context = (function () {
       structureRef: state.structureRef,
       networkNodeId: state.networkNodeId,
       editRef: state.editRef,
+      objectFocus: state.objectFocus,
+      questionRef: state.questionRef,
       revision: state.revision,
       source: state.source
     };
@@ -11243,6 +11334,8 @@ ACPShell.context = (function () {
       next.structureRef = null;
       next.networkNodeId = null;
       next.editRef = null;
+      next.objectFocus = null;
+      next.questionRef = null;
       changed = true;
     }
 
@@ -11250,7 +11343,7 @@ ACPShell.context = (function () {
       if (!(key in patch)) return;
       var value = patch[key] == null ? null : patch[key];
       if (sameValue(value, next[key])) return;
-      next[key] = key === "taskRef" ? cloneTaskRef(value) : value;
+      next[key] = CLONE_KEYS[key] ? cloneRef(value) : value;
       changed = true;
     });
 
@@ -11264,10 +11357,36 @@ ACPShell.context = (function () {
     return snapshot;
   }
 
+  /**
+   * The cross-project reset as a patch — one write, used by the navigation
+   * model when a project switch is confirmed. The projectId change already
+   * clears these; this helper exists so a caller can also clear them WITHOUT
+   * changing project (e.g. dropping a stale focus on an explicit "clear").
+   */
+  function clearedFocus() {
+    return { researchRef: null, taskRef: null, structureRef: null, networkNodeId: null, editRef: null, objectFocus: null, questionRef: null };
+  }
+
+  /** Wire name check — an unknown kind is rejected rather than stored. */
+  function isObjectFocusKind(kind) {
+    return Object.prototype.hasOwnProperty.call(OBJECT_FOCUS_KINDS, String(kind));
+  }
+
+  /** UI label for a wire kind ("transition_state" → "TS"); unknown → the raw kind. */
+  function objectFocusLabel(kind) {
+    if (kind == null || kind === "") return "";
+    var wire = String(kind);
+    return Object.prototype.hasOwnProperty.call(OBJECT_KIND_LABELS, wire) ? OBJECT_KIND_LABELS[wire] : wire;
+  }
+
   return {
     getSnapshot: getSnapshot,
     subscribe: subscribe,
-    setFocus: setFocus
+    setFocus: setFocus,
+    clearedFocus: clearedFocus,
+    isObjectFocusKind: isObjectFocusKind,
+    objectFocusLabel: objectFocusLabel,
+    OBJECT_FOCUS_KINDS: OBJECT_FOCUS_KINDS
   };
 })();
 
@@ -11761,22 +11880,35 @@ ACPWorkbench = window.ACPWorkbench;
 /* file: js/shell/commands.js */
 (function () {
 /*
- * ACP Next Shell — navigation commands (UI-01).
- * Authority: UI-00 module recipe contract (embedded) + Shell Design §3.3.
+ * ACP Next Shell — navigation commands (UI-01 / A-PR7+8).
+ * Authority: UI-00 module recipe contract (embedded) + Shell Design §3.3 +
+ * ACP_Frontend_DSH_Pluginization_Plan_20261102.md §13.16.9.
+ *
+ * THIS IS THE ONE DISPATCHER. Every navigation — the semantic entries
+ * `startResearch / openResearchObject / openValidation / openQuestionConfig /
+ * returnToNetwork`, the surface/mode switches, and the legacy adapters
+ * `openTask / openStructure / openNetwork` — goes through `applyPlan()`, which
+ * performs, in this order:
+ *
+ *   1. ask `ACPShell.researchNavigation` for the dirty/flush decision
+ *      (save copy / keep draft / discard); a "cancel" changes nothing at all;
+ *   2. capture a UI return snapshot when leaving the network;
+ *   3. ONE WorkspaceContext write (the object-focus authority);
+ *   4. `researchNavigation.commit(plan)` (view/mode/notice state, no facts);
+ *   5. ONE `layout.switchWorkspace` call, then the optional panel method.
+ *
+ * There is no second event bus and no second state store: the navigation model
+ * only ever reads a context snapshot, and modules keep talking to
+ * WorkspaceContext + their own instance methods.
  *
  * Commands are READ-ONLY navigation: they never submit, never mutate a task,
- * never call job-commands. Each command:
- *   1. builds a payload carrying only verifiable refs + a `source` tag;
- *   2. resolves the target panel — a mounted panel whose module descriptor
- *      `provides` the capability OR `binds` the referenced context field;
- *   3. switches workspace when the target lives in another one;
- *   4. calls the instance method when present (viewer.loadStructure /
- *      explorer.openTask / …), else falls back to context.setFocus so every
- *      follow-focus panel reacts.
+ * never call job-commands. Opening the config mode does not dispose the
+ * underlying network; opening the tools mode does not dispose the viewer —
+ * `layout.switchWorkspace` suspends hidden panels, it never disposes them.
  *
- * API (all return a structured result, never throw):
- *   openStructure(ref) / openTask(ref) / openEvidence(ref) / openProposal(ref)
- *   → { ok, targetInstanceId|null, workspace, via: "instance"|"context" }
+ * Result shape (never throws):
+ *   { ok, targetInstanceId|null, workspace|null, via: "instance"|"context",
+ *     surface|null, mode|null, rule|null, cancelled?, restored?, decisions? }
  */
 window.ACPShell = window.ACPShell || {};
 ACPShell.commands = (function () {
@@ -11785,15 +11917,27 @@ ACPShell.commands = (function () {
   // Injected by bootstrap; both may be absent in unit tests.
   var context = null;
   var layout = null;
+  var nav = null;
 
   function init(deps) {
     deps = deps || {};
     if (deps.context) context = deps.context;
     if (deps.layout) layout = deps.layout;
+    if (deps.navigation !== undefined) nav = deps.navigation;
+    return true;
+  }
+
+  function navigation() {
+    if (nav) return nav;
+    return (window.ACPShell && ACPShell.researchNavigation) || null;
   }
 
   function result(ok, extra) {
     return Object.assign({ ok: !!ok }, extra || {});
+  }
+
+  function planFailed(plan) {
+    return result(false, { error: (plan && plan.error) || "unknown navigation target" });
   }
 
   /**
@@ -11816,63 +11960,250 @@ ACPShell.commands = (function () {
     }
   }
 
-  function deliver(target, method, ref, patch, source) {
-    // Context write is ALWAYS performed so the focus chip + follow-focus
-    // panels stay authoritative even when no panel is mounted yet.
-    var applied = null;
-    if (context && typeof context.setFocus === "function") {
-      applied = context.setFocus(patch, source);
-    }
-    if (target && target.instance && typeof target.instance[method] === "function") {
-      try {
-        target.instance[method](ref);
-      } catch (error) {
-        if (typeof console !== "undefined" && console.error) {
-          console.error("Command delivery to " + target.instanceId + " failed", error);
-        }
-        return result(true, { targetInstanceId: target.instanceId, workspace: target.workspaceId, via: "context", contextRevision: applied ? applied.revision : null });
+  function callInstance(target, method, ref) {
+    if (!target || !method || !target.instance || typeof target.instance[method] !== "function") return false;
+    try {
+      target.instance[method](ref == null ? undefined : ref);
+      return true;
+    } catch (error) {
+      if (typeof console !== "undefined" && console.error) {
+        console.error("Command delivery to " + target.instanceId + " failed", error);
       }
-      return result(true, { targetInstanceId: target.instanceId, workspace: target.workspaceId, via: "instance", contextRevision: applied ? applied.revision : null });
+      return false;
     }
-    return result(true, { targetInstanceId: target ? target.instanceId : null, workspace: target ? target.workspaceId : null, via: "context", contextRevision: applied ? applied.revision : null });
   }
 
-  /** ref: { source, structureId|relativePath, jobId?, attempt?, projectId? } */
+  /**
+   * The single dispatch point (§13.16.9). `plan` comes from
+   * `ACPShell.researchNavigation`; this function never invents one.
+   */
+  function applyPlan(plan) {
+    if (!plan || plan.ok === false) return planFailed(plan);
+    var model = navigation();
+
+    // 1. Dirty decision FIRST: a cancelled answer must not change the page.
+    //    `skipFlush` is used only by a consequence of an already-confirmed
+    //    project switch (the dirty question was answered there).
+    var flush = { ok: true, cancelled: false, decisions: [] };
+    if (!plan.skipFlush && model && typeof model.askFlush === "function") {
+      flush = model.askFlush({ reason: plan.kind, target: plan.route || plan.surface || plan.mode || null });
+    }
+    if (!flush.ok) {
+      // A cancelled dirty answer leaves the page exactly as it was; say so
+      // instead of silently doing nothing.
+      if (model && typeof model.setNotice === "function") model.setNotice({ key: "shell.flush.cancelled" });
+      return result(false, {
+        cancelled: true,
+        decisions: flush.decisions || [],
+        surface: plan.surface || null,
+        mode: plan.mode || null,
+        page: "unchanged"
+      });
+    }
+
+    // 2. The way back is recorded BEFORE the page changes.
+    if (plan.returnToken && model && typeof model.captureReturnFromCurrent === "function") {
+      model.captureReturnFromCurrent(plan.returnSnapshot || null);
+    }
+    var restored = null;
+    if (plan.restoreReturn && model && typeof model.consumeReturn === "function") {
+      restored = model.consumeReturn();
+    }
+
+    // 3. One context write (or none), through the object-focus authority.
+    var applied = null;
+    var patch = plan.patch || {};
+    if (context && typeof context.setFocus === "function" && Object.keys(patch).length) {
+      applied = context.setFocus(patch, plan.source);
+    }
+
+    // 4. Navigation model: view/mode/notice state only.
+    if (model && typeof model.commit === "function") model.commit(plan);
+
+    // 5. One layout switch, then the panel method.
+    var target = plan.panel ? resolvePanel(plan.panel.bindsField, plan.panel.providesTag) : null;
+    var route = plan.route;
+    if (plan.routeFromPanel) route = target ? target.workspaceId : (plan.fallbackRoute || null);
+    if (plan.skipNavigate) route = null;
+    if (route) navigate(target, route);
+    else if (target && layout && typeof layout.focusPanel === "function") layout.focusPanel(target.instanceId);
+
+    var ref = plan.restoreReturn ? restored : plan.ref;
+    var delivered = plan.method ? callInstance(target, plan.method, ref) : false;
+    return result(true, {
+      targetInstanceId: target ? target.instanceId : null,
+      workspace: target ? target.workspaceId : null,
+      via: delivered ? "instance" : "context",
+      contextRevision: applied ? applied.revision : null,
+      surface: plan.surface || null,
+      mode: plan.mode || null,
+      rule: plan.rule || null,
+      notice: plan.notice ? plan.notice.key : null,
+      restored: restored || null,
+      decisions: flush.decisions || []
+    });
+  }
+
+  function dispatch(plan) { return applyPlan(plan); }
+
+  // ── semantic entries (§13.16.9) ──────────────────────────────────────────
+
+  /** Guide / first-object entry: start a study on the Canvas surface. */
+  function startResearch(ref) {
+    var model = navigation();
+    if (!model || typeof model.planStartResearch !== "function") {
+      return navigateLegacySurface("research-canvas");
+    }
+    return dispatch(model.planStartResearch(ref || {}));
+  }
+
+  /** Open one object in its project Network (the default study home). */
+  function openResearchObject(ref) {
+    if (!ref || typeof ref !== "object") return result(false, { error: "ref must be an object" });
+    var model = navigation();
+    if (!model || typeof model.planOpenResearchObject !== "function") return result(false, { error: "navigation unavailable" });
+    return dispatch(model.planOpenResearchObject(ref));
+  }
+
+  /** Open the Validation surface for one task/attempt; remembers the way back. */
+  function openValidation(ref) {
+    if (!ref || typeof ref !== "object" || typeof ref.jobId !== "string" || !ref.jobId) {
+      return result(false, { error: "task ref requires jobId" });
+    }
+    var model = navigation();
+    if (!model || typeof model.planOpenValidation !== "function") return result(false, { error: "navigation unavailable" });
+    return dispatch(model.planOpenValidation(ref));
+  }
+
+  /** Open the task-configuration MODE for one question (never a fourth tab). */
+  function openQuestionConfig(ref) {
+    ref = ref || {};
+    var model = navigation();
+    if (!model || typeof model.planOpenQuestionConfig !== "function") return result(false, { error: "navigation unavailable" });
+    return dispatch(model.planOpenQuestionConfig(ref));
+  }
+
+  /** Back to the Network, restoring the recorded UI snapshot (no science invented). */
+  function returnToNetwork(ref) {
+    ref = ref || {};
+    var model = navigation();
+    if (!model || typeof model.planReturnToNetwork !== "function") return navigateLegacySurface("chemical-network");
+    return dispatch(model.planReturnToNetwork(ref));
+  }
+
+  /** Switch a primary surface (three-surface nav) — `molecular` still resolves. */
+  function switchSurface(targetId, options) {
+    options = options || {};
+    var model = navigation();
+    if (!model || typeof model.planSwitchSurface !== "function") return navigateLegacySurface(targetId);
+    return dispatch(model.planSwitchSurface(targetId, options));
+  }
+
+  /** Professional-tools mode (files / terminal / task console) — not a 4th tab. */
+  function openTools(options) {
+    options = options || {};
+    var model = navigation();
+    if (!model || typeof model.planOpenTools !== "function") return navigateLegacySurface("files");
+    return dispatch(model.planOpenTools(options));
+  }
+
+  /** Open the task-configuration mode explicitly (drawer/full width). */
+  function openConfigMode(options) {
+    options = options || {};
+    var model = navigation();
+    if (!model || typeof model.planOpenMode !== "function") return navigateLegacySurface("config");
+    return dispatch(model.planOpenMode("config", options));
+  }
+
+  /** Fallback for a shell booted without the navigation model (defensive only). */
+  function navigateLegacySurface(targetId) {
+    var recipes = window.ACPShell && ACPShell.recipes;
+    if (!recipes || typeof recipes.resolveTarget !== "function") return result(false, { error: "navigation unavailable" });
+    var target = recipes.resolveTarget(targetId);
+    if (!target) return result(false, { error: "unknown surface: " + String(targetId) });
+    var route = target.kind === "route" ? target.route : target.route;
+    if (layout && typeof layout.switchWorkspace === "function") layout.switchWorkspace(route, { source: "surface" });
+    return result(true, { targetInstanceId: null, workspace: null, via: "context", surface: target.kind === "mode" ? null : target.surface.id, mode: target.kind === "mode" ? target.id : "normal" });
+  }
+
+  // ── legacy adapters (kept: old callers, old URLs, old menus) ─────────────
+
+  /**
+   * Legacy structure adapter. Keeps its historical semantics — it focuses the
+   * mounted viewer and, when none is mounted yet, opens the Validation surface
+   * (the one Viewer the validation recipe owns). `preview: true` still means
+   * "do not leave the current view".
+   */
   function openStructure(ref) {
     if (!ref || typeof ref !== "object") return result(false, { error: "ref must be an object" });
-    var payload = {
-      source: typeof ref.source === "string" && ref.source ? ref.source : "shell.commands.openStructure",
-      structureRef: ref
-    };
-    var target = resolvePanel("structureRef", "structure.render");
-    if (!ref.preview) navigate(target, target ? target.workspaceId : null);
-    return deliver(target, "loadStructure", ref, { structureRef: ref }, payload.source);
+    var model = navigation();
+    var source = typeof ref.source === "string" && ref.source ? ref.source : "shell.commands.openStructure";
+    if (!model || typeof model.planOpenStructure !== "function") {
+      // Pre-navigation fallback (a shell with no model): previous behaviour.
+      var legacyTarget = resolvePanel("structureRef", "structure.render");
+      if (!ref.preview) navigate(legacyTarget, legacyTarget ? legacyTarget.workspaceId : null);
+      var legacyApplied = context && context.setFocus ? context.setFocus({ structureRef: ref }, source) : null;
+      var legacyVia = callInstance(legacyTarget, "loadStructure", ref);
+      return result(true, {
+        targetInstanceId: legacyTarget ? legacyTarget.instanceId : null,
+        workspace: legacyTarget ? legacyTarget.workspaceId : null,
+        via: legacyVia ? "instance" : "context",
+        contextRevision: legacyApplied ? legacyApplied.revision : null
+      });
+    }
+    return dispatch(model.planOpenStructure(ref, { source: source }));
   }
 
-  /** ref: { source, jobId, attempt?, taskId? } */
+  /** Legacy task adapter → Validation (`execution`), unchanged destination. */
   function openTask(ref) {
     if (!ref || typeof ref !== "object" || typeof ref.jobId !== "string" || !ref.jobId) {
       return result(false, { error: "task ref requires jobId" });
     }
-    var taskRef = { jobId: ref.jobId, attempt: typeof ref.attempt === "number" ? ref.attempt : null };
-    if (ref.taskId) taskRef.taskId = ref.taskId;
-    if (ref.workflow) taskRef.workflow = String(ref.workflow);
-    var source = typeof ref.source === "string" && ref.source ? ref.source : "shell.commands.openTask";
-    var target = resolvePanel("taskRef", "energy.profile");
-    navigate(target, "execution");
-    return deliver(target, "openTask", taskRef, { taskRef: taskRef }, source);
+    var model = navigation();
+    if (!model || typeof model.planOpenValidation !== "function") {
+      var taskRef = { jobId: ref.jobId, attempt: typeof ref.attempt === "number" ? ref.attempt : null };
+      if (ref.taskId) taskRef.taskId = ref.taskId;
+      if (ref.workflow) taskRef.workflow = String(ref.workflow);
+      var source = typeof ref.source === "string" && ref.source ? ref.source : "shell.commands.openTask";
+      var target = resolvePanel("taskRef", "energy.profile");
+      navigate(target, "execution");
+      var applied = context && context.setFocus ? context.setFocus({ taskRef: taskRef }, source) : null;
+      var via = callInstance(target, "openTask", taskRef);
+      return result(true, {
+        targetInstanceId: target ? target.instanceId : null,
+        workspace: target ? target.workspaceId : null,
+        via: via ? "instance" : "context",
+        contextRevision: applied ? applied.revision : null
+      });
+    }
+    return dispatch(model.planOpenValidation(Object.assign({}, ref, {
+      source: typeof ref.source === "string" && ref.source ? ref.source : "shell.commands.openTask"
+    })));
   }
 
-  /** ref: { source, jobId?, attempt?, nodeId? } — network browsing only. */
+  /** Legacy network adapter → Network surface. */
   function openNetwork(ref) {
     if (!ref || typeof ref !== "object") return result(false, { error: "ref must be an object" });
-    var source = typeof ref.source === "string" && ref.source ? ref.source : "shell.commands.openNetwork";
-    var patch = {};
-    if (ref.jobId) patch.taskRef = { jobId: ref.jobId, attempt: typeof ref.attempt === "number" ? ref.attempt : null };
-    if (ref.nodeId) patch.networkNodeId = String(ref.nodeId);
-    var target = resolvePanel("networkNodeId", "network.read");
-    navigate(target, target ? target.workspaceId : null);
-    return deliver(target, "openNetwork", ref, patch, source);
+    var model = navigation();
+    if (!model || typeof model.planOpenResearchObject !== "function") {
+      var source = typeof ref.source === "string" && ref.source ? ref.source : "shell.commands.openNetwork";
+      var patch = {};
+      if (ref.jobId) patch.taskRef = { jobId: ref.jobId, attempt: typeof ref.attempt === "number" ? ref.attempt : null };
+      if (ref.nodeId) patch.networkNodeId = String(ref.nodeId);
+      var target = resolvePanel("networkNodeId", "network.read");
+      navigate(target, target ? target.workspaceId : null);
+      var applied = context && context.setFocus ? context.setFocus(patch, source) : null;
+      var via = callInstance(target, "openNetwork", ref);
+      return result(true, {
+        targetInstanceId: target ? target.instanceId : null,
+        workspace: target ? target.workspaceId : null,
+        via: via ? "instance" : "context",
+        contextRevision: applied ? applied.revision : null
+      });
+    }
+    return dispatch(model.planOpenResearchObject(Object.assign({}, ref, {
+      source: typeof ref.source === "string" && ref.source ? ref.source : "shell.commands.openNetwork"
+    })));
   }
 
   /** ref: { source, jobId, attempt?, artifactId? } — evidence browsing only. */
@@ -11883,7 +12214,14 @@ ACPShell.commands = (function () {
     if (ref.jobId) patch.taskRef = { jobId: ref.jobId, attempt: typeof ref.attempt === "number" ? ref.attempt : null };
     var target = resolvePanel("taskRef", "research.evidence");
     navigate(target, target ? target.workspaceId : null);
-    return deliver(target, "openEvidence", ref, patch, source);
+    var applied = context && context.setFocus ? context.setFocus(patch, source) : null;
+    var via = callInstance(target, "openEvidence", ref);
+    return result(true, {
+      targetInstanceId: target ? target.instanceId : null,
+      workspace: target ? target.workspaceId : null,
+      via: via ? "instance" : "context",
+      contextRevision: applied ? applied.revision : null
+    });
   }
 
   /** ref: { source, proposalId, revision? } — proposal/evidence browsing only. */
@@ -11896,29 +12234,82 @@ ACPShell.commands = (function () {
     }
     var target = resolvePanel("researchRef", "research.summary");
     navigate(target, target ? target.workspaceId : null);
-    return deliver(target, "openProposal", ref, patch, source);
+    var applied = context && context.setFocus ? context.setFocus(patch, source) : null;
+    var via = callInstance(target, "openProposal", ref);
+    return result(true, {
+      targetInstanceId: target ? target.instanceId : null,
+      workspace: target ? target.workspaceId : null,
+      via: via ? "instance" : "context",
+      contextRevision: applied ? applied.revision : null
+    });
   }
 
-  /** Explicit structure → configuration navigation; never submits or replaces a draft implicitly. */
+  /** Explicit structure → configuration; never submits or replaces a draft implicitly. */
   function openConfiguration(ref) {
-    if (!ref || typeof ref !== "object" || ref.kind !== "inline-xyz" || typeof ref.text !== "string" || !ref.text.trim()) return result(false, { error: "configuration requires inline-xyz text" });
+    if (!ref || typeof ref.kind !== "inline-xyz" || typeof ref.text !== "string" || !ref.text.trim()) {
+      return result(false, { error: "configuration requires inline-xyz text" });
+    }
     var source = typeof ref.source === "string" && ref.source ? ref.source : "shell.commands.openConfiguration";
+    var model = navigation();
+    if (model && typeof model.planOpenMode === "function") {
+      var plan = model.planOpenMode("config", { source: source, patch: { structureRef: ref } });
+      plan.method = "loadStructure";
+      plan.ref = ref;
+      return dispatch(plan);
+    }
     var target = resolvePanel(null, "task.wizard");
     navigate(target, "config");
-    return deliver(target, "loadStructure", ref, { structureRef: ref }, source);
+    var applied = context && context.setFocus ? context.setFocus({ structureRef: ref }, source) : null;
+    var via = callInstance(target, "loadStructure", ref);
+    return result(true, {
+      targetInstanceId: target ? target.instanceId : null,
+      workspace: target ? target.workspaceId : null,
+      via: via ? "instance" : "context",
+      contextRevision: applied ? applied.revision : null
+    });
   }
 
-  /** Existing-task edit → E; never creates a new task and never replaces the current draft. */
+  /** Existing-task edit → config mode; never creates a new task, never replaces the draft. */
   function openJobEdit(ref) {
-    if (!ref || typeof ref !== "object" || typeof ref.jobId !== "string" || !ref.jobId) return result(false, { error: "edit requires jobId" });
+    if (!ref || typeof ref !== "object" || typeof ref.jobId !== "string" || !ref.jobId) {
+      return result(false, { error: "edit requires jobId" });
+    }
     var taskRef = { jobId: ref.jobId, attempt: typeof ref.attempt === "number" ? ref.attempt : null };
     if (ref.workflow) taskRef.workflow = String(ref.workflow);
+    var source = "shell.commands.openJobEdit";
+    var model = navigation();
+    if (model && typeof model.planOpenMode === "function") {
+      var plan = model.planOpenMode("config", { source: source, patch: { taskRef: taskRef, editRef: taskRef } });
+      plan.method = "openJobEdit";
+      plan.ref = taskRef;
+      return dispatch(plan);
+    }
     var target = resolvePanel(null, "task.wizard");
     navigate(target, "config");
-    return deliver(target, "openJobEdit", taskRef, { taskRef: taskRef, editRef: taskRef }, "shell.commands.openJobEdit");  }
+    var applied = context && context.setFocus ? context.setFocus({ taskRef: taskRef, editRef: taskRef }, source) : null;
+    var via = callInstance(target, "openJobEdit", taskRef);
+    return result(true, {
+      targetInstanceId: target ? target.instanceId : null,
+      workspace: target ? target.workspaceId : null,
+      via: via ? "instance" : "context",
+      contextRevision: applied ? applied.revision : null
+    });
+  }
 
   return {
     init: init,
+    applyPlan: applyPlan,
+    applyNavigationPlan: applyPlan,
+    // ACP3 semantic entries
+    startResearch: startResearch,
+    openResearchObject: openResearchObject,
+    openValidation: openValidation,
+    openQuestionConfig: openQuestionConfig,
+    returnToNetwork: returnToNetwork,
+    switchSurface: switchSurface,
+    openTools: openTools,
+    openConfigMode: openConfigMode,
+    // legacy adapters (kept resolvable)
     openStructure: openStructure,
     openConfiguration: openConfiguration,
     openJobEdit: openJobEdit,
@@ -13366,6 +13757,57 @@ ACPWorkbench = window.ACPWorkbench;
 window.ACPShell = window.ACPShell || {};
 ACPShell.recipes = (function () {
   "use strict";
+  /*
+   * ACP3 A-PR7+8 / UI-01 — three USER-FACING surfaces, two operation modes
+   * (plan §13.16.2). This table is the single mapping authority; no other file
+   * may keep a second surface list.
+   *
+   * Surface            route      what the user is doing
+   * 机理绘图 Canvas     drawing    record structure + hypothesis (structure-import)
+   * 化学网络 Network    research   project objects / evidence gaps (default home)
+   * 验证工作台 Validation execution what one calculation showed (single Viewer)
+   *
+   * `config` and `files` are MODES, not a fourth/fifth primary tab: config is
+   * the task-configuration drawer/full-width mode, files is the professional
+   * tools mode (Linux / files / task operations).
+   *
+   * LEGACY ROUTE IDS STAY ACCEPTED. Every recipe id above still resolves, still
+   * has its own workspace section and still renders its recipe; old URLs, the
+   * old view menu, `switchWorkspace("molecular")` and DSH intents keep working.
+   * `molecular` is a COMPAT ALIAS of the Validation surface (its Viewer moved
+   * into the shared-viewer slot the validation recipe owns) — it is not a
+   * fourth surface and no new route id is introduced.
+   */
+  var SURFACES = [
+    {
+      id: "research-canvas", route: "drawing", icon: "acp-i-view-import",
+      labelKey: "shell.surface.canvas", shortKey: "shell.surface.canvas.short",
+      descKey: "shell.surface.canvas.desc"
+    },
+    {
+      id: "chemical-network", route: "research", icon: "acp-i-view-network",
+      labelKey: "shell.surface.network", shortKey: "shell.surface.network.short",
+      descKey: "shell.surface.network.desc"
+    },
+    {
+      id: "validation", route: "execution", icon: "acp-i-view-results",
+      labelKey: "shell.surface.validation", shortKey: "shell.surface.validation.short",
+      descKey: "shell.surface.validation.desc"
+    }
+  ];
+  // route id → surface id. `molecular` → validation is the documented alias.
+  var ROUTE_SURFACE = {
+    drawing: "research-canvas",
+    research: "chemical-network",
+    execution: "validation",
+    molecular: "validation",
+    config: "config",
+    files: "files"
+  };
+  // route id → operation mode. Anything not listed is a primary surface route.
+  var ROUTE_MODE = { config: "config", files: "tools" };
+  var SURFACE_BY_ID = {};
+  SURFACES.forEach(function (surface) { SURFACE_BY_ID[surface.id] = surface; });
   var VIEWER = { instanceId: "shared-viewer", moduleId: "molecule-viewer", titleKey: "shell.module.molecule_viewer", loading: "canvas", binding: "follow-focus", flush: true };
   function recipe(id, panels) { return { id: id, workspaceId: id, panels: panels }; }
   var RECIPES = {
@@ -13386,7 +13828,1196 @@ ACPShell.recipes = (function () {
   function get(id) { if (id === "demo") return getDemoRecipe(); var base = RECIPES[id]; return base && window.ACPShell.preferences ? ACPShell.preferences.recipe(base) : base || null; }
   function list() { return Object.keys(RECIPES); }
   function forWorkspace(id) { return get(id); }
-  return { RECIPES: RECIPES, get: get, list: list, forWorkspace: forWorkspace, getDemoRecipe: getDemoRecipe };
+
+  // ── UI-01 surface/mode mapping (single table above) ──
+
+  /** Three primary surfaces, in navigation order. Copies: callers cannot mutate the table. */
+  function surfaces() {
+    return SURFACES.map(function (s) { return { id: s.id, route: s.route, icon: s.icon, labelKey: s.labelKey, shortKey: s.shortKey, descKey: s.descKey }; });
+  }
+  /** A surface by surface id ("chemical-network"), or null. */
+  function surface(id) { var found = SURFACE_BY_ID[id]; return found ? { id: found.id, route: found.route, icon: found.icon, labelKey: found.labelKey, shortKey: found.shortKey, descKey: found.descKey } : null; }
+  /**
+   * A legacy recipe/route id → its surface. `molecular` maps to validation
+   * (compat alias); `config`/`files` map to null because they are modes.
+   */
+  function surfaceForRoute(routeId) {
+    var surfaceId = ROUTE_SURFACE[routeId];
+    return surfaceId ? surface(surfaceId) : null;
+  }
+  /** A route id → operation mode: "normal" | "config" | "tools". */
+  function modeForRoute(routeId) {
+    return ROUTE_MODE[routeId] || "normal";
+  }
+  /** A surface id → the route that renders it. */
+  function routeForSurface(surfaceId) {
+    var found = SURFACE_BY_ID[surfaceId];
+    return found ? found.route : null;
+  }
+  /** Every route id the mapping knows, legacy aliases included. */
+  function routes() { return Object.keys(ROUTE_SURFACE); }
+  /** True when the id is a known route (recipe id or documented alias). */
+  function isRoute(id) { return Object.prototype.hasOwnProperty.call(ROUTE_SURFACE, id); }
+  /**
+   * Any id the navigation may receive → { kind, id, surface, route }.
+   * Accepts a surface id ("validation"), a legacy route id ("molecular") and
+   * the two mode targets ("config"/"files"); an unknown id returns null so the
+   * caller can reject it instead of guessing.
+   */
+  function resolveTarget(id) {
+    var surf = SURFACE_BY_ID[id];
+    if (surf) return { kind: "surface", id: surf.id, surface: surface(surf.id), route: surf.route };
+    var aliased = surfaceForRoute(id);
+    if (aliased) return { kind: "route", id: aliased.id, route: id, surface: aliased };
+    if (ROUTE_MODE[id]) return { kind: "mode", id: id, surface: null, route: id };
+    return null;
+  }
+  return { RECIPES: RECIPES, SURFACES: SURFACES, ROUTE_SURFACE: ROUTE_SURFACE, get: get, list: list, forWorkspace: forWorkspace,
+    getDemoRecipe: getDemoRecipe, surfaces: surfaces, surface: surface, surfaceForRoute: surfaceForRoute,
+    modeForRoute: modeForRoute, routeForSurface: routeForSurface, routes: routes, isRoute: isRoute, resolveTarget: resolveTarget };
+})();
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/shell/research-navigation.js */
+(function () {
+/*
+ * ACP Next Shell — research navigation model (UI-01 / A-PR7+8).
+ * Authority: ACP_Frontend_DSH_Pluginization_Plan_20261102.md §13.16.2 (three
+ * surfaces / two modes, default navigation priority) and §13.16.9 (shared
+ * navigation, return state, lifecycle), plus the UI-01 row of §13.16.11.
+ *
+ * WHAT THIS FILE OWNS
+ *   - the shell-internal navigation model
+ *       { navVersion, primaryView, mode, config{open,questionRef,draftKey},
+ *         tools{terminalOpen,filesOpen,taskConsoleOpen}, returnToken, generation }
+ *     i.e. VIEW state, return state and recoverable UI state ONLY
+ *     (`guide` is exposed next to it because §13.16.9 derives it from the
+ *     project / deep link / draft — it is never an independent fact);
+ *   - the default navigation priority (deep link > project > Guide);
+ *   - the project-switch rule set (dirty decision first, then cross-project
+ *     cleanup, then generation bump + request cancellation);
+ *   - the async staleness fence (generation / controller / project / source
+ *     revision) every late reply must pass;
+ *   - the UI return snapshot behind `returnToken`;
+ *   - rendering of the Guide entry state and of the shell context strip (the
+ *     Guide module itself is UI-05a and does not exist yet, so the shell draws
+ *     an honest state with real entry points — no fake canvas, no Ketcher).
+ *
+ * WHAT THIS FILE MUST NEVER OWN
+ *   project / task / structure / object / question FACTS. Those live in
+ *   WorkspaceContext (`ACPShell.context`, the single object-focus authority).
+ *   This module only READS a context snapshot — it never keeps a second copy
+ *   and never returns a science value the backend did not send. It never
+ *   schedules layout itself either: the one dispatcher is `ACPShell.commands`
+ *   (context write + `layout.switchWorkspace`, in that order), so there is no
+ *   second event bus. A legacy-menu (layout-only) switch therefore leaves
+ *   `primaryView` untouched; the chrome derives its highlight from the live
+ *   route, while `primaryView` only moves through a semantic navigation.
+ *
+ * Shell internal model, not a published API or wire schema.
+ */
+window.ACPShell = window.ACPShell || {};
+ACPShell.researchNavigation = (function () {
+  "use strict";
+
+  var NAV_VERSION = 1;
+  var MODES = { normal: true, config: true, tools: true };
+  // A dirty/flush decision. Anything else fails CLOSED (treated as "cancel"),
+  // so an unknown answer can never silently drop a draft.
+  var DECISIONS = { "save-copy": true, "keep-draft": true, discard: true, cancel: true };
+
+  /*
+   * The ONLY fields a return snapshot may carry (§13.16.9): pan/zoom, filters,
+   * expansion, inspector focus, result tab/frame and dirty draft REFERENCES.
+   * Execution facts, a full IR/geometry, logs and credentials are never stored
+   * here — the allowlist below is the enforcement, the deny list is a second
+   * belt for a future caller.
+   */
+  var RETURN_FIELDS = [
+    "surface", "route", "pan", "zoom", "filters", "expanded", "inspector",
+    "resultTab", "resultFrame", "drafts", "focusKind", "focusId", "objectFocusId", "note"
+  ];
+  var RETURN_DENY = /^(ir|ir_bundle|geometry|coordinates|coords|atoms|bonds|xyz|stdout|stderr|log|logs|credentials?|token|secret|password|apikey|api_key|authorization|execution|jobstate|attempt)$/i;
+
+  var state = {
+    navVersion: NAV_VERSION,
+    primaryView: "chemical-network",
+    mode: "normal",                                 // "normal" | "config" | "tools"
+    config: { open: false, questionRef: null, draftKey: null },
+    tools: { terminalOpen: false, filesOpen: false, taskConsoleOpen: false },
+    returnToken: null,
+    generation: 0
+  };
+
+  var deps = { context: null, i18n: null, commands: null, location: null };
+  var docRef = null;
+  var controller = null;      // runtime controller id (host seam); a change invalidates replies
+  var guide = false;          // derived Guide entry state (§13.16.2 rule 2)
+  var notice = null;          // {key, params} — shell-owned, never a science claim
+  var returnSnapshots = Object.create(null);
+  var returnSeq = 0;
+  var dirtyProviders = [];
+  var inFlight = [];
+  var sourceRevisions = Object.create(null);
+  var subscribers = [];
+  var lastProjectId = null;
+  var contextUnsub = null;
+  var guideEl = null;
+  var stripEl = null;
+  var initialized = false;
+
+  function t(key, vars) {
+    var i18n = deps.i18n || (window.ACPShell && ACPShell.i18n);
+    try { return i18n && i18n.t ? i18n.t(key, vars) : key; } catch (e) { return key; }
+  }
+  function doc() {
+    if (docRef) return docRef;
+    if (window.ACPShell && window.ACPShell.env && ACPShell.env.doc) return ACPShell.env.doc();
+    return window.document;
+  }
+  function context() { return deps.context || (window.ACPShell && ACPShell.context) || null; }
+  function recipes() { return window.ACPShell && window.ACPShell.recipes ? ACPShell.recipes : null; }
+  function projectSnapshot() {
+    var ctx = context();
+    return ctx && typeof ctx.getSnapshot === "function" ? ctx.getSnapshot() : null;
+  }
+  function projectIdOf() { var snap = projectSnapshot(); return snap ? snap.projectId : null; }
+
+  // ── state ────────────────────────────────────────────────────────────────
+
+  function copy(value) {
+    if (value == null || typeof value !== "object") return value;
+    try { return JSON.parse(JSON.stringify(value)); } catch (e) { return null; }
+  }
+  function freeze(value) {
+    if (value == null || typeof value !== "object") return value;
+    Object.getOwnPropertyNames(value).forEach(function (key) {
+      var inner = value[key];
+      if (inner && typeof inner === "object" && !Object.isFrozen(inner)) freeze(inner);
+    });
+    return Object.freeze(value);
+  }
+
+  /** The internal navigation model, frozen. Never includes a project/task fact. */
+  function getState() {
+    return freeze({
+      navVersion: state.navVersion,
+      primaryView: state.primaryView,
+      mode: state.mode,
+      config: copy(state.config) || { open: false, questionRef: null, draftKey: null },
+      tools: copy(state.tools) || { terminalOpen: false, filesOpen: false, taskConsoleOpen: false },
+      returnToken: state.returnToken,
+      generation: state.generation,
+      guide: guide
+    });
+  }
+
+  /** Navigation state + a READ of the context snapshot (never a copy of it). */
+  function viewSnapshot() {
+    return freeze({ nav: getState(), project: copy(projectSnapshot()) });
+  }
+
+  function subscribe(fn) {
+    if (typeof fn !== "function") return function () {};
+    subscribers.push(fn);
+    return function unsubscribe() {
+      var idx = subscribers.indexOf(fn);
+      if (idx >= 0) subscribers.splice(idx, 1);
+    };
+  }
+
+  function notify() {
+    var snap = getState();
+    subscribers.slice().forEach(function (fn) {
+      try { fn(snap); } catch (error) {
+        if (typeof console !== "undefined" && console.error) console.error("navigation subscriber failed", error);
+      }
+    });
+    render();
+  }
+
+  /** The route the shell should be showing for the current navigation state. */
+  function currentRoute() {
+    if (guide) return null;
+    if (state.mode === "config") return "config";
+    if (state.mode === "tools") return "files";
+    var r = recipes();
+    return r && r.routeForSurface ? r.routeForSurface(state.primaryView) : null;
+  }
+
+  function isGuide() { return guide; }
+
+  // ── Guide entry state (§13.16.2 rule 2) ─────────────────────────────────
+
+  /**
+   * Enter/leave the Guide entry state. A future Guide module (UI-05a) uses this
+   * instead of inventing a fourth route.
+   */
+  function setGuide(active) {
+    var next = !!active;
+    var changed = next !== guide;
+    guide = next;
+    if (guide) {
+      state.mode = "normal";
+      state.config = { open: false, questionRef: null, draftKey: null };
+      state.tools.filesOpen = false;
+    }
+    if (changed) notify();
+    else render();
+    return guide;
+  }
+
+  function render() {
+    var d = doc();
+    if (!d) return;
+    var shellRoot = d.getElementById ? d.getElementById("acp-shell") : null;
+    if (shellRoot && shellRoot.setAttribute) {
+      shellRoot.setAttribute("data-guide", guide ? "true" : "false");
+      shellRoot.setAttribute("data-acp-mode", state.mode);
+    }
+    if (!guideEl && d.getElementById) guideEl = d.getElementById("acp-guide");
+    if (guideEl) {
+      guideEl.hidden = !guide;
+      if (guideEl.setAttribute) guideEl.setAttribute("data-guide-state", guide ? "active" : "idle");
+    }
+    renderStrip();
+  }
+
+  /** Shell context strip: first-object affordance, unlinked note, return action. */
+  function renderStrip() {
+    var d = doc();
+    if (!stripEl && d && d.getElementById) stripEl = d.getElementById("acp-context-strip");
+    if (!stripEl) return;
+    clearChildren(stripEl);
+    if (guide) { stripEl.hidden = true; return; }
+    var snap = projectSnapshot();
+    var mode = state.mode;
+    var kind = null;
+    if (notice && notice.key) kind = "notice";
+    else if (mode === "normal" && state.primaryView === "validation" && state.returnToken) kind = "return-network";
+    else if (mode === "normal" && state.primaryView === "chemical-network" && snap && snap.projectId && !snap.objectFocus && !snap.networkNodeId) {
+      // "first object" is about what the USER has not chosen yet — it never
+      // claims the project is empty (that fact belongs to the network view).
+      kind = "first-object";
+    }
+    if (!kind) { stripEl.hidden = true; return; }
+    stripEl.hidden = false;
+    if (kind === "notice") {
+      var text = el("p", { "class": "acp-context-strip-text" });
+      text.textContent = t(notice.key, notice.params || null);
+      stripEl.appendChild(text);
+      stripEl.setAttribute("data-strip-kind", "notice");
+      return;
+    }
+    if (kind === "return-network") {
+      // The way back into the network, carrying its recorded UI snapshot.
+      stripEl.setAttribute("data-strip-kind", "return-network");
+      stripEl.appendChild(actionButton("acp-strip-back-network", t("shell.nav.back_to_network"), "return-network"));
+      return;
+    }
+    stripEl.setAttribute("data-strip-kind", "first-object");
+    var label = el("p", { "class": "acp-context-strip-text" });
+    label.textContent = t("shell.network.first_object_hint");
+    stripEl.appendChild(label);
+    // ONE action, one honest phrase: the canvas is where a first object is
+    // recorded (import today; the 2D editor is UI-05a/05b and is NOT faked).
+    stripEl.appendChild(actionButton("acp-strip-first-object", t("shell.network.first_object"), "start-research"));
+  }
+
+  function actionButton(id, label, action) {
+    var button = el("button", { "class": "acp-context-strip-btn", "type": "button", "id": id, "data-acp-nav-action": action });
+    button.textContent = label;
+    if (button.addEventListener) {
+      button.addEventListener("click", function () {
+        var commands = deps.commands || (window.ACPShell && ACPShell.commands);
+        if (!commands) return;
+        if (action === "start-research" && typeof commands.startResearch === "function") {
+          commands.startResearch({ source: "shell.context-strip" });
+        } else if (action === "return-network" && typeof commands.returnToNetwork === "function") {
+          commands.returnToNetwork({ source: "shell.context-strip" });
+        }
+      });
+    }
+    return button;
+  }
+
+  function clearChildren(node) {
+    if (!node) return;
+    if (typeof node.replaceChildren === "function") { try { node.replaceChildren(); return; } catch (e) { /* fall through */ } }
+    if (!node.children) return;
+    while (node.children.length) {
+      var child = node.children[node.children.length - 1];
+      if (node.removeChild) node.removeChild(child); else node.children.pop();
+    }
+  }
+
+  function el(tag, attrs) {
+    var node = doc().createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (name) { node.setAttribute(name, attrs[name]); });
+    return node;
+  }
+
+  // ── notices ──────────────────────────────────────────────────────────────
+
+  function setNotice(next) {
+    notice = next && next.key ? { key: next.key, params: next.params || null } : null;
+    notify();
+  }
+
+  // ── dirty / flush decisions ──────────────────────────────────────────────
+
+  /**
+   * Register a module that may hold unsaved state (a draft, a preview, an
+   * edited structure). The provider answers three questions:
+   *   dirty(info)           -> boolean
+   *   decide(info)          -> "save-copy" | "keep-draft" | "discard" | "cancel"
+   *   flush(decision, info) -> side effect (save a copy / drop the draft ...)
+   * A provider that throws, or answers anything outside DECISIONS, is treated
+   * as "cancel": navigation must not gamble with unsaved work.
+   */
+  function registerDirtyProvider(provider) {
+    if (!provider || typeof provider.dirty !== "function") return function () {};
+    var entry = {
+      id: String(provider.id || ("dirty-" + (dirtyProviders.length + 1))),
+      dirty: provider.dirty,
+      decide: typeof provider.decide === "function" ? provider.decide : null,
+      flush: typeof provider.flush === "function" ? provider.flush : null
+    };
+    dirtyProviders.push(entry);
+    return function unregister() {
+      var idx = dirtyProviders.indexOf(entry);
+      if (idx >= 0) dirtyProviders.splice(idx, 1);
+    };
+  }
+
+  /** Ask every dirty provider BEFORE anything changes. A cancel keeps the page. */
+  function askFlush(info) {
+    info = info || {};
+    var answers = [];
+    var blocked = false;
+    dirtyProviders.slice().forEach(function (provider) {
+      var dirty = false;
+      try { dirty = !!provider.dirty(info); } catch (error) {
+        dirty = true;
+        blocked = true;
+      }
+      if (!dirty) return;
+      var decision = "cancel";
+      if (!blocked && provider.decide) {
+        try { decision = String(provider.decide(info) || ""); } catch (error) { decision = "cancel"; }
+      }
+      if (!DECISIONS[decision]) decision = "cancel";
+      answers.push({ id: provider.id, decision: decision, provider: provider });
+      if (decision === "cancel") blocked = true;
+    });
+    if (blocked) {
+      return { ok: false, cancelled: true, decisions: answers.map(publicAnswer) };
+    }
+    answers.forEach(function (entry) {
+      if (!entry.provider.flush) return;
+      try { entry.provider.flush(entry.decision, info); } catch (error) {
+        if (typeof console !== "undefined" && console.error) console.error("dirty flush failed for " + entry.id, error);
+      }
+    });
+    return { ok: true, cancelled: false, decisions: answers.map(publicAnswer) };
+  }
+  function publicAnswer(entry) { return { id: entry.id, decision: entry.decision }; }
+
+  // ── return snapshots (§13.16.9) ──────────────────────────────────────────
+
+  /** Copy only the allowlisted, non-science keys of a UI return snapshot. */
+  function sanitizeReturn(payload) {
+    var out = {};
+    if (!payload || typeof payload !== "object") return out;
+    RETURN_FIELDS.forEach(function (key) {
+      if (!(key in payload)) return;
+      if (RETURN_DENY.test(key)) return;
+      var value = payload[key];
+      if (value === undefined) return;
+      out[key] = copy(value === null ? null : value);
+    });
+    return out;
+  }
+
+  /**
+   * Record a return snapshot and return its token. The snapshot is the UI state
+   * the user expects to come back to (pan/zoom/filter/expansion/inspector/
+   * result tab/frame/draft refs) — never an execution fact, IR, geometry or
+   * credential.
+   */
+  function captureReturn(payload) {
+    returnSeq += 1;
+    var token = "return-" + returnSeq;
+    returnSnapshots[token] = freeze(sanitizeReturn(payload));
+    state.returnToken = token;
+    notify();
+    return token;
+  }
+
+  /** Capture from what the shell itself knows (the network restores its own camera). */
+  function captureReturnFromCurrent(extra) {
+    var snap = projectSnapshot();
+    var payload = {
+      surface: state.primaryView,
+      route: currentRoute() || "research",
+      focusKind: snap && snap.objectFocus ? snap.objectFocus.kind : null,
+      focusId: snap && snap.objectFocus ? snap.objectFocus.id : (snap ? snap.networkNodeId : null),
+      note: null
+    };
+    if (extra && typeof extra === "object") {
+      Object.keys(extra).forEach(function (key) { payload[key] = extra[key]; });
+    }
+    return captureReturn(payload);
+  }
+
+  function peekReturn(token) {
+    var key = token || state.returnToken;
+    if (!key || !returnSnapshots[key]) return null;
+    return copy(returnSnapshots[key]);
+  }
+
+  /** One-shot: the recorded snapshot is handed back once, then the token is cleared. */
+  function consumeReturn() {
+    if (!state.returnToken) return null;
+    var token = state.returnToken;
+    var snapshot = copy(returnSnapshots[token]);
+    delete returnSnapshots[token];
+    state.returnToken = null;
+    notify();
+    return snapshot || null;
+  }
+
+  // ── lifecycle / staleness fence ──────────────────────────────────────────
+
+  function setController(next) {
+    var id = next == null ? null : String(next);
+    if (id === controller) return { changed: false };
+    controller = id;
+    bumpGeneration("controller");
+    cancelAll("controller");
+    return { changed: true };
+  }
+  function getController() { return controller; }
+
+  function bumpGeneration(reason) {
+    state.generation += 1;
+    return { generation: state.generation, reason: reason || "invalidate" };
+  }
+
+  /**
+   * Open a request ticket. A reply may only be applied through
+   * applyIfCurrent(), which re-checks generation, controller, project and the
+   * source revision — a reply from a project/source the shell has left is
+   * dropped even when the transport could not be cancelled.
+   */
+  function beginRequest(options) {
+    options = options || {};
+    var snap = projectSnapshot();
+    var sourceKey = options.sourceKey ? String(options.sourceKey) : null;
+    var ticket = {
+      kind: options.kind ? String(options.kind) : "request",
+      generation: state.generation,
+      controller: controller,
+      projectId: snap ? snap.projectId : null,
+      revision: snap ? snap.revision : 0,
+      sourceKey: sourceKey,
+      sourceRevision: options.sourceRevision != null
+        ? options.sourceRevision
+        : (sourceKey && sourceRevisions[sourceKey] != null ? sourceRevisions[sourceKey] : null),
+      cancellation: options.cancellation || options.abort || null,
+      settled: false
+    };
+    if (ticket.cancellation && typeof ticket.cancellation.abort === "function") inFlight.push(ticket);
+    return ticket;
+  }
+
+  function isCurrent(ticket) {
+    if (!ticket || ticket.settled) return false;
+    if (ticket.generation !== state.generation) return false;
+    if (ticket.controller !== controller) return false;
+    var snap = projectSnapshot();
+    var projectId = snap ? snap.projectId : null;
+    if (ticket.projectId !== projectId) return false;
+    if (ticket.sourceKey && ticket.sourceRevision != null) {
+      var current = sourceRevisions[ticket.sourceKey];
+      if (current != null && current !== ticket.sourceRevision) return false;
+    }
+    return true;
+  }
+
+  /** Run `apply` only for a still-current reply. Returns false when dropped. */
+  function applyIfCurrent(ticket, apply) {
+    var current = isCurrent(ticket);
+    forgetTicket(ticket);
+    if (!current) return false;
+    if (typeof apply !== "function") return true;
+    try { apply(); } catch (error) {
+      if (typeof console !== "undefined" && console.error) console.error("late reply handler failed", error);
+      return false;
+    }
+    return true;
+  }
+
+  function forgetTicket(ticket) {
+    var idx = inFlight.indexOf(ticket);
+    if (idx >= 0) inFlight.splice(idx, 1);
+    if (ticket) ticket.settled = true;
+  }
+
+  function cancelAll(reason) {
+    var open = inFlight.splice(0);
+    open.forEach(function (ticket) {
+      ticket.settled = true;
+      var cancellation = ticket.cancellation;
+      if (!cancellation) return;
+      try { if (typeof cancellation.abort === "function") cancellation.abort(); } catch (error) { /* already gone */ }
+    });
+    return { cancelled: open.length, reason: reason || "cancelled" };
+  }
+  function pendingRequests() { return inFlight.length; }
+
+  function noteSourceRevision(key, revision) {
+    if (!key) return null;
+    sourceRevisions[String(key)] = revision == null ? null : revision;
+    return sourceRevisions[String(key)];
+  }
+
+  /** Project/source switch: cancel first, then bump, so a late reply can never land. */
+  function invalidate(reason, options) {
+    options = options || {};
+    var cancelled = cancelAll(reason).cancelled;
+    bumpGeneration(reason);
+    if (options.clearSources !== false) sourceRevisions = Object.create(null);
+    notify();
+    return { generation: state.generation, cancelled: cancelled, reason: reason || "invalidate" };
+  }
+
+  // ── cross-project cleanup ────────────────────────────────────────────────
+
+  /**
+   * Everything project-scoped the shell keeps: the open config drawer with its
+   * draft key + question, the return snapshot, the shell notice, the in-flight
+   * requests and the source revisions. Files/terminal are a session tool mode,
+   * not a project document, so those flags are kept (the files client re-scopes
+   * itself from the project id) — `tools.taskConsoleOpen` is task-scoped and
+   * therefore reset.
+   */
+  function resetProjectState() {
+    cancelAll("project-switch");
+    bumpGeneration("project-switch");
+    returnSnapshots = Object.create(null);
+    sourceRevisions = Object.create(null);
+    state.returnToken = null;
+    state.mode = "normal";
+    state.config = { open: false, questionRef: null, draftKey: null };
+    state.tools.taskConsoleOpen = false;
+    state.tools.filesOpen = false;
+    notice = null;
+    return { ok: true };
+  }
+
+  /**
+   * Dirty-first project switch (§13.16.2 rule 4). Nothing is written when a
+   * module answers "cancel": the current view, its objects and its drawers stay
+   * exactly as they were. A server 404 never creates a project here — this
+   * function only applies a project id the caller already resolved.
+   */
+  function requestProjectSwitch(projectId, options) {
+    options = options || {};
+    var ctx = context();
+    if (!ctx || typeof ctx.setFocus !== "function") return { ok: false, error: "context unavailable" };
+    var target = projectId == null ? null : projectId;
+    var flush = askFlush({ reason: "project-switch", target: target, source: options.source || "research-navigation" });
+    if (!flush.ok) return { ok: false, cancelled: true, decisions: flush.decisions, projectId: projectIdOf() };
+    var before = projectIdOf();
+    // ONE context write; the context itself drops every cross-project ref.
+    ctx.setFocus({ projectId: target }, options.source || "research-navigation");
+    var switched = before !== target;
+    if (switched) resetProjectState();
+    guide = !target;
+    notify();
+    return { ok: true, cancelled: false, decisions: flush.decisions, projectId: projectIdOf(), changed: switched };
+  }
+
+  // ── deep links and the default priority (§13.16.2) ───────────────────────
+
+  function search() {
+    var loc = deps.location || (window.ACPShell && ACPShell.env && ACPShell.env.location ? ACPShell.env.location() : window.location);
+    return (loc && loc.search) || "";
+  }
+
+  /**
+   * Parse an explicit deep link. A link is only "valid" when it names a real
+   * object (a task id, a structure id or a graph node id); anything else is
+   * ignored so the normal priority applies.
+   */
+  function normalizeDeepLink(input) {
+    var raw = {};
+    if (typeof input === "string") {
+      var query = input.charAt(0) === "?" ? input.slice(1) : input;
+      query.split("&").forEach(function (pair) {
+        if (!pair) return;
+        var idx = pair.indexOf("=");
+        var key = idx < 0 ? pair : pair.slice(0, idx);
+        var value = idx < 0 ? "" : pair.slice(idx + 1);
+        try { raw[decodeURIComponent(key)] = decodeURIComponent(value.replace(/\+/g, " ")); } catch (e) { raw[key] = value; }
+      });
+    } else if (input && typeof input === "object") {
+      raw = input;
+    }
+    var link = {
+      projectId: typeof raw.projectId === "string" && raw.projectId ? raw.projectId : (typeof raw.project === "string" && raw.project ? raw.project : null),
+      jobId: firstString(raw.jobId, raw.job, raw.taskId, raw.task),
+      attempt: numberOrNull(raw.attempt != null ? raw.attempt : raw.attempt_index),
+      structureId: firstString(raw.structureId, raw.structure),
+      nodeId: firstString(raw.nodeId, raw.node),
+      objectKind: firstString(raw.objectKind, raw.object_kind),
+      objectId: firstString(raw.objectId, raw.object_id),
+      raw: raw
+    };
+    // "?object=species:s-1" is the compact form of objectKind + objectId.
+    if (!link.objectId && typeof raw.object === "string" && raw.object) {
+      var parts = raw.object.split(":");
+      if (parts.length > 1) { link.objectKind = parts[0] || null; link.objectId = parts.slice(1).join(":") || null; }
+      else link.objectId = raw.object;
+    }
+    if (link.objectKind && link.objectId) {
+      var ctx = context();
+      if (ctx && typeof ctx.isObjectFocusKind === "function" && !ctx.isObjectFocusKind(link.objectKind)) {
+        // Unknown wire kind: keep the raw id as a graph node, never invent a kind.
+        link.nodeId = link.nodeId || link.objectId;
+        link.objectKind = null;
+        link.objectId = null;
+      }
+    }
+    if (!link.jobId && !link.structureId && !link.nodeId && !link.objectId) return null;
+    return link;
+  }
+
+  function firstString() {
+    for (var i = 0; i < arguments.length; i += 1) {
+      var value = arguments[i];
+      if (typeof value === "string" && value) return value;
+    }
+    return null;
+  }
+  function numberOrNull(value) {
+    if (value == null || value === "") return null;
+    var number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function surfaceRoute(surfaceId) {
+    var r = recipes();
+    return r && r.routeForSurface ? r.routeForSurface(surfaceId) : null;
+  }
+
+  /**
+   * The plan for an explicit deep link. `objectFocus` is only ever set from an
+   * explicit object/structure in the link: a task name/id is NOT a species, so
+   * a bare task link opens validation with the 未关联研究对象 note rather than
+   * guessing (the copy lives in the shell dictionary).
+   */
+  function deepLinkPlan(link) {
+    var plan = basePlan("initial");
+    plan.rule = "deep-link";
+    plan.patch = {};
+    plan.notice = null;
+    if (link.projectId) plan.patch.projectId = link.projectId;
+    if (link.jobId) {
+      plan.patch.taskRef = { jobId: link.jobId, attempt: link.attempt };
+      plan.surface = "validation";
+      plan.route = surfaceRoute("validation");
+      plan.panel = { bindsField: "taskRef", providesTag: "energy.profile" };
+      plan.method = "openTask";
+      plan.ref = plan.patch.taskRef;
+    }
+    if (link.structureId) {
+      plan.patch.structureRef = { structureId: link.structureId, source: "deep-link" };
+      plan.surface = "validation";
+      plan.route = surfaceRoute("validation");
+      plan.panel = { bindsField: "structureRef", providesTag: "structure.render" };
+      plan.method = "loadStructure";
+      plan.ref = plan.patch.structureRef;
+    }
+    if (link.objectId) {
+      plan.patch.objectFocus = {
+        kind: link.objectKind || "structure",
+        id: link.objectId,
+        revision: numberOrNull(link.raw.objectRevision != null ? link.raw.objectRevision : link.raw.revision)
+      };
+      if (!plan.patch.structureRef) plan.patch.structureRef = { objectId: link.objectId, source: "deep-link" };
+    }
+    if (link.nodeId) {
+      // A graph node id is not a species: publish the node the user asked for
+      // and let the network resolve the real kind.
+      plan.patch.networkNodeId = link.nodeId;
+      if (!plan.surface) {
+        plan.surface = "chemical-network";
+        plan.route = surfaceRoute("chemical-network");
+        plan.panel = { bindsField: "networkNodeId", providesTag: "network.read" };
+        plan.method = "openNetwork";
+        plan.ref = { nodeId: link.nodeId };
+      }
+    }
+    if (plan.patch.taskRef && !plan.patch.objectFocus && !link.structureId) {
+      // §13.16.2 rule 1: no chemical association -> say so, never infer a species.
+      plan.notice = { key: "shell.validation.unlinked_object" };
+    }
+    return plan;
+  }
+
+  function basePlan(kind) {
+    return {
+      ok: true,
+      kind: kind,
+      rule: null,
+      surface: null,
+      route: null,
+      mode: "normal",
+      patch: {},
+      panel: null,
+      method: null,
+      ref: null,
+      returnToken: false,
+      returnSnapshot: null,
+      restoreReturn: false,
+      config: null,
+      tools: null,
+      notice: null,
+      guide: false,
+      invalidate: false,
+      source: "shell.research-navigation"
+    };
+  }
+
+  /**
+   * §13.16.2 default navigation priority, in this exact order:
+   *   1. a valid explicit task/structure deep link -> validation/editing view;
+   *   2. no projectId and no deep link -> Guide;
+   *   3. project selected -> Network (an empty project stays inside Network);
+   *   4. project switching is the dirty-first path (requestProjectSwitch).
+   */
+  function resolveInitialView(options) {
+    options = options || {};
+    var plan;
+    if (options.demo) {
+      // ?demo=1 boots the mock recipe: a test surface, not a research view.
+      return basePlan("demo");
+    }
+    var link = options.deepLink === undefined
+      ? normalizeDeepLink(options.search === undefined ? search() : options.search)
+      : normalizeDeepLink(options.deepLink);
+    if (link) {
+      plan = deepLinkPlan(link);
+      plan.source = "shell.deep-link";
+      guide = false;
+      return plan;
+    }
+    var projectId = options.projectId === undefined ? projectIdOf() : options.projectId;
+    if (!projectId) {
+      plan = basePlan("guide");
+      plan.guide = true;
+      plan.rule = "guide";
+      plan.source = "shell.guide";
+      setGuide(true);
+      return plan;
+    }
+    plan = basePlan("initial");
+    plan.rule = "project";
+    plan.surface = "chemical-network";
+    plan.route = surfaceRoute("chemical-network");
+    plan.source = "shell.research-navigation";
+    guide = false;
+    return plan;
+  }
+
+  // ── navigation plans (§13.16.9 semantic entries) ─────────────────────────
+
+  function planSwitchSurface(targetId, options) {
+    options = options || {};
+    var r = recipes();
+    var target = r && r.resolveTarget ? r.resolveTarget(targetId) : null;
+    if (!target) return { ok: false, error: "unknown surface: " + String(targetId) };
+    if (target.kind === "mode") return planOpenMode(target.id, options);
+    var plan = basePlan("switch-surface");
+    plan.surface = target.surface.id;
+    // Always the CANONICAL route of the surface: a legacy alias (`molecular`)
+    // resolves to Validation, it does not create a fourth destination.
+    plan.route = target.surface.route;
+    plan.rule = "explicit";
+    plan.source = options.source || "shell.research-navigation.switchSurface";
+    plan.returnToken = !!options.returnToken && plan.surface !== "chemical-network";
+    plan.patch = options.patch || {};
+    return plan;
+  }
+
+  function planOpenMode(modeId, options) {
+    options = options || {};
+    if (!MODES[modeId] || modeId === "normal") return { ok: false, error: "unknown mode: " + String(modeId) };
+    var plan = basePlan("open-mode");
+    plan.mode = modeId;
+    plan.route = modeId === "config" ? "config" : "files";
+    plan.rule = "explicit";
+    plan.returnToken = modeId === "config";
+    plan.returnSnapshot = options.returnSnapshot || null;
+    plan.patch = options.patch || {};
+    plan.source = options.source || "shell.research-navigation.openMode";
+    if (modeId === "config") {
+      plan.config = { questionRef: options.questionRef || null, draftKey: options.draftKey || null };
+      plan.panel = { bindsField: null, providesTag: "task.wizard" };
+      plan.method = options.method || null;
+      plan.ref = options.ref || null;
+    } else {
+      plan.tools = {
+        filesOpen: options.filesOpen !== false,
+        terminalOpen: options.terminalOpen === undefined ? null : !!options.terminalOpen
+      };
+      plan.panel = { bindsField: "projectId", providesTag: "project.files" };
+    }
+    return plan;
+  }
+
+  /** Guide / first-object entry: open the Canvas surface for a new study. */
+  function planStartResearch(ref) {
+    ref = ref || {};
+    var plan = basePlan("start-research");
+    plan.surface = "research-canvas";
+    plan.route = surfaceRoute("research-canvas");
+    plan.rule = "guide-entry";
+    // A new study starts with no object focus; the canvas records the first one.
+    plan.patch = { structureRef: ref.structureRef || null, objectFocus: null, networkNodeId: null };
+    if (ref.questionRef) plan.patch.questionRef = ref.questionRef;
+    plan.source = ref.source || "shell.commands.startResearch";
+    plan.panel = { bindsField: "structureRef", providesTag: "structure.import" };
+    return plan;
+  }
+
+  /** Open one network object (the default study home). */
+  function planOpenResearchObject(ref) {
+    ref = ref || {};
+    var plan = basePlan("open-object");
+    plan.surface = "chemical-network";
+    plan.route = surfaceRoute("chemical-network");
+    plan.rule = "explicit";
+    plan.source = ref.source || "shell.commands.openResearchObject";
+    plan.panel = { bindsField: "networkNodeId", providesTag: "network.read" };
+    plan.method = "openNetwork";
+    plan.patch = {};
+    if (ref.jobId) plan.patch.taskRef = { jobId: String(ref.jobId), attempt: typeof ref.attempt === "number" ? ref.attempt : null };
+    if (ref.nodeId) plan.patch.networkNodeId = String(ref.nodeId);
+    addObjectFocus(plan, ref);
+    plan.ref = ref;
+    return plan;
+  }
+
+  /** Open validation for one task/attempt; record the way back into the network. */
+  function planOpenValidation(ref) {
+    ref = ref || {};
+    if (typeof ref.jobId !== "string" || !ref.jobId) return { ok: false, error: "task ref requires jobId" };
+    var plan = basePlan("open-validation");
+    plan.surface = "validation";
+    plan.route = surfaceRoute("validation");
+    plan.rule = "explicit";
+    plan.source = ref.source || "shell.commands.openValidation";
+    plan.returnToken = true;
+    var taskRef = { jobId: ref.jobId, attempt: typeof ref.attempt === "number" ? ref.attempt : null };
+    if (ref.taskId) taskRef.taskId = String(ref.taskId);
+    if (ref.workflow) taskRef.workflow = String(ref.workflow);
+    plan.patch = { taskRef: taskRef };
+    if (ref.nodeId) plan.patch.networkNodeId = String(ref.nodeId);
+    addObjectFocus(plan, ref);
+    plan.panel = { bindsField: "taskRef", providesTag: "energy.profile" };
+    plan.method = "openTask";
+    plan.ref = taskRef;
+    // The way back is the caller's UI snapshot (pan/zoom/filter/...), scrubbed
+    // by the capture allowlist — never an execution fact or a geometry string.
+    plan.returnSnapshot = ref.returnSnapshot || null;
+    // §13.16.2 rule 1: only an explicit object counts as a chemical association.
+    plan.notice = (ref.objectKind || ref.objectId || ref.nodeId) ? null : { key: "shell.validation.unlinked_object" };
+    return plan;
+  }
+
+  /**
+   * Structure focus / deep link (§13.16.2 rule 1 — the editing/viewing view).
+   * The mounted viewer is used where it is; with no viewer mounted yet the
+   * Validation surface is opened, because the ONE shared Viewer lives there.
+   * `preview: true` still means "focus only, do not leave the current view".
+   */
+  function planOpenStructure(ref, options) {
+    options = options || {};
+    ref = ref || {};
+    var plan = basePlan("open-structure");
+    plan.rule = "explicit";
+    plan.source = options.source || "shell.commands.openStructure";
+    plan.patch = { structureRef: ref };
+    plan.panel = { bindsField: "structureRef", providesTag: "structure.render" };
+    plan.method = ref.preview ? null : "loadStructure";
+    plan.ref = ref;
+    plan.skipNavigate = !!ref.preview;
+    plan.routeFromPanel = true;
+    plan.fallbackRoute = surfaceRoute("validation");
+    return plan;
+  }
+
+  /** Open the task-configuration MODE for one question (never a fourth tab). */
+  function planOpenQuestionConfig(ref) {
+    ref = ref || {};
+    var plan = basePlan("open-question-config");
+    plan.mode = "config";
+    plan.route = "config";
+    plan.rule = "explicit";
+    plan.source = ref.source || "shell.commands.openQuestionConfig";
+    plan.returnToken = true;
+    plan.patch = {};
+    if (ref.questionRef) plan.patch.questionRef = copy(ref.questionRef);
+    if (ref.nodeId) plan.patch.networkNodeId = String(ref.nodeId);
+    addObjectFocus(plan, ref);
+    plan.config = { questionRef: ref.questionRef || null, draftKey: ref.draftKey || null };
+    plan.returnSnapshot = ref.returnSnapshot || null;
+    plan.panel = { bindsField: null, providesTag: "task.wizard" };
+    plan.method = ref.method || null;
+    plan.ref = ref.ref || null;
+    return plan;
+  }
+
+  /** Return to the network and hand its recorded UI snapshot back. */
+  function planReturnToNetwork(ref) {
+    ref = ref || {};
+    var plan = basePlan("return-network");
+    plan.surface = "chemical-network";
+    plan.route = surfaceRoute("chemical-network");
+    plan.rule = "return";
+    plan.source = ref.source || "shell.commands.returnToNetwork";
+    plan.restoreReturn = true;
+    plan.returnToken = false;
+    plan.panel = { bindsField: "networkNodeId", providesTag: "network.read" };
+    plan.method = "restoreReturn";
+    return plan;
+  }
+
+  /** Professional-tools mode (Linux / files / task operations) — not a 4th tab. */
+  function planOpenTools(options) {
+    options = options || {};
+    var plan = planOpenMode("tools", options);
+    if (plan.ok === false) return plan;
+    plan.source = options.source || "shell.commands.openTools";
+    return plan;
+  }
+
+  /** Only an explicitly named, KNOWN wire kind becomes an objectFocus. */
+  function addObjectFocus(plan, ref) {
+    if (!ref || !ref.objectKind || !ref.objectId) return;
+    var ctx = context();
+    var kind = String(ref.objectKind);
+    if (ctx && typeof ctx.isObjectFocusKind === "function" && !ctx.isObjectFocusKind(kind)) return;
+    plan.patch.objectFocus = {
+      kind: kind,
+      id: String(ref.objectId),
+      revision: typeof ref.revision === "number" ? ref.revision : null
+    };
+  }
+
+  // ── commit (state only; the dispatcher does context + layout) ────────────
+
+  /**
+   * Apply a plan to the navigation model. Called by `ACPShell.commands` AFTER
+   * the dirty decision and together with the context write + workspace switch,
+   * so state, focus and layout never disagree.
+   */
+  function commit(plan) {
+    if (!plan || plan.ok === false) return getState();
+    if (plan.invalidate) { cancelAll("navigate"); bumpGeneration("navigate"); }
+    if (plan.guide) {
+      guide = true;
+      state.mode = "normal";
+      state.config = { open: false, questionRef: null, draftKey: null };
+      state.tools.filesOpen = false;
+    } else {
+      guide = false;
+      if (plan.surface) state.primaryView = plan.surface;
+      state.mode = MODES[plan.mode] ? plan.mode : "normal";
+      if (state.mode === "config") {
+        state.config = {
+          open: true,
+          questionRef: plan.config && plan.config.questionRef ? copy(plan.config.questionRef) : state.config.questionRef,
+          draftKey: plan.config && plan.config.draftKey ? String(plan.config.draftKey) : state.config.draftKey
+        };
+      } else {
+        state.config = { open: false, questionRef: null, draftKey: null };
+      }
+      if (state.mode === "tools") {
+        state.tools.filesOpen = plan.tools && "filesOpen" in plan.tools ? !!plan.tools.filesOpen : true;
+        if (plan.tools && plan.tools.terminalOpen != null) state.tools.terminalOpen = !!plan.tools.terminalOpen;
+      } else {
+        state.tools.filesOpen = false;
+      }
+      if (plan.tools && plan.tools.taskConsoleOpen != null) state.tools.taskConsoleOpen = !!plan.tools.taskConsoleOpen;
+      if (plan.tools && plan.tools.terminalOpen != null && state.mode !== "tools") state.tools.terminalOpen = !!plan.tools.terminalOpen;
+    }
+    // Every committed navigation republishes the shell notice (usually "none");
+    // a cancelled navigation sets its own notice without committing, so the
+    // user still sees why nothing moved.
+    notice = plan.notice && plan.notice.key ? { key: plan.notice.key, params: plan.notice.params || null } : null;
+    notify();
+    return getState();
+  }
+
+  // ── context subscription: a project change is a cross-project switch ─────
+
+  function onContextChange(snapshot) {
+    var projectId = snapshot ? snapshot.projectId : null;
+    if (projectId === lastProjectId) return;
+    lastProjectId = projectId;
+    // The switch itself was already confirmed by whoever wrote the context
+    // (project switcher / requestProjectSwitch); everything project-scoped in
+    // the shell is dropped here, in one place.
+    resetProjectState();
+    // No project -> the Guide entry state; a project -> its Network home.
+    guide = !projectId;
+    notify();
+  }
+
+  function init(options) {
+    options = options || {};
+    deps.context = options.context || (window.ACPShell && ACPShell.context) || null;
+    deps.i18n = options.i18n || (window.ACPShell && ACPShell.i18n) || null;
+    deps.commands = options.commands || null;
+    deps.location = options.location || null;
+    docRef = options.document || null;
+    if (typeof options.controller === "string" && options.controller) controller = options.controller;
+    if (deps.context && typeof deps.context.subscribe === "function") {
+      if (typeof contextUnsub === "function") { try { contextUnsub(); } catch (e) { /* previous context is gone */ } }
+      lastProjectId = projectIdOf();
+      contextUnsub = deps.context.subscribe(onContextChange);
+    }
+    // Initial state: the Guide shows until a project or a deep link says otherwise.
+    guide = !projectIdOf();
+    state.navVersion = NAV_VERSION;
+    if (!initialized) {
+      initialized = true;
+      var d = doc();
+      guideEl = d && d.getElementById ? d.getElementById("acp-guide") : null;
+      stripEl = d && d.getElementById ? d.getElementById("acp-context-strip") : null;
+      bindGuide(d);
+    }
+    render();
+    return true;
+  }
+
+  function bindGuide(d) {
+    if (!d || !d.getElementById) return;
+    var importBtn = d.getElementById("acp-guide-import");
+    if (importBtn && importBtn.addEventListener) {
+      importBtn.addEventListener("click", function () {
+        var commands = deps.commands || (window.ACPShell && ACPShell.commands);
+        if (commands && typeof commands.startResearch === "function") commands.startResearch({ source: "shell.guide.import" });
+      });
+    }
+    var continueBtn = d.getElementById("acp-guide-continue");
+    if (continueBtn && continueBtn.addEventListener) {
+      // "Continue a project" opens the REAL project picker; the shell never
+      // invents a project and never fakes a 404-free fallback.
+      continueBtn.addEventListener("click", function () {
+        var projectBtn = d.getElementById("acp-project-btn");
+        if (projectBtn && projectBtn.click) { projectBtn.click(); return; }
+        if (projectBtn && projectBtn.focus) projectBtn.focus();
+      });
+    }
+  }
+
+  function reset() {
+    if (typeof contextUnsub === "function") { try { contextUnsub(); } catch (e) { /* gone */ } }
+    contextUnsub = null;
+    cancelAll("reset");
+    state = {
+      navVersion: NAV_VERSION,
+      primaryView: "chemical-network",
+      mode: "normal",
+      config: { open: false, questionRef: null, draftKey: null },
+      tools: { terminalOpen: false, filesOpen: false, taskConsoleOpen: false },
+      returnToken: null,
+      generation: 0
+    };
+    guide = false;
+    notice = null;
+    returnSnapshots = Object.create(null);
+    sourceRevisions = Object.create(null);
+    dirtyProviders = [];
+    subscribers = [];
+    controller = null;
+    initialized = false;
+    lastProjectId = null;
+    return { ok: true };
+  }
+
+  return {
+    NAV_VERSION: NAV_VERSION,
+    RETURN_FIELDS: RETURN_FIELDS.slice(),
+    init: init,
+    reset: reset,
+    // model
+    getState: getState,
+    viewSnapshot: viewSnapshot,
+    getSnapshot: getState,
+    subscribe: subscribe,
+    currentRoute: currentRoute,
+    isGuide: isGuide,
+    setGuide: setGuide,
+    // plans
+    resolveInitialView: resolveInitialView,
+    normalizeDeepLink: normalizeDeepLink,
+    planStartResearch: planStartResearch,
+    planOpenResearchObject: planOpenResearchObject,
+    planOpenValidation: planOpenValidation,
+    planOpenStructure: planOpenStructure,
+    planOpenQuestionConfig: planOpenQuestionConfig,
+    planReturnToNetwork: planReturnToNetwork,
+    planSwitchSurface: planSwitchSurface,
+    planOpenMode: planOpenMode,
+    planOpenTools: planOpenTools,
+    commit: commit,
+    // dirty / flush
+    registerDirtyProvider: registerDirtyProvider,
+    askFlush: askFlush,
+    // project switch
+    requestProjectSwitch: requestProjectSwitch,
+    // return state
+    captureReturn: captureReturn,
+    captureReturnFromCurrent: captureReturnFromCurrent,
+    peekReturn: peekReturn,
+    consumeReturn: consumeReturn,
+    sanitizeReturn: sanitizeReturn,
+    // lifecycle
+    setController: setController,
+    getController: getController,
+    beginRequest: beginRequest,
+    isCurrent: isCurrent,
+    applyIfCurrent: applyIfCurrent,
+    invalidate: invalidate,
+    cancelAll: cancelAll,
+    pendingRequests: pendingRequests,
+    noteSourceRevision: noteSourceRevision,
+    getGeneration: function () { return state.generation; },
+    // notices
+    setNotice: setNotice,
+    getNotice: function () { return copy(notice); },
+    render: render
+  };
 })();
 
 }).call(window);
@@ -13645,7 +15276,38 @@ ACPShell.preferences = (function () {
     Object.keys(all).forEach(function (id) { if (!HIDDEN_FROM_PICKER[id]) shown[id] = all[id]; });
     return shown;
   }
+  /**
+   * ACP3 A-PR7+8 / UI-01 (plan §13.16.2 + §13.16.9): the persisted value is a
+   * ROUTE, never a surface and never a mode. Restoring it therefore has to be
+   * normalized:
+   *   - `molecular` (and any other legacy id) restores THROUGH its surface, so a
+   *     reload cannot resurrect a fourth primary view;
+   *   - `config` / `files` restore as an operation MODE, not as the user's
+   *     primary surface (the config drawer opened over the network network is
+   *     still the network);
+   *   - the Guide entry state is DERIVED at boot (no project / no deep link) and
+   *     is never persisted, so a reload cannot pin a user inside it.
+   * Only the presentation facts below are stored; object/task facts stay in
+   * WorkspaceContext (nothing here persists a projectId, taskRef or structureRef).
+   */
+  function restoreTarget() {
+    load();
+    // `active` is the persisted route (module variable), not the exported getter.
+    var route = active;
+    var table = window.ACPShell && window.ACPShell.recipes ? ACPShell.recipes : null;
+    var surface = table && typeof table.surfaceForRoute === "function" ? table.surfaceForRoute(route) : null;
+    var mode = table && typeof table.modeForRoute === "function" ? table.modeForRoute(route) : "normal";
+    return {
+      route: route,
+      surface: surface ? surface.id : null,
+      mode: mode,
+      // A mode route is restored as a mode; the primary surface is the default.
+      primarySurface: surface ? surface.id : "chemical-network",
+      guide: false
+    };
+  }
   return { get: get, save: save, defaults: defaults, validate: validate, modules: modules, pickerModules: pickerModules, recipe: recipe,
+    restoreTarget: restoreTarget,
     active: function () { load(); return active; },
     setActive: function (id) { load(); if (Object.prototype.hasOwnProperty.call(ACPShell.recipes.RECIPES, id)) { active = id; persist(); } }
   };
@@ -14101,7 +15763,18 @@ ACPWorkbench = window.ACPWorkbench;
 ;
 /* file: js/shell/topbar.js */
 (function () {
-/* Topbar: one current-view menu and one settings menu; no duplicated module instances. */
+/* Topbar: three-surface navigation + one current-view menu + one settings menu;
+ * no duplicated module instances.
+ *
+ * ACP3 A-PR7+8 (UI-01, plan §13.16.2): the topbar renders the shell's
+ * three-surface nav (机理绘图 Canvas / 化学网络 Network / 验证工作台
+ * Validation) from `ACPShell.recipes.surfaces()` — the single mapping table —
+ * and keeps the legacy six-route menu as the compat entry. `config` and `files`
+ * are MODES and are deliberately NOT surface buttons.
+ *
+ * The topbar owns NO navigation state: it asks
+ * `ACPShell.commands.switchSurface()` (the one dispatcher) and reads the
+ * current surface back from the route `layout.showWorkspace` reports. */
 window.ACPShell = window.ACPShell || {};
 ACPShell.topbar = (function () {
   "use strict";
@@ -14114,8 +15787,13 @@ ACPShell.topbar = (function () {
     files: { icon: "acp-i-view-files", key: "shell.workspace.files", shortKey: "shell.workspace.short.files", short: "文件" }
   };
   var initialized = false, i18n = null, viewButton = null, viewMenu = null, settingsButton = null, settingsMenu = null, currentView = "research";
+  var surfaceNav = null, surfaceSelectBtn = null, surfaceMenu = null, surfaceCurrentName = null, surfaceCurrentIcon = null;
+  var surfaceItems = [], surfaceMenuItems = [], currentSurface = "chemical-network", surfaceMenuOpen = false, navUnsub = null;
   function doc() { return ACPShell.env ? ACPShell.env.doc() : document; }
   function t(key) { try { return i18n ? i18n.t(key) : key; } catch (e) { return key; } }
+  function recipes() { return window.ACPShell && ACPShell.recipes ? ACPShell.recipes : null; }
+  function commands() { return window.ACPShell && ACPShell.commands ? ACPShell.commands : null; }
+  function navigation() { return window.ACPShell && ACPShell.researchNavigation ? ACPShell.researchNavigation : null; }
   function setOpen(menu, button, open) {
     if (!menu || !button) return;
     menu.hidden = !open;
@@ -14193,15 +15871,250 @@ ACPShell.topbar = (function () {
         item.tabIndex = on ? 0 : -1;
       });
     }
+    syncSurface(wsId);
     return { id: currentView, name: name, short: short };
   }
+
+  // ── ACP3 three-surface nav (UI-01) ───────────────────────────────────────
+
+  function svgIcon(symbolId, size) {
+    var d = doc(), svg = null;
+    if (d && typeof d.createElementNS === "function") {
+      svg = d.createElementNS("http://www.w3.org/2000/svg", "svg");
+    } else if (d && d.createElement) {
+      svg = d.createElement("svg");
+    }
+    if (!svg) return null;
+    svg.setAttribute("width", String(size || 15));
+    svg.setAttribute("height", String(size || 15));
+    svg.setAttribute("aria-hidden", "true");
+    var use = d.createElementNS ? d.createElementNS("http://www.w3.org/2000/svg", "use") : d.createElement("use");
+    if (use) {
+      use.setAttribute("href", "#" + symbolId);
+      svg.appendChild(use);
+    }
+    return svg;
+  }
+
+  function surfaceTargets() {
+    var table = recipes();
+    if (!table || typeof table.surfaces !== "function") return [];
+    return table.surfaces();
+  }
+
+  function switchToSurface(surfaceId) {
+    var api = commands();
+    if (api && typeof api.switchSurface === "function") {
+      api.switchSurface(surfaceId, { source: "topbar" });
+      return;
+    }
+    var table = recipes();
+    if (table && typeof table.routeForSurface === "function" && ACPShell.layout && ACPShell.layout.switchWorkspace) {
+      var route = table.routeForSurface(surfaceId);
+      if (route) ACPShell.layout.switchWorkspace(route, { source: "tab" });
+    }
+  }
+
+  function renderSurfaces() {
+    var d = doc();
+    if (!d || !d.getElementById) return;
+    surfaceNav = d.getElementById("acp-surface-nav");
+    surfaceMenu = d.getElementById("acp-surface-menu");
+    surfaceSelectBtn = d.getElementById("acp-surface-select-btn");
+    surfaceCurrentName = d.getElementById("acp-surface-current-name");
+    surfaceCurrentIcon = d.getElementById("acp-surface-current-icon");
+    var targets = surfaceTargets();
+    surfaceItems = [];
+    surfaceMenuItems = [];
+    if (surfaceNav && targets.length) {
+      while (surfaceNav.children && surfaceNav.children.length) {
+        var old = surfaceNav.children[surfaceNav.children.length - 1];
+        if (surfaceNav.removeChild) surfaceNav.removeChild(old); else surfaceNav.children.pop();
+      }
+      targets.forEach(function (surface) {
+        var button = d.createElement("button");
+        button.setAttribute("type", "button");
+        button.setAttribute("class", "acp-surface-item");
+        button.setAttribute("id", "acp-surface-" + surface.id);
+        button.setAttribute("data-surface-id", surface.id);
+        button.setAttribute("data-acp-focus-kind", "surface");
+        button.setAttribute("aria-current", "false");
+        button.setAttribute("title", t(surface.descKey));
+        var icon = svgIcon(surface.icon, 15);
+        if (icon) button.appendChild(icon);
+        var label = d.createElement("strong");
+        label.textContent = t(surface.labelKey);
+        button.appendChild(label);
+        button.addEventListener("click", function (event) {
+          if (event && event.preventDefault) event.preventDefault();
+          switchToSurface(surface.id);
+        });
+        surfaceNav.appendChild(button);
+        surfaceItems.push({ id: surface.id, el: button });
+      });
+      // Arrow/Home/End move focus inside the strip; Enter/Space are native.
+      surfaceNav.addEventListener("keydown", function (event) { stripKeys(event); });
+    }
+    if (surfaceMenu && targets.length) {
+      targets.forEach(function (surface) {
+        var item = d.createElement("button");
+        item.setAttribute("type", "button");
+        item.setAttribute("role", "menuitemradio");
+        item.setAttribute("aria-checked", "false");
+        item.setAttribute("class", "acp-view-item acp-surface-menu-item");
+        item.setAttribute("id", "acp-surface-menu-" + surface.id);
+        item.setAttribute("data-surface-id", surface.id);
+        var icon = svgIcon(surface.icon, 17);
+        if (icon) item.appendChild(icon);
+        var copy = d.createElement("span");
+        var strong = d.createElement("strong");
+        strong.textContent = t(surface.labelKey);
+        var small = d.createElement("small");
+        small.textContent = t(surface.descKey);
+        copy.appendChild(strong);
+        copy.appendChild(small);
+        item.appendChild(copy);
+        item.addEventListener("click", function (event) {
+          if (event && event.preventDefault) event.preventDefault();
+          closeSurfaceMenu(true);
+          switchToSurface(surface.id);
+        });
+        surfaceMenu.appendChild(item);
+        surfaceMenuItems.push({ id: surface.id, el: item });
+      });
+    }
+    if (surfaceSelectBtn && !surfaceSelectBtn.__acpSurfaceBound) {
+      surfaceSelectBtn.__acpSurfaceBound = true;
+      surfaceSelectBtn.addEventListener("click", function (event) {
+        if (event && event.stopPropagation) event.stopPropagation();
+        if (surfaceMenuOpen) closeSurfaceMenu(true);
+        else openSurfaceMenu();
+      });
+      surfaceSelectBtn.addEventListener("keydown", function (event) {
+        if (!event) return;
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          if (event.preventDefault) event.preventDefault();
+          openSurfaceMenu();
+        }
+      });
+    }
+    if (surfaceMenu && !surfaceMenu.__acpSurfaceBound) {
+      surfaceMenu.__acpSurfaceBound = true;
+      surfaceMenu.addEventListener("keydown", function (event) { surfaceMenuKeys(event); });
+    }
+    syncSurface(currentView);
+  }
+
+  function openSurfaceMenu() {
+    if (!surfaceMenu || !surfaceSelectBtn) return;
+    surfaceMenu.hidden = false;
+    surfaceMenuOpen = true;
+    surfaceSelectBtn.setAttribute("aria-expanded", "true");
+    var selected = surfaceMenuItems.filter(function (item) { return item.id === currentSurface; })[0] || surfaceMenuItems[0];
+    if (selected && selected.el.focus) selected.el.focus();
+  }
+
+  function closeSurfaceMenu(restoreFocus) {
+    if (!surfaceMenu || !surfaceSelectBtn) return;
+    var was = surfaceMenuOpen;
+    surfaceMenu.hidden = true;
+    surfaceMenuOpen = false;
+    surfaceSelectBtn.setAttribute("aria-expanded", "false");
+    if (restoreFocus && was && surfaceSelectBtn.focus) surfaceSelectBtn.focus();
+  }
+
+  function focusablesOf(root) {
+    if (!root || !root.querySelectorAll) return [];
+    return Array.prototype.slice.call(root.querySelectorAll("button:not([disabled]), [role='menuitemradio']"));
+  }
+
+  function stripKeys(event) {
+    if (!event || !surfaceItems.length) return;
+    var active = doc().activeElement, index = -1;
+    surfaceItems.forEach(function (item, i) { if (item.el === active) index = i; });
+    var next = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = index < 0 ? 0 : (index + 1) % surfaceItems.length;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = index <= 0 ? surfaceItems.length - 1 : index - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = surfaceItems.length - 1;
+    if (next == null) return;
+    if (event.preventDefault) event.preventDefault();
+    var target = surfaceItems[next].el;
+    if (target && target.focus) target.focus();
+  }
+
+  function surfaceMenuKeys(event) {
+    if (!event) return;
+    if (event.key === "Escape") {
+      if (event.preventDefault) event.preventDefault();
+      closeSurfaceMenu(true);
+      return;
+    }
+    var items = surfaceMenuItems.map(function (item) { return item.el; });
+    if (!items.length) return;
+    var active = doc().activeElement, index = items.indexOf(active), next = null;
+    if (event.key === "ArrowDown") next = index < 0 ? 0 : (index + 1) % items.length;
+    else if (event.key === "ArrowUp") next = index <= 0 ? items.length - 1 : index - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = items.length - 1;
+    else if (event.key === "Tab") {
+      var focus = focusablesOf(surfaceMenu), first = focus[0], last = focus[focus.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && active === first) { if (event.preventDefault) event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && active === last) { if (event.preventDefault) event.preventDefault(); first.focus(); }
+      return;
+    }
+    if (next == null) return;
+    if (event.preventDefault) event.preventDefault();
+    items[next].focus();
+  }
+
+  /**
+   * Reflect the active surface. A route that is a MODE (config / files) does not
+   * change the highlighted surface: the config drawer is opened OVER the network,
+   * which stays the user's primary view. A Guide state clears the highlight.
+   */
+  function syncSurface(wsId) {
+    var table = recipes();
+    var nav = navigation();
+    var surface = table && typeof table.surfaceForRoute === "function" ? table.surfaceForRoute(wsId) : null;
+    if (surface) currentSurface = surface.id;
+    var inGuide = !!(nav && typeof nav.isGuide === "function" && nav.isGuide());
+    var activeId = inGuide ? null : currentSurface;
+    surfaceItems.forEach(function (item) {
+      var on = item.id === activeId;
+      if (on) item.el.classList.add("is-active"); else item.el.classList.remove("is-active");
+      item.el.setAttribute("aria-current", on ? "page" : "false");
+      item.el.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    surfaceMenuItems.forEach(function (item) {
+      var on = item.id === activeId;
+      item.el.setAttribute("aria-checked", on ? "true" : "false");
+      if (on) item.el.setAttribute("aria-current", "page"); else item.el.removeAttribute("aria-current");
+    });
+    var shown = table && typeof table.surface === "function" ? table.surface(activeId) : null;
+    if (surfaceCurrentName) surfaceCurrentName.textContent = shown ? t(shown.shortKey || shown.labelKey) : t("shell.surface.none");
+    if (surfaceCurrentIcon && shown) surfaceCurrentIcon.setAttribute("href", "#" + shown.icon);
+    if (surfaceSelectBtn) surfaceSelectBtn.setAttribute("data-surface-id", activeId || "");
+    return { surface: activeId, guide: inGuide };
+  }
+
   function init(options) {
     if (initialized) return; initialized = true;
     options = options || {}; i18n = options.i18n || ACPShell.i18n;
+    // ACP3 UI-01: the three-surface strip + compact selector are rendered from
+    // the recipes surface table; they exist independently of the legacy menus.
+    renderSurfaces();
     viewButton = doc().getElementById("acp-view-menu-btn");
     viewMenu = doc().getElementById("acp-view-menu");
     settingsButton = doc().getElementById("acp-settings-btn");
     settingsMenu = doc().getElementById("acp-settings-menu");
+    var nav = navigation();
+    if (nav && typeof nav.subscribe === "function" && !navUnsub) {
+      // A Guide/project/mode change is a navigation-state change: re-read the
+      // surface highlight instead of polling the DOM.
+      navUnsub = nav.subscribe(function () { syncSurface(currentView); });
+    }
     if (!viewButton || !viewMenu || !settingsButton || !settingsMenu) return;
     setOpen(viewMenu, viewButton, false);
     setOpen(settingsMenu, settingsButton, false);
@@ -14234,8 +16147,39 @@ ACPShell.topbar = (function () {
     doc().addEventListener("acp:langchange", onLanguageChange);
     syncView(options.layout && options.layout.getCurrentWorkspace ? options.layout.getCurrentWorkspace() : currentView);
   }
-  function onLanguageChange() { syncView(currentView); }
-  return { init: init, syncView: syncView, closeMenus: closeMenus, isOpen: function () { return isOpen(viewMenu) || isOpen(settingsMenu); }, _views: VIEWS };
+  function onLanguageChange() {
+    // Surface labels are DOM built once: rebuild them so zh/en stay paired with
+    // the legacy menu copy (never a half-translated topbar).
+    if (surfaceNav && surfaceNav.children) {
+      while (surfaceNav.children.length) {
+        var old = surfaceNav.children[surfaceNav.children.length - 1];
+        if (surfaceNav.removeChild) surfaceNav.removeChild(old); else surfaceNav.children.pop();
+      }
+      surfaceItems = [];
+    }
+    if (surfaceMenu && surfaceMenu.children) {
+      while (surfaceMenu.children.length) {
+        var oldItem = surfaceMenu.children[surfaceMenu.children.length - 1];
+        if (surfaceMenu.removeChild) surfaceMenu.removeChild(oldItem); else surfaceMenu.children.pop();
+      }
+      surfaceMenuItems = [];
+    }
+    renderSurfaces();
+    syncView(currentView);
+  }
+  return {
+    init: init,
+    syncView: syncView,
+    syncSurface: syncSurface,
+    renderSurfaces: renderSurfaces,
+    openSurfaceMenu: openSurfaceMenu,
+    closeSurfaceMenu: closeSurfaceMenu,
+    isSurfaceMenuOpen: function () { return surfaceMenuOpen; },
+    closeMenus: closeMenus,
+    isOpen: function () { return isOpen(viewMenu) || isOpen(settingsMenu) || surfaceMenuOpen; },
+    _views: VIEWS,
+    _surfaces: function () { return surfaceItems.map(function (item) { return item.id; }); }
+  };
 })();
 
 }).call(window);
@@ -14706,6 +16650,7 @@ ACPShell.bootstrap = (function () {
   var API_REMOTE_TIMEOUT_MS = 60000;
 
   var started = false;
+  var startupPlan = null;   // the result of the landing-navigation decision (test seam)
 
   // Host seam (js/shell/host-env.js). Without it the shell keeps the literals
   // it always used, so the standalone Workbench is byte-for-byte unchanged.
@@ -14849,6 +16794,60 @@ ACPShell.bootstrap = (function () {
     }
   }
 
+  function locationSearch() {
+    try {
+      var loc = env() ? env().location() : window.location;
+      return (loc && loc.search) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /**
+   * ACP3 UI-01 default navigation priority (plan §13.16.2). The recipe applied
+   * above is the restored/persisted view; this decides what the user actually
+   * lands on, in this order:
+   *   1. a valid explicit task/structure deep link → validation/editing view;
+   *   2. no projectId and no deep link → Guide;
+   *   3. a selected project → its Network home.
+   * Everything goes through `ACPShell.commands` (the one dispatcher), so the
+   * context write and the workspace switch cannot disagree.
+   */
+  function applyStartupNavigation() {
+    var nav = ACPShell.researchNavigation;
+    if (!nav || typeof nav.resolveInitialView !== "function") return null;
+    var plan = nav.resolveInitialView({ search: locationSearch(), demo: isDemo() });
+    if (!plan || !plan.kind || plan.kind === "demo") return null;
+    return ACPShell.commands.applyPlan(plan);
+  }
+
+  /**
+   * A project becoming selected is what turns the Guide into the project's
+   * Network home (rule 3). A cleared project hands control back to the Guide
+   * (the navigation model does that itself). Registered AFTER the startup plan
+   * so an explicit deep link is never overridden by its own project write.
+   */
+  function watchProjectHome() {
+    var ctx = ACPShell.context, nav = ACPShell.researchNavigation;
+    if (!ctx || !nav || typeof ctx.subscribe !== "function") return false;
+    var last = ctx.getSnapshot().projectId;
+    ctx.subscribe(function (snapshot) {
+      var next = snapshot ? snapshot.projectId : null;
+      if (next === last) return;
+      last = next;
+      if (!next) return;                                   // Guide is the nav model's call
+      var state = nav.getState();
+      if (state.mode !== "normal") return;                  // an explicit mode is not yanked away
+      if (ctx.getSnapshot().taskRef) return;                // a deep-linked task keeps its view
+      var plan = nav.planSwitchSurface("chemical-network", { source: "shell.project-home" });
+      // The project switch already asked the dirty question; asking twice would
+      // be a second dialog for one user action.
+      plan.skipFlush = true;
+      ACPShell.commands.applyPlan(plan);
+    });
+    return true;
+  }
+
   /**
    * Start (or restart after fatal). Idempotent for the wiring; the recipe is
    * re-applied on every call.
@@ -14859,7 +16858,7 @@ ACPShell.bootstrap = (function () {
     if (ACPShell.connection) ACPShell.connection.init({ request: api });
     // Bulk-collect mock / late-registered modules from the static table.
     ACPShell.registry.collectFrom(window.ACPNextModules);
-    ACPShell.commands.init({ context: ACPShell.context, layout: ACPShell.layout });
+    ACPShell.commands.init({ context: ACPShell.context, layout: ACPShell.layout, navigation: ACPShell.researchNavigation || null });
     ACPShell.layout.init({
       context: ACPShell.context,
       loader: ACPShell.loader,
@@ -14867,17 +16866,41 @@ ACPShell.bootstrap = (function () {
       i18n: ACPShell.i18n,
       request: api
     });
+    // ACP3 UI-01: the shell-internal navigation model reads WorkspaceContext
+    // snapshots; it owns view/mode/return state only (plan §13.16.9).
+    if (ACPShell.researchNavigation && typeof ACPShell.researchNavigation.init === "function") {
+      ACPShell.researchNavigation.init({
+        context: ACPShell.context,
+        i18n: ACPShell.i18n,
+        commands: ACPShell.commands,
+        location: env() ? env().location() : (window.location || null)
+      });
+    }
     if (ACPShell.globalRegions) ACPShell.globalRegions.init({ context: ACPShell.context, loader: ACPShell.loader, request: api });
     if (ACPShell.platformPanels) ACPShell.platformPanels.init();
     if (ACPShell.projectSwitcher) ACPShell.projectSwitcher.init({ context: ACPShell.context, request: api, i18n: ACPShell.i18n });
     if (ACPShell.topbar) ACPShell.topbar.init({ layout: ACPShell.layout, i18n: ACPShell.i18n });
     bindLangToggle();
     if (ACPShell.layoutEditor) ACPShell.layoutEditor.init();
-    var recipeId = isDemo() ? "demo" : ACPShell.preferences ? ACPShell.preferences.active() : "research";
+    // The persisted value is a ROUTE; `restoreTarget()` normalizes it to a
+    // surface/mode pair (a legacy id never becomes a fourth primary view, a mode
+    // route is never restored as the primary surface, the Guide is never pinned).
+    var restored = ACPShell.preferences && typeof ACPShell.preferences.restoreTarget === "function"
+      ? ACPShell.preferences.restoreTarget()
+      : { route: ACPShell.preferences ? ACPShell.preferences.active() : "research", mode: "normal", surface: null };
+    var recipeId = isDemo() ? "demo" : restored.route;
     var applied = ACPShell.layout.applyRecipe(recipeId);
     if (!applied || applied.ok === false) {
       throw new Error("default recipe '" + recipeId + "' failed: " + (applied && applied.error || "no recipe"));
     }
+    // A restored MODE (config / files) stays a mode: the primary surface keeps
+    // its default so the three-surface strip never shows a fourth tab.
+    if (restored.mode !== "normal" && ACPShell.researchNavigation && typeof ACPShell.researchNavigation.commit === "function") {
+      ACPShell.researchNavigation.commit({ ok: true, mode: restored.mode, route: restored.route, surface: null, tools: { terminalOpen: null } });
+    }
+    // Landing view (deep link > Guide > project Network), one dispatcher.
+    startupPlan = applyStartupNavigation();
+    watchProjectHome();
     var shellRoot = doc().getElementById("acp-shell");
     if (shellRoot) shellRoot.setAttribute("data-acp-ready", "true");
     started = true;
@@ -14899,6 +16922,7 @@ ACPShell.bootstrap = (function () {
     start: start,
     showFatal: showFatal,
     isStarted: function () { return started; },
+    startupPlan: function () { return startupPlan; },
     // test seams
     _api: api,
     _apiV2: apiV2,

@@ -237,7 +237,38 @@ ACPShell.preferences = (function () {
     Object.keys(all).forEach(function (id) { if (!HIDDEN_FROM_PICKER[id]) shown[id] = all[id]; });
     return shown;
   }
+  /**
+   * ACP3 A-PR7+8 / UI-01 (plan §13.16.2 + §13.16.9): the persisted value is a
+   * ROUTE, never a surface and never a mode. Restoring it therefore has to be
+   * normalized:
+   *   - `molecular` (and any other legacy id) restores THROUGH its surface, so a
+   *     reload cannot resurrect a fourth primary view;
+   *   - `config` / `files` restore as an operation MODE, not as the user's
+   *     primary surface (the config drawer opened over the network network is
+   *     still the network);
+   *   - the Guide entry state is DERIVED at boot (no project / no deep link) and
+   *     is never persisted, so a reload cannot pin a user inside it.
+   * Only the presentation facts below are stored; object/task facts stay in
+   * WorkspaceContext (nothing here persists a projectId, taskRef or structureRef).
+   */
+  function restoreTarget() {
+    load();
+    // `active` is the persisted route (module variable), not the exported getter.
+    var route = active;
+    var table = window.ACPShell && window.ACPShell.recipes ? ACPShell.recipes : null;
+    var surface = table && typeof table.surfaceForRoute === "function" ? table.surfaceForRoute(route) : null;
+    var mode = table && typeof table.modeForRoute === "function" ? table.modeForRoute(route) : "normal";
+    return {
+      route: route,
+      surface: surface ? surface.id : null,
+      mode: mode,
+      // A mode route is restored as a mode; the primary surface is the default.
+      primarySurface: surface ? surface.id : "chemical-network",
+      guide: false
+    };
+  }
   return { get: get, save: save, defaults: defaults, validate: validate, modules: modules, pickerModules: pickerModules, recipe: recipe,
+    restoreTarget: restoreTarget,
     active: function () { load(); return active; },
     setActive: function (id) { load(); if (Object.prototype.hasOwnProperty.call(ACPShell.recipes.RECIPES, id)) { active = id; persist(); } }
   };

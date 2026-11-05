@@ -34,8 +34,8 @@
     },
     {
       "path": "core.bundle.js",
-      "sha256": "be34619b888756bf84f8c08b4a55618a27ea150f9eeb5d5c92c4a78ffd0af7d1",
-      "size_bytes": 3327569,
+      "sha256": "500b73a9fcdecf648f2f2a6947f780f02a12719ae7a23ab3246f4eef86fa0274",
+      "size_bytes": 3417443,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -196,8 +196,8 @@
     },
     {
       "path": "panels.css",
-      "sha256": "7c96e24276ee1d632371d8bb1196ef9c356258d9997b7598f365d187635189fd",
-      "size_bytes": 399452,
+      "sha256": "fd08eeb547a9d6314508204baabd7baac20873619d7efb8b7a6a8ec5cdd36643",
+      "size_bytes": 404911,
       "media_type": "text/css; charset=utf-8"
     },
     {
@@ -208,8 +208,8 @@
     },
     {
       "path": "skel.js",
-      "sha256": "f389a98917dad3606cbb05a4130dfad194d7f68894b963871bf9ac3bcf18c808",
-      "size_bytes": 23364,
+      "sha256": "3d52427d4230371a068aac7aaa80bbc9fc8cbe72275d57c00799bb8d0482a8b6",
+      "size_bytes": 26388,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -219,7 +219,7 @@
       "media_type": "text/javascript; charset=utf-8"
     }
   ],
-  "digest": "d0b10f26d542c3a0a3903290c69a01d630221513606a0db0bce88b7988ebb880",
+  "digest": "2080e7f154c8e263c0bd2905d4c7b0d3e03d3649fd9a4bce0254c3a0c706cdcd",
   "core": [
     "js/shell/host-env.js",
     "js/client/transport.js",
@@ -248,6 +248,7 @@
     "js/shell/commands.js",
     "js/shell/layout-manager.js",
     "js/shell/recipes.js",
+    "js/shell/research-navigation.js",
     "js/shell/layout-preferences.js",
     "js/shell/layout-editor.js",
     "js/shell/project-switcher.js",

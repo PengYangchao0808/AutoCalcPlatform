@@ -130,4 +130,51 @@ module.exports.register = async function (h) {
     assertEq(seeded.taskRef.jobId, "job-c", "explicit taskRef in the same patch survives");
     assertEq(seeded.structureRef, null);
   });
+
+  // ── ACP3 UI-01: objectFocus / questionRef ─────────────────────────────
+
+  await test("acp2_shell_context: objectFocus lands with questionRef; project change clears both", async () => {
+    const ctx = setup();
+    const first = ctx.setFocus({
+      projectId: "proj-a",
+      objectFocus: { kind: "transition_state", id: "ts-9", revision: 4 },
+      questionRef: { questionId: "q-1", revision: 2 },
+    }, "network.click");
+    assertEq(first.objectFocus, { kind: "transition_state", id: "ts-9", revision: 4 });
+    assertEq(first.questionRef, { questionId: "q-1", revision: 2 });
+    assertEq(first.revision, 1);
+
+    // Echoing the same focus (a panel writing back what it was handed) is a no-op.
+    const echo = ctx.setFocus({ objectFocus: { kind: "transition_state", id: "ts-9", revision: 4 } }, "echo");
+    assertEq(echo.revision, 1, "an identical objectFocus does not bump the revision");
+
+    // The wire name is what the store keeps; "TS" is only a rendered label.
+    assertEq(ctx.objectFocusLabel("transition_state"), "TS");
+    assertEq(ctx.objectFocusLabel("species"), "species", "only the TS label differs");
+    assertEq(ctx.isObjectFocusKind("transition_state"), true);
+    assertEq(ctx.isObjectFocusKind("ts"), false);
+
+    // Cross-project: both ACP3 fields go with the legacy refs.
+    const moved = ctx.setFocus({ projectId: "proj-b" }, "project-switcher");
+    assertEq(moved.objectFocus, null);
+    assertEq(moved.questionRef, null);
+    assertEq(moved.revision, 2);
+
+    // A patch may re-seed the focus in the SAME atomic write as the project.
+    const reseeded = ctx.setFocus({ projectId: "proj-c", objectFocus: { kind: "species", id: "sp-1" } }, "switch+seed");
+    assertEq(reseeded.projectId, "proj-c");
+    assertEq(reseeded.objectFocus, { kind: "species", id: "sp-1" }, "an explicit focus in the same patch survives the clear");
+    assertEq(reseeded.revision, 3);
+
+    // clearedFocus() is one patch that drops every ref without touching the project.
+    const cleared = ctx.setFocus(ctx.clearedFocus(), "shell.commands.clear");
+    assertEq(cleared.projectId, "proj-c", "clearing the focus never changes the project");
+    assertEq(cleared.objectFocus, null);
+    assertEq(cleared.questionRef, null);
+    assertEq(cleared.networkNodeId, null);
+    assertEq(cleared.taskRef, null);
+    assertEq(cleared.structureRef, null);
+    assertEq(cleared.researchRef, null);
+    assertEq(cleared.editRef, null);
+  });
 };

@@ -1,4 +1,15 @@
-/* Topbar: one current-view menu and one settings menu; no duplicated module instances. */
+/* Topbar: three-surface navigation + one current-view menu + one settings menu;
+ * no duplicated module instances.
+ *
+ * ACP3 A-PR7+8 (UI-01, plan §13.16.2): the topbar renders the shell's
+ * three-surface nav (机理绘图 Canvas / 化学网络 Network / 验证工作台
+ * Validation) from `ACPShell.recipes.surfaces()` — the single mapping table —
+ * and keeps the legacy six-route menu as the compat entry. `config` and `files`
+ * are MODES and are deliberately NOT surface buttons.
+ *
+ * The topbar owns NO navigation state: it asks
+ * `ACPShell.commands.switchSurface()` (the one dispatcher) and reads the
+ * current surface back from the route `layout.showWorkspace` reports. */
 window.ACPShell = window.ACPShell || {};
 ACPShell.topbar = (function () {
   "use strict";
@@ -11,8 +22,13 @@ ACPShell.topbar = (function () {
     files: { icon: "acp-i-view-files", key: "shell.workspace.files", shortKey: "shell.workspace.short.files", short: "文件" }
   };
   var initialized = false, i18n = null, viewButton = null, viewMenu = null, settingsButton = null, settingsMenu = null, currentView = "research";
+  var surfaceNav = null, surfaceSelectBtn = null, surfaceMenu = null, surfaceCurrentName = null, surfaceCurrentIcon = null;
+  var surfaceItems = [], surfaceMenuItems = [], currentSurface = "chemical-network", surfaceMenuOpen = false, navUnsub = null;
   function doc() { return ACPShell.env ? ACPShell.env.doc() : document; }
   function t(key) { try { return i18n ? i18n.t(key) : key; } catch (e) { return key; } }
+  function recipes() { return window.ACPShell && ACPShell.recipes ? ACPShell.recipes : null; }
+  function commands() { return window.ACPShell && ACPShell.commands ? ACPShell.commands : null; }
+  function navigation() { return window.ACPShell && ACPShell.researchNavigation ? ACPShell.researchNavigation : null; }
   function setOpen(menu, button, open) {
     if (!menu || !button) return;
     menu.hidden = !open;
@@ -90,15 +106,250 @@ ACPShell.topbar = (function () {
         item.tabIndex = on ? 0 : -1;
       });
     }
+    syncSurface(wsId);
     return { id: currentView, name: name, short: short };
   }
+
+  // ── ACP3 three-surface nav (UI-01) ───────────────────────────────────────
+
+  function svgIcon(symbolId, size) {
+    var d = doc(), svg = null;
+    if (d && typeof d.createElementNS === "function") {
+      svg = d.createElementNS("http://www.w3.org/2000/svg", "svg");
+    } else if (d && d.createElement) {
+      svg = d.createElement("svg");
+    }
+    if (!svg) return null;
+    svg.setAttribute("width", String(size || 15));
+    svg.setAttribute("height", String(size || 15));
+    svg.setAttribute("aria-hidden", "true");
+    var use = d.createElementNS ? d.createElementNS("http://www.w3.org/2000/svg", "use") : d.createElement("use");
+    if (use) {
+      use.setAttribute("href", "#" + symbolId);
+      svg.appendChild(use);
+    }
+    return svg;
+  }
+
+  function surfaceTargets() {
+    var table = recipes();
+    if (!table || typeof table.surfaces !== "function") return [];
+    return table.surfaces();
+  }
+
+  function switchToSurface(surfaceId) {
+    var api = commands();
+    if (api && typeof api.switchSurface === "function") {
+      api.switchSurface(surfaceId, { source: "topbar" });
+      return;
+    }
+    var table = recipes();
+    if (table && typeof table.routeForSurface === "function" && ACPShell.layout && ACPShell.layout.switchWorkspace) {
+      var route = table.routeForSurface(surfaceId);
+      if (route) ACPShell.layout.switchWorkspace(route, { source: "tab" });
+    }
+  }
+
+  function renderSurfaces() {
+    var d = doc();
+    if (!d || !d.getElementById) return;
+    surfaceNav = d.getElementById("acp-surface-nav");
+    surfaceMenu = d.getElementById("acp-surface-menu");
+    surfaceSelectBtn = d.getElementById("acp-surface-select-btn");
+    surfaceCurrentName = d.getElementById("acp-surface-current-name");
+    surfaceCurrentIcon = d.getElementById("acp-surface-current-icon");
+    var targets = surfaceTargets();
+    surfaceItems = [];
+    surfaceMenuItems = [];
+    if (surfaceNav && targets.length) {
+      while (surfaceNav.children && surfaceNav.children.length) {
+        var old = surfaceNav.children[surfaceNav.children.length - 1];
+        if (surfaceNav.removeChild) surfaceNav.removeChild(old); else surfaceNav.children.pop();
+      }
+      targets.forEach(function (surface) {
+        var button = d.createElement("button");
+        button.setAttribute("type", "button");
+        button.setAttribute("class", "acp-surface-item");
+        button.setAttribute("id", "acp-surface-" + surface.id);
+        button.setAttribute("data-surface-id", surface.id);
+        button.setAttribute("data-acp-focus-kind", "surface");
+        button.setAttribute("aria-current", "false");
+        button.setAttribute("title", t(surface.descKey));
+        var icon = svgIcon(surface.icon, 15);
+        if (icon) button.appendChild(icon);
+        var label = d.createElement("strong");
+        label.textContent = t(surface.labelKey);
+        button.appendChild(label);
+        button.addEventListener("click", function (event) {
+          if (event && event.preventDefault) event.preventDefault();
+          switchToSurface(surface.id);
+        });
+        surfaceNav.appendChild(button);
+        surfaceItems.push({ id: surface.id, el: button });
+      });
+      // Arrow/Home/End move focus inside the strip; Enter/Space are native.
+      surfaceNav.addEventListener("keydown", function (event) { stripKeys(event); });
+    }
+    if (surfaceMenu && targets.length) {
+      targets.forEach(function (surface) {
+        var item = d.createElement("button");
+        item.setAttribute("type", "button");
+        item.setAttribute("role", "menuitemradio");
+        item.setAttribute("aria-checked", "false");
+        item.setAttribute("class", "acp-view-item acp-surface-menu-item");
+        item.setAttribute("id", "acp-surface-menu-" + surface.id);
+        item.setAttribute("data-surface-id", surface.id);
+        var icon = svgIcon(surface.icon, 17);
+        if (icon) item.appendChild(icon);
+        var copy = d.createElement("span");
+        var strong = d.createElement("strong");
+        strong.textContent = t(surface.labelKey);
+        var small = d.createElement("small");
+        small.textContent = t(surface.descKey);
+        copy.appendChild(strong);
+        copy.appendChild(small);
+        item.appendChild(copy);
+        item.addEventListener("click", function (event) {
+          if (event && event.preventDefault) event.preventDefault();
+          closeSurfaceMenu(true);
+          switchToSurface(surface.id);
+        });
+        surfaceMenu.appendChild(item);
+        surfaceMenuItems.push({ id: surface.id, el: item });
+      });
+    }
+    if (surfaceSelectBtn && !surfaceSelectBtn.__acpSurfaceBound) {
+      surfaceSelectBtn.__acpSurfaceBound = true;
+      surfaceSelectBtn.addEventListener("click", function (event) {
+        if (event && event.stopPropagation) event.stopPropagation();
+        if (surfaceMenuOpen) closeSurfaceMenu(true);
+        else openSurfaceMenu();
+      });
+      surfaceSelectBtn.addEventListener("keydown", function (event) {
+        if (!event) return;
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          if (event.preventDefault) event.preventDefault();
+          openSurfaceMenu();
+        }
+      });
+    }
+    if (surfaceMenu && !surfaceMenu.__acpSurfaceBound) {
+      surfaceMenu.__acpSurfaceBound = true;
+      surfaceMenu.addEventListener("keydown", function (event) { surfaceMenuKeys(event); });
+    }
+    syncSurface(currentView);
+  }
+
+  function openSurfaceMenu() {
+    if (!surfaceMenu || !surfaceSelectBtn) return;
+    surfaceMenu.hidden = false;
+    surfaceMenuOpen = true;
+    surfaceSelectBtn.setAttribute("aria-expanded", "true");
+    var selected = surfaceMenuItems.filter(function (item) { return item.id === currentSurface; })[0] || surfaceMenuItems[0];
+    if (selected && selected.el.focus) selected.el.focus();
+  }
+
+  function closeSurfaceMenu(restoreFocus) {
+    if (!surfaceMenu || !surfaceSelectBtn) return;
+    var was = surfaceMenuOpen;
+    surfaceMenu.hidden = true;
+    surfaceMenuOpen = false;
+    surfaceSelectBtn.setAttribute("aria-expanded", "false");
+    if (restoreFocus && was && surfaceSelectBtn.focus) surfaceSelectBtn.focus();
+  }
+
+  function focusablesOf(root) {
+    if (!root || !root.querySelectorAll) return [];
+    return Array.prototype.slice.call(root.querySelectorAll("button:not([disabled]), [role='menuitemradio']"));
+  }
+
+  function stripKeys(event) {
+    if (!event || !surfaceItems.length) return;
+    var active = doc().activeElement, index = -1;
+    surfaceItems.forEach(function (item, i) { if (item.el === active) index = i; });
+    var next = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = index < 0 ? 0 : (index + 1) % surfaceItems.length;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = index <= 0 ? surfaceItems.length - 1 : index - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = surfaceItems.length - 1;
+    if (next == null) return;
+    if (event.preventDefault) event.preventDefault();
+    var target = surfaceItems[next].el;
+    if (target && target.focus) target.focus();
+  }
+
+  function surfaceMenuKeys(event) {
+    if (!event) return;
+    if (event.key === "Escape") {
+      if (event.preventDefault) event.preventDefault();
+      closeSurfaceMenu(true);
+      return;
+    }
+    var items = surfaceMenuItems.map(function (item) { return item.el; });
+    if (!items.length) return;
+    var active = doc().activeElement, index = items.indexOf(active), next = null;
+    if (event.key === "ArrowDown") next = index < 0 ? 0 : (index + 1) % items.length;
+    else if (event.key === "ArrowUp") next = index <= 0 ? items.length - 1 : index - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = items.length - 1;
+    else if (event.key === "Tab") {
+      var focus = focusablesOf(surfaceMenu), first = focus[0], last = focus[focus.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && active === first) { if (event.preventDefault) event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && active === last) { if (event.preventDefault) event.preventDefault(); first.focus(); }
+      return;
+    }
+    if (next == null) return;
+    if (event.preventDefault) event.preventDefault();
+    items[next].focus();
+  }
+
+  /**
+   * Reflect the active surface. A route that is a MODE (config / files) does not
+   * change the highlighted surface: the config drawer is opened OVER the network,
+   * which stays the user's primary view. A Guide state clears the highlight.
+   */
+  function syncSurface(wsId) {
+    var table = recipes();
+    var nav = navigation();
+    var surface = table && typeof table.surfaceForRoute === "function" ? table.surfaceForRoute(wsId) : null;
+    if (surface) currentSurface = surface.id;
+    var inGuide = !!(nav && typeof nav.isGuide === "function" && nav.isGuide());
+    var activeId = inGuide ? null : currentSurface;
+    surfaceItems.forEach(function (item) {
+      var on = item.id === activeId;
+      if (on) item.el.classList.add("is-active"); else item.el.classList.remove("is-active");
+      item.el.setAttribute("aria-current", on ? "page" : "false");
+      item.el.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    surfaceMenuItems.forEach(function (item) {
+      var on = item.id === activeId;
+      item.el.setAttribute("aria-checked", on ? "true" : "false");
+      if (on) item.el.setAttribute("aria-current", "page"); else item.el.removeAttribute("aria-current");
+    });
+    var shown = table && typeof table.surface === "function" ? table.surface(activeId) : null;
+    if (surfaceCurrentName) surfaceCurrentName.textContent = shown ? t(shown.shortKey || shown.labelKey) : t("shell.surface.none");
+    if (surfaceCurrentIcon && shown) surfaceCurrentIcon.setAttribute("href", "#" + shown.icon);
+    if (surfaceSelectBtn) surfaceSelectBtn.setAttribute("data-surface-id", activeId || "");
+    return { surface: activeId, guide: inGuide };
+  }
+
   function init(options) {
     if (initialized) return; initialized = true;
     options = options || {}; i18n = options.i18n || ACPShell.i18n;
+    // ACP3 UI-01: the three-surface strip + compact selector are rendered from
+    // the recipes surface table; they exist independently of the legacy menus.
+    renderSurfaces();
     viewButton = doc().getElementById("acp-view-menu-btn");
     viewMenu = doc().getElementById("acp-view-menu");
     settingsButton = doc().getElementById("acp-settings-btn");
     settingsMenu = doc().getElementById("acp-settings-menu");
+    var nav = navigation();
+    if (nav && typeof nav.subscribe === "function" && !navUnsub) {
+      // A Guide/project/mode change is a navigation-state change: re-read the
+      // surface highlight instead of polling the DOM.
+      navUnsub = nav.subscribe(function () { syncSurface(currentView); });
+    }
     if (!viewButton || !viewMenu || !settingsButton || !settingsMenu) return;
     setOpen(viewMenu, viewButton, false);
     setOpen(settingsMenu, settingsButton, false);
@@ -131,6 +382,37 @@ ACPShell.topbar = (function () {
     doc().addEventListener("acp:langchange", onLanguageChange);
     syncView(options.layout && options.layout.getCurrentWorkspace ? options.layout.getCurrentWorkspace() : currentView);
   }
-  function onLanguageChange() { syncView(currentView); }
-  return { init: init, syncView: syncView, closeMenus: closeMenus, isOpen: function () { return isOpen(viewMenu) || isOpen(settingsMenu); }, _views: VIEWS };
+  function onLanguageChange() {
+    // Surface labels are DOM built once: rebuild them so zh/en stay paired with
+    // the legacy menu copy (never a half-translated topbar).
+    if (surfaceNav && surfaceNav.children) {
+      while (surfaceNav.children.length) {
+        var old = surfaceNav.children[surfaceNav.children.length - 1];
+        if (surfaceNav.removeChild) surfaceNav.removeChild(old); else surfaceNav.children.pop();
+      }
+      surfaceItems = [];
+    }
+    if (surfaceMenu && surfaceMenu.children) {
+      while (surfaceMenu.children.length) {
+        var oldItem = surfaceMenu.children[surfaceMenu.children.length - 1];
+        if (surfaceMenu.removeChild) surfaceMenu.removeChild(oldItem); else surfaceMenu.children.pop();
+      }
+      surfaceMenuItems = [];
+    }
+    renderSurfaces();
+    syncView(currentView);
+  }
+  return {
+    init: init,
+    syncView: syncView,
+    syncSurface: syncSurface,
+    renderSurfaces: renderSurfaces,
+    openSurfaceMenu: openSurfaceMenu,
+    closeSurfaceMenu: closeSurfaceMenu,
+    isSurfaceMenuOpen: function () { return surfaceMenuOpen; },
+    closeMenus: closeMenus,
+    isOpen: function () { return isOpen(viewMenu) || isOpen(settingsMenu) || surfaceMenuOpen; },
+    _views: VIEWS,
+    _surfaces: function () { return surfaceItems.map(function (item) { return item.id; }); }
+  };
 })();

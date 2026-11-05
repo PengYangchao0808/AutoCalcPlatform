@@ -14989,6 +14989,64 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   .acp-theme-btn { display: none; }
   .acp-view-btn strong { font-size: 11px; }
 }
+/* ── ACP3 A-PR7+8 / UI-01: three-surface nav, Guide state, context strip ──
+ * Only what the three-surface navigation needs. The NEXT token system is UI-02
+ * and is deliberately NOT introduced here; every colour below already exists in
+ * this sheet or in shell.css (no new colour literal), and the focus ring is the
+ * existing `.acp-shell :focus-visible` rule from shell.css. */
+.acp-surface-nav { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 6px; background: transparent; }
+.acp-surface-item { display: inline-flex; align-items: center; gap: 6px; height: 30px; min-width: 0; padding: 0 10px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #93a5b5; font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.acp-surface-item > svg { flex: none; color: #8b949e; }
+.acp-surface-item > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.acp-surface-item:hover { background: rgba(255,255,255,.06); color: #e6edf3; }
+.acp-surface-item.is-active, .acp-surface-item[aria-current="page"] { border-color: rgba(78,161,255,.4); background: rgba(78,161,255,.12); color: #e6edf3; }
+.acp-surface-item.is-active > svg, .acp-surface-item[aria-current="page"] > svg { color: #4ea1ff; }
+.acp-surface-compact { display: none; flex: 0 1 auto; min-width: 0; }
+.acp-surface-select-btn { display: flex; align-items: center; gap: 6px; height: 32px; max-width: 100%; padding: 0 10px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #e5edf5; font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; text-align: left; cursor: pointer; }
+.acp-surface-select-btn:hover, .acp-surface-select-btn[aria-expanded="true"] { background: rgba(255,255,255,.06); }
+.acp-surface-select-btn strong { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 500; color: #e6edf3; }
+.acp-surface-menu { left: 0; width: 300px; }
+.acp-surface-menu-item { min-height: 44px; }
+/* Guide entry state: a real shell state, not a route. The workspaces stay
+ * mounted (no dispose, no refetch) and are only hidden while the Guide shows. */
+.acp-shell-main > .acp-guide { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 40px 20px; background: #0b0f14; }
+.acp-guide[hidden] { display: none !important; }
+.acp-shell[data-guide="true"] .acp-workspace { display: none; }
+.acp-guide-card { width: 100%; max-width: 840px; display: grid; gap: 8px; }
+.acp-guide-kicker { margin: 0; color: #93a5b5; font-size: 11px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; }
+.acp-guide-title { margin: 0; color: #e5edf5; font-size: 22px; line-height: 30px; font-weight: 600; }
+.acp-guide-lead { margin: 0; color: #b0bec8; font-size: 14px; line-height: 21px; }
+.acp-guide-entries { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 12px; }
+.acp-guide-entry { display: grid; gap: 4px; min-height: 84px; padding: 14px 16px; border: 1px solid #24303b; border-radius: 8px; background: #111821; color: #e5edf5; font: inherit; text-align: left; cursor: pointer; }
+.acp-guide-entry:hover:not([disabled]) { border-color: #30363d; background: #1a2332; }
+.acp-guide-entry strong { font-size: 14px; line-height: 20px; font-weight: 600; }
+.acp-guide-entry small { color: #93a5b5; font-size: 12px; line-height: 17px; }
+.acp-guide-entry[disabled] { cursor: not-allowed; opacity: .62; }
+.acp-guide-entry[disabled] strong { color: #b0bec8; }
+.acp-guide-note { margin: 8px 0 0; color: #93a5b5; font-size: 12px; line-height: 18px; }
+/* Shell context strip: the first-object affordance / unlinked-object note /
+ * return-to-network action. One row above the workspace content. */
+.acp-shell-main > .acp-context-strip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 12px; border-bottom: 1px solid #24303b; background: #111821; color: #b0bec8; font-size: 12px; line-height: 18px; }
+.acp-context-strip[hidden] { display: none !important; }
+.acp-context-strip-text { margin: 0; min-width: 0; }
+.acp-context-strip[data-strip-kind="notice"] .acp-context-strip-text { color: #d29922; }
+.acp-context-strip-btn { flex: none; min-height: 28px; padding: 4px 10px; border: 1px solid #30363d; border-radius: 4px; background: transparent; color: #e6edf3; font: inherit; font-size: 12px; line-height: 18px; cursor: pointer; }
+.acp-context-strip-btn:hover { background: #1a2332; }
+/* 1024—1199: the three labels stay, the project name truncates. */
+@container (max-width: 1199px) {
+  .acp-surface-item { padding: 0 8px; gap: 5px; }
+  .acp-project-btn strong { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* <850: the strip collapses to one keyboard-accessible compact selector. */
+@container (max-width: 849px) {
+  .acp-surface-nav { display: none; }
+  .acp-surface-compact { display: flex; }
+  .acp-surface-select-btn { padding: 0 6px; gap: 4px; }
+  .acp-surface-menu { left: -60px; width: min(300px, calc(100vw - 24px)); }
+  .acp-shell-main > .acp-guide { padding: 20px 12px; }
+  .acp-guide-entries { grid-template-columns: minmax(0, 1fr); }
+  .acp-shell-main > .acp-context-strip { flex-wrap: wrap; }
+}
 @media (prefers-reduced-motion: reduce) { .acp-shell *, .acp-shell *::before, .acp-shell *::after { animation: none !important; transition: none !important; } }
 
 }

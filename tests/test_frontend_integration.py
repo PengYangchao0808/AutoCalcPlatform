@@ -49,9 +49,19 @@ def test_default_page_loads_modules_in_dependency_order() -> None:
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="NOT_VERIFIED: Node unavailable")
 def test_frontend_module_behavior_suite() -> None:
+    """Run the whole frontend module suite through the canonical runner.
+
+    The bound is wall-clock, not a correctness gate: the suite grew past the
+    original 30 s cap (measured ~48 s on the dev host once ACP3 added the
+    shell/network/chemistry module tests), and the same wrapper runs in the
+    3-version pytest matrix, so a tight cap would fail on slower runners and
+    hide real assertion failures behind a timeout. A broken suite still fails
+    fast through the assertion below, which checks the runner's own exit code
+    and its "0 failed" summary line.
+    """
     result = subprocess.run(
         ["node", str(FRONTEND / "js/module_tests/run_all.js")],
-        capture_output=True, text=True, encoding="utf-8", timeout=30,
+        capture_output=True, text=True, encoding="utf-8", timeout=240,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "0 failed" in result.stdout

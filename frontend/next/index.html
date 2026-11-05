@@ -180,6 +180,24 @@
 
     <span class="acp-topbar-sep" aria-hidden="true">/</span>
 
+    <!-- ACP3 A-PR7+8 (UI-01): the three USER-FACING surfaces
+         (机理绘图 Canvas / 化学网络 Network / 验证工作台 Validation), rendered by
+         js/shell/topbar.js from the one mapping table in js/shell/recipes.js.
+         Real <button>s only; the labels are shown ≥1200px, the project name is
+         truncated 1024–1199, and the compact selector below replaces the strip
+         under 850px. `config` / `files` are MODES and are NOT surface buttons. -->
+    <nav class="acp-surface-nav" id="acp-surface-nav" aria-label="研究界面" data-i18n-aria="shell.surface.nav_label" data-acp-focus-kind="surface-nav"></nav>
+    <div class="acp-surface-compact acp-topbar-pop" id="acp-surface-compact">
+      <button class="acp-surface-select-btn" id="acp-surface-select-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="acp-surface-menu" aria-label="研究界面" data-i18n-aria="shell.surface.nav_label">
+        <svg class="acp-topbar-icon" width="15" height="15" aria-hidden="true"><use id="acp-surface-current-icon" href="#acp-i-view-network"/></svg>
+        <strong id="acp-surface-current-name">网络</strong>
+        <svg class="acp-topbar-chevron" width="13" height="13" aria-hidden="true"><use href="#acp-i-chevron"/></svg>
+      </button>
+      <div class="acp-topbar-popover acp-surface-menu" id="acp-surface-menu" role="menu" aria-label="研究界面" data-i18n-aria="shell.surface.nav_label" hidden></div>
+    </div>
+
+    <!-- Legacy route menu: every pre-UI-01 view stays resolvable here (compat
+         entry, not the primary navigation). -->
     <div class="acp-topbar-pop acp-view-wrap">
       <button class="acp-view-btn" id="acp-view-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="acp-view-menu" aria-label="当前视图：化学网络">
         <svg class="acp-topbar-icon acp-current-view-icon" width="15" height="15" aria-hidden="true"><use id="acp-current-view-icon" href="#acp-i-view-network"/></svg>
@@ -234,6 +252,36 @@
        skip link and panel-title walk have a real focus target. -->
   <div class="acp-next-body" id="acp-next-body">
     <main class="acp-shell-main" id="acp-shell-main" aria-label="工作视图" data-i18n-aria="shell.workspace.switch_label" data-acp-landmark="workspace-area">
+    <!-- ACP3 UI-01 Guide entry state (plan §13.16.2 priority 2). This is a real
+         shell state, not a route: no project and no explicit deep link → these
+         entries. The 2D drawing editor is UI-05a/05b and is NOT faked here — the
+         draw entry is disabled with the honest reason and the import entry opens
+         the existing structure-import panel. -->
+    <section class="acp-guide" id="acp-guide" role="region" aria-labelledby="acp-guide-title" hidden>
+      <div class="acp-guide-card">
+        <p class="acp-guide-kicker" data-i18n="shell.guide.kicker">未选择项目</p>
+        <h2 class="acp-guide-title" id="acp-guide-title" data-i18n="shell.guide.title">你想研究什么化学问题？</h2>
+        <p class="acp-guide-lead" data-i18n="shell.guide.lead">先记录结构与假设，再选择需要的计算证据</p>
+        <div class="acp-guide-entries">
+          <button class="acp-guide-entry" id="acp-guide-draw" type="button" disabled aria-describedby="acp-guide-draw-note">
+            <strong data-i18n="shell.guide.draw">绘制结构</strong>
+            <small id="acp-guide-draw-note" data-i18n="shell.guide.draw_unavailable">绘图器尚未接入，可先导入结构</small>
+          </button>
+          <button class="acp-guide-entry" id="acp-guide-import" type="button">
+            <strong data-i18n="shell.guide.import">导入结构</strong>
+            <small data-i18n="shell.guide.import_hint">从文件导入真实结构，先记录研究对象</small>
+          </button>
+          <button class="acp-guide-entry" id="acp-guide-continue" type="button">
+            <strong data-i18n="shell.guide.continue">继续项目</strong>
+            <small data-i18n="shell.guide.continue_hint">打开项目选择器，选择已存在的项目</small>
+          </button>
+        </div>
+        <p class="acp-guide-note" data-i18n="shell.guide.offline">未连接服务端时只能编辑与导出草稿；解析与保存需要在线服务，不会创建占位项目。</p>
+      </div>
+    </section>
+    <!-- Shell context strip: "绘制/导入第一项研究对象" inside Network and the
+         未关联研究对象 note in Validation. Shell-owned, never a science claim. -->
+    <div class="acp-context-strip" id="acp-context-strip" role="note" aria-label="研究对象状态" data-i18n-aria="shell.network.first_object" hidden></div>
       <section class="acp-workspace" id="acp-ws-research" role="region" aria-labelledby="acp-tab-research" tabindex="0" data-workspace-id="research" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="false"><div class="acp-next-research-tools"><button id="acp-capability-btn" data-i18n="shell.platform.capability" type="button" aria-controls="acp-platform-panel" aria-expanded="false">科学能力计划</button><span>项目范围 · 需要真实审批后才可提交</span></div><div class="acp-slot" data-slot="main" id="acp-slot-research-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-research-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-research-bottom" hidden></div></section>
       <section class="acp-workspace" id="acp-ws-drawing" role="region" aria-labelledby="acp-tab-drawing" tabindex="0" hidden data-workspace-id="drawing" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="false"><div class="acp-slot" data-slot="main" id="acp-slot-drawing-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-drawing-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-drawing-bottom" hidden></div></section>
       <section class="acp-workspace" id="acp-ws-molecular" role="region" aria-labelledby="acp-tab-molecular" tabindex="0" hidden data-workspace-id="molecular" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="true"><div class="acp-slot" data-slot="main" id="acp-slot-molecular-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-molecular-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-molecular-bottom"></div></section>
@@ -292,6 +340,10 @@
 <script src="/js/shell/commands.js"></script>
 <script src="/js/shell/layout-manager.js"></script>
 <script src="/js/shell/recipes.js"></script>
+<!-- ACP3 UI-01: the shell-internal navigation model (three surfaces / two modes,
+     Guide state, return state, generation fence). Loaded after recipes.js (the
+     surface table) and before topbar.js/bootstrap.js, which consume it. -->
+<script src="/js/shell/research-navigation.js"></script>
 <script src="/js/shell/layout-preferences.js"></script>
 <script src="/js/shell/layout-editor.js"></script>
 <script src="/js/shell/project-switcher.js"></script>

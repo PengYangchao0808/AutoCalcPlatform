@@ -1,30 +1,61 @@
 /*
  * ACP Next Shell — WorkspaceContext (UI-01).
  * Authority: ACP_Frontend_UI01_Shell_Design_20261030.md + UI-00 module recipe
- * contract (embedded).
+ * contract (embedded) + ACP_Frontend_DSH_Pluginization_Plan_20261102.md §13.16.9.
  *
  * The single source of truth for "what the user is looking at": projectId,
- * researchRef, taskRef {jobId, attempt}, structureRef, networkNodeId plus a
- * monotonic `revision` and the `source` of the last write.
+ * researchRef, taskRef {jobId, attempt}, structureRef, networkNodeId, the ACP3
+ * `objectFocus` / `questionRef` pair, plus a monotonic `revision` and the
+ * `source` of the last write.
  *
  * Rules (pinned by acp2_shell_context.test.js):
- *   - getSnapshot() returns a FROZEN shallow copy (taskRef cloned) so module
+ *   - getSnapshot() returns a FROZEN shallow copy (object refs cloned) so module
  *     code cannot mutate the store;
  *   - subscribe(fn) → unsubscribe function; a throwing subscriber never
  *     breaks the others;
  *   - setFocus(patch, source) merges atomically and bumps revision exactly
  *     once per effective change;
  *   - a projectId change CLEARS taskRef / structureRef / researchRef /
- *     networkNodeId (cross-project references are never carried over);
+ *     networkNodeId / objectFocus / questionRef (cross-project references are
+ *     never carried over);
  *   - a setFocus whose values all equal the current snapshot does NOT bump
  *     revision and does NOT notify (prevents write-back feedback loops when a
  *     panel echoes the context it was handed).
+ *
+ * ACP3 (UI-01) EXTENSION — additive, never a second store:
+ *   - `objectFocus: {kind, id, revision}` is the one object the user picked in
+ *     the network/validation surface. `kind` uses WIRE names; see
+ *     OBJECT_FOCUS_KINDS below. `networkNodeId` stays readable/writable for the
+ *     legacy panels and is kept in sync by the navigation commands.
+ *   - `questionRef` is the claim/question the task configuration was opened
+ *     for. The task/structure/project facts stay here — never in
+ *     research-navigation.js, which only reads snapshots of this store.
  */
 window.ACPShell = window.ACPShell || {};
 ACPShell.context = (function () {
   "use strict";
 
-  var FOCUS_KEYS = ["researchRef", "taskRef", "structureRef", "networkNodeId", "editRef"];
+  var FOCUS_KEYS = ["researchRef", "taskRef", "structureRef", "networkNodeId", "editRef", "objectFocus", "questionRef"];
+  // Ref-valued fields are handed out as clones (a caller mutating its copy
+  // must never reach the store); scalars/strings are copied by value.
+  var CLONE_KEYS = { taskRef: true, editRef: true, objectFocus: true, questionRef: true };
+
+  /**
+   * WIRE names for `objectFocus.kind`. The graph layer calls a transition state
+   * `transition_state`; the UI label for it is "TS". The two names must never be
+   * mixed: state is written/read with the wire name, and only the label helper
+   * below turns it into user copy. No member of this map may be "ts".
+   */
+  var OBJECT_FOCUS_KINDS = {
+    species: "species",
+    structure: "structure",
+    conformer: "conformer",
+    transition_state: "transition_state",
+    reaction: "reaction",
+    task: "task"
+  };
+  // UI labels ONLY (rendered text, never stored, never sent to a server).
+  var OBJECT_KIND_LABELS = { transition_state: "TS" };
 
   var state = {
     projectId: null,
@@ -33,13 +64,15 @@ ACPShell.context = (function () {
     structureRef: null,
     networkNodeId: null,
     editRef: null,
+    objectFocus: null,
+    questionRef: null,
     revision: 0,
     source: "init"
   };
 
   var subscribers = [];
 
-  function cloneTaskRef(ref) {
+  function cloneRef(ref) {
     return ref && typeof ref === "object" ? Object.assign({}, ref) : ref;
   }
 
@@ -47,10 +80,12 @@ ACPShell.context = (function () {
     return Object.freeze({
       projectId: s.projectId,
       researchRef: s.researchRef,
-      taskRef: cloneTaskRef(s.taskRef),
+      taskRef: cloneRef(s.taskRef),
       structureRef: s.structureRef,
       networkNodeId: s.networkNodeId,
-      editRef: cloneTaskRef(s.editRef),
+      editRef: cloneRef(s.editRef),
+      objectFocus: cloneRef(s.objectFocus),
+      questionRef: cloneRef(s.questionRef),
       revision: s.revision,
       source: s.source
     });
@@ -107,6 +142,8 @@ ACPShell.context = (function () {
       structureRef: state.structureRef,
       networkNodeId: state.networkNodeId,
       editRef: state.editRef,
+      objectFocus: state.objectFocus,
+      questionRef: state.questionRef,
       revision: state.revision,
       source: state.source
     };
@@ -120,6 +157,8 @@ ACPShell.context = (function () {
       next.structureRef = null;
       next.networkNodeId = null;
       next.editRef = null;
+      next.objectFocus = null;
+      next.questionRef = null;
       changed = true;
     }
 
@@ -127,7 +166,7 @@ ACPShell.context = (function () {
       if (!(key in patch)) return;
       var value = patch[key] == null ? null : patch[key];
       if (sameValue(value, next[key])) return;
-      next[key] = key === "taskRef" ? cloneTaskRef(value) : value;
+      next[key] = CLONE_KEYS[key] ? cloneRef(value) : value;
       changed = true;
     });
 
@@ -141,9 +180,35 @@ ACPShell.context = (function () {
     return snapshot;
   }
 
+  /**
+   * The cross-project reset as a patch — one write, used by the navigation
+   * model when a project switch is confirmed. The projectId change already
+   * clears these; this helper exists so a caller can also clear them WITHOUT
+   * changing project (e.g. dropping a stale focus on an explicit "clear").
+   */
+  function clearedFocus() {
+    return { researchRef: null, taskRef: null, structureRef: null, networkNodeId: null, editRef: null, objectFocus: null, questionRef: null };
+  }
+
+  /** Wire name check — an unknown kind is rejected rather than stored. */
+  function isObjectFocusKind(kind) {
+    return Object.prototype.hasOwnProperty.call(OBJECT_FOCUS_KINDS, String(kind));
+  }
+
+  /** UI label for a wire kind ("transition_state" → "TS"); unknown → the raw kind. */
+  function objectFocusLabel(kind) {
+    if (kind == null || kind === "") return "";
+    var wire = String(kind);
+    return Object.prototype.hasOwnProperty.call(OBJECT_KIND_LABELS, wire) ? OBJECT_KIND_LABELS[wire] : wire;
+  }
+
   return {
     getSnapshot: getSnapshot,
     subscribe: subscribe,
-    setFocus: setFocus
+    setFocus: setFocus,
+    clearedFocus: clearedFocus,
+    isObjectFocusKind: isObjectFocusKind,
+    objectFocusLabel: objectFocusLabel,
+    OBJECT_FOCUS_KINDS: OBJECT_FOCUS_KINDS
   };
 })();

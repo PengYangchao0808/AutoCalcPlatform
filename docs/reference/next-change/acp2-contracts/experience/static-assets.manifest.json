@@ -1,12 +1,12 @@
 {
   "counts": {
-    "bytes": 16469742,
+    "bytes": 16667141,
     "css": 40,
-    "files": 254,
+    "files": 255,
     "html": 4,
-    "js": 168
+    "js": 169
   },
-  "digest": "2ce43957464a594e0da52e2d1f2535b6e94e2823ac620f91090141b5c2b9be2e",
+  "digest": "73bd605b657e32a079d851ee8e95ed5f5c3f024eff36356f36ddd03f25b860e4",
   "digest_rule": "sha256 over sorted lines \"<path> <sha256>\\n\"",
   "entry_points": {
     "index": "ACP_Workbench_v2.html",
@@ -179,8 +179,8 @@
     {
       "media_type": "text/css",
       "path": "css/shell/next-layout.css",
-      "sha256": "ffdb8d53dc3953259b2cefc724139e7039fbb5a061bd49694920355015b5ec44",
-      "size_bytes": 18096
+      "sha256": "c07a1ba9d8be6da19932c589bca351d67efb4def2eafcee2e5b5366cf8db68c8",
+      "size_bytes": 23555
     },
     {
       "media_type": "text/css",
@@ -299,14 +299,14 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/core.bundle.js",
-      "sha256": "be34619b888756bf84f8c08b4a55618a27ea150f9eeb5d5c92c4a78ffd0af7d1",
-      "size_bytes": 3327569
+      "sha256": "500b73a9fcdecf648f2f2a6947f780f02a12719ae7a23ab3246f4eef86fa0274",
+      "size_bytes": 3417443
     },
     {
       "media_type": "application/json",
       "path": "dsh-plugin/assets/manifest.json",
-      "sha256": "8ed5618edfd305eb7b7d4f830e6cc013e71c2c0285722b14d0d725b25e69864b",
-      "size_bytes": 13888
+      "sha256": "e59f06dea2ceca98629405fac82fab39113eb01ffe12a998d9016d7d127e61a0",
+      "size_bytes": 13927
     },
     {
       "media_type": "text/javascript",
@@ -467,8 +467,8 @@
     {
       "media_type": "text/css",
       "path": "dsh-plugin/assets/panels.css",
-      "sha256": "7c96e24276ee1d632371d8bb1196ef9c356258d9997b7598f365d187635189fd",
-      "size_bytes": 399452
+      "sha256": "fd08eeb547a9d6314508204baabd7baac20873619d7efb8b7a6a8ec5cdd36643",
+      "size_bytes": 404911
     },
     {
       "media_type": "text/javascript",
@@ -479,8 +479,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/skel.js",
-      "sha256": "f389a98917dad3606cbb05a4130dfad194d7f68894b963871bf9ac3bcf18c808",
-      "size_bytes": 23364
+      "sha256": "3d52427d4230371a068aac7aaa80bbc9fc8cbe72275d57c00799bb8d0482a8b6",
+      "size_bytes": 26388
     },
     {
       "media_type": "text/javascript",
@@ -1067,14 +1067,14 @@
     {
       "media_type": "text/javascript",
       "path": "js/shell/bootstrap.js",
-      "sha256": "c2e617bcd259686557f252d30a81848dd362156b7476e814095d36ca0a6094f9",
-      "size_bytes": 8848
+      "sha256": "56811a7596b0374c33eccb46f2d90bef98dd193b8c3093b769425482ff987d7e",
+      "size_bytes": 12945
     },
     {
       "media_type": "text/javascript",
       "path": "js/shell/commands.js",
-      "sha256": "ee087d4c8850ffbb612287b17c00110c8f5474c17e66087286aa1b1f0f8a696a",
-      "size_bytes": 8374
+      "sha256": "64ba0c986f0666afba88d27d9b26428a4cf616449a5e784d07dcf84cdea8c978",
+      "size_bytes": 20392
     },
     {
       "media_type": "text/javascript",
@@ -1097,8 +1097,8 @@
     {
       "media_type": "text/javascript",
       "path": "js/shell/i18n.js",
-      "sha256": "cf35cc99ad07ebdeda3c0922eb828860fe95878dcfae5ab5946ef3ab9f3c4fd9",
-      "size_bytes": 332375
+      "sha256": "670882318ca6f2554849866a258741cd18b10d102c46566ab36c59968b647f60",
+      "size_bytes": 336468
     },
     {
       "media_type": "text/javascript",
@@ -1115,8 +1115,8 @@
     {
       "media_type": "text/javascript",
       "path": "js/shell/layout-preferences.js",
-      "sha256": "ac7226aff041042432185dee2e5b5c8000983b8ddf99ea1dcf651e94af657e6d",
-      "size_bytes": 11546
+      "sha256": "2c6932f5efa28216f1ee6bd312910e69db14f10b9947082b0a1598bd72d69b55",
+      "size_bytes": 13124
     },
     {
       "media_type": "text/javascript",
@@ -1157,8 +1157,14 @@
     {
       "media_type": "text/javascript",
       "path": "js/shell/recipes.js",
-      "sha256": "f4730e420ce6a78587da6943ce650a9e915a0a8e36f9e485f23df75a738c5006",
-      "size_bytes": 3317
+      "sha256": "09c26b5873931a8299dc21d57e1f548de2403f7d7bf8a90690e642f864501bb6",
+      "size_bytes": 8205
+    },
+    {
+      "media_type": "text/javascript",
+      "path": "js/shell/research-navigation.js",
+      "sha256": "4acaca756434de1512008fff45a5488d3e5a5b4f17071eaba77e22e8e5248671",
+      "size_bytes": 46578
     },
     {
       "media_type": "text/javascript",
@@ -1169,14 +1175,14 @@
     {
       "media_type": "text/javascript",
       "path": "js/shell/topbar.js",
-      "sha256": "c8f4c3dd8548a3302e1fbb1e965e1433f0aefe2e16754f0f1027000edfe09a3b",
-      "size_bytes": 7920
+      "sha256": "982d5f6291038defe6ea2bd98eee2673d6d1524e636536d7b51965fba6bc1498",
+      "size_bytes": 20833
     },
     {
       "media_type": "text/javascript",
       "path": "js/shell/workspace-context.js",
-      "sha256": "aca4f4312bfa3518de0f21917a9ca38b01934b2462f912d1f5819e57e83906e9",
-      "size_bytes": 4589
+      "sha256": "0913cebe9ef94cbdbff075b10e0f3139f56d9afe224826fbd290d13092f55508",
+      "size_bytes": 7669
     },
     {
       "media_type": "text/javascript",
@@ -1535,8 +1541,8 @@
     {
       "media_type": "text/html",
       "path": "next/index.html",
-      "sha256": "52eb181fc45feba23093fe21b6ef4181236fa696ce0b18cb34858c2743c29c3f",
-      "size_bytes": 32537
+      "sha256": "3277f69d19765c0a5cfd7536aca35d4633d33f6c3b8eb165914d52cd9d6e162b",
+      "size_bytes": 36836
     }
   ],
   "package_version": "0.3.0",

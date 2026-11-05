@@ -21,6 +21,7 @@ ACPShell.bootstrap = (function () {
   var API_REMOTE_TIMEOUT_MS = 60000;
 
   var started = false;
+  var startupPlan = null;   // the result of the landing-navigation decision (test seam)
 
   // Host seam (js/shell/host-env.js). Without it the shell keeps the literals
   // it always used, so the standalone Workbench is byte-for-byte unchanged.
@@ -164,6 +165,60 @@ ACPShell.bootstrap = (function () {
     }
   }
 
+  function locationSearch() {
+    try {
+      var loc = env() ? env().location() : window.location;
+      return (loc && loc.search) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /**
+   * ACP3 UI-01 default navigation priority (plan §13.16.2). The recipe applied
+   * above is the restored/persisted view; this decides what the user actually
+   * lands on, in this order:
+   *   1. a valid explicit task/structure deep link → validation/editing view;
+   *   2. no projectId and no deep link → Guide;
+   *   3. a selected project → its Network home.
+   * Everything goes through `ACPShell.commands` (the one dispatcher), so the
+   * context write and the workspace switch cannot disagree.
+   */
+  function applyStartupNavigation() {
+    var nav = ACPShell.researchNavigation;
+    if (!nav || typeof nav.resolveInitialView !== "function") return null;
+    var plan = nav.resolveInitialView({ search: locationSearch(), demo: isDemo() });
+    if (!plan || !plan.kind || plan.kind === "demo") return null;
+    return ACPShell.commands.applyPlan(plan);
+  }
+
+  /**
+   * A project becoming selected is what turns the Guide into the project's
+   * Network home (rule 3). A cleared project hands control back to the Guide
+   * (the navigation model does that itself). Registered AFTER the startup plan
+   * so an explicit deep link is never overridden by its own project write.
+   */
+  function watchProjectHome() {
+    var ctx = ACPShell.context, nav = ACPShell.researchNavigation;
+    if (!ctx || !nav || typeof ctx.subscribe !== "function") return false;
+    var last = ctx.getSnapshot().projectId;
+    ctx.subscribe(function (snapshot) {
+      var next = snapshot ? snapshot.projectId : null;
+      if (next === last) return;
+      last = next;
+      if (!next) return;                                   // Guide is the nav model's call
+      var state = nav.getState();
+      if (state.mode !== "normal") return;                  // an explicit mode is not yanked away
+      if (ctx.getSnapshot().taskRef) return;                // a deep-linked task keeps its view
+      var plan = nav.planSwitchSurface("chemical-network", { source: "shell.project-home" });
+      // The project switch already asked the dirty question; asking twice would
+      // be a second dialog for one user action.
+      plan.skipFlush = true;
+      ACPShell.commands.applyPlan(plan);
+    });
+    return true;
+  }
+
   /**
    * Start (or restart after fatal). Idempotent for the wiring; the recipe is
    * re-applied on every call.
@@ -174,7 +229,7 @@ ACPShell.bootstrap = (function () {
     if (ACPShell.connection) ACPShell.connection.init({ request: api });
     // Bulk-collect mock / late-registered modules from the static table.
     ACPShell.registry.collectFrom(window.ACPNextModules);
-    ACPShell.commands.init({ context: ACPShell.context, layout: ACPShell.layout });
+    ACPShell.commands.init({ context: ACPShell.context, layout: ACPShell.layout, navigation: ACPShell.researchNavigation || null });
     ACPShell.layout.init({
       context: ACPShell.context,
       loader: ACPShell.loader,
@@ -182,17 +237,41 @@ ACPShell.bootstrap = (function () {
       i18n: ACPShell.i18n,
       request: api
     });
+    // ACP3 UI-01: the shell-internal navigation model reads WorkspaceContext
+    // snapshots; it owns view/mode/return state only (plan §13.16.9).
+    if (ACPShell.researchNavigation && typeof ACPShell.researchNavigation.init === "function") {
+      ACPShell.researchNavigation.init({
+        context: ACPShell.context,
+        i18n: ACPShell.i18n,
+        commands: ACPShell.commands,
+        location: env() ? env().location() : (window.location || null)
+      });
+    }
     if (ACPShell.globalRegions) ACPShell.globalRegions.init({ context: ACPShell.context, loader: ACPShell.loader, request: api });
     if (ACPShell.platformPanels) ACPShell.platformPanels.init();
     if (ACPShell.projectSwitcher) ACPShell.projectSwitcher.init({ context: ACPShell.context, request: api, i18n: ACPShell.i18n });
     if (ACPShell.topbar) ACPShell.topbar.init({ layout: ACPShell.layout, i18n: ACPShell.i18n });
     bindLangToggle();
     if (ACPShell.layoutEditor) ACPShell.layoutEditor.init();
-    var recipeId = isDemo() ? "demo" : ACPShell.preferences ? ACPShell.preferences.active() : "research";
+    // The persisted value is a ROUTE; `restoreTarget()` normalizes it to a
+    // surface/mode pair (a legacy id never becomes a fourth primary view, a mode
+    // route is never restored as the primary surface, the Guide is never pinned).
+    var restored = ACPShell.preferences && typeof ACPShell.preferences.restoreTarget === "function"
+      ? ACPShell.preferences.restoreTarget()
+      : { route: ACPShell.preferences ? ACPShell.preferences.active() : "research", mode: "normal", surface: null };
+    var recipeId = isDemo() ? "demo" : restored.route;
     var applied = ACPShell.layout.applyRecipe(recipeId);
     if (!applied || applied.ok === false) {
       throw new Error("default recipe '" + recipeId + "' failed: " + (applied && applied.error || "no recipe"));
     }
+    // A restored MODE (config / files) stays a mode: the primary surface keeps
+    // its default so the three-surface strip never shows a fourth tab.
+    if (restored.mode !== "normal" && ACPShell.researchNavigation && typeof ACPShell.researchNavigation.commit === "function") {
+      ACPShell.researchNavigation.commit({ ok: true, mode: restored.mode, route: restored.route, surface: null, tools: { terminalOpen: null } });
+    }
+    // Landing view (deep link > Guide > project Network), one dispatcher.
+    startupPlan = applyStartupNavigation();
+    watchProjectHome();
     var shellRoot = doc().getElementById("acp-shell");
     if (shellRoot) shellRoot.setAttribute("data-acp-ready", "true");
     started = true;
@@ -214,6 +293,7 @@ ACPShell.bootstrap = (function () {
     start: start,
     showFatal: showFatal,
     isStarted: function () { return started; },
+    startupPlan: function () { return startupPlan; },
     // test seams
     _api: api,
     _apiV2: apiV2,
