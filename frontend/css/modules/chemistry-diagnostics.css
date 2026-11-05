@@ -28,6 +28,24 @@
   display: none !important;
 }
 
+/* ACP3 A-PR9 / UI-06a: embedded in the config drawer's 化学体系 region. The
+ * findings are what LOCATE the fields the user has to confirm or fill in, so
+ * the panel becomes a section of a scrolling column instead of owning the full
+ * height of the drawer. */
+.acp-diag[data-diag-embedded="true"] {
+  height: auto;
+  background: transparent;
+}
+
+.acp-diag[data-diag-embedded="true"] > .acp-diag-head {
+  padding: var(--next-space-1) 0;
+  border-bottom: 1px solid var(--next-border-subtle);
+}
+
+.acp-diag[data-diag-embedded="true"] > .acp-diag-actions {
+  padding: var(--next-space-1) 0;
+}
+
 .acp-diag :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;

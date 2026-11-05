@@ -26,19 +26,27 @@
   line-height: 1.45;
 }
 
-/* The config workspace hosts the plan strip in its bottom slot: a plan with
- * steps is taller than a chart legend, so give that one strip more room (higher
- * specificity than the shell's generic 180px). */
-.acp-workspace[data-workspace-id="config"][data-has-bottom="true"] {
-  --shell-bottom-h: 280px;
+/* ACP3 A-PR9 / UI-06a: the config mode composes this panel INSIDE its
+ * 480px drawer (one assembler, one compile-preview read), so the panel is no
+ * longer a bottom strip of that workspace. Embedded, it is a section of a
+ * scrolling column: it takes the column's width, keeps its own two levels and
+ * drops the full-height claim. */
+.acp-plan[data-plan-embedded="true"] {
+  height: auto;
+  background: transparent;
 }
 
-/* On a narrow window the strip must not eat the workspace: the shell's own
- * container query already collapses the side slot there. */
-@container (max-width: 849px) {
-  .acp-workspace[data-workspace-id="config"][data-has-bottom="true"] {
-    --shell-bottom-h: 200px;
-  }
+.acp-plan[data-plan-embedded="true"] > .acp-plan-head {
+  padding: var(--next-space-1) 0;
+  border-bottom: 1px solid var(--next-border-subtle);
+}
+
+.acp-plan[data-plan-embedded="true"] > .acp-plan-head > .acp-plan-badge {
+  margin-inline-start: auto;
+}
+
+.acp-plan[data-plan-embedded="true"] .acp-plan-level {
+  border-top: 1px solid var(--next-border-subtle);
 }
 
 .acp-plan [hidden] {

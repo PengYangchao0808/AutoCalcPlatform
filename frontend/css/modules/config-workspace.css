@@ -1,0 +1,602 @@
+/* ACP3 A-PR9 / UI-06a — task configuration mode (§13.16.8).
+ *
+ * The configuration surface is a 480px DRAWER, not a full page: the width role
+ * is --next-config-w (tokens, shell.css). The module reports the container
+ * bucket + geometry (`data-config-width`, `data-config-geometry`), and this
+ * file turns that into pixels — no module JS measures a breakpoint twice.
+ *
+ * GEOMETRY
+ *   data-config-geometry="drawer"  capped at --next-config-w, anchored to the
+ *                                  inline end of the workspace, drawer shadow;
+ *   data-config-geometry="full"    full width: the compact bucket (<480px
+ *                                  available) and an expanded scan/tsmode/
+ *                                  job-edit editor inside the mode.
+ * The shell-scoped block at the bottom is the ONLY place this file touches a
+ * shell selector. UI-02 owns css/shell/next-layout.css; until that pass moves
+ * this rule there, the drawer geometry has to live with its module.
+ *
+ * READING ORDER OF THE SIX AUTHORITY REGIONS
+ *   问题横幅 → 推荐研究步骤 → 化学体系 → [计算参数: reuse host] → 科学预览 →
+ *   执行预检（后续） → 主操作区. The action bar is sticky so the primary
+ *   control never scrolls away, and 科学预览 is never visually merged with
+ *   执行预检 (a preview is not an execution slot).
+ *
+ * Every colour is a --next-* role; no literal palette value lives here.
+ */
+
+.acp-config-workspace {
+  --configfw: var(--next-config-w);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--next-bg-canvas);
+  color: var(--next-fg);
+  font-family: var(--next-font-ui);
+}
+
+/* ── drawer vs full width ─────────────────────────────────────────────── */
+
+.acp-config-workspace[data-config-geometry="drawer"] {
+  max-width: var(--configfw);
+  border-inline-start: 1px solid var(--next-border-strong);
+  box-shadow: var(--next-shadow-drawer);
+}
+
+.acp-config-workspace[data-config-geometry="full"] {
+  max-width: none;
+  border-inline-start: 0;
+  box-shadow: none;
+}
+
+/* ── head ─────────────────────────────────────────────────────────────── */
+
+.acp-config-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--next-space-2);
+  min-height: var(--next-control-primary-h);
+  padding: 0 var(--next-space-3);
+  border-bottom: 1px solid var(--next-border);
+  background: var(--next-bg-panel);
+}
+
+.acp-config-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.acp-config-badge {
+  flex: none;
+  padding: 1px var(--next-space-2);
+  border: 1px solid var(--next-accent-border);
+  border-radius: 999px;
+  background: var(--next-accent-soft);
+  color: var(--next-accent);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.acp-config-close {
+  margin-inline-start: auto;
+  min-height: var(--next-control-ghost-h);
+  padding: 0 var(--next-space-2);
+  border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-control);
+  background: transparent;
+  color: var(--next-fg-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background var(--next-motion), color var(--next-motion);
+}
+
+.acp-config-close:hover { background: var(--next-bg-inset); color: var(--next-fg); }
+
+/* the state line is the aria-live region: one place announces the phase */
+.acp-config-state {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: var(--next-space-1) var(--next-space-3);
+  border-bottom: 1px solid var(--next-border-subtle);
+  background: var(--next-bg-inset);
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.acp-config-workspace[data-config-phase="previewing"] .acp-config-state { color: var(--next-accent); }
+.acp-config-workspace[data-config-phase="refused"] .acp-config-state { color: var(--next-danger); }
+.acp-config-workspace[data-config-phase="execution-unavailable"] .acp-config-state { color: var(--next-warn); }
+/* ready-preview must never look like ready-submit (§13.16.8). */
+.acp-config-workspace[data-config-phase="ready-preview"] .acp-config-state { color: var(--next-sci-supported); }
+.acp-config-workspace[data-config-phase="ready-submit"] .acp-config-state { color: var(--next-accent); font-weight: 600; }
+
+/* ── scroll body ──────────────────────────────────────────────────────── */
+
+.acp-config-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--next-space-3);
+  padding: var(--next-space-3);
+}
+
+/* ── regions ──────────────────────────────────────────────────────────── */
+
+.acp-config-region {
+  display: flex;
+  flex-direction: column;
+  gap: var(--next-space-2);
+  padding: var(--next-space-3);
+  border: 1px solid var(--next-border-subtle);
+  border-radius: var(--next-radius-panel);
+  background: var(--next-bg-panel);
+}
+
+/* the reuse host is visually recessed: it is an embedded editor, not a fact */
+.acp-config-region[data-config-region-role="host"] {
+  background: var(--next-bg-inset);
+  border-style: dashed;
+}
+
+.acp-config-region[data-config-authority="unwired"] {
+  border-color: var(--next-warn);
+  background: var(--next-bg-inset);
+}
+
+.acp-config-region[data-config-authority="local"] { border-color: var(--next-border); }
+
+.acp-config-region-head { display: flex; flex-direction: column; gap: 2px; }
+
+.acp-config-region-title {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* the authority sentence is the point of the slice: it is always visible */
+.acp-config-region-authority {
+  margin: 0;
+  color: var(--next-fg-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-config-subtitle {
+  margin: var(--next-space-2) 0 0;
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+/* ── fact lists (question / system / science / preflight) ─────────────── */
+
+.acp-config-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--next-space-1);
+  margin: 0;
+}
+
+.acp-config-fact {
+  display: grid;
+  grid-template-columns: minmax(84px, 38%) minmax(0, 1fr);
+  gap: var(--next-space-2);
+  align-items: start;
+  min-width: 0;
+}
+
+.acp-config-fact-label {
+  color: var(--next-fg-tertiary);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.acp-config-fact-value {
+  margin: 0;
+  min-width: 0;
+  color: var(--next-fg);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+/* values and fingerprints read in the number role */
+.acp-config-fact-value [data-config-fingerprint],
+.acp-config-fact-value[data-config-fingerprint],
+.acp-config-fact-value[data-config-execution-token] {
+  font-family: var(--next-font-number);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+
+/* ── 化学体系 fields ──────────────────────────────────────────────────── */
+
+.acp-config-field {
+  display: grid;
+  grid-template-columns: minmax(84px, 38%) minmax(0, 1fr);
+  gap: var(--next-space-2);
+  align-items: start;
+  padding: var(--next-space-1) 0;
+  border-bottom: 1px dashed var(--next-border-subtle);
+}
+
+.acp-config-field:last-child { border-bottom: 0; }
+
+.acp-config-field-label {
+  color: var(--next-fg-tertiary);
+  font-size: 11px;
+  line-height: 20px;
+}
+
+.acp-config-field-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--next-space-1);
+  margin: 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.acp-config-field-text { font-family: var(--next-font-number); font-variant-numeric: tabular-nums; }
+
+/* 未知 is NOT a value: it is its own state, with its own weight. */
+.acp-config-field[data-config-field-state="unknown"] .acp-config-field-text {
+  color: var(--next-warn);
+  font-weight: 600;
+}
+
+.acp-config-field[data-config-field-state="missing"] .acp-config-field-text {
+  color: var(--next-fg-tertiary);
+  font-style: italic;
+}
+
+.acp-config-unknown-note {
+  flex: 1 1 100%;
+  color: var(--next-fg-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-config-input {
+  flex: 1 1 96px;
+  min-width: 0;
+  min-height: var(--next-control-ghost-h);
+  padding: 0 var(--next-space-2);
+  border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-control);
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  font: inherit;
+  font-size: 12px;
+}
+
+.acp-config-input:focus-visible,
+.acp-config-close:focus-visible,
+.acp-config-back:focus-visible,
+.acp-btn:focus-visible {
+  outline: 2px solid var(--next-focus);
+  outline-offset: 2px;
+}
+
+.acp-config-fill {
+  min-height: var(--next-control-ghost-h);
+  font-size: 12px;
+}
+
+/* ── provenance chips ─────────────────────────────────────────────────── */
+
+.acp-config-prov {
+  flex: none;
+  padding: 0 var(--next-space-1);
+  border: 1px solid var(--next-border-strong);
+  border-radius: 999px;
+  color: var(--next-fg-secondary);
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* the four sources, four different treatments — never one anonymous default */
+.acp-config-prov[data-config-prov="user"] {
+  border-color: var(--next-accent-border);
+  background: var(--next-accent-soft);
+  color: var(--next-accent);
+}
+
+.acp-config-prov[data-config-prov="ir"] {
+  border-color: var(--next-sci-supported);
+  color: var(--next-sci-supported);
+}
+
+.acp-config-prov[data-config-prov="preset"] { border-style: dashed; color: var(--next-fg-secondary); }
+.acp-config-prov[data-config-prov="policy"] { border-style: dotted; color: var(--next-fg-tertiary); }
+
+.acp-config-prov[data-config-prov="missing"] {
+  border-color: var(--next-border-subtle);
+  color: var(--next-fg-tertiary);
+}
+
+/* ── 推荐研究步骤 ─────────────────────────────────────────────────────── */
+
+.acp-config-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--next-space-2);
+  margin: 0;
+  padding-inline-start: var(--next-space-4);
+}
+
+.acp-config-step { min-width: 0; }
+
+.acp-config-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--next-space-2);
+}
+
+.acp-config-step-id {
+  color: var(--next-accent);
+  font-family: var(--next-font-number);
+  font-size: 11px;
+}
+
+.acp-config-step-intent { font-size: 12px; line-height: 18px; }
+
+.acp-config-step-diag {
+  padding: 0 var(--next-space-1);
+  border: 1px solid var(--next-warn);
+  border-radius: 999px;
+  color: var(--next-warn);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.acp-config-step-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--next-space-1);
+  margin: 2px 0 0;
+}
+
+.acp-config-step-label {
+  color: var(--next-fg-tertiary);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.acp-config-chip {
+  padding: 0 var(--next-space-1);
+  border: 1px solid var(--next-border-subtle);
+  border-radius: var(--next-radius-control);
+  color: var(--next-fg-secondary);
+  font-family: var(--next-font-number);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+/* ── notes / hints / stale ────────────────────────────────────────────── */
+
+.acp-config-note,
+.acp-config-hint,
+.acp-config-legend,
+.acp-config-source {
+  margin: 0;
+  color: var(--next-fg-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-config-note { color: var(--next-fg-secondary); }
+
+.acp-config-source {
+  font-family: var(--next-font-number);
+  overflow-wrap: anywhere;
+}
+
+.acp-config-stale {
+  margin: 0;
+  padding: var(--next-space-1) var(--next-space-2);
+  border: 1px solid var(--next-warn);
+  border-radius: var(--next-radius-control);
+  background: var(--next-bg-inset);
+  color: var(--next-warn);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-config-why {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-inline-start: var(--next-space-4);
+  color: var(--next-fg);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.acp-config-why-missing { color: var(--next-fg-tertiary); font-style: italic; }
+
+.acp-config-provider-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-inline-start: var(--next-space-4);
+  color: var(--next-warn);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* ── 执行预检: 未接入 is a first-class state, not an empty box ─────────── */
+
+.acp-config-unwired {
+  align-self: flex-start;
+  padding: 1px var(--next-space-2);
+  border: 1px solid var(--next-warn);
+  border-radius: 999px;
+  background: var(--next-bg-inset);
+  color: var(--next-warn);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-config-fact-value[data-config-unwired-value] {
+  color: var(--next-warn);
+  font-family: var(--next-font-ui);
+  font-style: italic;
+}
+
+/* ── 主操作区 (sticky) ────────────────────────────────────────────────── */
+
+.acp-config-region[data-config-region="actions"] {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--next-z-controls);
+  border-color: var(--next-border-strong);
+  background: var(--next-bg-panel);
+}
+
+.acp-config-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--next-space-2);
+}
+
+.acp-config-preview { min-height: var(--next-control-primary-h); }
+.acp-config-submit { min-height: var(--next-control-submit-h); opacity: 0.55; cursor: not-allowed; }
+
+/* A disabled submit must read as blocked, never as "ready but greyed out". */
+.acp-config-submit:disabled,
+.acp-config-submit[aria-disabled="true"] {
+  border-color: var(--next-border-subtle);
+  background: var(--next-bg-inset);
+  color: var(--next-fg-tertiary);
+}
+
+.acp-config-blockers {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-inline-start: var(--next-space-4);
+  color: var(--next-warn);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-config-blocker { min-width: 0; overflow-wrap: anywhere; }
+
+/* ── reuse host: the existing editors keep their own chrome ───────────── */
+
+.acp-config-routebar {
+  display: flex;
+  align-items: center;
+  gap: var(--next-space-2);
+  min-height: var(--next-control-ghost-h);
+  padding: 0 var(--next-space-2);
+  border-bottom: 1px solid var(--next-border-subtle);
+  color: var(--next-fg-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-config-route-note:empty { display: none; }
+
+.acp-config-back {
+  margin-inline-start: auto;
+  min-height: var(--next-control-pill-h);
+  padding: 0 var(--next-space-2);
+  border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-control);
+  background: transparent;
+  color: var(--next-fg-secondary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.acp-config-back[hidden] { display: none; }
+
+.acp-config-general,
+.acp-config-special {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.acp-config-general[hidden],
+.acp-config-special[hidden] { display: none; }
+
+/* The embedded panels own their requests and their states; inside the drawer
+ * they simply take the full column width. */
+.acp-config-plan,
+.acp-config-diagnostics { display: flex; flex-direction: column; min-width: 0; }
+
+.acp-config-plan > *,
+.acp-config-diagnostics > * { min-width: 0; }
+
+/* ── drawer shell integration ──────────────────────────────────────────
+ * The config MODE replaces the workspace content with ONE panel (recipes.js),
+ * so the slot becomes the drawer: anchored to the inline end, capped by the
+ * --next-config-w role, over the workspace background. Below 480px the cap
+ * yields and the drawer is the surface. */
+
+.acp-shell[data-workspace="config"] .acp-workspace {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.acp-shell[data-workspace="config"] .acp-workspace > .acp-slot[data-slot="main"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(100%, var(--next-config-w));
+  z-index: var(--next-z-config);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--next-bg-canvas);
+}
+
+/* A special editor expanded inside the mode takes the whole workspace. */
+.acp-shell[data-workspace="config"] .acp-workspace > .acp-slot[data-slot="main"]:has([data-config-geometry="full"]) {
+  width: 100%;
+  inset-inline-start: 0;
+}
+
+@media (max-width: 480px), (max-height: 639px) {
+  .acp-shell[data-workspace="config"] .acp-workspace > .acp-slot[data-slot="main"] {
+    position: static;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acp-config-close,
+  .acp-config-back { transition: none; }
+}

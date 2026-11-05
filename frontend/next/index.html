@@ -37,6 +37,10 @@
 <link rel="stylesheet" href="/css/modules/structure-import.css">
 <link rel="stylesheet" href="/css/modules/chemistry-diagnostics.css">
 <link rel="stylesheet" href="/css/modules/plan-preview.css">
+<!-- ACP3 A-PR9 / UI-06a: the task-configuration MODE as a 480px drawer. Loaded
+     before next-layout.css so a later UI-02 pass can move the config-mode
+     geometry into the shell layer without an ordering dependency. -->
+<link rel="stylesheet" href="/css/modules/config-workspace.css">
 <!-- ACP3 A-PR7 / UI-05a: the Research Guide (shell state) and the Canvas shell
      that hosts structure-import. Both read `--next-*` roles only. -->
 <link rel="stylesheet" href="/css/modules/research-guide.css">

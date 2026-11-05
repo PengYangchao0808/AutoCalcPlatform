@@ -66,13 +66,27 @@ ACPShell.recipes = (function () {
     // provided so `commands.startResearch` still resolves this route.
     drawing: recipe("drawing", [{ instanceId: "research-canvas", moduleId: "research-canvas", slot: "main", titleKey: "shell.module.research_canvas", loading: "card", binding: "follow-focus", flush: true }]),
     molecular: recipe("molecular", [Object.assign({}, VIEWER, { slot: "main" }), { instanceId: "mol-energy", moduleId: "energy-profile", slot: "bottom", titleKey: "shell.module.energy_profile", loading: "canvas", binding: "follow-focus", flush: true }]),
-    config: recipe("config", [{ instanceId: "task-config-wizard", moduleId: "config-workspace", slot: "main", titleKey: "shell.module.task_wizard", loading: "card", binding: "follow-focus", flush: true },
-      // ACP3 A-PR7: the intake → diagnostics → plan-preview loop lives in E, the
-      // existing configuration workspace (no new top-level view): the diagnostics
-      // findings dock to the side, the plan preview — steps AND execution
-      // availability — fills the bottom strip where a plan is readable.
-      { instanceId: "chemistry-diagnostics", moduleId: "chemistry-diagnostics", slot: "side", titleKey: "shell.module.chemistry_diagnostics", loading: "list", binding: "follow-focus", flush: true },
-      { instanceId: "plan-preview", moduleId: "plan-preview", slot: "bottom", titleKey: "shell.module.plan_preview", loading: "list", binding: "follow-focus", flush: true }]),
+    /*
+     * ACP3 A-PR9 / UI-06a (§13.16.8): the configuration MODE is ONE panel.
+     *
+     * `config-workspace` is the single assembler and renders the six authority
+     * regions itself — 问题横幅 / 推荐研究步骤 / 化学体系 / 科学预览 /
+     * 执行预检 / 主操作区 — mounting the existing task-wizard, the existing
+     * chemistry-diagnostics panel and the existing plan-preview panel BY
+     * REFERENCE inside the 480px drawer (`--next-config-w`).
+     *
+     * That is why the two chemistry panels are no longer separate slots here:
+     * a second slot would mean a second instance and a second compile-preview
+     * read for the same question. They stay registered, pinnable modules (see
+     * layout-preferences EXTRA_MODULES) — they are simply composed, not split.
+     * `presentation`/`widthRole` are data for the shell/CSS layer: a drawer, not
+     * a full page.
+     */
+    config: recipe("config", [{
+      instanceId: "task-config-wizard", moduleId: "config-workspace", slot: "main",
+      titleKey: "shell.module.task_wizard", loading: "card", binding: "follow-focus", flush: true,
+      presentation: "drawer", widthRole: "--next-config-w"
+    }]),
     // ACP3 A-PR8 / UI-04 (§13.16.7): ONE viewer, ONE current task.
     //   main = the ONE shared viewer (`shared-viewer`), showing structure /
     //          trajectory / vibration / IRC frames — the VIEWER IS ON THE LEFT
