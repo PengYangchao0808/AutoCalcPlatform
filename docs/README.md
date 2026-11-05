@@ -1,5 +1,7 @@
 # ACP 文档入口
 
+> **V3.1 UI（2026-11-05）**：修改界面先读[化学家原生 UI 详细规格](reference/next-change/ACP_Frontend_DSH_Pluginization_Plan_20261102.md#chemistry-native-ui-20261105)，包含当前代码差距、三主界面/两个模式、A-PR7/8/9增量、文件修改清单与14条验收；先行对象→验证→返回网络，不等完整Linux工作站。
+
 > **2026-11-04 开发导航增量**：[ACP3 双人总纲 §10](reference/next-change/ACP_3.0_Architecture_20261031.md)是责任/排序/交接/进度唯一入口；A=用户（前端+化学语义编译+网络适配），B=队友（科学 Workflow 编译+插件+最小执行平台接入）。先 C0/P0 契约，再 C1—C4 本机/远程科研闭环，C5 Agent 与扩展随后。插件细节见[CCCP × ACR](reference/next-change/ACP_V3_CCCP_ACR_Backend_Architecture_20261102.md)，当前网络接口见[网络契约](reference/next-change/ACP_Chemistry_Network_Contract_20261103.md)。历史审查计数与发布门不变；本次未进行真实计算验收。
 
 > **最后核对**：2026-11-04（新增 ACP3 双人开发导航增量；V2 体验等价性计划 §9 实施记录；V3 后端架构方案移入 `reference/next-change/`）· 本文件是唯一入口。新增、移动或废弃文档时，必须同步本文件与对应目录的 `README.md`，并跑 `python scripts/check_docs_links.py`。

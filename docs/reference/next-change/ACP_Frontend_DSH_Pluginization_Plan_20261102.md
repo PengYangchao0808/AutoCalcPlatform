@@ -1,5 +1,7 @@
 # ACP-NEXT：DSH 化学工作台插件与 RPH 接入修改计划
 
+> **2026-11-05 V3.1 UI 最新实施入口：[§13.16 化学家原生 UI 增量规格](#chemistry-native-ui-20261105)**。三主界面＋配置/终端模式取代冲突的六视图并列与任务默认常驻；保留 §13.14/15 宿主单实例及原生停靠。新增界面交互、样式、UI-01—08 工作项与验收均为方案，不表示已经实现；先打通对象→任务验证→返回网络。
+
 > **2026-11-04 双人开发同步**：本文只持有宿主/布局与 RPH 接入细节；新增化学导入、Chemical IR、网络分层和编译交接按[架构总纲 §10](ACP_3.0_Architecture_20261031.md)，由 A 主写，B 提供科学能力/验证。§13.15 窗口级固定工作台仍为提案；宿主停靠修复不等于化学科研闭环。当前 B0/B1 端点继续遵守网络契约，不能把 mock 计划或 lineage 边当已验证机理。
 
 > **最新优化提案：[§13.15 窗口级固定工作台](#window-pinned-workbench-20261104)**。用户希望右侧 ACP/Agent 界面不随 DSH 对话切换。默认保留同一个工作台实例、项目与编辑状态；对话切换只改变浏览位置，关联研究会话由显式操作调整。本节是后续方案，尚未实现；继续保留 §13.14 已修复的原生停靠，不回到自绘浮层。
@@ -1128,3 +1130,294 @@ S0/S1/S2 已在插件层落地；**S3 真实 DSH 旅程 NOT_VERIFIED**。本轮�
 
 仍须用户/真实 DSH 验收：切换对话时原生右侧轨道的收缩/闪烁、收起右栏与文件/终端 tab 的意图判定、`sidebarRight.mounted`/`openTabs`/`registerCloseHandler` 的真实快照形状、多窗口、刷新与窗口关闭，以及真实研究运行期间浏览其它对话时进度不被异项目事件覆盖。
 
+
+<a id="chemistry-native-ui-20261105"></a>
+
+### 13.16 NEXT V3.1 化学家原生 UI 增量实施规格（2026-11-05）
+
+**性质：详细修改方案，尚未实施。** 本节持有 V3.1 导航、呈现、交互和文件级修改细节；取代 §13.13 中冲突的“六视图并列 + D 任务常驻”默认布局，不撤销 P01—P24 功能范围，也不推翻 §13.14/15 的 DSH 原生停靠、窗口级单实例与关联语义。双人职责/科研阶段仍由[架构 §10](ACP_3.0_Architecture_20261031.md)管理；本节不另建总进度表、不重编号 A-PR0—9。
+
+**设计输入**：《完善化学编译层架构》对话（2026-11-05）及本轮用户粘贴的 ACP NEXT V3.1 样式规格。采用三主界面、问题驱动配置、任务下沉、二维快速预览与独立科学/执行状态；附件 React/Tailwind 片段只作布局参考，不作为依赖或迁移要求。历史对话生成的下载文档没有作为本次唯一依据；已核对仓库实现及 A 线回执。
+
+#### 13.16.1 当前代码基线与缺口
+
+核查 HEAD b61f9cac + 当前工作区未提交修改。此表是代码观察，不是完整运行验收，尤其不根据旧回执的“未开始”判定当前实现缺失。
+
+| 面 | 已有代码，应复用 | 本次设计要补什么 |
+|---|---|---|
+| Shell | workspace-context、commands、recipes、layout-manager、topbar、global-regions；六路由 research/drawing/molecular/config/execution/files | 三个用户导航、Guide、配置/专业工具入口；保留旧路由适配 |
+| 化学编译后端 | cccp/chemistry/{ir,semantic,foundation}、compiler/chemical；v2_chemistry 诊断/compile-preview/catalog | 导入→权威 IR 接缝、ChemicalDocument 保存、面向用户的问题表单；不在 JS 补科学字段 |
+| 分层网络 | chemistry-graph-query + reaction-network 的 Cytoscape/ELK、可访问树、Inspector、固定分层布局 | 主图只显示名称，Hover 2D、Click 固定详情、展开真实结构/构象/任务；选择不强制离开网络 |
+| 网络写面 | v2_chemistry_network 的 graph GET、claim POST/PATCH，Services CAS/幂等 | 文档/物种/反应编辑保存能力仍须逐项核对；claim 写面不等于已有任意图编辑 API |
+| 科学预览 | chemistry-preview-query、chemistry-diagnostics、plan-preview 已接入科学 IR wire | 导入器仍无法直接提供完整权威 IR；未就绪原因须成为可操作状态；预览不可提交 |
+| 配置/执行 | config-workspace 装配唯一提交面与 scan/tsmode/job-edit；results-workspace、exec-detail、molecule-viewer | 配置变模式；验证台 3D 为主、单任务证据为侧，不再重复常驻项目任务列表 |
+| 文件/终端 | project-files 客户端、files-workspace 只读树；终端明确不可用 | 真实 DSH 终端桥或隔离会话到位后启用，不画假终端/假 VFS |
+| 宿主/资源 | DSH theme/focus bridge、生成打包；§13.15 窗口单实例已有实现记录，S3 仍未验收 | 容器自适应、跨对话/切页不丢图、不多建 Viewer；不可用整窗尺寸覆盖 DSH |
+
+A-PR7 的部分旧模块注释曾以“文本预览”描述请求；当前客户端和 v2_chemistry 才是 wire 权威：请求需要 project_id + ir:{kind,payload}，不是自由文本。后续改 UI 同批更正过时注释，不能按注释发错请求。
+
+#### 13.16.2 信息架构：三个主界面、两个操作模式
+
+| 用户入口 | 解决的问题 | 与当前代码映射 | 保留/隐藏规则 |
+|---|---|---|---|
+| 机理绘图 Canvas | 我想研究什么？ | drawing + structure-import；拟新增 research-guide / research-canvas 外壳 | 无项目先 Guide；有草稿可进入；Ketcher 未接时显示真实导入替代 |
+| 化学网络 Network | 当前有哪些对象、假设和证据缺口？ | research + reaction-network | 已选项目的默认研究主页；不能自动伪造连接 |
+| 验证工作台 Validation | 这次计算说明了什么？ | 将 execution 配方改为主 Viewer + 单任务结果/证据；molecular 作为兼容别名 | 未选任务给出“从网络选择任务”；支持独立 Task 深链 |
+| 计算配置 Task Configuration | 为该问题需要算什么？ | config-workspace 单实例呈现在抽屉/全宽模式；诊断和预览附属于此模式 | 从缺证据入口打开；已有专家向导仍可达；预览无提交能力 |
+| Linux / 专业工具 | 终端、项目文件、任务运维 | files-workspace、已有 DSH host 端口、task-explorer/global-regions | 不是第四主导航；任务台保留专家入口，不默认常驻右边 |
+
+审批、预算、系统、连接设置继续从全局设置/专业工具可达；NMR、PES、scan、tsmode、job-edit 等专用面板从上下文/结果 tab/更多工具打开。三主界面不删除已迁移功能，不恢复 retired mechanism 执行入口。
+
+默认导航优先级：
+1. 有有效显式 task/structure 深链：进入对应验证或编辑视图；没有化学对象关联时显示“未关联研究对象”，不得按任务名猜物种。
+2. 没有 projectId 且无显式深链：Guide。可建立本地草稿，未连接时可编辑/导出，服务端解析/保存不可用明确提示。
+3. 有项目：默认 Network；空项目在 Network 内显示“绘制/导入第一项研究对象”，不强迫改回 Guide。
+4. 项目切换前处理未保存草稿/预览；确认后清除跨项目对象、请求、抽屉与返回上下文。服务端 404 不得静默新建项目。
+
+~~~mermaid
+flowchart LR
+  G["未选项目：研究引导"] --> C["绘图 / 导入草稿"]
+  C --> S["解析与语义确认"]
+  S -->|"只保存研究对象，不计算"| N["项目化学网络"]
+  N -->|"修正 / 派生"| C
+  N -->|"缺少验证证据"| T["问题驱动配置"]
+  T --> P["科学计划预览"]
+  P -->|"执行预检与授权另门"| V["验证工作台"]
+  N -->|"已有任务 / attempt"| V
+  V -->|"恢复焦点、缩放、筛选"| N
+~~~
+
+Linux 模式从三个界面均可呼出。绘图并非每次查看任务的必经步骤；未准备好执行时仍能保存假设。
+
+#### 13.16.3 附件样式的采用与必要修正
+
+| 附件建议 | 决定 | 实施约束 |
+|---|---|---|
+| 深色蓝灰科研面板、浅底 2D 图、Sans/Chem/Mono 三字体角色 | 采用视觉方向 | 在现有主题变量上别名；服从 DSH 深/浅主题；首版不用外网字体请求 |
+| React + Tailwind 顶层容器、React Flow 示例 | 不作为实现方案 | 保留 framework-free JS 模块 + CSS + Cytoscape/ELK + 现有 3Dmol 控制器；DSH 自身 React 不代表 NEXT 要改框架 |
+| width:100vw / height:100vh、两侧各 min-width:260px | 改为容器约束 | DSH pane 实际宽高才是视口；100% + minmax(0,1fr)，独立页再用 100dvh |
+| 一次只能 overlay=task-config 或 terminal | 改为独立状态 | 配置草稿与终端会话可同时存在；紧凑模式展示其中一个，不销毁另一个 |
+| 一个虚频即真 TS、无虚频即确认、能量高即证伪 | 拒绝作为规则 | 只显示服务端针对具体 claim 的判据和结论；模式/收敛/IRC/端点/可比性分别检查 |
+| refuted 双线、verified 绿色 | 有条件采用 | 线型+文字+图例；不覆盖真实 claim 原值；supported 不等于所有性质均已验证 |
+| 120ms Hover，pointer-events:none | 调整 | 180ms 建议值；无操作摘要可用 none；若内容浮出遮挡需支持移入保持、Esc 关闭；Click/键盘等价详情 |
+| 全局 select-none、transition:all、持续呼吸动画 | 不采用 | 数值/日志/化学名可选择复制；只过渡 color/border/opacity；尊重 reduced-motion |
+| 空闲核数示例、固定 structures/calculations/results/scripts | 不作为真实内容 | 资源来自执行预检，目录来自 files API；缺源显示未知/不可用，不生成示例值 |
+| “完整原生输入”始终可见 | 分阶段 | 当前科学预览没有 argv/inp；后续只有就绪 Step 实际物化输入才显示；未产生的文件不得伪装 |
+
+设计技能检索第一次命中营销页/拟物风格，不适合 ACP，已排除；第二次只采用 Data-Dense Dashboard 的密度/可见性建议，不采用其中营销导航、配色或字体。本节视觉依据是用户附件与既有主题，不新增设计系统生成文件。
+
+#### 13.16.4 Design Tokens 与容器布局规格
+
+以下均为目标值，不是宣称当前 CSS 已符合。新增变量统一放在 .acp-shell 的命名空间；不往 :root 或 DSH 宿主页写通用选择器。将 next-layout.css 现有硬编码背景逐步替换为变量，避免与 shell.css 双写后靠加载顺序纠错。
+
+| 角色 | 目标值 / 映射 | 使用位置 |
+|---|---|---|
+| --next-bg-canvas | dark #0B0F19；优先宿主 --bg-base | 网络/3D，Viewer 背景同步主题 |
+| --next-bg-panel / --next-bg-inset | dark #111827 / #1E293B；映射现有 surface token | 固定栏/卡片；浅色主题改为对应浅底 |
+| --next-bg-structure | #F8FAFC | 2D 黑线图固定浅底，不反转分子 SVG 元素颜色 |
+| --next-fg / --next-fg-secondary | dark #F8FAFC / #94A3B8；映射现有 text token | 主要/次要文字；#64748B 仅作非关键信息，需对比度验证 |
+| --next-focus | #38BDF8，2px outline + 2px offset | 导航/图对象/控件键盘焦点，不能只靠阴影 |
+| --next-sci-supported/refuted/inconclusive/unchecked | #10B981 / #F43F5E / #F59E0B / #94A3B8 | claim 区；浅色主题单独提供足够对比色 |
+| --next-exec-running/success/failed/neutral | #3B82F6 / #059669 / #EF4444 / #94A3B8 | Task Pill/执行进度；与科学状态分区 |
+| --next-font-ui | Inter（仅已有本地字体时）、system-ui、PingFang SC、Microsoft YaHei、sans-serif | 正文14/20，辅助12/16，标题18/26 |
+| --next-font-chem | STIX Two Text（可用则用）、Times New Roman、serif | ΔG‡、立体描述符、上下标；通用标题不强制化学字体 |
+| --next-font-number | JetBrains Mono（可用则用）、Consolas、monospace | 数值12/16、日志13/20；tabular-nums，保留单位 |
+| --next-topbar-h / --next-footer-h | 48px / 24px；紧凑栏可到56px | 现有32px footer 是否缩小在本切片统一处理，不双占行 |
+| --next-inspector-w / --next-config-w | 360px / 480px | 以容器 max-width 限制；不是固定到 window |
+| 间距/圆角 | 4/8/12/16/20/24px；控件6、对象8、面板10px | 不为每块内容加装饰阴影，浮层才用阴影 |
+| 控件 | 主按钮36（底部提交40）、次按钮32、Ghost28、Pill26px | 触屏有效点击区域扩到至少44px；图标16px、stroke1.75 |
+
+主按钮文字示例：“检查研究方案”“保存为候选关系”“提交计算”；“检查并立即提交”不用于只读预览。禁用按钮旁说明缺少什么，并提供定位入口。未知与未检查不是绿色。
+
+响应式按 ACP 容器宽度，沿用现有 1200/1024/850/0 分段，新增具体布局行为：
+- ≥1200：48px 顶栏，三导航可居中；网络侧 Inspector 360px，验证台侧栏400px，3D 留至少480px；终端底部默认320px（可缩放）。
+- 1024—1199：导航保留文字、项目名省略；Inspector 320px，验证侧栏320px；不强制两侧260px留白。
+- 850—1023：Inspector/验证侧栏切为抽屉，不挤压主画布；配置480px封顶；主视图区剩余高度不足时终端改为单独工具面。
+- <850：导航紧凑选择器（三项仍可键盘访问），Inspector/配置近全宽；小于480px则全宽；不同时铺 Hover、Inspector、任务台和迷你图。
+- 高度<640 或200%缩放：固定 footer 保留主操作，内容内部滚动；弹层不超容器可视区。375、768、1024、1440/1600独立页与DSH窄pane均要验。
+- 所有栅格子项 min-width:0 / min-height:0；ResizeObserver 只触发 Viewer resize/网络 resize，不 fit、不重新布局、不重建 WebGL。
+
+局部层级：画布0、控件10、非模态详情20、工具dock30、配置遮罩40、语义确认50、通知60。全部处于 ACP 局部 stacking context；不得试图用极大 z-index 盖 DSH。一个时刻只一个强模态拥有焦点；关闭配置返回触发控件，Esc 先关最上层，不直接清空整个研究状态。
+
+#### 13.16.5 Research Guide / Canvas 交互与权威导入接缝
+
+Guide：内容最大840px；标题“你想研究什么化学问题？”，说明“先记录结构与假设，再选择需要的计算证据”。四入口为绘制、导入、比较机理模板、继续项目。桌面2列、窄屏1列；卡片是 button/link，不是仅有 click 的 div。不可用的绘图入口显示“绘图器尚未接入，可先导入结构”，不展示可点击空画布；比较机理仅预置问题，不猜具体路径。
+
+Canvas 外壳接入现有 structure-import：
+1. 浏览器只保存编辑文档、撤销历史、布局和 dirty 状态；Ketcher 后续惰性加载，不加入 CCCP Registry，不新建 UI 插件管理器。
+2. 用户点击“解析研究内容”，由**服务端导入→IR 适配（拟新增，不预定 URL）**产生 Molecular/Reaction/Research IR、source digest/index map、诊断与可追溯来源。浏览器不重算分子身份、不把缺键当空键表、不把 parse 的默认电荷0/多重度1当确认值。
+3. 项目未创建时可本地保存/导出草稿；当前预览 API 必须有合法 project_id，不能塞占位项目调用。首次明确“保存到项目”才走项目创建/关联与研究对象保存；两阶段失败保留草稿并按操作意图对账，不重复建项目。
+4. 语义确认面板展示识别对象/候选关系/待确认项，点击条目定位绘图对象。未知可以保留为假设；仅依赖该字段的计算被阻塞。用户可以同时保留协同/分步竞争假设，不以二选一替科研裁决。
+5. “确认并进入网络”只保存研究对象；成功取服务端 canonical refs/revision 后导航。保存接口未交付时只能“保存本地草稿/导出”，不能假装项目网络已更新。
+
+语义弹层：目标540px、max-width:calc(100% - 24px)、max-height:80%容器；64px摘要/可滚动诊断/至少60px操作区。列表行高自适应，不用固定56px截断双语诊断。关闭/取消保留草稿，服务端422展示字段定位、409保留本地修改并要求重新读取。
+
+对外 UI 只接受服务端 IR bundle；缺少 bundle 显示“结构已导入；研究语义尚未就绪”并列出真实原因。A 的 import→IR 接缝属于 A-PR7 依赖，不甩给 B 的 ORCA 插件，也不在浏览器拼假 IR。
+
+#### 13.16.6 Chemical Network：极简主图与两层详情
+
+主图：
+- 物种默认120—220×42px，仅用户名称、类型/电荷自旋必要角标、小状态标记；不显示任务列表/原始ID/3D缩略图。未命名显示“未命名物种”，可访问名称附只读标识避免重名歧义；名称不参与身份。
+- 隐藏任务/结构层仅是呈现变换，原数据与可访问树仍在；“更多层级/专家模式”可恢复现有全部层次。当前没有 conformer 节点时显示“结构记录，尚未构象聚类”，不把每条 structure 改名成 Conformer B1。
+- TS 保持独立科学对象；常规视图可挂在反应边中点胶囊，但反应/TS 是不同 focus，多个 TS 不强行归成一个。多反应物/产物用 reaction junction，不能压成不守计量的二元箭头。
+- hypothesis/verified_relation 只消费后端持久关系，lineage 仍为任务谱系（专家层），不画成化学反应。普通反应方向箭头不复用电子流鱼钩作为同义图标。
+- 没有可比能垒时胶囊显示“TS 证据待补/能量不可比较”等来源明确文案，不给 0 或示例18.4；有值带 ΔE/ΔH/ΔG、单位、参考态与方法入口。
+
+Hover / focus：
+- 鼠标稳定180ms显示240px预览，2D图216×136px浅底；显示用户名称、该 claim 的状态文字、实际结构/任务计数、缺证据提示。
+- 只加载已准备好的 depiction 或授权只读缓存；不因悬停触发远端prepare、QC、全图扫描。按结构摘要/depiction版本/主题缓存；无2D数据给“二维结构暂不可用”，不能替换成3D。
+- 快速跨节点取消旧计时/请求；generation + project/ref 检查后应用响应。悬停不发布 WorkspaceContext，不触发 viewer，不跑 ELK、不改变节点位置。
+- Click/Enter/触屏进入同一固定 Inspector；键盘树支持选对象→详情；Esc 可关预览并留焦点。
+
+Click Inspector：
+- 宽360px，大屏占布局列，窄屏为抽屉；固定于 ACP 内部，不随 pan 移动。顶栏对象名/类型、2D结构、缺证据清单、结构/构象组、Task Pills、来源/claim版本；详细长ID放可复制折叠区。
+- 选择节点只 setFocus 对象，不立即 openStructure 跳页；具体“查看3D/任务”才调用导航命令。现有 B0/B1/legacy 点击语义通过兼容开关保留到相应适配完成。
+- 已有任务→Validation，携带 jobId+attempt（未知则明确最新，不伪造attempt）；待验证项→配置，携带对象+claim/question引用；无真实需求项时不按“没有Freq任务”就自动宣布科学缺口。
+- “修正结构”“派生新物种/路径”分离：有证据关联的身份改变创建新版本/物种并标明 supersedes/derived-from，旧 claim 不继承成 supported。两项写面缺失时仅编辑本地副本，不覆盖服务端结果。
+- 下方任务树分页/按需展开；保持按真实 structure/conformer/attempt 分组。任务表不再作为右侧重复大列表。
+
+图更新只 patch 数据、样式和必要新增节点；显式“重新布局/适应视图”才调用布局/fit。返回网络恢复中心/zoom/过滤/展开和高亮，对象已删除或归并时显示说明与可用替代，不跳到另一个同名对象。
+
+#### 13.16.7 Validation Workspace：一份 Viewer、一份当前任务
+
+~~~text
+┌ 返回网络 / 物种或反应 / 结构 / 任务·attempt ─── 执行状态 ┐
+│                         │ 科学结论（针对 claim）      │
+│    现有 MoleculeViewer   │ 证据判据 / 诊断 / 原始来源   │
+│    结构/轨迹/振动/IRC    │ 结构帧·频率·IRC·输出·日志    │
+│                         │ 适用的 NMR/PES 等专用结果   │
+│ 可选迷你网络  播放控制    │ Artifact可用性/查看/下载     │
+└─────────────────────────┴─────────────────────────────┘
+~~~
+
+- 改装 execution 配方而非另写 WebGL Viewer；迁移 molecular 的 viewer实例到固定 shared-viewer slot/布局host，先落实 acquire/attach/detach 单所有权。不得让旧 molecular、execution.side、新Validation各占一个同名Viewer，也不能同时初始化重复结果订阅。
+- results-workspace/exec-detail 提供当前任务诊断、文件和适用结果；标签按真实产物/工作流显示，不为追求附件五tab隐藏已有科学结果。帧滑块/频率行/IRC点复用现有控制器与 atom index map。
+- 未有帧时区分“初始输入结构”与“计算结果尚未生成”；有输入可展示但必须标来源。未有结构时显示任务状态与日志，不加载示例分子。COMPLETED 但文件远端/归档中显示 availability，显式准备成功后才读取。
+- 执行状态胶囊使用现有 QUEUED/RUNNING/PAUSED/WAITING_REVIEW/FAILED/CANCELLED/COMPLETED 全枚举，不把暂停/等待评审归入 running。科学摘要独立显示 claim 的 supported/refuted/inconclusive/not_evaluated；无claim用“尚无关联判断”，不能填 not_evaluated 伪造服务端值。
+- “无显著虚频”不是整个机理已确认；TS 需要相关模式和适用连通性验证；能量高不自动 refuted。前端可以展示判据完成数，但只统计服务端显式判据，不自己定义科学结论。
+- 3D 编辑沿用不可变结果帧与另存新初始结构流程；离开前处理 dirty，保留原证据、结构摘要和关联。禁止写回原 output.xyz。
+- 返回网络恢复完整 returnContext；从独立任务深链进入且无网络关系时返回项目网络并显示“此任务尚未关联化学对象”，仍可查询原任务。
+- 迷你网络默认折叠，展开260×180px复用当前缓存的一阶邻域；不启动第二份项目网络请求/全量布局。
+- 隐藏任务侧栏由 global-regions 的单一策略管理，不仅 CSS 隐藏；原任务轮询/订阅/焦点清理按可见性生命周期处理，运行事实仍由平台持续管理。
+
+#### 13.16.8 Task Configuration：问题→科学预览→执行预检
+
+配置模式保留 config-workspace 为唯一装配者；将其从整页移动到480px抽屉/紧凑全宽容器，不复制第二份 wizard。scan/tsmode/job-edit 等复杂编辑器可在模式内扩至全宽，收回时回同一问题，不丢参数。
+
+| 区域 | 用户看到 | 权威来源 / 不可做 |
+|---|---|---|
+| 问题横幅 | 验证什么、对象/构象/claim版本、为什么建议计算 | Chemical IR/Question/后端证据需求；UI 不自创化学缺口 |
+| 推荐研究步骤 | 结构准备、OPT、FREQ或TS/IRC等实际计划 | ResearchPlan；不为所有问题硬编码OPT→FREQ |
+| 化学体系 | 电荷、多重度、结构与来源，缺项可定位补齐 | 已确认IR；Unknown哨兵保持原值，不读取parse默认0/1作为事实 |
+| 科学预览 | 方法/约束、能力四态、rulepack/compiler、拒绝/缺口、指纹 | 现有compile-preview；只读，无队列/预算/价格/作业ID |
+| 执行预检（后续） | 目标资源/软件环境、限额/授权/数据可用性、有效期 | B/Services实际预检；缺API则显示未接入，不借科学预览填值 |
+| 主操作区 | 只读阶段“更新科学计划预览”；就绪后“提交计算” | 提交只走既有合法入口/AB接入，不能给preview路由加写副作用 |
+
+字段自动填值要显示 provenance：用户确认 / IR来源 / 版本化预设 / 平台策略。显式用户值优先，方法改变必须重新编译，不能因换Provider丢失软件不支持的约束。高级参数按schema编辑；原生输入只读展示已产生内容，不承诺“随便改原始inp仍完全可追溯”。
+
+状态机：unchecked → previewing → refused / ready-preview → execution-unavailable / preflighting → ready-submit → submitting → accepted / unknown-outcome。输入/对象revision/目录锁/授权过期使相应预览stale；科学指纹与执行预检token分开保存。ready-preview不等于ready-submit。
+
+真正提交前检查：
+- project/object/IR revision、preview_fingerprint、源attempt/结构摘要匹配；
+- Provider约束/数据准备/授权预算/环境仍有效；
+- 幂等意图已固定。回包丢失显示“提交结果待确认”，按同一意图对账，不换key自动再发。
+提交被接受才进入Validation；校验拒绝留在配置并定位原因。手动操作可以一次确认；已授权Agent链仍按平台授权自动执行，不能把本UI弹窗强加给每一步。
+
+#### 13.16.9 共享导航、返回状态与生命周期
+
+沿用 WorkspaceContext 作为唯一对象焦点权威；不把对话里的 ResearchNavigationState 全量复制为第二个 project/task store。建议增加一个 Shell 内部 navigation model（拟文件 research-navigation.js），只存视图/返回和可恢复的 UI 状态，实际project/task/structure读取context快照。
+
+~~~js
+// 目标内部模型，非已发布的 API / wire。
+// 对象焦点若需扩展，统一加到 WorkspaceContext 并同批更新 bridge/tests。
+{
+  navVersion: 1,
+  primaryView: "chemical-network",
+  mode: "normal", // guide 由项目/深链/草稿推导
+  config: { open: false, questionRef: null, draftKey: null },
+  tools: { terminalOpen: false, filesOpen: false, taskConsoleOpen: false },
+  returnToken: null, // 索引UI返回快照，不保存科学事实
+  generation: 0
+}
+~~~
+
+- WorkspaceContext 拟增 objectFocus:{kind,id,revision} 与 questionRef；保留 networkNodeId/taskRef/structureRef 兼容读写。当前图实际类型为 transition_state，UI可叫TS，但必须有显式映射；不能混用讨论里的 ts 与 wire层名。
+- UI快照按 controller/account/project/graph-schema 分区，保存pan/zoom、过滤、展开ID、Inspector焦点、结果tab/frame与dirty草稿引用；不保存执行事实、完整IR/几何或凭据进偏好。草稿单独schema/大小上限/来源标识/删除入口。
+- 旧research→Network、drawing→Canvas、execution/molecular→Validation；config打开配置模式；files打开工具模式。旧 URL/菜单/DSH intent仍能解析，switchWorkspace内部保留适配；不直接删除 recipe id。
+- commands新增语义入口可拟为 startResearch/openResearchObject/openValidation/openQuestionConfig/returnToNetwork；全部最终走同一context/layout调度，不建第二事件总线。方法名冻结前先查现有调用，旧openTask/openStructure/openNetwork继续适配。
+- 导航前先询问模块flush/dirty策略（保存副本/保留草稿/放弃），取消不得切页。config打开不dispose底层network；terminal打开不disposeViewer；实际离开/关闭runtime才清理。
+- 异步回包先验证runtime generation、controller、project和source revision；项目/源切换撤销旧请求，未取消成功的响应丢弃。既有预览 stale 检测继续保留。
+- DSH窗口pinned模型不变：切对话只改浏览关联，不默认清UI状态、不重取焦点租约、不重演提交；用户明确关联研究时经§13.15接缝处理。多窗口仍各自owner，不因本次导航重构复制runtime。
+
+#### 13.16.10 API/DTO 交接与并行开发依赖
+
+| 交接 | 当前证据 | UI 开发现在能做 | 解除阻塞需要谁交付 |
+|---|---|---|---|
+| 结构parse→IR | structures/parse 返回asset/xyz等；不是完整权威IR | 保留导入/诊断未就绪状态、支持已有ref.ir | A化学/Foundation适配：source摘要/映射/键态/未知provenance与IR bundle；配套API/fixture，拟URL不写死 |
+| 化学诊断 | POST /api/v2/chemistry/diagnostics，schema acp3.chemistry.diagnostics.v1 | 复用现客户端与面板；定位/折叠/样式可独立改 | A保证字段/422信封兼容；新版只增协商，不靠JS读文本猜字段 |
+| 科学预览 | POST /api/v2/chemistry/compile-preview，schema acp3.chemistry.plan-preview.v1；catalog GET | 展示plan/refusal/lowering gaps/四态；不做提交 | A/B对接真实Catalog与Recipe；snapshot freshness留平台，不塞Plan |
+| 分层网络 | GET /api/v2/projects/{id}/chemistry/graph；schema acp3.chemistry.graph.v1 | 极简主图/详情/层切换/返回上下文 | A按现投影提供真实关联；结构不是构象，旧B0/B1端点保留回退 |
+| claim | POST /api/v2/chemistry/claims；PATCH /{claim_id} | 复用现CAS/幂等，显示版本/冲突 | A审核具体payload与写权限；不把手工claim当验证器自动结果 |
+| 2D depiction | 未在本批确认可直接消费的独立协议 | 显示缺省态/显式fixture；不画伪结构 | A Foundation/API提供版本/结构摘要/media type/受控SVG；前端负责安全显示 |
+| ChemicalDocument / 图编辑保存 | 非当前claim API的等价能力 | 本地草稿、操作预览、UI适配 | A冻结保存协议/refs/版本/CAS；已有证据对象的修正/派生语义 |
+| 执行预检→提交 | 不在当前preview响应中；本批未验收真实链 | 独立不可用/过期/拒绝UI；接已有专家手动入口 | B/Services提供授权/环境/数据/预算token与幂等对账；AB-01联调 |
+| 文件/结果 | 复用project-files/manifest/frames/availability | 验证台单任务视图、只读文件 | 不增加网络GET副作用；显式prepare/恢复走现Data操作 |
+| Linux终端 | files-workspace明确不可用；不能据DSH有终端就猜API | 入口/不可用态/真宿主适配端口 | A接实际DSH terminal能力；外置隔离会话属B/平台，有权限/工作区映射才启用 |
+
+客户端能力检测不得把“项目不存在/越权404”当“整站缺功能”缓存。现graph支持标志是module生命周期级，切Controller必须resetSupport；新adapter须以controller+协商schema缓存能力，5xx不回落成空网络。无项目不探测项目端点。
+
+前端模块与DTO可用fixture并行，标明fixture来源；UI-02/03只读增量不等待B完成ORCA/LSF。写入、自动预填和提交只在对应真实接口到位后解锁，不能以mock流程完成把后端阻塞隐去。
+
+#### 13.16.11 A-PR7/8/9 增量切片与文件级修改表
+
+已有PR号保持；下列UI编号是**该PR下的工作项**，不是重开一套PR0—9，也不代表旧PR尚未实现。Owner= A；B评审科学数据/执行接口。现有在研分支负责其原文件，下面只列新职责，冲突时按最小hunk串行合入，不重置工作树。
+
+| 工作项 / 父任务 | 修改/拟新增文件（相对frontend/） | 行为与退出门 | 依赖 |
+|---|---|---|---|
+| UI-01 / PR7+8 | js/shell/{workspace-context,commands,recipes,topbar,layout-preferences,bootstrap}.js；拟 research-navigation.js；next/index.html | 旧路由兼容、三导航、Guide判定、returnContext、跨项目清理；只改编排不改科学结果 | 可立即做；Shell共享写者串行 |
+| UI-02 / PR7+8 | css/shell/{shell,next-layout}.css、js/adapters/dsh/theme.js；模块CSS | scoped tokens/三字体角色/状态双维/容器断点；深浅主题、375/DSH窄pane通过 | UI-01状态接口冻结后；先独立CSS评审 |
+| UI-03 / PR8 | js/modules/reaction-network/module.js、css/modules/reaction-network.css；chemistry-graph-query.js按需 | 名称主图、Hover2D缺省、固定Inspector、真实结构/构象任务层、键盘等价；选择不跳页 | 现graph即可；depiction实际接入另门 |
+| UI-04 / PR8 | js/shell/recipes.js、js/modules/{molecule-viewer,results-workspace,exec-detail}/module.js、shell/global-regions.js | 单Viewer验证台、取消重复任务常驻、返回网络、结果编辑保护；旧科学tab仍可达 | UI-01；Viewer所有权/resize回归 |
+| UI-05a / PR7 | 复用structure-import；拟modules/{research-guide,research-canvas}/module.js及各CSS；module registry/loader入口 | 引导/真实导入/本地草稿/未就绪诊断；无Ketcher不伪装 | 可先框架与入口；依赖实际module注册表，不新造 |
+| UI-05b / PR7 | A化学import→IR API接入、canvas编辑器薄adapter、chemistry-diagnostics/plan-preview | 权威IR→语义确认→保存后进Network；文档/图写面未到则只草稿 | A Foundation、Document/保存协议与2D编辑依赖 |
+| UI-06a / PR9 | config-workspace、task-wizard、chemistry-diagnostics、plan-preview及CSS/chemistry-preview-query | 唯一配置抽屉、问题横幅/provenance/四态/只读预览；关闭恢复对象 | UI-01；现preview契约 |
+| UI-06b / PR9+AB-01 | 执行preflight客户端与现提交adapter（拟路径待接口定稿） | 科学/执行预览分离，过期拒绝、同意图对账、accepted后导航 | B实际preflight/submit；不为赶UI加preview写入 |
+| UI-07 / 后续独立任务 | files-workspace、host-env/DSH adapter、专业工具模式 | 真实终端/只读文件、保持会话、脚本输出显式导入验证 | 宿主真实端口/隔离会话；不挡UI-03/04 |
+| UI-08 / 跨PR验收 | module_tests、dsh-plugin/test、浏览器旅程、打包生成链 | 独立页与DSH同源资源、功能对等、真实宿主证据 | 每片随测；总旅程最后，不等于真QC验收 |
+
+优先纵向切片：**UI-01 → UI-03 → UI-04**，先把“对象→任务验证→返回网络”做通。UI-02可并行视觉调整，UI-05a可在不碰Shell的模块目录推进；UI-05b与UI-06b分别等待A语义保存、B执行接缝，不阻塞已有网络浏览。UI-07后置，不因完整Linux工作站延期整个产品。
+
+单A开发者粗估（不是交期承诺）：UI-01 3—4人日、02 2—3、03 4—6、04 4—6、05a 2—3、05b 5—8（另计服务端保存/导入缺口）、06a 3—4、06b 3—5（另计B接口）、07 4—7（平台另计）、08额外集成3—5；先行浏览切片约11—16人日，含UI-01/03/04，不包含真实计算或平台开发。每片上线只改变相应可达行为，不能一次换掉全部layout。
+
+交接/避免撞文件：
+- UI-01/04/06涉及recipes/commands/global-regions，由同一Shell主写者串行；模块与CSS可由现任务分别推进。合并前读取最新HEAD与git diff，不覆盖在研structure-import/预览wire修正。
+- B不改frontend，A不改ORCA/xTB renderer；接口变化先更新fixture与消费adapter，A的RDKit/Foundation补充仍是A域。
+- index.html/script顺序、registry、i18n、主题、DSH生成资源/static-assets为共享集成点；最后由集成PR生成一次，不能各分支手改哈希或重复登记模块。
+- 方案工作不创建分支/PR、不安排另一Agent施工、不默认启动服务；真正施工沿用团队既有分支协议。
+
+#### 13.16.12 验收旅程与发布门
+
+| 编号 | 必须通过的行为 | 所属切片 / 证据层 |
+|---|---|---|
+| UJ-01 | 无项目/无连接→Guide；导入/编辑草稿可保留；没有伪项目或假成功请求 | UI-01/05，单元+浏览器 |
+| UJ-02 | 真实项目默认Network；旧deep link仍打开task；无关联任务可通过专业任务台访问 | UI-01/04，路由+浏览器 |
+| UJ-03 | Hover/键盘聚焦显示2D或明确缺省；click固定详情；网络位置不动，无自动prepare/提交 | UI-03，模块+浏览器请求断言 |
+| UJ-04 | 同Species多个结构保留；没有Conformer就不造；TS/反应/lineage分明；重名不误聚焦 | UI-03，真实wire fixture+负例 |
+| UJ-05 | 对象→指定task/attempt→帧/频率/IRC→返回，zoom/pan/filter/展开/focus恢复；旧attempt只读 | UI-04，浏览器 |
+| UJ-06 | 局部隐藏/切页/DSH切对话：shared-viewer不重复创建、无旧回包覆盖、无重复订阅；显式关闭才dispose | UI-01/04，生命周期+真实DSH |
+| UJ-07 | parse成功但无IR显示未就绪；有IR诊断零项与未检查分开；422字段错误、refusal/lowering gap保持原意 | UI-05/06，契约+浏览器 |
+| UJ-08 | 未知电荷/多重度可保存假设，但依赖计算被阻塞；方法编辑旧预览stale；预算/环境不伪造 | UI-05/06，契约 |
+| UJ-09 | 科学预览不产生job/draft/prepare；accepted/unknown-outcome分开；断网重试不重复提交 | UI-06b/AB，API+联调 |
+| UJ-10 | 修改已关联结构生成新版本/派生；3D另存不改原输出；CAS冲突保留dirty | UI-05b/04，写面联调 |
+| UJ-11 | PAUSED/WAITING_REVIEW/FAILED与refuted分开；错误虚频/错IRC/不可比能量不由UI强判 | UI-03/04，服务端判据fixture+科学评审 |
+| UJ-12 | 375/768/1024/1440、窄DSH、200%缩放、深浅主题、reduced-motion、键盘/触屏皆可操作，无遮挡 | UI-02/08，截图+交互 |
+| UJ-13 | P01—P24功能都有对应入口，NMR/PES/scan/tsmode/job-edit/审批/预算/系统/未归属任务不丢 | UI-08，parity清单逐项 |
+| UJ-14 | 终端真实来源可识别，无权限/无隔离明确不可用；脚本文件不自动变科学supported | UI-07，真宿主/平台专项 |
+
+每片验证：node frontend/js/module_tests/run_all.js；node frontend/dsh-plugin/scripts/build.mjs --check；node --test "frontend/dsh-plugin/test/*.test.mjs"；受影响的frontend integration/contract、chemistry API测试。具体Node版本沿各包engines/CI，不把本机可用版本写成协议。
+
+真正修改前端后必须走原生成链：修改源→运行DSH build→check→静态资源manifest/BOM官方脚本→一致性门；不得手改 dsh-plugin/assets 或冻结摘要。文档方案本批不生成前端资源、不运行QC或生产服务。
+
+性能验收样本建议：200节点/800边（现默认窗口级）、500节点/2000边（客户端上限内的目标），原始图与主视图可见节点分别计数；分页/截断如实显示。冻结测试机器/浏览器版本后才比较首次布局、选择、切页、Viewer内存/上下文数量。选择/展开/返回不重跑ELK；100次切页后无残留网络监听与额外WebGL实例。150ms详情响应作为待实测目标，不写成已达成指标；大图瓶颈先优化增量与可见层，不先换渲染库。
+
+本节新增UI工作统一初始 NOT_VERIFIED。代码已有/模块PASS/浏览器fixture/真DSH/真实模型+QC分别留证；本次只制定方案与检查文档引用，不关闭旧S3或任何科研发布门。

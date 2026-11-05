@@ -1,5 +1,7 @@
 # ACP3 A 线（前端 + CCCP 化学语义层）PR 级实施分解
 
+> **2026-11-05 UI 对照引用**：原PR编号/历史基线保留；用户最新导航与附件样式已在[DSH/UI 计划 §13.16](../docs/reference/next-change/ACP_Frontend_DSH_Pluginization_Plan_20261102.md#chemistry-native-ui-20261105)拆为A-PR7/8/9下的增量工作项。本文的旧“全部缺失”观察不代表11-05代码现状；本次只制定UI方案，不重写历史实现回执。
+
 **日期**：2026-11-04
 **性质**：开发工作分解与执行回执。**不是**功能验收，**不新建**权威计划
 **基线**：`feat/acp-v3` = `main` = `268a2f13`（`main..HEAD` 与 `HEAD..origin/main` 均为空 → ACP3 kickoff 已并入 `main`）

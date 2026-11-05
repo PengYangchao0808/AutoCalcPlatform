@@ -1,5 +1,7 @@
 # ACP 3.0 前端可视化适配计划（v2 · 可视化先行）
 
+> **2026-11-05 UI 增量**：最新化学家原生导航、样式和代码修改明细以[DSH/UI 计划 §13.16](ACP_Frontend_DSH_Pluginization_Plan_20261102.md#chemistry-native-ui-20261105)为唯一 UI 细节入口；本文件仍持有 P01—P24 功能范围。A-PR7/8/9 编号不重排，新增工作拆为该PR下的UI切片，见本文 §12。
+
 > **2026-11-04 双人开发同步**：本文件继续持有 P01—P24 parity 范围；新增 Chemical IR/ResearchPlan/语义诊断与物种—结构—证据交互按[架构总纲 §10](ACP_3.0_Architecture_20261031.md)的 A 线 C0—C5 实施。不是把新增能力标为老功能已迁移。DSH 布局按插件计划 §13.13—15；下文旧缺口/周数属于各自审查快照，11-04 增量更正见文末。
 
 > **2026-11-03 布局更新**：用户新草图 A—G 的最新布局见[插件计划 §13.13](ACP_Frontend_DSH_Pluginization_Plan_20261102.md#next-layout-20261103)：中央 A/B/C/E/F 切换，D 当前任务全局常驻，G 文件/日志/命令行统一停靠。此为布局提案，不改本文件唯一 P01—P24 功能对等清单，也不提升真实数据/科研链验收状态。
@@ -563,3 +565,19 @@ A 不只负责页面：同时主写纯科学 Chemical IR / Chemical Compiler 与
 - C8/BE-GAP-12：MCP 按当前 tools/list/装配/协商发现；文档计数不得作 wire 固定值。后端迁移快照已本批更正，但本批没有验收新 MCP 工具。
 
 本节均为增量开发要求，未新增 parity PASS 或 live 验收结论。
+
+## 12. V3.1 UI 与现有 A 线并行同步（2026-11-05）
+
+唯一细节见[DSH/UI 计划 §13.16](ACP_Frontend_DSH_Pluginization_Plan_20261102.md#chemistry-native-ui-20261105)。本节只登记任务映射，规格不复制为第二份；进度继续架构 §10.7。
+
+| 既有任务 | 本次增量 | 现有代码口径 |
+|---|---|---|
+| A-PR7 | UI-01导航/Guide、UI-05绘图/导入→语义确认、UI-02相关样式 | 已有structure-import/诊断/预览可复用；完整权威IR intake和研究对象保存不能由JS伪造 |
+| A-PR8 | UI-03极简网络/2D预览/固定Inspector、UI-04单Viewer验证台/返回上下文 | 已有Cytoscape/ELK/分层图/Viewer保留；Conformer缺源不伪造；不改成React Flow |
+| A-PR9 | UI-06a问题驱动配置与科学预览；UI-06b执行预检/提交接入 | 科学preview保持只读；真实执行资源、预算、授权和幂等属于独立平台交接 |
+| 后续专业工具 | UI-07 Linux/文件/任务运维 | 复用真实DSH能力或经授权隔离会话，无后端时明确不可用 |
+| 各PR集成 | UI-08双宿主/功能对等/可访问性/资源生成门 | fixture通过不替代真实DSH或QC验收；不能借导航精简删除原功能 |
+
+优先级：UI-01→UI-03→UI-04；UI-02、UI-05a可在不争用Shell文件的前提下并行；UI-05b等A语义/保存接缝，UI-06b等B/Services执行接口，UI-07后置。现有在研structure-import/preview wire修正保持原写者，小hunk串行整合Shell、registry、i18n、清单生成。
+
+11-04及更早“化学IR/claim/预览未实现”的文字是原时点记录；11-05本地代码已含cccp/chemistry、compiler/chemical、v2_chemistry、分层graph/claim和相关前端模块。代码存在不代表真实安装/运行过门；本次不改写旧回执或补造功能PASS。
