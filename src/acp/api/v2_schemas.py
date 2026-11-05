@@ -61,6 +61,21 @@ __all__ = [
     "V2ChemistryClaimRecord",
     "V2ChemistryClaimTaskRef",
     "V2ChemistryEvidenceRef",
+    "V2ChemistryCapabilityViewEntry",
+    "V2ChemistryCatalogBlock",
+    "V2ChemistryCatalogResponse",
+    "V2ChemistryCompilePreviewRequest",
+    "V2ChemistryCompilePreviewResponse",
+    "V2ChemistryDiagnosticCounts",
+    "V2ChemistryDiagnosticRecord",
+    "V2ChemistryDiagnosticsRequest",
+    "V2ChemistryDiagnosticsResponse",
+    "V2ChemistryIrEnvelope",
+    "V2ChemistryIrRef",
+    "V2ChemistryLoweringRefusal",
+    "V2ChemistryLoweringSuccess",
+    "V2ChemistryRecipeValidation",
+    "V2ChemistryRulepackRef",
 ]
 
 
@@ -676,3 +691,203 @@ class V2ChemistryClaimRecord(BaseModel):
     source: ChemistryClaimSource = "manual"
     created_at: str | None = None
     updated_at: str | None = None
+
+
+# ── ACP3 chemistry preview models (A-PR5) ─────────────────────────────────
+#
+# Zero-side-effect chemistry preview wire shapes: the diagnostics report of one
+# Chemical IR and the plan preview of a research IR (compiled plan plus the
+# optional single lowering).  These models mirror the response contract the
+# frontend lane codes against; they carry no execution fact (no job/attempt/
+# queue/account/price/cost/host/path/argv/executable/estimated_*) because a
+# scientific compilation is not a platform execution preflight.
+
+
+class V2ChemistryIrEnvelope(BaseModel):
+    """One Chemical IR as the request carries it: a declared kind + raw payload.
+
+    ``extra="forbid"`` so an undeclared field answers the frozen
+    ``input_invalid`` envelope.  ``kind`` stays a plain string on purpose: the
+    closed kind set (``molecular`` | ``reaction`` | ``research``) is enforced by
+    the IR decode step, so an unknown kind answers the same typed
+    ``422 input_invalid`` envelope (``params.rule = "ir_kind_unknown"``) as a
+    malformed payload instead of a generic validation list.  The payload itself
+    is decoded by the IR codec, never by this model.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: str
+    payload: dict[str, Any]
+
+
+class V2ChemistryDiagnosticsRequest(BaseModel):
+    """POST body of ``/api/v2/chemistry/diagnostics``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    project_id: str
+    ir: V2ChemistryIrEnvelope
+    include_foundation: bool = False
+
+
+class V2ChemistryDiagnosticCounts(BaseModel):
+    """Findings per severity; always sums to ``len(diagnostics)``."""
+
+    error: int = 0
+    warning: int = 0
+    info: int = 0
+
+
+class V2ChemistryDiagnosticRecord(BaseModel):
+    """One semantic finding of the closed ACP3 diagnostic vocabulary."""
+
+    code: str
+    severity: Literal["info", "warning", "error"]
+    object_kind: str
+    object_uid: str
+    field_path: str
+    cause: str
+    action: str
+    retryable: bool = False
+    detail: dict[str, int | str] = Field(default_factory=dict)
+
+
+class V2ChemistryDiagnosticsResponse(BaseModel):
+    """``acp3.chemistry.diagnostics.v1`` response."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    # ``schema`` is the frozen wire field name; the Python attribute avoids
+    # shadowing ``BaseModel`` state, which pydantic warns about.
+    schema_id: str = Field(alias="schema")
+    preview_only: bool
+    project_id: str
+    ir_kind: str
+    ir_digest: str
+    revision: int
+    counts: V2ChemistryDiagnosticCounts
+    diagnostics: list[V2ChemistryDiagnosticRecord] = Field(default_factory=list)
+    report_fingerprint: str
+
+
+class V2ChemistryIrRef(BaseModel):
+    """Reference to the compiled Chemical IR revision (kind + digest + revision)."""
+
+    kind: str
+    ir_digest: str
+    revision: int
+
+
+class V2ChemistryRulepackRef(BaseModel):
+    """Rulepack id + content version used for a compilation."""
+
+    rule_id: str
+    version: str
+
+
+class V2ChemistryCapabilityViewEntry(BaseModel):
+    """One capability: the four independent states plus the derived facts.
+
+    ``selectable`` is their conjunction and ``blocked_state`` the first blocking
+    state, so the response can never present a capability as usable while one of
+    its states is missing.  ``runtime_available`` is never claimed without a real
+    probe.
+    """
+
+    capability_id: str
+    selectable: bool
+    blocked_state: str | None = None
+    installed: bool
+    enabled: bool
+    runtime_available: bool
+    scientifically_supported: bool
+
+
+class V2ChemistryCatalogBlock(BaseModel):
+    """Platform provenance of the capability snapshot a preview resolved against."""
+
+    snapshot_digest: str
+    source: str
+    freshness: Literal["fresh", "stale", "unknown"]
+
+
+class V2ChemistryRecipeValidation(BaseModel):
+    """Outcome of the frozen ``validate_recipe`` run on a lowered recipe.
+
+    ``issues`` stays empty whenever the recipe validated: the frozen validator
+    refuses instead of returning a report for an invalid recipe, so there is no
+    partial-issue list to carry.
+    """
+
+    ok: bool
+    issues: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class V2ChemistryLoweringSuccess(BaseModel):
+    """A lowered, validated recipe plus its traceability map."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ok: Literal[True]
+    recipe: dict[str, Any]
+    step_map: dict[str, str] = Field(default_factory=dict)
+    recipe_validation: V2ChemistryRecipeValidation
+
+
+class V2ChemistryLoweringRefusal(BaseModel):
+    """The plan is honest but nothing in the catalog satisfies a step requirement."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ok: Literal[False]
+    gaps: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class V2ChemistryCompilePreviewRequest(BaseModel):
+    """POST body of ``/api/v2/chemistry/compile-preview``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    project_id: str
+    ir: V2ChemistryIrEnvelope
+    rulepack_id: str | None = None
+    include_lowering: bool = True
+
+
+class V2ChemistryCompilePreviewResponse(BaseModel):
+    """``acp3.chemistry.plan-preview.v1`` response.
+
+    Two-stage: ``plan``/``plan_id``/``preview_fingerprint`` are null when the
+    compiler refused (``refusal`` is then filled), and ``lowering`` is null when
+    no plan exists or lowering was not requested.  ``preview_fingerprint`` is the
+    plan digest itself — never a second, independently computed digest.
+    """
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    schema_id: str = Field(alias="schema")
+    preview_only: bool
+    project_id: str
+    ir_ref: V2ChemistryIrRef | None = None
+    compiler_version: str
+    rulepack: V2ChemistryRulepackRef | None = None
+    plan: dict[str, Any] | None = None
+    plan_id: str | None = None
+    diagnostics: list[dict[str, Any]] = Field(default_factory=list)
+    capability_view: list[V2ChemistryCapabilityViewEntry] = Field(default_factory=list)
+    catalog: V2ChemistryCatalogBlock
+    lowering: V2ChemistryLoweringSuccess | V2ChemistryLoweringRefusal | None = None
+    refusal: dict[str, Any] | None = None
+    preview_fingerprint: str | None = None
+
+
+class V2ChemistryCatalogResponse(BaseModel):
+    """``acp3.chemistry.catalog.v1`` response: the catalog block + capability view."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    schema_id: str = Field(alias="schema")
+    preview_only: bool
+    catalog: V2ChemistryCatalogBlock
+    capability_view: list[V2ChemistryCapabilityViewEntry] = Field(default_factory=list)
