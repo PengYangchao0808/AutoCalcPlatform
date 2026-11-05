@@ -8,7 +8,8 @@ ACPShell.recipes = (function () {
    * may keep a second surface list.
    *
    * Surface            route      what the user is doing
-   * 机理绘图 Canvas     drawing    record structure + hypothesis (structure-import)
+   * 机理绘图 Canvas     drawing    record structure + hypothesis (research-canvas,
+   *                              which hosts the real structure-import panel)
    * 化学网络 Network    research   project objects / evidence gaps (default home)
    * 验证工作台 Validation execution what one calculation showed (single Viewer)
    *
@@ -57,7 +58,13 @@ ACPShell.recipes = (function () {
   function recipe(id, panels) { return { id: id, workspaceId: id, panels: panels }; }
   var RECIPES = {
     research: recipe("research", [{ instanceId: "research-network", moduleId: "reaction-network", slot: "main", titleKey: "shell.module.reaction_network", loading: "canvas", binding: "follow-focus", flush: true }]),
-    drawing: recipe("drawing", [{ instanceId: "structure-import", moduleId: "structure-import", slot: "main", titleKey: "shell.module.structure_import", loading: "card", binding: "follow-focus", flush: true }]),
+    // ACP3 A-PR7 / UI-05a (§13.16.5): the Canvas surface hosts the REAL import
+    // panel inside the `research-canvas` shell. The shell therefore has ONE
+    // panel for this route — the canvas — and the canvas mounts
+    // structure-import itself, so the draft/undo/dirty state it keeps belongs to
+    // the surface instead of to a sibling panel. `structure.import` stays
+    // provided so `commands.startResearch` still resolves this route.
+    drawing: recipe("drawing", [{ instanceId: "research-canvas", moduleId: "research-canvas", slot: "main", titleKey: "shell.module.research_canvas", loading: "card", binding: "follow-focus", flush: true }]),
     molecular: recipe("molecular", [Object.assign({}, VIEWER, { slot: "main" }), { instanceId: "mol-energy", moduleId: "energy-profile", slot: "bottom", titleKey: "shell.module.energy_profile", loading: "canvas", binding: "follow-focus", flush: true }]),
     config: recipe("config", [{ instanceId: "task-config-wizard", moduleId: "config-workspace", slot: "main", titleKey: "shell.module.task_wizard", loading: "card", binding: "follow-focus", flush: true },
       // ACP3 A-PR7: the intake → diagnostics → plan-preview loop lives in E, the

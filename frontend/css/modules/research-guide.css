@@ -1,0 +1,139 @@
+/*
+ * ACP3 A-PR7 / UI-05a — Research Guide styles (plan §13.16.5).
+ *
+ * The Guide is a SHELL STATE (`data-guide="true"` on `.acp-shell`), so its
+ * frame already comes from css/shell/next-layout.css (the `.acp-guide-card` /
+ * `.acp-guide-title` / `.acp-guide-lead` / `.acp-guide-entry` block). This file
+ * adds ONLY what the module needs on top:
+ *
+ *   - the host the shell mounts the module into (full width, centred);
+ *   - the container-driven two-column / one-column entry grid: the Guide is
+ *     2 columns on a wide container and 1 column on a narrow one, and it
+ *     answers to the CONTAINER (a DSH pane, a drawer), never to the window;
+ *   - the local status line, the disabled-entry detail and the keyboard focus
+ *     ring.
+ *
+ * Colour comes from the `--next-*` roles only — no literals, no second palette.
+ */
+
+.acp-guide-module-host {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.acp-guide-mod {
+  width: 100%;
+  max-width: 840px;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: acp-guide;
+}
+
+.acp-guide-mod .acp-guide-card {
+  width: 100%;
+  max-width: 840px;
+  display: grid;
+  gap: var(--next-space-2);
+}
+
+/* One column by default; the container query below opens the second column. */
+.acp-guide-mod .acp-guide-entries {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--next-space-2);
+  margin-top: var(--next-space-3);
+}
+
+@container acp-guide (min-width: 560px) {
+  .acp-guide-mod .acp-guide-entries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.acp-guide-mod .acp-guide-entry {
+  display: grid;
+  gap: var(--next-space-1);
+  min-height: 84px;
+  padding: 14px var(--next-space-4);
+  border: 1px solid var(--next-border);
+  border-radius: var(--next-radius-object);
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--next-motion), border-color var(--next-motion);
+}
+
+.acp-guide-mod .acp-guide-entry:hover:not([disabled]) {
+  border-color: var(--next-border-strong);
+  background: var(--next-bg-inset);
+}
+
+.acp-guide-mod .acp-guide-entry strong {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.acp-guide-mod .acp-guide-entry small {
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.acp-guide-mod .acp-guide-entry:focus-visible {
+  outline: 2px solid var(--next-focus);
+  outline-offset: 2px;
+}
+
+/* The drawing entry: unavailable, and it says why in its own copy. */
+.acp-guide-mod .acp-guide-entry[data-guide-entry-state="unavailable"] {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.acp-guide-mod .acp-guide-entry[data-guide-entry-state="unavailable"] strong {
+  color: var(--next-fg-secondary);
+}
+
+/* The Guide owns no request: this line reports the click outcome only. */
+.acp-guide-status {
+  margin: var(--next-space-2) 0 0;
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.acp-guide-status[hidden] {
+  display: none;
+}
+
+.acp-guide-mod .acp-guide-note {
+  margin: var(--next-space-2) 0 0;
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@media (max-width: 720px) {
+  .acp-guide-module-host {
+    align-items: stretch;
+  }
+  .acp-guide-mod .acp-guide-entries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acp-guide-mod .acp-guide-title {
+    font-size: 19px;
+    line-height: 27px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acp-guide-mod .acp-guide-entry {
+    transition: none;
+  }
+}

@@ -82,6 +82,9 @@ ACPShell.researchNavigation = (function () {
   var contextUnsub = null;
   var guideEl = null;
   var stripEl = null;
+  var guideModule = null;       // the real research-guide instance (UI-05a)
+  var guideHostEl = null;       // its host inside #acp-guide
+  var guideModuleUnavailable = false;
   var initialized = false;
 
   function t(key, vars) {
@@ -197,8 +200,81 @@ ACPShell.researchNavigation = (function () {
     if (guideEl) {
       guideEl.hidden = !guide;
       if (guideEl.setAttribute) guideEl.setAttribute("data-guide-state", guide ? "active" : "idle");
+      if (guide) mountGuideModule(d);
+      else unmountGuideAttention();
     }
     renderStrip();
+  }
+
+  /**
+   * UI-05a: the Guide state renders the REAL `research-guide` module.
+   *
+   * The static card in next/index.html is the pre-boot / no-module FALLBACK and
+   * stays in the DOM (it carries the same copy and the same disabled drawing
+   * entry). Once the module mounts, the card is hidden and every entry — the
+   * unavailable one included — comes from the module, so there is exactly one
+   * live Guide surface. A mount failure keeps the fallback visible instead of
+   * drawing an empty state.
+   *
+   * The module is mounted from the registry (the sanctioned adoption path) and
+   * never registered as a layout panel: the Guide is a shell state, not a
+   * fourth surface.
+   */
+  function mountGuideModule(d) {
+    if (guideModule || guideModuleUnavailable || !guideEl) return guideModule;
+    var registry = window.ACPShell && ACPShell.registry;
+    var resolved = registry && typeof registry.resolve === "function" ? registry.resolve("research-guide") : null;
+    if (!resolved || resolved.ok !== true) {
+      // Module absent (unit-test shell, trimmed bundle): keep the static card.
+      guideModuleUnavailable = true;
+      return null;
+    }
+    var moduleDeps = {
+      context: context(),
+      i18n: deps.i18n || (window.ACPShell && ACPShell.i18n) || null,
+      commands: deps.commands || (window.ACPShell && ACPShell.commands) || null,
+      navigation: api
+    };
+    var instance = null;
+    try {
+      instance = resolved.factory(moduleDeps);
+      guideHostEl = d.createElement("div");
+      guideHostEl.setAttribute("class", "acp-guide-module-host");
+      guideHostEl.setAttribute("data-guide-module", "research-guide");
+      guideEl.appendChild(guideHostEl);
+      if (instance && typeof instance.mount === "function") instance.mount(guideHostEl, moduleDeps);
+    } catch (error) {
+      if (typeof console !== "undefined" && console.error) console.error("research-guide mount failed", error);
+      instance = null;
+    }
+    if (!instance) {
+      guideModuleUnavailable = true;
+      if (guideHostEl && guideHostEl.parentNode && guideHostEl.parentNode.removeChild) {
+        try { guideHostEl.parentNode.removeChild(guideHostEl); } catch (e) { /* host already gone */ }
+      }
+      guideHostEl = null;
+      return null;
+    }
+    guideModule = instance;
+    // The static card is the fallback copy only; the module owns the Guide now.
+    var card = guideEl.querySelector ? guideEl.querySelector(".acp-guide-card") : null;
+    if (card) card.hidden = true;
+    if (guideEl.setAttribute) guideEl.setAttribute("data-guide-module", "research-guide");
+    updateGuideContext();
+    return guideModule;
+  }
+
+  /** The Guide reads a context snapshot; it never owns a project fact. */
+  function updateGuideContext() {
+    if (!guideModule || typeof guideModule.updateContext !== "function") return;
+    try { guideModule.updateContext(projectSnapshot()); } catch (error) { /* module gone */ }
+  }
+
+  function unmountGuideAttention() {
+    if (!guideModule) return;
+    if (typeof guideModule.suspend === "function") {
+      try { guideModule.suspend(); } catch (error) { /* module gone */ }
+    }
   }
 
   /** Shell context strip: first-object affordance, unlinked note, return action. */
@@ -993,6 +1069,7 @@ ACPShell.researchNavigation = (function () {
     resetProjectState();
     // No project -> the Guide entry state; a project -> its Network home.
     guide = !projectId;
+    updateGuideContext();
     notify();
   }
 
@@ -1066,10 +1143,16 @@ ACPShell.researchNavigation = (function () {
     controller = null;
     initialized = false;
     lastProjectId = null;
+    if (guideModule && typeof guideModule.dispose === "function") {
+      try { guideModule.dispose(); } catch (error) { /* module gone */ }
+    }
+    guideModule = null;
+    guideHostEl = null;
+    guideModuleUnavailable = false;
     return { ok: true };
   }
 
-  return {
+  var api = {
     NAV_VERSION: NAV_VERSION,
     RETURN_FIELDS: RETURN_FIELDS.slice(),
     init: init,
@@ -1120,6 +1203,10 @@ ACPShell.researchNavigation = (function () {
     // notices
     setNotice: setNotice,
     getNotice: function () { return copy(notice); },
-    render: render
+    render: render,
+    // UI-05a: the mounted Guide module (null when the static fallback is shown)
+    guideInstance: function () { return guideModule; },
+    mountGuide: function () { return mountGuideModule(doc()); }
   };
+  return api;
 })();

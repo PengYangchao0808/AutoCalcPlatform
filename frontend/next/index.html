@@ -37,6 +37,10 @@
 <link rel="stylesheet" href="/css/modules/structure-import.css">
 <link rel="stylesheet" href="/css/modules/chemistry-diagnostics.css">
 <link rel="stylesheet" href="/css/modules/plan-preview.css">
+<!-- ACP3 A-PR7 / UI-05a: the Research Guide (shell state) and the Canvas shell
+     that hosts structure-import. Both read `--next-*` roles only. -->
+<link rel="stylesheet" href="/css/modules/research-guide.css">
+<link rel="stylesheet" href="/css/modules/research-canvas.css">
 <link rel="stylesheet" href="/css/shell/next-layout.css">
 </head>
 <body>
@@ -393,6 +397,11 @@
 <script src="/js/vendor/cytoscape-elk-2.3.0.js"></script>
 <script src="/js/modules/reaction-network/module.js"></script>
 <script src="/js/modules/structure-import/module.js"></script>
+<!-- ACP3 A-PR7 / UI-05a: the Canvas shell mounts the structure-import panel
+     above, so it loads after it; the Guide registers for the shell's Guide
+     state (research-navigation mounts it — it is never a layout panel). -->
+<script src="/js/modules/research-canvas/module.js"></script>
+<script src="/js/modules/research-guide/module.js"></script>
 <!-- ACP3 A-PR7: the compile half of the loop. Both panels read only the
      injected transport through ACPClient.chemistryPreview. -->
 <script src="/js/modules/chemistry-diagnostics/module.js"></script>

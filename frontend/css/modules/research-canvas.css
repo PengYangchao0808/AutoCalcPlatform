@@ -1,0 +1,625 @@
+/*
+ * ACP3 A-PR7 / UI-05a — Research Canvas shell styles (plan §13.16.5).
+ *
+ * Two things live here:
+ *   1. the canvas frame around the HOSTED structure-import panel (kicker, the
+ *      action bar, the two disabled actions with their reason list, the status
+ *      line and the seeded-question line);
+ *   2. the semantic confirmation panel — 540px target, never wider than
+ *      `calc(100% - 24px)`, at most 80% of the container, with a summary row, a
+ *      SCROLLABLE diagnostics region and a ≥60px action area. Rows are
+ *      auto-height on purpose: a fixed 56px row truncates bilingual
+ *      diagnostics, which is exactly what this panel exists to show.
+ *
+ * Colour comes from the `--next-*` roles only. No literals, no second palette,
+ * no `:root`, no DSH global selector: this file styles ACP's own scope.
+ */
+
+.acp-canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  min-width: 0;
+}
+
+/* ── frame ─────────────────────────────────────────────────────────────── */
+
+.acp-canvas-bar {
+  flex: 0 0 auto;
+  display: grid;
+  gap: var(--next-space-2);
+  padding: var(--next-space-3) var(--next-space-4);
+  border-bottom: 1px solid var(--next-border);
+  background: var(--next-bg-panel);
+}
+
+.acp-canvas-head {
+  display: grid;
+  gap: var(--next-space-2);
+  min-width: 0;
+}
+
+.acp-canvas-kicker {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-canvas-title {
+  margin: 0;
+  color: var(--next-fg);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.acp-canvas-lead {
+  margin: 0;
+  max-width: 84ch;
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.acp-canvas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--next-space-2);
+  align-items: center;
+}
+
+.acp-canvas-action {
+  min-height: var(--next-control-secondary-h);
+  padding: 0 var(--next-space-3);
+  border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-control);
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: background var(--next-motion), border-color var(--next-motion), color var(--next-motion);
+}
+
+.acp-canvas-action:hover:not([disabled]) {
+  background: var(--next-wash);
+  border-color: var(--next-accent-border);
+}
+
+.acp-canvas-action--primary {
+  min-height: var(--next-control-primary-h);
+  border-color: var(--next-accent-border);
+  background: var(--next-accent-soft);
+  color: var(--next-fg);
+}
+
+.acp-canvas-action--ghost {
+  min-height: var(--next-control-ghost-h);
+  border-color: transparent;
+  background: transparent;
+  color: var(--next-fg-secondary);
+}
+
+.acp-canvas-action[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.acp-canvas-action:focus-visible {
+  outline: 2px solid var(--next-focus);
+  outline-offset: 2px;
+}
+
+.acp-canvas-doc-state {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-canvas-doc-state[data-canvas-doc-state="dirty"] {
+  color: var(--next-fg);
+}
+
+/* Why 保存到项目 / 确认并进入网络 are disabled, right next to them. */
+.acp-canvas-reasons {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+  color: var(--next-fg-secondary);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.acp-canvas-reasons li {
+  overflow-wrap: anywhere;
+}
+
+.acp-canvas-question {
+  margin: 0;
+  color: var(--next-fg);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.acp-canvas-question[hidden] {
+  display: none;
+}
+
+.acp-canvas-status {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.acp-canvas-status[hidden] {
+  display: none;
+}
+
+/* ── hosted structure-import panel ─────────────────────────────────────── */
+
+.acp-canvas-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
+
+.acp-canvas-host {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The hosted page keeps its own paper sheet; it only drops the fixed height
+ * that assumed it was the whole panel body. */
+.acp-canvas-host > .acp-import-page {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+/* ── semantic confirmation panel ───────────────────────────────────────── */
+
+.acp-canvas-confirm {
+  position: absolute;
+  right: var(--next-space-3);
+  bottom: var(--next-space-3);
+  z-index: var(--next-z-confirm);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(540px, calc(100% - 24px));
+  max-height: 80%;
+  border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-panel);
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  box-shadow: var(--next-shadow-pop);
+  overflow: hidden;
+}
+
+.acp-canvas-confirm[hidden] {
+  display: none;
+}
+
+/* Summary row: ~64px, and it may grow — never clipped copy. */
+.acp-canvas-confirm-summary {
+  display: grid;
+  gap: 2px;
+  min-height: 64px;
+  padding: var(--next-space-3) var(--next-space-4);
+  border-bottom: 1px solid var(--next-border);
+}
+
+.acp-canvas-confirm-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.acp-canvas-confirm-sub {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-canvas-confirm-counts {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--next-space-2);
+  color: var(--next-fg-secondary);
+  font-family: var(--next-font-number);
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.acp-canvas-confirm-count {
+  padding: 1px 6px;
+  border: 1px solid var(--next-border-subtle);
+  border-radius: var(--next-radius-control);
+}
+
+/* Scrollable diagnostics region: the only growing box in the panel. */
+.acp-canvas-confirm-body {
+  min-height: 0;
+  overflow: auto;
+  padding: var(--next-space-3) var(--next-space-4);
+  display: grid;
+  gap: var(--next-space-3);
+  align-content: start;
+}
+
+.acp-canvas-confirm-body:focus-visible {
+  outline: 2px solid var(--next-focus);
+  outline-offset: -2px;
+}
+
+.acp-canvas-confirm-block {
+  display: grid;
+  gap: var(--next-space-1);
+  min-width: 0;
+}
+
+.acp-canvas-confirm-section {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-canvas-confirm-facts {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Auto-height rows. A fixed 56px row is what truncates a bilingual diagnosis. */
+.acp-canvas-confirm-row {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) minmax(0, 1fr);
+  gap: var(--next-space-2);
+  align-items: baseline;
+  min-height: 0;
+}
+
+.acp-canvas-confirm-row dt {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.acp-canvas-confirm-row dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--next-fg);
+  font-family: var(--next-font-number);
+  font-size: 12px;
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.acp-canvas-confirm-provenance {
+  grid-column: 1 / -1;
+  color: var(--next-fg-secondary);
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.acp-canvas-confirm-digest {
+  display: block;
+  padding: var(--next-space-1) 6px;
+  border: 1px solid var(--next-border-subtle);
+  border-radius: var(--next-radius-control);
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  font-family: var(--next-font-number);
+  font-size: 11px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.acp-canvas-confirm-index,
+.acp-canvas-confirm-notes,
+.acp-canvas-confirm-diagnostics {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+}
+
+.acp-canvas-confirm-index,
+.acp-canvas-confirm-notes {
+  font-family: var(--next-font-number);
+}
+
+.acp-canvas-confirm-diagnostics {
+  padding-left: 0;
+  list-style: none;
+}
+
+.acp-canvas-confirm-diagnostic {
+  display: grid;
+  gap: 1px;
+  padding: var(--next-space-1) 0;
+  border-top: 1px solid var(--next-border-subtle);
+  min-height: 0;
+}
+
+.acp-canvas-confirm-diagnostic-head {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--next-space-2);
+}
+
+.acp-canvas-confirm-severity {
+  color: var(--next-fg-secondary);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-canvas-confirm-diagnostic[data-severity="error"] .acp-canvas-confirm-severity {
+  color: var(--next-danger);
+}
+
+.acp-canvas-confirm-diagnostic[data-severity="warning"] .acp-canvas-confirm-severity {
+  color: var(--next-warn);
+}
+
+.acp-canvas-confirm-diagnostic-head code {
+  color: var(--next-fg);
+  font-family: var(--next-font-number);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.acp-canvas-confirm-diagnostic-field,
+.acp-canvas-confirm-diagnostic-cause,
+.acp-canvas-confirm-diagnostic-action,
+.acp-canvas-confirm-note,
+.acp-canvas-confirm-readonly,
+.acp-canvas-confirm-not-updated,
+.acp-canvas-confirm-blocked,
+.acp-canvas-confirm-conflict,
+.acp-canvas-confirm-conflict-hint,
+.acp-canvas-confirm-error-where,
+.acp-canvas-confirm-error-message {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 11px;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+}
+
+.acp-canvas-confirm-warn {
+  margin: 0;
+  padding: var(--next-space-1) var(--next-space-2);
+  border-left: 2px solid var(--next-warn);
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.acp-canvas-confirm-ok {
+  margin: 0;
+  color: var(--next-exec-success);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.acp-canvas-confirm-notes-title {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* A server rejection is an alert, never a silent overwrite. */
+.acp-canvas-confirm-error {
+  padding: var(--next-space-2);
+  border: 1px solid var(--next-danger);
+  border-radius: var(--next-radius-control);
+  background: var(--next-bg-inset);
+}
+
+.acp-canvas-confirm-error-title {
+  margin: 0;
+  color: var(--next-danger);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+.acp-canvas-confirm-locator {
+  display: block;
+  padding: var(--next-space-1) 6px;
+  border: 1px solid var(--next-border-subtle);
+  border-radius: var(--next-radius-control);
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  font-family: var(--next-font-number);
+  font-size: 11px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* Unknown values: several hypotheses may coexist; nothing is arbitrated. */
+.acp-canvas-hypothesis {
+  display: grid;
+  gap: var(--next-space-1);
+  padding-top: var(--next-space-1);
+  border-top: 1px solid var(--next-border-subtle);
+  min-width: 0;
+}
+
+.acp-canvas-hypothesis-label {
+  margin: 0;
+  color: var(--next-fg);
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+}
+
+.acp-canvas-hypothesis-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--next-space-1);
+}
+
+.acp-canvas-hypothesis-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--next-space-1);
+  min-height: var(--next-control-pill-h);
+  padding: 0 var(--next-space-1) 0 var(--next-space-2);
+  border: 1px dashed var(--next-border-strong);
+  border-radius: var(--next-radius-control);
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-canvas-hypothesis-remove {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--next-radius-control);
+  background: transparent;
+  color: var(--next-fg-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.acp-canvas-hypothesis-remove:hover {
+  color: var(--next-fg);
+}
+
+.acp-canvas-hypothesis-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--next-space-2);
+  align-items: center;
+}
+
+.acp-canvas-hypothesis-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--next-space-1);
+  color: var(--next-fg-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-canvas-hypothesis-field input {
+  width: 112px;
+  height: var(--next-control-secondary-h);
+  padding: 0 var(--next-space-2);
+  border: 1px solid var(--next-border);
+  border-radius: var(--next-radius-control);
+  background: var(--next-bg-canvas);
+  color: var(--next-fg);
+  font-family: var(--next-font-number);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.acp-canvas-hypothesis-add {
+  min-height: var(--next-control-ghost-h);
+  padding: 0 var(--next-space-2);
+  border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-control);
+  background: transparent;
+  color: var(--next-fg);
+  font: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.acp-canvas-hypothesis-add:hover {
+  background: var(--next-wash);
+}
+
+.acp-canvas-hypothesis-add:focus-visible,
+.acp-canvas-hypothesis-remove:focus-visible,
+.acp-canvas-hypothesis-field input:focus-visible {
+  outline: 2px solid var(--next-focus);
+  outline-offset: 2px;
+}
+
+/* Action area: ≥60px, wraps instead of clipping on a narrow container. */
+.acp-canvas-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--next-space-2);
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 60px;
+  padding: var(--next-space-2) var(--next-space-3);
+  border-top: 1px solid var(--next-border);
+}
+
+@media (max-width: 720px) {
+  .acp-canvas-bar {
+    padding: var(--next-space-2) var(--next-space-3);
+  }
+  .acp-canvas-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .acp-canvas-confirm {
+    right: var(--next-space-2);
+    left: var(--next-space-2);
+    bottom: var(--next-space-2);
+    width: auto;
+    max-height: 92%;
+  }
+  .acp-canvas-confirm-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .acp-canvas-confirm-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acp-canvas-action {
+    transition: none;
+  }
+}
