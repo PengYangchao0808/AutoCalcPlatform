@@ -83,9 +83,9 @@
   "schema": "acp2.experience.release-manifest.v1",
   "schema_version": "1.0.0",
   "static_assets": {
-    "bytes": 17788777,
-    "digest": "c22069f7a20d46746887f622ad476f51ee2eb18ca3272a29a9ae65903d277d0c",
-    "files": 267,
+    "bytes": 17851882,
+    "digest": "8f9ac3531f4bfd69cf18c3919b2a30ca088f0cd36a9221cfa92388b4d6c74877",
+    "files": 268,
     "note": "Regenerated from the merged LF frontend worktree after the 2026-11-05 ACP3 slices (design tokens + validation columns, research guide/canvas, problem-driven config drawer, minimal network, validation workspace) and the Windows launcher host endpoint; module_tests remain excluded from shipped assets, and no installed-wheel or scientific-chain acceptance is implied.",
     "release_id": "acp2-experience-0.3.0"
   },

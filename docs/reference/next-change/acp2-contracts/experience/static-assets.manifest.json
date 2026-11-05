@@ -1,12 +1,12 @@
 {
   "counts": {
-    "bytes": 17788777,
+    "bytes": 17851882,
     "css": 44,
-    "files": 267,
+    "files": 268,
     "html": 4,
     "js": 174
   },
-  "digest": "c22069f7a20d46746887f622ad476f51ee2eb18ca3272a29a9ae65903d277d0c",
+  "digest": "8f9ac3531f4bfd69cf18c3919b2a30ca088f0cd36a9221cfa92388b4d6c74877",
   "digest_rule": "sha256 over sorted lines \"<path> <sha256>\\n\"",
   "entry_points": {
     "index": "ACP_Workbench_v2.html",
@@ -149,8 +149,8 @@
     {
       "media_type": "text/css",
       "path": "css/modules/results-workspace.css",
-      "sha256": "993505fdacdab422702fe917e360adbaf03c5d091da16ebd3989912ce7b67c56",
-      "size_bytes": 11027
+      "sha256": "bd799f592927da82da457e3eb2398250c5dbaa6a671572625eb78a69ae19365b",
+      "size_bytes": 11437
     },
     {
       "media_type": "text/css",
@@ -323,13 +323,13 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/core.bundle.js",
-      "sha256": "86d4bd4fdd4cf6fb5c04fcc00238ee90d468a611fd4d0cf4d24eef8e41c32b7b",
-      "size_bytes": 3719043
+      "sha256": "fdbe057593b3765e4b42d454db334aa3956bf83a110ee83aed09b15a97d334ae",
+      "size_bytes": 3740233
     },
     {
       "media_type": "application/json",
       "path": "dsh-plugin/assets/manifest.json",
-      "sha256": "fa6af4c2d69e891de769bb1bdd81f431c34d691284f8e6f32f38c4d8e2a43005",
+      "sha256": "f12e664f8eef69dd561615e8b9a3e1cc03c99b10b607fc8d48114ca4b58ae090",
       "size_bytes": 14681
     },
     {
@@ -431,8 +431,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/modules/reaction-network.js",
-      "sha256": "bef7bfc8c577e435414ae326acd081fe711f45b7f0ea93632fc5c4d826c44bcd",
-      "size_bytes": 216838
+      "sha256": "3e47917fb6f3ace44fd3832c1cdddb7f8bb8d6d36070ad656a9f02240b99f860",
+      "size_bytes": 228688
     },
     {
       "media_type": "text/javascript",
@@ -455,8 +455,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/modules/results-workspace.js",
-      "sha256": "5c94e7be6a622659a369deef6ba3c465a8cfe1fb727197fb238c7c634c742736",
-      "size_bytes": 53239
+      "sha256": "a28e9fc41d29bdfac57bbf156a0195b7915b5f6a19969152b341f412ace83393",
+      "size_bytes": 59042
     },
     {
       "media_type": "text/javascript",
@@ -503,8 +503,8 @@
     {
       "media_type": "text/css",
       "path": "dsh-plugin/assets/panels.css",
-      "sha256": "75275214176396c0c80c26876b86d792297d1be26b75eaa255f8a0e3c860c40f",
-      "size_bytes": 469323
+      "sha256": "3e262811d85940ece5950d86c12909fa76ca0006f45c06912dda4f5557036292",
+      "size_bytes": 469733
     },
     {
       "media_type": "text/javascript",
@@ -1023,10 +1023,16 @@
       "size_bytes": 71010
     },
     {
+      "media_type": "text/markdown",
+      "path": "js/modules/reaction-network/README.md",
+      "sha256": "3bf175d0767865a4cab41fd44eb63593175ddd8f368d50b5298977d8ae092d2f",
+      "size_bytes": 5205
+    },
+    {
       "media_type": "text/javascript",
       "path": "js/modules/reaction-network/module.js",
-      "sha256": "a3edda639f25cc32066da22448fb5a583e1d8757e999e6db632121b37272baa5",
-      "size_bytes": 216787
+      "sha256": "6edc3eb643bfb57fee7529b4803ab285471e8a0a212c4614459f90368497edec",
+      "size_bytes": 228637
     },
     {
       "media_type": "text/javascript",
@@ -1055,14 +1061,14 @@
     {
       "media_type": "text/markdown",
       "path": "js/modules/results-workspace/README.md",
-      "sha256": "9e2d4f1868a3120d5e286f979cbef4ba3958faf4a1827d34f60904a5e3309591",
-      "size_bytes": 5819
+      "sha256": "1c33ae37228a03eb0a8a3596046a1af6790c270a76e6b139111e28314dcb1a5a",
+      "size_bytes": 6403
     },
     {
       "media_type": "text/javascript",
       "path": "js/modules/results-workspace/module.js",
-      "sha256": "2a9006cd3d3ffaf18d318862aeec5eab3c1ae94f0730e42bd9e4067cb67cbff5",
-      "size_bytes": 53187
+      "sha256": "4935f731efb500ae644ab56c3d8e1148456547e3bf6af639c21360ffac9054b4",
+      "size_bytes": 58990
     },
     {
       "media_type": "text/markdown",

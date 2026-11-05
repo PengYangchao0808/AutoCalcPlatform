@@ -1079,4 +1079,263 @@ module.exports.register = async function (h) {
     assert(/--next-bg-structure:\s*#f8fafc/.test(shellCss),
       "the shell declares the fixed light 2D plate");
   });
+
+  /* ── the mini-network cache: the ONE publisher (§13.16.7) ─────────────── */
+
+  /** A B0/B1 chemistry-network payload: the legacy fallback generation. */
+  const LEGACY_WIRE = {
+    project_id: "proj-a",
+    identity_kind: "structure_content_v1",
+    nodes: [
+      {
+        node_id: "sha256:aaa", identity_kind: "structure_content_v1", task_ids: ["job-1"],
+        molecule_names: ["caffeine"], formula: "C8H10N4O2", charge: 0, atom_count: 24
+      },
+      { node_id: "sha256:bbb", task_ids: ["job-2"], molecule_names: [], formula: "C8H10N4O2" }
+    ],
+    edges: [{ relation: "lineage", from_task: "job-1", to_task: "job-2", depth: 1 }],
+    truncated: false,
+    next_cursor: null
+  };
+
+  /** A second surface instance in the SAME page: shares the published cache. */
+  function secondInstance(mounted, payload) {
+    const host = mounted.dom.document.createElement("div");
+    const instance = mounted.sandbox.ACPNextModules["reaction-network"].factory({
+      doc: mounted.dom.document,
+      request: () => Promise.resolve({}),
+      context: mounted.context,
+      commands: mounted.commands,
+      graphSource: {
+        fetchGraph: () => Promise.resolve({ schema: "acp3.chemistry.graph.v1", payload: payload })
+      },
+      cytoscape: mounted.cytoscape,
+      cytoscapeElk: function extension() {}
+    });
+    return { host, instance };
+  }
+
+  await test("mini-cache: peek is cache-only, project-scoped and versioned", () => {
+    const dom = makeDom();
+    const sandbox = makeSandbox({ document: dom.document });
+    loadScript(MODULE_PATH, sandbox);
+    const cache = sandbox.ACPNetworkCache;
+    assert(!!cache, "the network module publishes window.ACPNetworkCache");
+    ["peek", "put", "clear", "stats"].forEach((name) => {
+      assert(typeof cache[name] === "function", name + " is part of the published API");
+    });
+    // A miss is a miss: no project, no entry, nothing read.
+    assertEq(cache.peek({ projectId: "proj-a", focus: { kind: "species", id: "n1" } }), null);
+    assertEq(cache.peek({ projectId: null }), null);
+    assertEq(cache.stats().reads, 0, "a miss is not a read");
+    assertEq(cache.stats().misses, 2);
+
+    const first = cache.put({
+      projectId: "proj-a",
+      nodes: [
+        { id: "focus", label: "TS1", kind: "transition_state", extra: "not kept" },
+        { id: "n1", label: "INT1", kind: "species" },
+        { id: "far", label: "far", kind: "species" },
+        { id: "", label: "no id" }
+      ],
+      edges: [
+        { source: "focus", target: "n1", label: "verified_relation" },
+        { source: "n1", target: "far", label: "lineage" },
+        { source: "focus", target: "ghost", label: "dangling" },
+        { source: "focus", target: "focus", label: "self" }
+      ]
+    });
+    assertEq(first, { projectId: "proj-a", version: 1 }, "the first payload is version 1");
+
+    const hit = cache.peek({ projectId: "proj-a", focus: { kind: "transition_state", id: "focus" } });
+    assert(!!hit, "the current project hits");
+    assertEq(hit.projectId, "proj-a");
+    assertEq(hit.version, 1);
+    assertEq(hit.nodes.map((n) => n.id), ["focus", "n1", "far"], "a node without an id is dropped");
+    assertEq(Object.keys(hit.nodes[0]), ["id", "label", "kind"], "only the display fields are cached");
+    assertEq(hit.edges.map((e) => e.source + ">" + e.target), ["focus>n1", "n1>far"],
+      "a dangling edge and a self-loop are dropped");
+    assertEq(hit.focus, { kind: "transition_state", id: "focus" }, "the query focus is echoed back");
+    assertEq(typeof hit.updatedAt === "string" && hit.updatedAt.length > 0, true,
+      "updatedAt is recorded (informational only)");
+    assertEq(cache.stats().reads, 1);
+
+    // No cross-project leak: B is a miss even though A is cached.
+    assertEq(cache.peek({ projectId: "proj-b" }), null, "another project's entry is never served");
+    assertEq(cache.stats().reads, 1, "…and it is not counted as a read");
+
+    // The returned payload is a copy: a consumer cannot mutate the cache.
+    hit.nodes.push({ id: "injected" });
+    hit.nodes[0].label = "mutated";
+    assertEq(cache.peek({ projectId: "proj-a" }).nodes.map((n) => n.id), ["focus", "n1", "far"]);
+    assertEq(cache.peek({ projectId: "proj-a" }).nodes[0].label, "TS1");
+
+    // The version only moves on a REAL change.
+    const same = cache.put({
+      projectId: "proj-a",
+      nodes: [
+        { id: "focus", label: "TS1", kind: "transition_state" },
+        { id: "n1", label: "INT1", kind: "species" },
+        { id: "far", label: "far", kind: "species" }
+      ],
+      edges: [
+        { source: "focus", target: "n1", label: "verified_relation" },
+        { source: "n1", target: "far", label: "lineage" }
+      ]
+    });
+    assertEq(same.version, 1, "the same payload keeps its version");
+    assertEq(cache.stats().puts, 2, "…even though it was published again");
+    const changed = cache.put({ projectId: "proj-a", nodes: [{ id: "focus", label: "TS2", kind: "transition_state" }], edges: [] });
+    assertEq(changed.version, 2, "a real change bumps the version");
+
+    cache.clear("unit-test");
+    assertEq(cache.peek({ projectId: "proj-a" }), null, "clear drops the entry");
+    assertEq(cache.stats().clears, 1);
+    assertEq(cache.stats().lastClear, "unit-test");
+    assertEq(cache.put({ projectId: "proj-a", nodes: [{ id: "focus", label: "TS2", kind: "transition_state" }], edges: [] }).version, 3,
+      "the version keeps moving forward after a clear");
+  });
+
+  await test("mini-cache: every successful project render publishes; peek never fetches", async () => {
+    const mounted = await mount();
+    const cache = mounted.sandbox.ACPNetworkCache;
+    assert(!!cache, "window.ACPNetworkCache is published at load");
+    const readsBefore = mounted.calls.length;
+
+    const hit = cache.peek({ projectId: "proj-a", focus: { kind: "species", id: "mol_caffeine" } });
+    assert(!!hit, "the rendered graph is cached");
+    assertEq(hit.nodes.length, 5, "every rendered node is published");
+    assertEq(hit.edges.length, 3);
+    assertEq(hit.nodes[0].label, "caffeine", "the label the surface itself draws");
+    assertEq(hit.nodes[0].kind, "species");
+    assertEq(hit.nodes[1].kind, "structure");
+    assertEq(hit.edges[0].label, "verified_relation", "the relation, when the edge carries no label");
+    assertEq(hit.version, 1);
+    assertEq(cache.stats().puts, 1);
+    assertEq(mounted.calls.length, readsBefore, "peek issues NO project-network request");
+    assertEq(cache.stats().reads, 1);
+
+    // A second surface instance renders the same payload → no version bump.
+    const again = secondInstance(mounted, WIRE);
+    await again.instance.mount(again.host, { context: mounted.context });
+    await flush();
+    const reRendered = cache.peek({ projectId: "proj-a" });
+    assertEq(reRendered.version, 1, "the same payload re-rendered keeps its version");
+    assertEq(cache.stats().puts, 2, "…but the render did publish");
+    assertEq(reRendered.nodes.length, 5);
+
+    // Unmount clears: nothing is rendered any more.
+    again.instance.dispose();
+    assertEq(cache.peek({ projectId: "proj-a" }), null, "unmount drops the entry");
+    assertEq(cache.stats().lastClear, "unmount");
+
+    // A real change bumps the version.
+    const changed = JSON.parse(JSON.stringify(WIRE));
+    changed.nodes.push({
+      node_id: "mol_extra", layer: "species", label: "extra",
+      identity_kind: "molecule_v1", molecule_identity_key: "mol_extra"
+    });
+    const third = secondInstance(mounted, changed);
+    await third.instance.mount(third.host, { context: mounted.context });
+    await flush();
+    const bumped = cache.peek({ projectId: "proj-a" });
+    assertEq(!!bumped, true, "the new render republished");
+    assertEq(bumped.version, 2, "a real change bumps the version");
+    assertEq(bumped.nodes.length, 6);
+    assertEq(typeof bumped.updatedAt, "string", "updatedAt stays informational");
+    third.instance.dispose();
+    mounted.instance.dispose();
+  });
+
+  await test("mini-cache: the legacy B0/B1 fallback publishes under the same project scope", async () => {
+    const mounted = await mount({
+      handler: () => Promise.resolve({ schema: "legacy", payload: LEGACY_WIRE })
+    });
+    const cache = mounted.sandbox.ACPNetworkCache;
+    const hit = cache.peek({ projectId: "proj-a", focus: { kind: "structure", id: "sha256:aaa" } });
+    assert(!!hit, "a legacy render is cached too (§13.16.10: the fallback generation counts)");
+    assertEq(hit.nodes.map((n) => n.id), ["sha256:aaa", "sha256:bbb"], "only the nodes the legacy map kept");
+    assertEq(hit.nodes[0].label, "caffeine");
+    assertEq(hit.nodes[0].kind, "structure");
+    assertEq(hit.edges.length, 1);
+    assertEq(hit.edges[0].label, "lineage");
+    mounted.instance.dispose();
+  });
+
+  await test("mini-cache: a project switch clears it and a foreign payload is never re-keyed", async () => {
+    const payloadFor = (projectId, tag) => ({
+      schema: "acp3.chemistry.graph.v1",
+      project_id: projectId,
+      identity_kind: "molecule_v1",
+      nodes: [
+        { node_id: "mol_" + tag, layer: "species", label: tag, identity_kind: "molecule_v1", molecule_identity_key: "mol_" + tag },
+        { node_id: "sha256:" + tag + "-ts", layer: "transition_state", label: "TS-" + tag, identity_kind: "unidentified" }
+      ],
+      edges: [{ edge_id: "e", relation: "verified_relation", from: "mol_" + tag, to: "sha256:" + tag + "-ts" }],
+      truncated: false,
+      next_cursor: null
+    });
+    const mounted = await mount({
+      // proj-c deliberately answers with project A's payload: a stale or
+      // misrouted answer must never be stored as project C's network.
+      handler: (params) => Promise.resolve({
+        schema: "acp3.chemistry.graph.v1",
+        payload: params.projectId === "proj-b" ? payloadFor("proj-b", "B") : payloadFor("proj-a", "A")
+      })
+    });
+    const cache = mounted.sandbox.ACPNetworkCache;
+    assertEq(!!cache.peek({ projectId: "proj-a" }), true, "project A is cached");
+    assertEq(cache.peek({ projectId: "proj-b" }), null, "project B is not");
+
+    mounted.context.push({ projectId: "proj-b" });
+    await flush();
+    assertEq(cache.peek({ projectId: "proj-a" }), null, "the old project's entry is gone");
+    const b = cache.peek({ projectId: "proj-b" });
+    assert(!!b, "project B is cached under its own id");
+    assertEq(b.nodes.map((n) => n.id), ["mol_B", "sha256:B-ts"], "…and it is B's graph, not A's");
+    assertEq(cache.stats().lastClear, "project-switch");
+
+    mounted.context.push({ projectId: "proj-c" });
+    await flush();
+    assertEq(cache.peek({ projectId: "proj-c" }), null, "a payload naming another project is not stored here");
+    assertEq(cache.peek({ projectId: "proj-b" }), null, "and B's entry was cleared by the switch");
+    mounted.instance.dispose();
+  });
+
+  await test("mini-cache: a failed read clears the entry (the graph is unknown)", async () => {
+    let reads = 0;
+    const failing = await mount({
+      handler: () => {
+        reads += 1;
+        if (reads === 1) return Promise.resolve({ schema: "acp3.chemistry.graph.v1", payload: WIRE });
+        return Promise.reject({ status: 500, message: "boom" });
+      }
+    });
+    const cache = failing.sandbox.ACPNetworkCache;
+    assertEq(!!cache.peek({ projectId: "proj-a" }), true, "the first render is cached");
+    failing.context.push({ projectId: "proj-b" });
+    await flush();
+    assertEq(failing.root.getAttribute("data-acp-module-state"), "error", "the surface states the failure");
+    assertEq(cache.peek({ projectId: "proj-b" }), null, "a failed read leaves nothing to reuse");
+    assertEq(cache.peek({ projectId: "proj-a" }), null, "…and the previous project's entry is gone too");
+    assertEq(cache.stats().lastClear, "error");
+    failing.instance.dispose();
+
+    // A transport failure (no HTTP answer) is 未连接 and clears the same way.
+    let calls = 0;
+    const offline = await mount({
+      handler: () => {
+        calls += 1;
+        if (calls === 1) return Promise.resolve({ schema: "acp3.chemistry.graph.v1", payload: WIRE });
+        return Promise.reject(new Error("socket closed"));
+      }
+    });
+    const offlineCache = offline.sandbox.ACPNetworkCache;
+    assertEq(!!offlineCache.peek({ projectId: "proj-a" }), true);
+    offline.context.push({ projectId: "proj-b" });
+    await flush();
+    assertEq(offlineCache.peek({ projectId: "proj-b" }), null, "no stale neighbourhood after a disconnect");
+    assertEq(offlineCache.stats().lastClear, "disconnected");
+    offline.instance.dispose();
+  });
 };

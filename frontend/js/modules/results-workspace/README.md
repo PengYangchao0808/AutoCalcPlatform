@@ -68,14 +68,15 @@ resultsWorkspace.factory({
   science,          // { fetchView(ref, scope) }          // 缺省 window.ACPClient.science
   jobDetail,        // { fetchDetail(jobId) }             // 缺省 window.ACPClient.jobDetail
   taskStatus,       // (ref) => { status, workflow }      // 可选，优先于 jobDetail
-  networkCache,     // { peek({projectId, focus}) -> {ok, nodes, edges} } — 只读缓存
+  networkCache,     // 可选注入；默认读 window.ACPNetworkCache.peek({projectId, focus})
+                  //   -> {projectId, version, updatedAt, focus, nodes, edges} | null（只读缓存）
   prepareArtifact,  // ({artifactId, role, taskRef}) => {ok, availability}
   scope             // { permission }（默认 "read"）
 })
 ```
 
 `networkCache.peek` 是**只读缓存**接缝：迷你网络只用它，从不读项目网络接口、从不布局。
-当前 `reaction-network` 尚未发布该缓存，因此未注入时迷你网络显示“尚未缓存”。
+`reaction-network` 已通过 `window.ACPNetworkCache` 发布（**仅当前项目、最后一次成功渲染**的载荷），因此不注入也能读到；无缓存、异项目、无聚焦对象或聚焦对象不在缓存图内时，迷你网络分别显示 `not_cached` / `not_in_cache` / `no_focus` / `empty` 的诚实状态，且任何状态下都不发起项目网络请求。
 
 ## 6. 相关策略
 
@@ -90,6 +91,6 @@ resultsWorkspace.factory({
 
 - `results-workspace.css` 尚未被 `frontend/next/index.html` 链接（该入口是共享集成点，
   本切片只读）；未链接时布局退化为块级但语义完整，浏览器像素未验收。
-- 迷你网络的“已缓存邻域”依赖宿主的 `networkCache` 接缝；`reaction-network` 尚未发布。
+- 迷你网络的“已缓存邻域”来自 `window.ACPNetworkCache`（由 `reaction-network` 发布，项目切换/卸载/出错时清除；`suspend/resume` 不清，这正是切面后仍能画迷你图的原因）。
 - 证据视图的 `attempt` 必须已知（`fetchView` 要求整数 attempt）；未知 attempt 时本模块
   不请求、只显示任务状态。

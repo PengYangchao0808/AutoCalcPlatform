@@ -221,44 +221,108 @@
     return { kind: "unknown", wire: wire, label: "结构来源未知", detail: "无法识别该结构引用的来源。", computed: false };
   }
 
+  /** `focus` may be `{kind, id}`, a bare id, or nothing — always normalized. */
+  function cacheFocus(focus) {
+    if (focus == null) return null;
+    if (typeof focus === "object" && !Array.isArray(focus)) {
+      if (focus.id == null || focus.id === "") return null;
+      return { kind: focus.kind == null ? "" : String(focus.kind), id: String(focus.id) };
+    }
+    var raw = String(focus);
+    return raw === "" ? null : { kind: "", id: raw };
+  }
+
   /**
-   * First-order neighbourhood of the focus, from an ALREADY CACHED graph.
-   * Pure: no request, no layout engine. Positions come from a deterministic
-   * ring formula so the mini map can never re-run a full layout.
+   * Normalize whatever a cache seam returned into a neighbour source.
+   * Two accepted shapes:
+   *   - the published `window.ACPNetworkCache.peek()` payload
+   *     `{projectId, version, updatedAt, focus, nodes, edges}`;
+   *   - the older injected `{ok, reason, nodes, edges}` seam.
+   * A miss/absent/throwing seam is `ok:false` — never a fetch.
    */
-  function miniNetworkModel(cached, focusId, options) {
+  function cacheSource(cached, projectId) {
+    function miss(reason) { return { ok: false, reason: reason, nodes: [], edges: [], projectId: null, version: null }; }
+    if (!cached || typeof cached !== "object") return miss("not_cached");
+    if (cached.ok === false) return miss(cached.reason || "not_cached");
+    var published = Array.isArray(cached.nodes);
+    if (cached.ok !== true && !published) return miss("not_cached");
+    var cachedProject = cached.projectId == null || cached.projectId === "" ? null : String(cached.projectId);
+    var wantedProject = projectId == null || projectId === "" ? null : String(projectId);
+    // Defence in depth: the publisher scopes its entry per project and `peek`
+    // already refuses a mismatch. A foreign payload still never gets drawn.
+    if (cachedProject && wantedProject && cachedProject !== wantedProject) return miss("not_cached");
+    return {
+      ok: true,
+      reason: null,
+      nodes: published ? cached.nodes : [],
+      edges: Array.isArray(cached.edges) ? cached.edges : [],
+      projectId: cachedProject,
+      version: cached.version == null ? null : cached.version
+    };
+  }
+
+  /**
+   * First-order neighbourhood of ONE focus, from an ALREADY CACHED graph.
+   *
+   * Pure: no request, no layout engine, no clock, no randomness — the same
+   * cached payload and focus always produce a deep-equal model.
+   *
+   * Bounds (documented, not implied):
+   *   - `limit` direct neighbours (default 8) → at most 1 + limit objects, which
+   *     is what a 260×180 plate can hold without turning into a hairball;
+   *   - at most `limit * 2` incident edges;
+   *   - nothing outside the first order is ever added (a neighbour of a
+   *     neighbour is not a neighbour).
+   * Ordering is the focus first, then the neighbours in the order the cached
+   * edge list carries them (wire order), de-duplicated. Coordinates come from a
+   * fixed ring formula, so drawing the map never runs a layout.
+   */
+  function miniNetworkModel(cached, focus, options) {
     options = options || {};
     var limit = options.limit > 0 ? Math.floor(options.limit) : 8;
-    if (!cached || cached.ok !== true) {
-      return { ok: false, reason: (cached && cached.reason) || "not_cached", nodes: [], edges: [], focus: focusId || null };
+    var source = cacheSource(cached, options.projectId);
+    var spec = cacheFocus(focus);
+    var focusId = spec ? spec.id : null;
+    if (!source.ok) {
+      return { ok: false, reason: source.reason, nodes: [], edges: [], focus: focusId, focusKind: spec ? spec.kind : "" };
     }
-    var nodes = Array.isArray(cached.nodes) ? cached.nodes : [];
-    var edges = Array.isArray(cached.edges) ? cached.edges : [];
-    var focus = focusId == null ? null : String(focusId);
-    if (!nodes.length) return { ok: false, reason: "empty", nodes: [], edges: [], focus: focus };
+    var nodes = source.nodes;
+    var edges = source.edges;
+    if (!nodes.length) {
+      return { ok: false, reason: "empty", nodes: [], edges: [], focus: focusId, focusKind: spec ? spec.kind : "" };
+    }
     var byId = {};
     nodes.forEach(function (node) {
       var id = node && node.id != null ? String(node.id) : null;
       if (id) byId[id] = node;
     });
-    if (!focus || !byId[focus]) {
-      // No focus: show the cached first node and its neighbours rather than a
-      // silently different graph.
-      focus = nodes[0] && nodes[0].id != null ? String(nodes[0].id) : null;
+    // No focus (or a focus that is not in the cached graph) → no neighbourhood.
+    // Choosing another object silently would draw a graph the task is not about.
+    if (!spec || !byId[spec.id]) {
+      return {
+        ok: false,
+        reason: spec ? "not_in_cache" : "no_focus",
+        nodes: [], edges: [],
+        focus: focusId,
+        focusKind: spec ? spec.kind : ""
+      };
     }
     var keep = {};
-    if (focus) keep[focus] = true;
+    keep[spec.id] = true;
     var picked = [];
     edges.forEach(function (edge) {
-      var source = edge && edge.source != null ? String(edge.source) : null;
-      var target = edge && edge.target != null ? String(edge.target) : null;
-      if (!source || !target) return;
-      if (source === focus || target === focus) {
-        var other = source === focus ? target : source;
-        if (!keep[other] && picked.length < limit) { keep[other] = true; picked.push(other); }
-      }
+      var edgeSource = edge && edge.source != null ? String(edge.source) : null;
+      var edgeTarget = edge && edge.target != null ? String(edge.target) : null;
+      if (!edgeSource || !edgeTarget) return;
+      var other = null;
+      if (edgeSource === spec.id) other = edgeTarget;
+      else if (edgeTarget === spec.id) other = edgeSource;
+      if (!other || keep[other] || !byId[other]) return;
+      if (picked.length >= limit) return;
+      keep[other] = true;
+      picked.push(other);
     });
-    var ordered = (focus && keep[focus] ? [focus] : []).concat(picked);
+    var ordered = [spec.id].concat(picked);
     var width = options.width > 0 ? options.width : 260;
     var height = options.height > 0 ? options.height : 180;
     var cx = width / 2, cy = height / 2, radius = Math.min(cx, cy) - 26;
@@ -269,24 +333,26 @@
         id: id,
         label: node.label == null ? "" : String(node.label),
         kind: node.kind == null ? "" : String(node.kind),
-        focus: id === focus,
-        x: id === focus ? cx : cx + radius * Math.cos(angle),
-        y: id === focus ? cy : cy + radius * Math.sin(angle)
+        focus: id === spec.id,
+        x: id === spec.id ? cx : cx + radius * Math.cos(angle),
+        y: id === spec.id ? cy : cy + radius * Math.sin(angle)
       };
     });
     var kept = {};
     out.forEach(function (n) { kept[n.id] = true; });
     var keptEdges = edges.filter(function (edge) {
-      var s = edge && edge.source != null ? String(edge.source) : null;
-      var t = edge && edge.target != null ? String(edge.target) : null;
-      return !!(s && t && kept[s] && kept[t]);
+      var was = edge && edge.source != null ? String(edge.source) : null;
+      var wto = edge && edge.target != null ? String(edge.target) : null;
+      return !!(was && wto && kept[was] && kept[wto]);
     }).slice(0, limit * 2).map(function (edge) {
       return { source: String(edge.source), target: String(edge.target), label: edge.label == null ? "" : String(edge.label) };
     });
     return {
       ok: true,
       reason: null,
-      focus: focus,
+      focus: spec.id,
+      focusKind: spec.kind,
+      version: source.version,
       nodes: out,
       edges: keptEdges,
       width: width,
@@ -316,7 +382,7 @@
     var renderedWorkflow = null;
     var detailModule = null;
     var resultsListener = null, resultsUnsub = null, resultsViaSlot = false;
-    var miniExpanded = false, miniCache = null;
+    var miniExpanded = false;
     // Artifact ids the server confirmed as prepared in this instance's life.
     var prepared = Object.create(null);
     var modules = deps.modules || window.ACPNextModules || {};
@@ -651,23 +717,62 @@
 
     /* ---- mini network --------------------------------------------------- */
 
-    function peekCache() {
-      if (!miniCache) return { ok: false, reason: "no_project" };
-      return miniCache;
+    /**
+     * The read-only cache seam. `reaction-network` publishes
+     * `window.ACPNetworkCache`; nothing here reaches into that module, and when
+     * the object is absent (module not loaded, another host) the mini map keeps
+     * its honest "not cached" state instead of reading the project network
+     * itself.
+     */
+    function networkCache() {
+      if (deps.networkCache && typeof deps.networkCache.peek === "function") return deps.networkCache;
+      var published = typeof window !== "undefined" ? window.ACPNetworkCache : null;
+      return published && typeof published.peek === "function" ? published : null;
+    }
+    function snapshotProjectId() {
+      return snapshot && snapshot.projectId ? String(snapshot.projectId) : null;
+    }
+    /** The focused object as `{kind, id}` — the same object WorkspaceContext holds. */
+    function focusRef() {
+      var focus = snapshot && snapshot.objectFocus ? snapshot.objectFocus : null;
+      if (focus && focus.id) return { kind: focus.kind == null ? "" : String(focus.kind), id: String(focus.id) };
+      if (snapshot && snapshot.networkNodeId) return { kind: "", id: String(snapshot.networkNodeId) };
+      return null;
+    }
+    function miniCopy(reason) {
+      if (reason === "no_focus") {
+        return "尚未缓存该项目网络；请先在网络界面聚焦一个对象，迷你网络只复用已缓存的一阶邻域（不会为此发起新的项目网络请求）。";
+      }
+      if (reason === "not_in_cache") {
+        return "该对象不在已缓存的网络里；迷你网络只复用已缓存的一阶邻域（不会为此发起新的项目网络请求）。";
+      }
+      if (reason === "empty") {
+        return "已缓存的项目网络为空，没有可复用的邻域（不会为此发起新的项目网络请求）。";
+      }
+      if (reason === "not_cached") {
+        return "尚未缓存该项目网络；请先在网络界面打开本项目（不会为此发起新的项目网络请求）。";
+      }
+      return "该位置没有可复用的邻域（不会为此发起新的项目网络请求）。";
     }
     /** Cache-only: never issues a project-network request, never re-lays out. */
     function refreshMini() {
       if (!miniFrame) return;
       clear(miniFrame);
-      var cached = deps.networkCache && typeof deps.networkCache.peek === "function"
-        ? deps.networkCache.peek({ projectId: snapshot && snapshot.projectId, focus: focusId() })
-        : { ok: false, reason: "not_cached" };
-      var model = miniNetworkModel(cached, focusId(), { limit: 8, width: 260, height: 180 });
+      var source = networkCache();
+      var project = snapshotProjectId();
+      var focus = focusRef();
+      var cached = null;
+      if (source) {
+        try {
+          cached = source.peek({ projectId: project, focus: focus });
+        } catch (error) {
+          // A seam that throws is a miss. It is never retried over the network.
+          cached = null;
+        }
+      }
+      var model = miniNetworkModel(cached, focus, { limit: 8, width: 260, height: 180, projectId: project });
       if (!model.ok) {
-        var reason = model.reason === "not_cached"
-          ? "尚未缓存该项目网络；请先在网络界面打开本项目（不会为此发起新的项目网络请求）。"
-          : "该位置没有可复用的邻域。";
-        miniFrame.appendChild(el("p", "acp-validation-note", reason));
+        miniFrame.appendChild(el("p", "acp-validation-note", miniCopy(model.reason)));
         miniFrame.setAttribute("data-acp-mini-network", model.reason);
         if (miniNote) { miniNote.textContent = "复用已缓存的一阶邻域；不重排布。"; miniNote.hidden = false; }
         return;
@@ -676,8 +781,30 @@
       box.setAttribute("data-acp-mini-network", "ready");
       box.setAttribute("data-acp-mini-nodes", String(model.nodes.length));
       box.setAttribute("data-acp-mini-edges", String(model.edges.length));
+      box.setAttribute("data-acp-mini-version", String(model.version == null ? "" : model.version));
       box.setAttribute("role", "img");
       box.setAttribute("aria-label", "一阶邻域迷你图，共 " + model.nodes.length + " 个对象");
+      // Relations first (they sit under the objects): one hairline per kept
+      // first-order edge, drawn from the SAME ring coordinates. Geometry only —
+      // no layout pass, no collision handling, no overlap with the model.
+      var positions = {};
+      model.nodes.forEach(function (node) { positions[node.id] = node; });
+      model.edges.forEach(function (edge) {
+        var from = positions[edge.source];
+        var to = positions[edge.target];
+        if (!from || !to) return;
+        var dx = to.x - from.x;
+        var dy = to.y - from.y;
+        var length = Math.sqrt(dx * dx + dy * dy);
+        if (!length) return;
+        var angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        var line = el("span", "acp-validation-mini-edge");
+        line.setAttribute("data-acp-mini-edge", edge.source + ">" + edge.target);
+        line.setAttribute("aria-hidden", "true");
+        line.setAttribute("style", "left:" + Math.round(from.x) + "px;top:" + Math.round(from.y) +
+          "px;width:" + Math.round(length) + "px;transform:rotate(" + angle.toFixed(2) + "deg);");
+        box.appendChild(line);
+      });
       model.nodes.forEach(function (node) {
         var dot = el("span", "acp-validation-mini-node" + (node.focus ? " is-focus" : ""), node.label || node.id);
         dot.setAttribute("data-acp-mini-node", node.id);
@@ -689,11 +816,6 @@
         miniNote.textContent = "复用已缓存的一阶邻域（" + model.nodes.length + " 个对象）· 不重排布。";
         miniNote.hidden = false;
       }
-    }
-    function focusId() {
-      var focus = snapshot && snapshot.objectFocus ? snapshot.objectFocus : null;
-      if (focus && focus.id) return String(focus.id);
-      return snapshot && snapshot.networkNodeId ? String(snapshot.networkNodeId) : null;
     }
     function toggleMini() {
       miniExpanded = !miniExpanded;

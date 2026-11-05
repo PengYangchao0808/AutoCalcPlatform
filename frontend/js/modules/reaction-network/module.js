@@ -152,12 +152,15 @@
   var DESCRIPTOR = {
     id: MODULE_ID,
     interfaceVersion: 1,
-    // 0.4.0 (UI-03 / A-PR8): minimal main graph (species name + marks only),
-    // two-level detail (hover 2D preview + fixed inspector), presentation
-    // transform for the structure/task layers, TS capsules + reaction
-    // junctions, patch-only graph updates, focus-only selection. The B0/B1
-    // structure-version renderer is unchanged behind the same contract.
-    version: "0.4.0",
+    // 0.5.0 (§13.16.7 mini network): publishes `window.ACPNetworkCache` so the
+    // Validation surface can reuse the rendered graph — cache-only `peek`, no
+    // second project-network request, no second layout. 0.4.0 (UI-03 / A-PR8):
+    // minimal main graph (species name + marks only), two-level detail (hover 2D
+    // preview + fixed inspector), presentation transform for the structure/task
+    // layers, TS capsules + reaction junctions, patch-only graph updates,
+    // focus-only selection. The B0/B1 structure-version renderer is unchanged
+    // behind the same contract.
+    version: "0.5.0",
     provides: ["network.read"],
     binds: ["networkNodeId"],
     capabilities: { requires: [], provides: ["network.read"] },
@@ -1698,6 +1701,212 @@
     if (status === 0 || status === 503) return true;
     var code = typeof error.code === "string" ? error.code : "";
     return code === "unavailable" || code === "ECONNREFUSED" || code === "ENOTFOUND";
+  }
+
+  /* ── mini network cache: the single publisher (plan §13.16.7) ─────────
+   *
+   * The Validation surface draws a 260×180 first-order neighbourhood of the
+   * focused object from data that is ALREADY on screen here. It must never
+   * issue a second project-network request and never run a second layout.
+   *
+   * `window.ACPNetworkCache` is published exactly like `window.ACPViewerSlot`
+   * (molecule-viewer) and `window.ACPGeometryStore`: this module is the only
+   * WRITER, a consumer only calls `peek`. Consequences that are part of the
+   * contract:
+   *   - `peek` is SYNCHRONOUS and cache-only. No transport call, no promise, no
+   *     retry lives on that path: a miss is a miss;
+   *   - the entry is scoped to ONE project. A `peek` for another project is a
+   *     miss even when a clear point was somehow skipped, so project A's graph
+   *     can never be served to project B;
+   *   - `version` only moves when the payload really changes (the same payload
+   *     re-rendered keeps its version); `updatedAt` is informational only and
+   *     is never read to make a decision;
+   *   - `clear(reason)` drops the entry on a project switch, on unmount and on
+   *     an error where the graph is unknown.
+   */
+  var CACHE_ID_MAX = 160;
+  var CACHE_LABEL_MAX = 120;
+  var CACHE_KIND_MAX = 40;
+  // Defensive bound. A project graph is read page by page (LIMIT per page), so
+  // the cache never has to hold more than this; a runaway payload is truncated
+  // rather than kept whole.
+  var CACHE_MAX_NODES = 1024;
+  var CACHE_MAX_EDGES = 2048;
+
+  function cacheText(value, max) {
+    if (value == null) return "";
+    var out = String(value);
+    return out.length > max ? out.slice(0, max) : out;
+  }
+
+  /** `focus` may be `{kind, id}`, a bare id, or nothing. Always normalized. */
+  function cacheFocus(focus) {
+    if (focus == null) return null;
+    if (typeof focus === "object" && !Array.isArray(focus)) {
+      var id = focus.id == null ? "" : String(focus.id);
+      if (!id) return null;
+      return { kind: cacheText(focus.kind, CACHE_KIND_MAX), id: cacheText(id, CACHE_ID_MAX) };
+    }
+    var raw = String(focus);
+    return raw ? { kind: "", id: cacheText(raw, CACHE_ID_MAX) } : null;
+  }
+
+  function cacheNodeEntry(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var id = cacheText(raw.id, CACHE_ID_MAX).trim();
+    if (!id) return null;
+    return { id: id, label: cacheText(raw.label, CACHE_LABEL_MAX), kind: cacheText(raw.kind, CACHE_KIND_MAX) };
+  }
+
+  function cacheEdgeEntry(raw, ids) {
+    if (!raw || typeof raw !== "object") return null;
+    var source = cacheText(raw.source, CACHE_ID_MAX).trim();
+    var target = cacheText(raw.target, CACHE_ID_MAX).trim();
+    if (!source || !target || source === target) return null;
+    if (ids && (!ids[source] || !ids[target])) return null;
+    return { source: source, target: target, label: cacheText(raw.label, CACHE_LABEL_MAX) };
+  }
+
+  /**
+   * The published object. One instance per page: the module owns it, the
+   * Validation mini map only reads it.
+   */
+  function createNetworkCache() {
+    var entry = null;
+    var version = 0;
+    var signature = "";
+    var reads = 0;
+    var misses = 0;
+    var puts = 0;
+    var clears = 0;
+    var lastClear = "";
+
+    function projectScope(value) {
+      return value == null ? "" : String(value);
+    }
+    function stamp() {
+      try { return new Date().toISOString(); } catch (error) { return ""; }
+    }
+    function copyNodes(list) {
+      return list.map(function (node) { return { id: node.id, label: node.label, kind: node.kind }; });
+    }
+    function copyEdges(list) {
+      return list.map(function (edge) { return { source: edge.source, target: edge.target, label: edge.label }; });
+    }
+    function stats() {
+      return {
+        reads: reads,
+        misses: misses,
+        puts: puts,
+        clears: clears,
+        version: version,
+        projectId: entry ? entry.projectId : null,
+        nodes: entry ? entry.nodes.length : 0,
+        edges: entry ? entry.edges.length : 0,
+        lastClear: lastClear,
+      };
+    }
+
+    return {
+      /**
+       * Cache-only read. NEVER issues a request: when the entry is missing, the
+       * project does not match, or no project was named, the answer is `null`.
+       */
+      peek: function (query) {
+        query = query || {};
+        var projectId = projectScope(query.projectId);
+        if (!entry || !projectId || entry.projectId !== projectId) {
+          misses += 1;
+          return null;
+        }
+        reads += 1;
+        return {
+          projectId: entry.projectId,
+          version: entry.version,
+          updatedAt: entry.updatedAt,
+          // The query is echoed back so a caller can confirm which focus the
+          // neighbourhood it draws belongs to.
+          focus: cacheFocus(query.focus),
+          nodes: copyNodes(entry.nodes),
+          edges: copyEdges(entry.edges),
+        };
+      },
+      /**
+       * Store the last successfully rendered graph payload. An empty graph IS a
+       * rendered answer (the surface states "no objects"), so it is stored too;
+       * a payload with no project scope is not stored at all.
+       */
+      put: function (payload) {
+        payload = payload || {};
+        var projectId = projectScope(payload.projectId);
+        if (!projectId) return null;
+        var ids = Object.create(null);
+        var nodes = [];
+        (Array.isArray(payload.nodes) ? payload.nodes : []).forEach(function (raw) {
+          if (nodes.length >= CACHE_MAX_NODES) return;
+          var node = cacheNodeEntry(raw);
+          if (!node || ids[node.id]) return;
+          ids[node.id] = true;
+          nodes.push(node);
+        });
+        var edges = [];
+        (Array.isArray(payload.edges) ? payload.edges : []).forEach(function (raw) {
+          if (edges.length >= CACHE_MAX_EDGES) return;
+          var edge = cacheEdgeEntry(raw, ids);
+          if (edge) edges.push(edge);
+        });
+        var next = JSON.stringify({ projectId: projectId, nodes: nodes, edges: edges });
+        if (next !== signature) {
+          version += 1;
+          signature = next;
+        }
+        entry = {
+          projectId: projectId,
+          version: version,
+          updatedAt: stamp(),
+          nodes: nodes,
+          edges: edges,
+        };
+        puts += 1;
+        return { projectId: projectId, version: version };
+      },
+      /** Drop the entry. Reasons are diagnostic only — never a decision input. */
+      clear: function (reason) {
+        entry = null;
+        signature = "";
+        clears += 1;
+        lastClear = reason == null ? "" : String(reason);
+        return stats();
+      },
+      stats: stats,
+    };
+  }
+
+  var networkCache = createNetworkCache();
+  // Published like `window.ACPViewerSlot`: one writer, read-only consumers.
+  window.ACPNetworkCache = networkCache;
+
+  /** The cached shape of a rendered graph.v1 model (display fields only). */
+  function cacheNodesFromMapped(nodes) {
+    return (Array.isArray(nodes) ? nodes : []).map(function (node) {
+      return { id: node.id, label: node.label, kind: node.layer };
+    });
+  }
+  function cacheEdgesFromMapped(edges) {
+    return (Array.isArray(edges) ? edges : []).map(function (edge) {
+      return { source: edge.from, target: edge.to, label: edge.label || edge.relation };
+    });
+  }
+  /** The cached shape of a rendered legacy B0/B1 projection. */
+  function cacheNodesFromLegacy(nodes) {
+    return (Array.isArray(nodes) ? nodes : []).map(function (node) {
+      return { id: node.node_id, label: node.label, kind: node.role || node.identity_kind };
+    });
+  }
+  function cacheEdgesFromLegacy(edges) {
+    return (Array.isArray(edges) ? edges : []).map(function (edge) {
+      return { source: edge.source_state_id, target: edge.sink_state_id, label: edge.relation };
+    });
   }
 
   /* ── module ────────────────────────────────────────────────────────── */
@@ -4040,6 +4249,8 @@
       appendRetry("next.network.retry");
       setModuleState("error");
       setNetState("error");
+      // The graph is unknown after a failed read: never serve the previous one.
+      clearCache("error");
     }
 
     /** 未连接: the Controller/endpoint is unreachable — never an empty success. */
@@ -4054,6 +4265,7 @@
       appendRetry("next.network.retry");
       setModuleState("error");
       setNetState("disconnected");
+      clearCache("disconnected");
     }
 
     function renderNetwork() {
@@ -4311,11 +4523,42 @@
       if (edge.to_task) detailRow(container, t("next.network.edge_to"), edge.to_task);
     }
 
+    /* ---- mini-network cache publisher ---------------------------------- */
+
+    /**
+     * The project scope a rendered payload may be published under. `""` means
+     * "do not publish": no project at all (the legacy mechanism-study
+     * projection is not a project network), a non-project source kind, or a
+     * payload whose own `project_id` names another project. That last case is
+     * the guarantee that project A's graph is never re-keyed as project B's.
+     */
+    function publishScope(payloadProjectId) {
+      var current = state.projectId ? String(state.projectId) : "";
+      if (!current) return "";
+      if (state.sourceKind !== "project") return "";
+      var wire = payloadProjectId == null ? "" : String(payloadProjectId);
+      if (wire && wire !== current) return "";
+      return current;
+    }
+
+    function publishCache(nodes, edges, payloadProjectId) {
+      var projectId = publishScope(payloadProjectId);
+      if (!projectId) return;
+      networkCache.put({ projectId: projectId, nodes: nodes, edges: edges });
+    }
+
+    function clearCache(reason) {
+      networkCache.clear(reason);
+    }
+
     function applyNetwork(network) {
       var nodes = (network && Array.isArray(network.nodes)) ? network.nodes : [];
       if (!nodes.length) {
         if (state.sourceKind === "project") showEmpty(t("next.network.empty.project"), metaText());
         else showEmpty(t("next.network.no_network"), t("next.network.empty_hint"));
+        // The empty answer IS the rendered state: publish it (never a stale
+        // graph from an earlier read of the same project).
+        publishCache(cacheNodesFromLegacy([]), cacheEdgesFromLegacy([]), "");
         return;
       }
       state.network = network;
@@ -4327,6 +4570,9 @@
       state.selectedNodeId = null;
       state.selectedEdgeIndex = null;
       renderNetwork();
+      // Producer (legacy B0/B1 fallback): the payload that is on screen now is
+      // the one the Validation mini map may reuse. No second read is issued.
+      publishCache(cacheNodesFromLegacy(nodes), cacheEdgesFromLegacy(network.edges), network.project_id);
       state.ui.detail.hidden = true;
     }
 
@@ -4441,6 +4687,9 @@
         } else {
           showEmpty(t("next.network.no_network"), t("next.network.empty_hint"));
         }
+        // An empty project graph is a rendered answer, not "unknown": publish it
+        // so the mini map states "空" instead of reusing an earlier read.
+        publishCache([], [], mapped.project_id);
         return false;
       }
       // Remember what the user had focused BEFORE the model is replaced, so a
@@ -4484,6 +4733,9 @@
         }
       }
       renderLayeredGraph({ full: !options.patch });
+      // Producer (graph.v1): publish the payload that was just rendered. A patch
+      // publishes the merged model, so the cache always matches the canvas.
+      publishCache(cacheNodesFromMapped(mapped.nodes), cacheEdgesFromMapped(mapped.edges), mapped.project_id);
       state.ui.relayout.hidden = false;
       if (state.ui.root) state.ui.root.setAttribute("data-net-presentation", state.presentation);
       renderSourceBanner();
@@ -4534,6 +4786,8 @@
       state.sourceKind = "";
       state.meta = null;
       state.lastQuery = null;
+      // Nothing is rendered any more: the mini map must not reuse an old graph.
+      clearCache("idle");
       showEmpty(t("next.network.empty"), "", {});
     }
 
@@ -4561,6 +4815,10 @@
           return null;
         }
         var graph = mapWireNetwork(result.payload);
+        // The mapping keeps no project id of its own; carry the payload's so the
+        // mini-network cache can refuse a misrouted answer (see publishScope).
+        graph.project_id = result.payload && result.payload.project_id != null
+          ? String(result.payload.project_id) : "";
         state.schema = "legacy";
         state.identityKind = graph.identity_kind;
         state.counts = { identified: graph.identified_nodes, unidentified: graph.unidentified_nodes };
@@ -4636,6 +4894,7 @@
       var projectName = snapshot && snapshot.projectName ? String(snapshot.projectName) : "";
       var nextJob = ref && ref.jobId ? String(ref.jobId) : "";
       var previousJob = state.taskRef && state.taskRef.jobId ? String(state.taskRef.jobId) : "";
+      var previousProject = state.projectId;
       var projectChanged = projectId !== state.projectId;
       state.projectId = projectId;
       if (projectName) state.projectName = projectName;
@@ -4648,6 +4907,12 @@
         state.network = null;
         state.graph = null;
         state.selected = { kind: "", id: "" };
+        // §13.16.9: a project switch clears the cross-project state. The cache
+        // is dropped HERE, before the new read, so the mini map can never show
+        // project A's neighbourhood while project B is open. The FIRST snapshot
+        // of an instance is not a switch — it must not throw away a graph the
+        // previous surface already rendered.
+        if (previousProject) clearCache("project-switch");
         loadCurrent();
         return;
       }
@@ -4847,6 +5112,10 @@
       state.graphWire = null;
       state.graphLayout = null;
       state.listRows = [];
+      // Unmount: nothing is rendered any more. A suspended surface (a workspace
+      // switch) is NOT an unmount — it keeps the cache, that is the whole point
+      // of the Validation mini map.
+      clearCache("unmount");
     }
 
     return {
@@ -4904,6 +5173,15 @@
     tsReactions: tsReactions,
     depictionKey: depictionKey,
     safeDepictionSvg: safeDepictionSvg,
+    // mini-network cache (plan §13.16.7): one publisher, cache-only readers
+    networkCache: networkCache,
+    cacheFocus: cacheFocus,
+    cacheNodesFromMapped: cacheNodesFromMapped,
+    cacheEdgesFromMapped: cacheEdgesFromMapped,
+    cacheNodesFromLegacy: cacheNodesFromLegacy,
+    cacheEdgesFromLegacy: cacheEdgesFromLegacy,
+    CACHE_MAX_NODES: CACHE_MAX_NODES,
+    CACHE_MAX_EDGES: CACHE_MAX_EDGES,
   };
 
   window.ACPNextModules = window.ACPNextModules || {};

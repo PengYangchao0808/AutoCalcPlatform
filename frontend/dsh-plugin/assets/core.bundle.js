@@ -6,6 +6,7 @@ var fetch = function () { return window.fetch.apply(window, arguments); };
 var ACPAdapters = window.ACPAdapters = {};
 var ACPClient = window.ACPClient = {};
 var ACPGeometryStore = window.ACPGeometryStore = {};
+var ACPNetworkCache = window.ACPNetworkCache = {};
 var ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics = {};
 var ACPNextConfigWorkspace = window.ACPNextConfigWorkspace = {};
 var ACPNextModules = window.ACPNextModules = {};
@@ -129,6 +130,7 @@ ACPAdapters.dsh.env = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -394,6 +396,7 @@ ACPAdapters.dsh.baseUrl = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -541,6 +544,7 @@ ACPAdapters.dsh.restrictedClient = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -1016,6 +1020,7 @@ ACPAdapters.dsh.theme = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -1308,6 +1313,7 @@ ACPAdapters.dsh.focusBridge = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -1479,6 +1485,7 @@ ACPShell.env = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -1637,6 +1644,7 @@ ACPClient.transport = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -1798,6 +1806,7 @@ ACPClient.store = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -1958,6 +1967,7 @@ ACPWorkbench.contracts.taskView = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -2412,6 +2422,7 @@ ACPWorkbench.contracts.experience = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -2603,6 +2614,7 @@ ACPClient.taskView = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -2839,6 +2851,7 @@ ACPClient.jobDetail = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -3112,6 +3125,7 @@ ACPClient.events = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -3538,6 +3552,7 @@ ACPClient.eventInvalidation = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -3794,6 +3809,7 @@ ACPClient.polling = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -3996,6 +4012,7 @@ ACPClient.jobCommands = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -4076,6 +4093,7 @@ ACPClient.frameCandidates = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -4352,6 +4370,7 @@ ACPClient.wizardEndpoints = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -4863,6 +4882,7 @@ ACPClient.science = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -5081,6 +5101,7 @@ ACPClient.chemistryGraph = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -5539,6 +5560,7 @@ ACPClient.chemistryPreview = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -5932,6 +5954,7 @@ ACPClient.research = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -6415,6 +6438,7 @@ ACPClient.researchCommands = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -6523,6 +6547,7 @@ ACPClient.systemEndpoints = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -6601,6 +6626,7 @@ ACPClient.projectFiles = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -11880,6 +11906,7 @@ ACPShell.i18n = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -12114,6 +12141,7 @@ ACPShell.context = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -12401,6 +12429,7 @@ ACPShell.registry = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -12590,6 +12619,7 @@ ACPShell.loader = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -13050,6 +13080,7 @@ ACPShell.commands = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -14468,6 +14499,7 @@ ACPShell.layout = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -14648,6 +14680,7 @@ ACPShell.recipes = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -15880,6 +15913,7 @@ ACPShell.researchNavigation = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -16175,6 +16209,7 @@ ACPShell.preferences = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -16418,6 +16453,7 @@ ACPShell.layoutEditor = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -16612,6 +16648,7 @@ ACPShell.projectSwitcher = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -17050,6 +17087,7 @@ ACPShell.topbar = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -17438,6 +17476,7 @@ ACPShell.globalRegions = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -17541,6 +17580,7 @@ ACPShell.connection = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -17631,6 +17671,7 @@ ACPShell.platformPanels = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -17954,6 +17995,7 @@ ACPShell.bootstrap = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -18375,6 +18417,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -18454,6 +18497,7 @@ ACPVisualization.mol3d = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -18604,6 +18648,7 @@ ACPVisualization.framing = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -19318,6 +19363,7 @@ ACPVisualization.scene = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -20368,6 +20414,7 @@ function energyGraphLegendMarkup(data) {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -21143,6 +21190,7 @@ ACPView.model = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -21856,6 +21904,7 @@ ACPView.source = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -21921,6 +21970,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -22010,6 +22060,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -22097,6 +22148,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -22238,6 +22290,7 @@ ACPWorkbench.controllers.jobDetail = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -22423,6 +22476,7 @@ ACPWorkbench.controllers.taskSession = ACPWorkbench.controllers.createTaskSessio
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -22584,6 +22638,7 @@ ACPWorkbench.controllers.taskList = ACPWorkbench.controllers.createTaskListContr
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -23369,6 +23424,7 @@ ACPWorkbench.contracts.uiSubset = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -27999,6 +28055,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -29167,6 +29224,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -29404,44 +29462,108 @@ ACPWorkbench = window.ACPWorkbench;
     return { kind: "unknown", wire: wire, label: "结构来源未知", detail: "无法识别该结构引用的来源。", computed: false };
   }
 
+  /** `focus` may be `{kind, id}`, a bare id, or nothing — always normalized. */
+  function cacheFocus(focus) {
+    if (focus == null) return null;
+    if (typeof focus === "object" && !Array.isArray(focus)) {
+      if (focus.id == null || focus.id === "") return null;
+      return { kind: focus.kind == null ? "" : String(focus.kind), id: String(focus.id) };
+    }
+    var raw = String(focus);
+    return raw === "" ? null : { kind: "", id: raw };
+  }
+
   /**
-   * First-order neighbourhood of the focus, from an ALREADY CACHED graph.
-   * Pure: no request, no layout engine. Positions come from a deterministic
-   * ring formula so the mini map can never re-run a full layout.
+   * Normalize whatever a cache seam returned into a neighbour source.
+   * Two accepted shapes:
+   *   - the published `window.ACPNetworkCache.peek()` payload
+   *     `{projectId, version, updatedAt, focus, nodes, edges}`;
+   *   - the older injected `{ok, reason, nodes, edges}` seam.
+   * A miss/absent/throwing seam is `ok:false` — never a fetch.
    */
-  function miniNetworkModel(cached, focusId, options) {
+  function cacheSource(cached, projectId) {
+    function miss(reason) { return { ok: false, reason: reason, nodes: [], edges: [], projectId: null, version: null }; }
+    if (!cached || typeof cached !== "object") return miss("not_cached");
+    if (cached.ok === false) return miss(cached.reason || "not_cached");
+    var published = Array.isArray(cached.nodes);
+    if (cached.ok !== true && !published) return miss("not_cached");
+    var cachedProject = cached.projectId == null || cached.projectId === "" ? null : String(cached.projectId);
+    var wantedProject = projectId == null || projectId === "" ? null : String(projectId);
+    // Defence in depth: the publisher scopes its entry per project and `peek`
+    // already refuses a mismatch. A foreign payload still never gets drawn.
+    if (cachedProject && wantedProject && cachedProject !== wantedProject) return miss("not_cached");
+    return {
+      ok: true,
+      reason: null,
+      nodes: published ? cached.nodes : [],
+      edges: Array.isArray(cached.edges) ? cached.edges : [],
+      projectId: cachedProject,
+      version: cached.version == null ? null : cached.version
+    };
+  }
+
+  /**
+   * First-order neighbourhood of ONE focus, from an ALREADY CACHED graph.
+   *
+   * Pure: no request, no layout engine, no clock, no randomness — the same
+   * cached payload and focus always produce a deep-equal model.
+   *
+   * Bounds (documented, not implied):
+   *   - `limit` direct neighbours (default 8) → at most 1 + limit objects, which
+   *     is what a 260×180 plate can hold without turning into a hairball;
+   *   - at most `limit * 2` incident edges;
+   *   - nothing outside the first order is ever added (a neighbour of a
+   *     neighbour is not a neighbour).
+   * Ordering is the focus first, then the neighbours in the order the cached
+   * edge list carries them (wire order), de-duplicated. Coordinates come from a
+   * fixed ring formula, so drawing the map never runs a layout.
+   */
+  function miniNetworkModel(cached, focus, options) {
     options = options || {};
     var limit = options.limit > 0 ? Math.floor(options.limit) : 8;
-    if (!cached || cached.ok !== true) {
-      return { ok: false, reason: (cached && cached.reason) || "not_cached", nodes: [], edges: [], focus: focusId || null };
+    var source = cacheSource(cached, options.projectId);
+    var spec = cacheFocus(focus);
+    var focusId = spec ? spec.id : null;
+    if (!source.ok) {
+      return { ok: false, reason: source.reason, nodes: [], edges: [], focus: focusId, focusKind: spec ? spec.kind : "" };
     }
-    var nodes = Array.isArray(cached.nodes) ? cached.nodes : [];
-    var edges = Array.isArray(cached.edges) ? cached.edges : [];
-    var focus = focusId == null ? null : String(focusId);
-    if (!nodes.length) return { ok: false, reason: "empty", nodes: [], edges: [], focus: focus };
+    var nodes = source.nodes;
+    var edges = source.edges;
+    if (!nodes.length) {
+      return { ok: false, reason: "empty", nodes: [], edges: [], focus: focusId, focusKind: spec ? spec.kind : "" };
+    }
     var byId = {};
     nodes.forEach(function (node) {
       var id = node && node.id != null ? String(node.id) : null;
       if (id) byId[id] = node;
     });
-    if (!focus || !byId[focus]) {
-      // No focus: show the cached first node and its neighbours rather than a
-      // silently different graph.
-      focus = nodes[0] && nodes[0].id != null ? String(nodes[0].id) : null;
+    // No focus (or a focus that is not in the cached graph) → no neighbourhood.
+    // Choosing another object silently would draw a graph the task is not about.
+    if (!spec || !byId[spec.id]) {
+      return {
+        ok: false,
+        reason: spec ? "not_in_cache" : "no_focus",
+        nodes: [], edges: [],
+        focus: focusId,
+        focusKind: spec ? spec.kind : ""
+      };
     }
     var keep = {};
-    if (focus) keep[focus] = true;
+    keep[spec.id] = true;
     var picked = [];
     edges.forEach(function (edge) {
-      var source = edge && edge.source != null ? String(edge.source) : null;
-      var target = edge && edge.target != null ? String(edge.target) : null;
-      if (!source || !target) return;
-      if (source === focus || target === focus) {
-        var other = source === focus ? target : source;
-        if (!keep[other] && picked.length < limit) { keep[other] = true; picked.push(other); }
-      }
+      var edgeSource = edge && edge.source != null ? String(edge.source) : null;
+      var edgeTarget = edge && edge.target != null ? String(edge.target) : null;
+      if (!edgeSource || !edgeTarget) return;
+      var other = null;
+      if (edgeSource === spec.id) other = edgeTarget;
+      else if (edgeTarget === spec.id) other = edgeSource;
+      if (!other || keep[other] || !byId[other]) return;
+      if (picked.length >= limit) return;
+      keep[other] = true;
+      picked.push(other);
     });
-    var ordered = (focus && keep[focus] ? [focus] : []).concat(picked);
+    var ordered = [spec.id].concat(picked);
     var width = options.width > 0 ? options.width : 260;
     var height = options.height > 0 ? options.height : 180;
     var cx = width / 2, cy = height / 2, radius = Math.min(cx, cy) - 26;
@@ -29452,24 +29574,26 @@ ACPWorkbench = window.ACPWorkbench;
         id: id,
         label: node.label == null ? "" : String(node.label),
         kind: node.kind == null ? "" : String(node.kind),
-        focus: id === focus,
-        x: id === focus ? cx : cx + radius * Math.cos(angle),
-        y: id === focus ? cy : cy + radius * Math.sin(angle)
+        focus: id === spec.id,
+        x: id === spec.id ? cx : cx + radius * Math.cos(angle),
+        y: id === spec.id ? cy : cy + radius * Math.sin(angle)
       };
     });
     var kept = {};
     out.forEach(function (n) { kept[n.id] = true; });
     var keptEdges = edges.filter(function (edge) {
-      var s = edge && edge.source != null ? String(edge.source) : null;
-      var t = edge && edge.target != null ? String(edge.target) : null;
-      return !!(s && t && kept[s] && kept[t]);
+      var was = edge && edge.source != null ? String(edge.source) : null;
+      var wto = edge && edge.target != null ? String(edge.target) : null;
+      return !!(was && wto && kept[was] && kept[wto]);
     }).slice(0, limit * 2).map(function (edge) {
       return { source: String(edge.source), target: String(edge.target), label: edge.label == null ? "" : String(edge.label) };
     });
     return {
       ok: true,
       reason: null,
-      focus: focus,
+      focus: spec.id,
+      focusKind: spec.kind,
+      version: source.version,
       nodes: out,
       edges: keptEdges,
       width: width,
@@ -29499,7 +29623,7 @@ ACPWorkbench = window.ACPWorkbench;
     var renderedWorkflow = null;
     var detailModule = null;
     var resultsListener = null, resultsUnsub = null, resultsViaSlot = false;
-    var miniExpanded = false, miniCache = null;
+    var miniExpanded = false;
     // Artifact ids the server confirmed as prepared in this instance's life.
     var prepared = Object.create(null);
     var modules = deps.modules || window.ACPNextModules || {};
@@ -29834,23 +29958,62 @@ ACPWorkbench = window.ACPWorkbench;
 
     /* ---- mini network --------------------------------------------------- */
 
-    function peekCache() {
-      if (!miniCache) return { ok: false, reason: "no_project" };
-      return miniCache;
+    /**
+     * The read-only cache seam. `reaction-network` publishes
+     * `window.ACPNetworkCache`; nothing here reaches into that module, and when
+     * the object is absent (module not loaded, another host) the mini map keeps
+     * its honest "not cached" state instead of reading the project network
+     * itself.
+     */
+    function networkCache() {
+      if (deps.networkCache && typeof deps.networkCache.peek === "function") return deps.networkCache;
+      var published = typeof window !== "undefined" ? window.ACPNetworkCache : null;
+      return published && typeof published.peek === "function" ? published : null;
+    }
+    function snapshotProjectId() {
+      return snapshot && snapshot.projectId ? String(snapshot.projectId) : null;
+    }
+    /** The focused object as `{kind, id}` — the same object WorkspaceContext holds. */
+    function focusRef() {
+      var focus = snapshot && snapshot.objectFocus ? snapshot.objectFocus : null;
+      if (focus && focus.id) return { kind: focus.kind == null ? "" : String(focus.kind), id: String(focus.id) };
+      if (snapshot && snapshot.networkNodeId) return { kind: "", id: String(snapshot.networkNodeId) };
+      return null;
+    }
+    function miniCopy(reason) {
+      if (reason === "no_focus") {
+        return "尚未缓存该项目网络；请先在网络界面聚焦一个对象，迷你网络只复用已缓存的一阶邻域（不会为此发起新的项目网络请求）。";
+      }
+      if (reason === "not_in_cache") {
+        return "该对象不在已缓存的网络里；迷你网络只复用已缓存的一阶邻域（不会为此发起新的项目网络请求）。";
+      }
+      if (reason === "empty") {
+        return "已缓存的项目网络为空，没有可复用的邻域（不会为此发起新的项目网络请求）。";
+      }
+      if (reason === "not_cached") {
+        return "尚未缓存该项目网络；请先在网络界面打开本项目（不会为此发起新的项目网络请求）。";
+      }
+      return "该位置没有可复用的邻域（不会为此发起新的项目网络请求）。";
     }
     /** Cache-only: never issues a project-network request, never re-lays out. */
     function refreshMini() {
       if (!miniFrame) return;
       clear(miniFrame);
-      var cached = deps.networkCache && typeof deps.networkCache.peek === "function"
-        ? deps.networkCache.peek({ projectId: snapshot && snapshot.projectId, focus: focusId() })
-        : { ok: false, reason: "not_cached" };
-      var model = miniNetworkModel(cached, focusId(), { limit: 8, width: 260, height: 180 });
+      var source = networkCache();
+      var project = snapshotProjectId();
+      var focus = focusRef();
+      var cached = null;
+      if (source) {
+        try {
+          cached = source.peek({ projectId: project, focus: focus });
+        } catch (error) {
+          // A seam that throws is a miss. It is never retried over the network.
+          cached = null;
+        }
+      }
+      var model = miniNetworkModel(cached, focus, { limit: 8, width: 260, height: 180, projectId: project });
       if (!model.ok) {
-        var reason = model.reason === "not_cached"
-          ? "尚未缓存该项目网络；请先在网络界面打开本项目（不会为此发起新的项目网络请求）。"
-          : "该位置没有可复用的邻域。";
-        miniFrame.appendChild(el("p", "acp-validation-note", reason));
+        miniFrame.appendChild(el("p", "acp-validation-note", miniCopy(model.reason)));
         miniFrame.setAttribute("data-acp-mini-network", model.reason);
         if (miniNote) { miniNote.textContent = "复用已缓存的一阶邻域；不重排布。"; miniNote.hidden = false; }
         return;
@@ -29859,8 +30022,30 @@ ACPWorkbench = window.ACPWorkbench;
       box.setAttribute("data-acp-mini-network", "ready");
       box.setAttribute("data-acp-mini-nodes", String(model.nodes.length));
       box.setAttribute("data-acp-mini-edges", String(model.edges.length));
+      box.setAttribute("data-acp-mini-version", String(model.version == null ? "" : model.version));
       box.setAttribute("role", "img");
       box.setAttribute("aria-label", "一阶邻域迷你图，共 " + model.nodes.length + " 个对象");
+      // Relations first (they sit under the objects): one hairline per kept
+      // first-order edge, drawn from the SAME ring coordinates. Geometry only —
+      // no layout pass, no collision handling, no overlap with the model.
+      var positions = {};
+      model.nodes.forEach(function (node) { positions[node.id] = node; });
+      model.edges.forEach(function (edge) {
+        var from = positions[edge.source];
+        var to = positions[edge.target];
+        if (!from || !to) return;
+        var dx = to.x - from.x;
+        var dy = to.y - from.y;
+        var length = Math.sqrt(dx * dx + dy * dy);
+        if (!length) return;
+        var angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        var line = el("span", "acp-validation-mini-edge");
+        line.setAttribute("data-acp-mini-edge", edge.source + ">" + edge.target);
+        line.setAttribute("aria-hidden", "true");
+        line.setAttribute("style", "left:" + Math.round(from.x) + "px;top:" + Math.round(from.y) +
+          "px;width:" + Math.round(length) + "px;transform:rotate(" + angle.toFixed(2) + "deg);");
+        box.appendChild(line);
+      });
       model.nodes.forEach(function (node) {
         var dot = el("span", "acp-validation-mini-node" + (node.focus ? " is-focus" : ""), node.label || node.id);
         dot.setAttribute("data-acp-mini-node", node.id);
@@ -29872,11 +30057,6 @@ ACPWorkbench = window.ACPWorkbench;
         miniNote.textContent = "复用已缓存的一阶邻域（" + model.nodes.length + " 个对象）· 不重排布。";
         miniNote.hidden = false;
       }
-    }
-    function focusId() {
-      var focus = snapshot && snapshot.objectFocus ? snapshot.objectFocus : null;
-      if (focus && focus.id) return String(focus.id);
-      return snapshot && snapshot.networkNodeId ? String(snapshot.networkNodeId) : null;
     }
     function toggleMini() {
       miniExpanded = !miniExpanded;
@@ -30346,6 +30526,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -30925,6 +31106,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -35221,6 +35403,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -36194,6 +36377,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -36855,6 +37039,7 @@ window.ACPNextTaskConfigModel = (function () {
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -39444,6 +39629,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -41687,6 +41873,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -41856,12 +42043,15 @@ ACPWorkbench = window.ACPWorkbench;
   var DESCRIPTOR = {
     id: MODULE_ID,
     interfaceVersion: 1,
-    // 0.4.0 (UI-03 / A-PR8): minimal main graph (species name + marks only),
-    // two-level detail (hover 2D preview + fixed inspector), presentation
-    // transform for the structure/task layers, TS capsules + reaction
-    // junctions, patch-only graph updates, focus-only selection. The B0/B1
-    // structure-version renderer is unchanged behind the same contract.
-    version: "0.4.0",
+    // 0.5.0 (§13.16.7 mini network): publishes `window.ACPNetworkCache` so the
+    // Validation surface can reuse the rendered graph — cache-only `peek`, no
+    // second project-network request, no second layout. 0.4.0 (UI-03 / A-PR8):
+    // minimal main graph (species name + marks only), two-level detail (hover 2D
+    // preview + fixed inspector), presentation transform for the structure/task
+    // layers, TS capsules + reaction junctions, patch-only graph updates,
+    // focus-only selection. The B0/B1 structure-version renderer is unchanged
+    // behind the same contract.
+    version: "0.5.0",
     provides: ["network.read"],
     binds: ["networkNodeId"],
     capabilities: { requires: [], provides: ["network.read"] },
@@ -43402,6 +43592,212 @@ ACPWorkbench = window.ACPWorkbench;
     if (status === 0 || status === 503) return true;
     var code = typeof error.code === "string" ? error.code : "";
     return code === "unavailable" || code === "ECONNREFUSED" || code === "ENOTFOUND";
+  }
+
+  /* ── mini network cache: the single publisher (plan §13.16.7) ─────────
+   *
+   * The Validation surface draws a 260×180 first-order neighbourhood of the
+   * focused object from data that is ALREADY on screen here. It must never
+   * issue a second project-network request and never run a second layout.
+   *
+   * `window.ACPNetworkCache` is published exactly like `window.ACPViewerSlot`
+   * (molecule-viewer) and `window.ACPGeometryStore`: this module is the only
+   * WRITER, a consumer only calls `peek`. Consequences that are part of the
+   * contract:
+   *   - `peek` is SYNCHRONOUS and cache-only. No transport call, no promise, no
+   *     retry lives on that path: a miss is a miss;
+   *   - the entry is scoped to ONE project. A `peek` for another project is a
+   *     miss even when a clear point was somehow skipped, so project A's graph
+   *     can never be served to project B;
+   *   - `version` only moves when the payload really changes (the same payload
+   *     re-rendered keeps its version); `updatedAt` is informational only and
+   *     is never read to make a decision;
+   *   - `clear(reason)` drops the entry on a project switch, on unmount and on
+   *     an error where the graph is unknown.
+   */
+  var CACHE_ID_MAX = 160;
+  var CACHE_LABEL_MAX = 120;
+  var CACHE_KIND_MAX = 40;
+  // Defensive bound. A project graph is read page by page (LIMIT per page), so
+  // the cache never has to hold more than this; a runaway payload is truncated
+  // rather than kept whole.
+  var CACHE_MAX_NODES = 1024;
+  var CACHE_MAX_EDGES = 2048;
+
+  function cacheText(value, max) {
+    if (value == null) return "";
+    var out = String(value);
+    return out.length > max ? out.slice(0, max) : out;
+  }
+
+  /** `focus` may be `{kind, id}`, a bare id, or nothing. Always normalized. */
+  function cacheFocus(focus) {
+    if (focus == null) return null;
+    if (typeof focus === "object" && !Array.isArray(focus)) {
+      var id = focus.id == null ? "" : String(focus.id);
+      if (!id) return null;
+      return { kind: cacheText(focus.kind, CACHE_KIND_MAX), id: cacheText(id, CACHE_ID_MAX) };
+    }
+    var raw = String(focus);
+    return raw ? { kind: "", id: cacheText(raw, CACHE_ID_MAX) } : null;
+  }
+
+  function cacheNodeEntry(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var id = cacheText(raw.id, CACHE_ID_MAX).trim();
+    if (!id) return null;
+    return { id: id, label: cacheText(raw.label, CACHE_LABEL_MAX), kind: cacheText(raw.kind, CACHE_KIND_MAX) };
+  }
+
+  function cacheEdgeEntry(raw, ids) {
+    if (!raw || typeof raw !== "object") return null;
+    var source = cacheText(raw.source, CACHE_ID_MAX).trim();
+    var target = cacheText(raw.target, CACHE_ID_MAX).trim();
+    if (!source || !target || source === target) return null;
+    if (ids && (!ids[source] || !ids[target])) return null;
+    return { source: source, target: target, label: cacheText(raw.label, CACHE_LABEL_MAX) };
+  }
+
+  /**
+   * The published object. One instance per page: the module owns it, the
+   * Validation mini map only reads it.
+   */
+  function createNetworkCache() {
+    var entry = null;
+    var version = 0;
+    var signature = "";
+    var reads = 0;
+    var misses = 0;
+    var puts = 0;
+    var clears = 0;
+    var lastClear = "";
+
+    function projectScope(value) {
+      return value == null ? "" : String(value);
+    }
+    function stamp() {
+      try { return new Date().toISOString(); } catch (error) { return ""; }
+    }
+    function copyNodes(list) {
+      return list.map(function (node) { return { id: node.id, label: node.label, kind: node.kind }; });
+    }
+    function copyEdges(list) {
+      return list.map(function (edge) { return { source: edge.source, target: edge.target, label: edge.label }; });
+    }
+    function stats() {
+      return {
+        reads: reads,
+        misses: misses,
+        puts: puts,
+        clears: clears,
+        version: version,
+        projectId: entry ? entry.projectId : null,
+        nodes: entry ? entry.nodes.length : 0,
+        edges: entry ? entry.edges.length : 0,
+        lastClear: lastClear,
+      };
+    }
+
+    return {
+      /**
+       * Cache-only read. NEVER issues a request: when the entry is missing, the
+       * project does not match, or no project was named, the answer is `null`.
+       */
+      peek: function (query) {
+        query = query || {};
+        var projectId = projectScope(query.projectId);
+        if (!entry || !projectId || entry.projectId !== projectId) {
+          misses += 1;
+          return null;
+        }
+        reads += 1;
+        return {
+          projectId: entry.projectId,
+          version: entry.version,
+          updatedAt: entry.updatedAt,
+          // The query is echoed back so a caller can confirm which focus the
+          // neighbourhood it draws belongs to.
+          focus: cacheFocus(query.focus),
+          nodes: copyNodes(entry.nodes),
+          edges: copyEdges(entry.edges),
+        };
+      },
+      /**
+       * Store the last successfully rendered graph payload. An empty graph IS a
+       * rendered answer (the surface states "no objects"), so it is stored too;
+       * a payload with no project scope is not stored at all.
+       */
+      put: function (payload) {
+        payload = payload || {};
+        var projectId = projectScope(payload.projectId);
+        if (!projectId) return null;
+        var ids = Object.create(null);
+        var nodes = [];
+        (Array.isArray(payload.nodes) ? payload.nodes : []).forEach(function (raw) {
+          if (nodes.length >= CACHE_MAX_NODES) return;
+          var node = cacheNodeEntry(raw);
+          if (!node || ids[node.id]) return;
+          ids[node.id] = true;
+          nodes.push(node);
+        });
+        var edges = [];
+        (Array.isArray(payload.edges) ? payload.edges : []).forEach(function (raw) {
+          if (edges.length >= CACHE_MAX_EDGES) return;
+          var edge = cacheEdgeEntry(raw, ids);
+          if (edge) edges.push(edge);
+        });
+        var next = JSON.stringify({ projectId: projectId, nodes: nodes, edges: edges });
+        if (next !== signature) {
+          version += 1;
+          signature = next;
+        }
+        entry = {
+          projectId: projectId,
+          version: version,
+          updatedAt: stamp(),
+          nodes: nodes,
+          edges: edges,
+        };
+        puts += 1;
+        return { projectId: projectId, version: version };
+      },
+      /** Drop the entry. Reasons are diagnostic only — never a decision input. */
+      clear: function (reason) {
+        entry = null;
+        signature = "";
+        clears += 1;
+        lastClear = reason == null ? "" : String(reason);
+        return stats();
+      },
+      stats: stats,
+    };
+  }
+
+  var networkCache = createNetworkCache();
+  // Published like `window.ACPViewerSlot`: one writer, read-only consumers.
+  window.ACPNetworkCache = networkCache;
+
+  /** The cached shape of a rendered graph.v1 model (display fields only). */
+  function cacheNodesFromMapped(nodes) {
+    return (Array.isArray(nodes) ? nodes : []).map(function (node) {
+      return { id: node.id, label: node.label, kind: node.layer };
+    });
+  }
+  function cacheEdgesFromMapped(edges) {
+    return (Array.isArray(edges) ? edges : []).map(function (edge) {
+      return { source: edge.from, target: edge.to, label: edge.label || edge.relation };
+    });
+  }
+  /** The cached shape of a rendered legacy B0/B1 projection. */
+  function cacheNodesFromLegacy(nodes) {
+    return (Array.isArray(nodes) ? nodes : []).map(function (node) {
+      return { id: node.node_id, label: node.label, kind: node.role || node.identity_kind };
+    });
+  }
+  function cacheEdgesFromLegacy(edges) {
+    return (Array.isArray(edges) ? edges : []).map(function (edge) {
+      return { source: edge.source_state_id, target: edge.sink_state_id, label: edge.relation };
+    });
   }
 
   /* ── module ────────────────────────────────────────────────────────── */
@@ -45744,6 +46140,8 @@ ACPWorkbench = window.ACPWorkbench;
       appendRetry("next.network.retry");
       setModuleState("error");
       setNetState("error");
+      // The graph is unknown after a failed read: never serve the previous one.
+      clearCache("error");
     }
 
     /** 未连接: the Controller/endpoint is unreachable — never an empty success. */
@@ -45758,6 +46156,7 @@ ACPWorkbench = window.ACPWorkbench;
       appendRetry("next.network.retry");
       setModuleState("error");
       setNetState("disconnected");
+      clearCache("disconnected");
     }
 
     function renderNetwork() {
@@ -46015,11 +46414,42 @@ ACPWorkbench = window.ACPWorkbench;
       if (edge.to_task) detailRow(container, t("next.network.edge_to"), edge.to_task);
     }
 
+    /* ---- mini-network cache publisher ---------------------------------- */
+
+    /**
+     * The project scope a rendered payload may be published under. `""` means
+     * "do not publish": no project at all (the legacy mechanism-study
+     * projection is not a project network), a non-project source kind, or a
+     * payload whose own `project_id` names another project. That last case is
+     * the guarantee that project A's graph is never re-keyed as project B's.
+     */
+    function publishScope(payloadProjectId) {
+      var current = state.projectId ? String(state.projectId) : "";
+      if (!current) return "";
+      if (state.sourceKind !== "project") return "";
+      var wire = payloadProjectId == null ? "" : String(payloadProjectId);
+      if (wire && wire !== current) return "";
+      return current;
+    }
+
+    function publishCache(nodes, edges, payloadProjectId) {
+      var projectId = publishScope(payloadProjectId);
+      if (!projectId) return;
+      networkCache.put({ projectId: projectId, nodes: nodes, edges: edges });
+    }
+
+    function clearCache(reason) {
+      networkCache.clear(reason);
+    }
+
     function applyNetwork(network) {
       var nodes = (network && Array.isArray(network.nodes)) ? network.nodes : [];
       if (!nodes.length) {
         if (state.sourceKind === "project") showEmpty(t("next.network.empty.project"), metaText());
         else showEmpty(t("next.network.no_network"), t("next.network.empty_hint"));
+        // The empty answer IS the rendered state: publish it (never a stale
+        // graph from an earlier read of the same project).
+        publishCache(cacheNodesFromLegacy([]), cacheEdgesFromLegacy([]), "");
         return;
       }
       state.network = network;
@@ -46031,6 +46461,9 @@ ACPWorkbench = window.ACPWorkbench;
       state.selectedNodeId = null;
       state.selectedEdgeIndex = null;
       renderNetwork();
+      // Producer (legacy B0/B1 fallback): the payload that is on screen now is
+      // the one the Validation mini map may reuse. No second read is issued.
+      publishCache(cacheNodesFromLegacy(nodes), cacheEdgesFromLegacy(network.edges), network.project_id);
       state.ui.detail.hidden = true;
     }
 
@@ -46145,6 +46578,9 @@ ACPWorkbench = window.ACPWorkbench;
         } else {
           showEmpty(t("next.network.no_network"), t("next.network.empty_hint"));
         }
+        // An empty project graph is a rendered answer, not "unknown": publish it
+        // so the mini map states "空" instead of reusing an earlier read.
+        publishCache([], [], mapped.project_id);
         return false;
       }
       // Remember what the user had focused BEFORE the model is replaced, so a
@@ -46188,6 +46624,9 @@ ACPWorkbench = window.ACPWorkbench;
         }
       }
       renderLayeredGraph({ full: !options.patch });
+      // Producer (graph.v1): publish the payload that was just rendered. A patch
+      // publishes the merged model, so the cache always matches the canvas.
+      publishCache(cacheNodesFromMapped(mapped.nodes), cacheEdgesFromMapped(mapped.edges), mapped.project_id);
       state.ui.relayout.hidden = false;
       if (state.ui.root) state.ui.root.setAttribute("data-net-presentation", state.presentation);
       renderSourceBanner();
@@ -46238,6 +46677,8 @@ ACPWorkbench = window.ACPWorkbench;
       state.sourceKind = "";
       state.meta = null;
       state.lastQuery = null;
+      // Nothing is rendered any more: the mini map must not reuse an old graph.
+      clearCache("idle");
       showEmpty(t("next.network.empty"), "", {});
     }
 
@@ -46265,6 +46706,10 @@ ACPWorkbench = window.ACPWorkbench;
           return null;
         }
         var graph = mapWireNetwork(result.payload);
+        // The mapping keeps no project id of its own; carry the payload's so the
+        // mini-network cache can refuse a misrouted answer (see publishScope).
+        graph.project_id = result.payload && result.payload.project_id != null
+          ? String(result.payload.project_id) : "";
         state.schema = "legacy";
         state.identityKind = graph.identity_kind;
         state.counts = { identified: graph.identified_nodes, unidentified: graph.unidentified_nodes };
@@ -46340,6 +46785,7 @@ ACPWorkbench = window.ACPWorkbench;
       var projectName = snapshot && snapshot.projectName ? String(snapshot.projectName) : "";
       var nextJob = ref && ref.jobId ? String(ref.jobId) : "";
       var previousJob = state.taskRef && state.taskRef.jobId ? String(state.taskRef.jobId) : "";
+      var previousProject = state.projectId;
       var projectChanged = projectId !== state.projectId;
       state.projectId = projectId;
       if (projectName) state.projectName = projectName;
@@ -46352,6 +46798,12 @@ ACPWorkbench = window.ACPWorkbench;
         state.network = null;
         state.graph = null;
         state.selected = { kind: "", id: "" };
+        // §13.16.9: a project switch clears the cross-project state. The cache
+        // is dropped HERE, before the new read, so the mini map can never show
+        // project A's neighbourhood while project B is open. The FIRST snapshot
+        // of an instance is not a switch — it must not throw away a graph the
+        // previous surface already rendered.
+        if (previousProject) clearCache("project-switch");
         loadCurrent();
         return;
       }
@@ -46551,6 +47003,10 @@ ACPWorkbench = window.ACPWorkbench;
       state.graphWire = null;
       state.graphLayout = null;
       state.listRows = [];
+      // Unmount: nothing is rendered any more. A suspended surface (a workspace
+      // switch) is NOT an unmount — it keeps the cache, that is the whole point
+      // of the Validation mini map.
+      clearCache("unmount");
     }
 
     return {
@@ -46608,6 +47064,15 @@ ACPWorkbench = window.ACPWorkbench;
     tsReactions: tsReactions,
     depictionKey: depictionKey,
     safeDepictionSvg: safeDepictionSvg,
+    // mini-network cache (plan §13.16.7): one publisher, cache-only readers
+    networkCache: networkCache,
+    cacheFocus: cacheFocus,
+    cacheNodesFromMapped: cacheNodesFromMapped,
+    cacheEdgesFromMapped: cacheEdgesFromMapped,
+    cacheNodesFromLegacy: cacheNodesFromLegacy,
+    cacheEdgesFromLegacy: cacheEdgesFromLegacy,
+    CACHE_MAX_NODES: CACHE_MAX_NODES,
+    CACHE_MAX_EDGES: CACHE_MAX_EDGES,
   };
 
   window.ACPNextModules = window.ACPNextModules || {};
@@ -46621,6 +47086,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -47269,6 +47735,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -48594,6 +49061,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -48973,6 +49441,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -50216,6 +50685,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -51772,6 +52242,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -53185,6 +53656,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -54496,6 +54968,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -56695,6 +57168,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -58666,6 +59140,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -65671,6 +66146,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -67740,6 +68216,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -70376,6 +70853,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -72337,6 +72815,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -74862,6 +75341,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -77213,6 +77693,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -79491,6 +79972,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -81396,6 +81878,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;
@@ -83666,6 +84149,7 @@ ACPWorkbench = window.ACPWorkbench;
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
 ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
 ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
 ACPNextModules = window.ACPNextModules;

@@ -544,4 +544,262 @@ module.exports.register = async function (h) {
     assert(!/fetchGraph|elk|layout\(/.test(source), "the rail never lays out a graph");
     assertEq((source.match(/fetch\(/g) || []).length, 0, "the rail issues no bare fetch");
   });
+
+  /* ── the published cache (plan §13.16.7: no second request, no layout) ── */
+
+  const CACHE_MODULE = "js/modules/reaction-network/module.js";
+
+  /** One sandbox for producer + consumer: the published object IS the seam. */
+  function loadBoth() {
+    const dom = makeDom();
+    const sandbox = makeSandbox({ document: dom.document });
+    const requests = [];
+    sandbox.ACPClient = {
+      transport: { request(path) { requests.push(String(path)); return Promise.resolve({}); } },
+      chemistryGraph: { fetchGraph(params) { requests.push("graph:" + params.projectId); return Promise.resolve({}); } },
+      science: { fetchView() { return Promise.resolve(null); } },
+      jobDetail: { fetchDetail() { return Promise.resolve({ job: { status: "COMPLETED", workflow: "frequency" } }); } }
+    };
+    loadScript(CACHE_MODULE, sandbox);
+    loadScript(MODULE_PATH, sandbox);
+    return { dom, sandbox, requests, cache: sandbox.ACPNetworkCache };
+  }
+
+  function mountIn(env, initial) {
+    const context = makeContext(initial);
+    const host = env.dom.makeEl("div");
+    const instance = env.sandbox.ACPNextModules["results-workspace"].factory({
+      doc: env.dom.document,
+      context: context,
+      modules: {},
+      client: env.sandbox.ACPClient
+    });
+    instance.mount(host);
+    return { host, context, instance };
+  }
+
+  function miniToggleIn(host) {
+    return walk(host).find((n) => n.getAttribute && n.getAttribute("aria-controls") === "acp-validation-mini-frame") || null;
+  }
+
+  const CACHED_NEIGHBOURHOOD = {
+    projectId: "proj-a",
+    nodes: [
+      { id: "focus", label: "TS1", kind: "transition_state" },
+      { id: "n1", label: "INT1", kind: "species" },
+      { id: "n2", label: "R1", kind: "species" },
+      { id: "far", label: "far", kind: "species" }
+    ],
+    edges: [
+      { source: "focus", target: "n1", label: "verified_relation" },
+      { source: "focus", target: "n2", label: "verified_relation" },
+      { source: "n1", target: "far", label: "lineage" }
+    ]
+  };
+
+  await test("UI-04: the mini map draws the PUBLISHED cache — no second request, no layout", async function () {
+    const env = loadBoth();
+    assert(!!env.cache, "reaction-network publishes window.ACPNetworkCache");
+    env.cache.put(CACHED_NEIGHBOURHOOD);
+    const mounted = mountIn(env, {
+      projectId: "proj-a",
+      objectFocus: { kind: "transition_state", id: "focus", revision: 1 },
+      taskRef: { jobId: "job-1", attempt: 2, workflow: "frequency" },
+      revision: 1
+    });
+    await flush();
+
+    const toggle = miniToggleIn(mounted.host);
+    const frame = walk(mounted.host).find((n) => n.attrs && n.attrs.id === "acp-validation-mini-frame");
+    assert(!!toggle && !!frame, "the mini network section exists");
+    assertEq(frame.hidden, true, "collapsed by default");
+    assertEq(env.cache.stats().reads, 0, "nothing is read before the user expands it");
+
+    toggle.fire("click");
+    await flush();
+    const box = find(mounted.host, "data-acp-mini-network", "ready");
+    assert(!!box, "the neighbourhood is drawn from the published cache");
+    assertEq(box.getAttribute("data-acp-mini-nodes"), "3", "focus + 2 direct neighbours, and not the 2nd-order node");
+    assertEq(box.getAttribute("data-acp-mini-edges"), "2", "only edges inside the kept neighbourhood");
+    assertEq(allByAttr(mounted.host, "data-acp-mini-node").length, 3);
+    assertEq(env.cache.stats().reads, 1, "expanding reads the cache once");
+    // Deterministic ring coordinates: the focus is centred, nothing was laid out.
+    const dots = allByAttr(mounted.host, "data-acp-mini-node");
+    assertEq(dots[0].getAttribute("data-acp-mini-node"), "focus");
+    assertEq(dots[0].getAttribute("style"), "left:130px;top:90px;");
+    // …and the relations are real hairlines from the same coordinates.
+    const lines = allByAttr(mounted.host, "data-acp-mini-edge");
+    assertEq(lines.length, 2, "one line per kept first-order edge");
+    assertEq(lines.map((l) => l.getAttribute("data-acp-mini-edge")).sort(), ["focus>n1", "focus>n2"]);
+    assertEq(lines[0].getAttribute("style"), "left:130px;top:90px;width:64px;transform:rotate(0.00deg);",
+      "the line geometry is computed, not laid out");
+    assertEq(lines[0].getAttribute("aria-hidden"), "true", "the lines are decorative; the box carries the label");
+    assertEq(env.requests.length, 0, "expanding issues no request of any kind");
+    assert(/复用已缓存的一阶邻域/.test(textOf(mounted.host)), "the copy names the reuse");
+
+    toggle.fire("click");
+    await flush();
+    assertEq(frame.hidden, true, "collapses again");
+    assertEq(env.cache.stats().reads, 1, "collapsing does not re-read");
+    assertEq(env.requests.length, 0, "collapsing issues no request either");
+
+    toggle.fire("click");
+    await flush();
+    assertEq(env.cache.stats().reads, 2, "a second expand reads the cache again (still cache-only)");
+    assertEq(env.requests.length, 0, "and still never fetches");
+    mounted.instance.dispose();
+    assertEq(env.requests.length, 0, "leaving the surface issues no request");
+  });
+
+  await test("UI-04: the neighbourhood extraction is pure, bounded and deterministic", async function () {
+    const p = load().entry._internals;
+    const nodes = [{ id: "focus", label: "TS1", kind: "transition_state" }];
+    const edges = [];
+    for (let i = 0; i < 20; i += 1) {
+      nodes.push({ id: "n" + i, label: "N" + i, kind: "species" });
+      edges.push({ source: "focus", target: "n" + i, label: "r" });
+      if (i > 0) edges.push({ source: "n" + i, target: "n" + (i - 1), label: "far" });
+    }
+    const cached = {
+      projectId: "proj-a", version: 4, updatedAt: "2026-11-05T00:00:00Z", focus: null,
+      nodes: nodes, edges: edges
+    };
+    const first = p.miniNetworkModel(cached, { kind: "transition_state", id: "focus" }, { limit: 8, projectId: "proj-a" });
+    const second = p.miniNetworkModel(cached, { kind: "transition_state", id: "focus" }, { limit: 8, projectId: "proj-a" });
+    assertEq(first, second, "two calls are deep-equal (pure: no clock, no randomness, no layout)");
+    assertEq(first.version, 4, "the cache version is carried, unused for a decision");
+    assertEq(first.nodes.length, 9, "the focus plus at most 8 direct neighbours");
+    assertEq(first.nodes[0].id, "focus");
+    assertEq(first.truncated, true, "the bound is reported, not hidden");
+    assert(first.edges.length <= 16, "at most limit*2 edges, got " + first.edges.length);
+    const keptIds = first.nodes.map((n) => n.id);
+    first.edges.forEach((edge) => {
+      assert(keptIds.indexOf(edge.source) >= 0 && keptIds.indexOf(edge.target) >= 0,
+        "both endpoints of a kept edge are in the kept neighbourhood");
+    });
+    assertEq(first.edges.filter((e) => e.source === "focus" || e.target === "focus").length, 8,
+      "every edge incident to the focus with a kept endpoint is present");
+    assert(keptIds.indexOf("n8") === -1, "nothing outside the first order is added");
+    assertEq(first.nodes[0].x, 130);
+    assertEq(first.nodes[0].y, 90);
+
+    // A focus with no edges: just the node, and no edges.
+    const lonely = p.miniNetworkModel({
+      projectId: "proj-a", version: 1,
+      nodes: [{ id: "solo", label: "S", kind: "species" }], edges: []
+    }, { kind: "species", id: "solo" }, { projectId: "proj-a" });
+    assertEq(lonely.ok, true);
+    assertEq(lonely.nodes.map((n) => n.id), ["solo"]);
+    assertEq(lonely.edges, []);
+    assertEq(lonely.nodes[0].focus, true);
+
+    // Misses never turn into "some other graph".
+    assertEq(p.miniNetworkModel(cached, { kind: "species", id: "focus" }, { projectId: "proj-b" }).reason, "not_cached");
+    assertEq(p.miniNetworkModel(cached, null, { projectId: "proj-a" }).reason, "no_focus");
+    assertEq(p.miniNetworkModel(cached, { kind: "species", id: "ghost" }, { projectId: "proj-a" }).reason, "not_in_cache");
+    assertEq(p.miniNetworkModel({ projectId: "proj-a", version: 1, nodes: [], edges: [] }, { id: "focus" }, { projectId: "proj-a" }).reason, "empty");
+  });
+
+  await test("UI-04: the mini map degrades honestly — foreign project, no focus, no cache object", async function () {
+    // (a) the cache holds ANOTHER project: its graph is never drawn.
+    const envA = loadBoth();
+    envA.cache.put(CACHED_NEIGHBOURHOOD);
+    const a = mountIn(envA, {
+      projectId: "proj-b",
+      objectFocus: { kind: "transition_state", id: "focus" },
+      taskRef: { jobId: "job-1", attempt: 2, workflow: "frequency" },
+      revision: 1
+    });
+    await flush();
+    miniToggleIn(a.host).fire("click");
+    await flush();
+    assert(!!find(a.host, "data-acp-mini-network", "not_cached"), "another project's graph is not shown");
+    assert(/尚未缓存该项目网络/.test(textOf(a.host)), "the honest not-cached copy");
+    assert(/不会为此发起新的项目网络请求/.test(textOf(a.host)), "and the no-request promise");
+    assertEq(allByAttr(a.host, "data-acp-mini-node").length, 0, "no node from the foreign project");
+    assertEq(envA.cache.stats().reads, 0, "the foreign entry was never served");
+    assert(envA.cache.stats().misses > 0, "…it was counted as a miss");
+    assertEq(envA.requests.length, 0, "and no request was made to fill the gap");
+    a.instance.dispose();
+
+    // (b) the project IS cached but no object is focused: no neighbourhood, no
+    //     silent fallback to "some node".
+    const envB = loadBoth();
+    envB.cache.put(CACHED_NEIGHBOURHOOD);
+    const b = mountIn(envB, {
+      projectId: "proj-a",
+      objectFocus: null,
+      taskRef: { jobId: "job-1", attempt: 2, workflow: "frequency" },
+      revision: 1
+    });
+    await flush();
+    miniToggleIn(b.host).fire("click");
+    await flush();
+    assert(!!find(b.host, "data-acp-mini-network", "no_focus"), "no focus is stated as such");
+    assertEq(allByAttr(b.host, "data-acp-mini-node").length, 0, "no object is picked on the user's behalf");
+    assert(/不会为此发起新的项目网络请求/.test(textOf(b.host)), "the no-request promise still holds");
+    assertEq(envB.requests.length, 0);
+    b.instance.dispose();
+
+    // (c) no cache object at all (the network module is not loaded).
+    const envC = loadBoth();
+    envC.sandbox.ACPNetworkCache = undefined;
+    envC.requests.length = 0;
+    const c = mountIn(envC, {
+      projectId: "proj-a",
+      objectFocus: { kind: "species", id: "sp-1" },
+      taskRef: { jobId: "job-1", attempt: 2, workflow: "frequency" },
+      revision: 1
+    });
+    await flush();
+    miniToggleIn(c.host).fire("click");
+    await flush();
+    assert(!!find(c.host, "data-acp-mini-network", "not_cached"), "an absent producer keeps the honest state");
+    assert(/尚未缓存该项目网络/.test(textOf(c.host)));
+    assertEq(envC.requests.length, 0, "the rail never fills the gap itself");
+
+    // Late publication (results-workspace is linked BEFORE reaction-network in
+    // the entry) is picked up on the next expand — the global is read per refresh.
+    envC.sandbox.ACPNetworkCache = envC.sandbox.ACPNextReactionNetwork.networkCache;
+    envC.sandbox.ACPNetworkCache.put({
+      projectId: "proj-a",
+      nodes: [
+        { id: "sp-1", label: "sp-1", kind: "species" },
+        { id: "sp-2", label: "sp-2", kind: "species" }
+      ],
+      edges: [{ source: "sp-1", target: "sp-2", label: "lineage" }]
+    });
+    miniToggleIn(c.host).fire("click"); // collapse
+    await flush();
+    miniToggleIn(c.host).fire("click"); // expand again
+    await flush();
+    assert(!!find(c.host, "data-acp-mini-network", "ready"), "a later publish is reused");
+    assertEq(envC.requests.length, 0, "…still without a request");
+    c.instance.dispose();
+  });
+
+  await test("UI-04: the rail only uses peek — it never reaches into the network module", async function () {
+    const source = readFrontend(MODULE_PATH);
+    assert(source.indexOf("ACPNetworkCache") !== -1, "the published object is the seam");
+    assertEq(/\.put\(/.test(source), false, "the rail never writes the cache");
+    assertEq(/\.clear\(/.test(source), false, "the rail never clears it either");
+    assert(source.indexOf('ACPNextModules["reaction-network"]') === -1, "no cross-module internals");
+    assert(source.indexOf("ACPNextReactionNetwork") === -1, "no cross-module internals");
+
+    // A seam that throws is a miss, never a retry over the network.
+    const env = loadBoth();
+    const mounted = mountIn(env, {
+      projectId: "proj-a",
+      objectFocus: { kind: "species", id: "sp-1" },
+      taskRef: null,
+      revision: 1
+    });
+    await flush();
+    env.sandbox.ACPNetworkCache = { peek() { throw new Error("broken cache"); } };
+    miniToggleIn(mounted.host).fire("click");
+    await flush();
+    assert(!!find(mounted.host, "data-acp-mini-network", "not_cached"), "a throwing seam is a miss");
+    assertEq(env.requests.length, 0, "and it is never retried over the network");
+    mounted.instance.dispose();
+  });
 };
