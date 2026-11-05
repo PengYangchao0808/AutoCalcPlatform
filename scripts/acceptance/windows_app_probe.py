@@ -31,9 +31,15 @@ WEBVIEW2_SHA256 = "90778deb1b77e36292828b4b5833c9255c27533f40e0ddd55891ae718944e
 RUNTIME_GUID = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 CSC_CANDIDATES = (
     Path(os.environ.get("WINDIR", r"C:\Windows"))
-    / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe",
+    / "Microsoft.NET"
+    / "Framework64"
+    / "v4.0.30319"
+    / "csc.exe",
     Path(os.environ.get("WINDIR", r"C:\Windows"))
-    / "Microsoft.NET" / "Framework" / "v4.0.30319" / "csc.exe",
+    / "Microsoft.NET"
+    / "Framework"
+    / "v4.0.30319"
+    / "csc.exe",
 )
 
 
@@ -116,7 +122,11 @@ def main(argv: list[str] | None = None) -> int:
 
     root = Path(tempfile.gettempdir()) / f"acp-app-acceptance-{uuid.uuid4().hex}"
     root.mkdir()
-    package = Path(args.webview2_package).expanduser().resolve() if args.webview2_package else root / "Microsoft.Web.WebView2.nupkg"
+    package = (
+        Path(args.webview2_package).expanduser().resolve()
+        if args.webview2_package
+        else root / "Microsoft.Web.WebView2.nupkg"
+    )
     if not package.exists():
         try:
             with urllib.request.urlopen(WEBVIEW2_URL, timeout=90) as response:
@@ -210,8 +220,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         detail = completed.stdout + completed.stderr
         junit_root = ET.parse(junit).getroot() if junit.exists() else None
-        suite = junit_root if junit_root is not None and junit_root.tag == "testsuite" else (
-            junit_root.find("testsuite") if junit_root is not None else None
+        suite = (
+            junit_root
+            if junit_root is not None and junit_root.tag == "testsuite"
+            else (junit_root.find("testsuite") if junit_root is not None else None)
         )
         skipped = int(suite.attrib.get("skipped", "0")) if suite is not None else 0
         tests = int(suite.attrib.get("tests", "0")) if suite is not None else 0
@@ -226,7 +238,8 @@ def main(argv: list[str] | None = None) -> int:
                 report["status"] = "NOT_VERIFIED"
                 report["reason"] = (
                     "NOT_VERIFIED: WebView2 EnsureCoreWebView2Async returned E_UNEXPECTED "
-                    "in this process sandbox; rerun the real navigation tests in an unrestricted Windows host"
+                    "in this process sandbox; rerun the real navigation tests "
+                    "in an unrestricted Windows host"
                 )
             else:
                 report["status"] = "FAIL"

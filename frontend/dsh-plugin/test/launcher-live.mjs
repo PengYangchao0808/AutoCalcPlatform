@@ -11,7 +11,9 @@
 
 import { createLauncherHandler } from '../src/launcher.js';
 
+const CONTROLLER = new URL(process.env.ACP_TEST_CONTROLLER);
 const CONFIG = Object.freeze({
+  controller: CONTROLLER.origin,
   launcherEnv: 'ACP_LAUNCHER',
   launcherProfile: 'default',
   launcherTimeoutMs: 45_000,
@@ -43,11 +45,45 @@ function makeResponse() {
 function call(handler, method) {
   return new Promise((resolve, reject) => {
     const res = makeResponse();
+    const listeners = new Map();
+    const headers = {
+      host: CONTROLLER.host,
+      origin: CONTROLLER.origin,
+      'sec-fetch-site': 'same-origin',
+    };
+    if (method === 'POST') {
+      headers['content-type'] = 'application/json';
+      headers['x-acp-launcher-request'] = '1';
+    }
+    let scheduled = false;
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      setImmediate(() => {
+        if (method === 'POST') {
+          for (const fn of listeners.get('data') ?? []) fn(Buffer.from('{}', 'utf8'));
+        }
+        for (const fn of listeners.get('end') ?? []) fn();
+      });
+    };
     const req = {
       method,
       url: '/acp-api/launcher',
-      headers: {},
-      resume() {},
+      headers,
+      resume() {
+        schedule();
+      },
+      on(event, fn) {
+        const list = listeners.get(event) ?? [];
+        list.push(fn);
+        listeners.set(event, list);
+        schedule();
+        return req;
+      },
+      once(event, fn) {
+        return req.on(event, fn);
+      },
+      destroy() {},
     };
     const timer = setTimeout(() => {
       reject(new Error(`${method} did not finish within 60s`));

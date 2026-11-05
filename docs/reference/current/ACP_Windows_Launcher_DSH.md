@@ -1,4 +1,4 @@
-# Windows AcpLauncher 与 DSH 左栏：用户操作与故障排查
+# Windows AcpLauncher、桌面 APP 与 DSH 左栏：用户操作与故障排查
 
 **日期**：2026-11-05
 **性质**：操作指南 / 故障排查（描述已落地实现；未实现项与未验证项在各节显式标注，不把规划写成已交付）
@@ -14,7 +14,8 @@ fixture）不在本文，见上面的上位契约。
 
 `AcpLauncher.exe` 是 Workbench 的 Windows 启动器：检查是否已有符合 profile 的
 `acp run serve` 后端，没有就启动它，然后打开默认浏览器。DSH 插件用同一条启动器链路，
-把入口收在左栏 `ACP` 状态页里。
+把入口收在左栏 `ACP` 状态页里；`AcpWorkbench.exe` 则复用同一 ensure/JSON 契约，在
+WinForms + WebView2 主窗口中直接加载相同的 HTTP Workbench，不另开系统浏览器。
 
 | 是 | 不是 |
 |---|---|
@@ -37,12 +38,17 @@ fixture）不在本文，见上面的上位契约。
 DSH ── POST <apiPrefix>/launcher ──> 宿主半 → ACP_LAUNCHER（EXE 绝对路径）
                                           └─ AcpLauncher.exe ensure --profile default --no-browser --json
 DSH ── GET  <apiPrefix>/launcher ──> 宿主半 → AcpLauncher.exe status --profile default --json
+
+AcpWorkbench.exe ──> AcpLauncher.exe ensure --profile default --no-browser --json
+                   └─ ready → WebView2 → <workbenchUrl>（仅精确 loopback origin）
 ```
 
 - 后端 argv 固定：`run serve --host <loopback> --port <port> --run-root <runRoot> --no-browser`。
   绝对 `acpExecutable`、固定 `workingDirectory`、无 shell。
-- 启动器用「当前用户 + profile + 规范化 runRoot/controller」命名的跨进程 Mutex 做**启动互斥**，
-  不触碰 ACP 自己的 `.manager.lock`。锁竞争中的后来者复用服务但抑制自动浏览器，避免同批重复弹窗。
+- 启动器用「当前用户 + 规范化 runRoot/controller」命名的跨进程 Mutex 做**启动互斥**，profile ID
+  不再作为隔离键；不同 profile 指向同一目标也共享启动锁与目标实例记录。超时或调用方退出后的
+  重试先等待/探测仍存活的 supervisor，不重复 spawn。启动器不触碰 ACP 自己的 `.manager.lock`。
+  锁竞争中的后来者复用服务但抑制自动浏览器，避免同批重复弹窗。
 - 唯一 profile 路径：`%LOCALAPPDATA%\ACP\launcher\profiles\<id>.json`。测试/隔离运行可用
   `ACP_LAUNCHER_HOME` 重定向 launcher 根目录。
 - 日志：`%LOCALAPPDATA%\ACP\launcher\logs\controller.log`（固定文件，2 MiB 轮转到 `.1`）。
@@ -63,6 +69,16 @@ python packaging/windows/build.py --out <空目录>
 产出 `AcpLauncher.exe`（版本取自 `src/cccp/version.py`）与
 `AcpLauncher.manifest.json`（schema `acp.windows.manifest.v1`）。`--out` 必须是空目录；
 生成物不提交。
+
+桌面 APP 用另一个空目录构建，并显式提供已下载、固定哈希校验的 WebView2 SDK 包：
+
+```powershell
+python packaging/windows/build_app.py --out <另一个空目录> --webview2-package <Microsoft.Web.WebView2.1.0.4314.35.nupkg>
+```
+
+该命令同时产出 `AcpWorkbench.exe`、`AcpLauncher.exe`、两个 WebView2 托管 DLL、x64
+`WebView2Loader.dll` 与 `AcpWorkbench.manifest.json`；构建本身不联网、不安装 Runtime。
+SDK 包下载地址、固定 SHA-256 和目录布局见[上位构建说明](../../../packaging/windows/README.md)。
 
 ### 3.2 放稳定位置并创建 profile
 
@@ -114,22 +130,28 @@ Desktop profile 由 DSH 应用独占管理：用应用内插件页安装本地�
 
 ### 3.5 使用
 
-两条等价入口：
+三条等价入口：
 
 - **双击 `AcpLauncher.exe`**：ensure → ready → 默认浏览器打开 Workbench。
 - **DSH 左栏 `ACP`**：状态页（正在检查 / 复用 / 启动 / 等待 / 已就绪）→ ready 后同一窗口
   出现工作台，不另开浏览器、不复制会话。
+- **启动 `AcpWorkbench.exe`**：使用 `ACP_LAUNCHER` 或 APP 旁的启动器完成 ensure → ready 后在
+  WebView2 主窗口加载同一 Workbench。缺少 WebView2 Runtime 时显示官方安装入口，不自动安装。
 
 ## 4. 浏览器直连与 DSH 代理：安全边界不同
 
 | 路径 | 谁在连接 | Origin / 写授权由谁决定 |
 |---|---|---|
 | 双击 EXE 打开的浏览器 | 浏览器直连 Controller（`http://127.0.0.1:<port>/`） | Controller 自己的 Origin 与写授权策略 |
+| 桌面 APP | WebView2 直连同一 Controller；仅允许 launcher 返回的精确 loopback origin 和 `about:blank` | Controller 自己的 Origin 与写授权策略；APP 不注入 host object、token 或 Web Message |
 | DSH 左栏工作台 | 同源代理 `<apiPrefix>/*` → `<controller>/api/*` | 插件 `readOnly`（默认 `true`）+ Controller 策略 |
 
 要点：
 
 - 启动器**不**解决 Origin 问题，**不**授予写权限。能启动后端 ≠ 能提交写入。
+- DSH 启动 POST 只接受 loopback Host、同源 Origin、JSON、自定义防伪头和空 JSON 对象；跨站或
+  表单请求在调用 EXE 前拒绝。ready 实例的 scheme/host/有效端口还必须等于插件 `controller`，
+  否则报 `controller_mismatch`，避免启动一个工作区却展示另一个工作区。
 - 插件默认 `readOnly: true`：写命名空间被只读 facade 剥离；组件参数不能把它降级为可写。
   需要写入时必须由安装方在 `cordis.patch.yml` 里显式 `readOnly: false`，并自行确认 Origin /
   授权前提——这一步与本启动器无关。
@@ -163,6 +185,10 @@ Desktop profile 由 DSH 应用独占管理：用应用内插件页安装本地�
 |---|---|---|
 | 503 | `launcher_unconfigured` | 宿主进程环境没有 `ACP_LAUNCHER`（或为空）。按 §3.3 设置并**重启 DSH**；不配置时不会自动启动后端，但已有工作台仍可打开、靠健康探测等连接恢复 |
 | 504 | `launcher_timeout` | 超过 `launcherTimeoutMs`（默认 45 s）。插件只终止自己启动的子进程，**启动器可能已拉起后端**：再点「重新检查并重试」，由 `status`/`ensure` 对账，不要手工 kill 正在跑的计算 |
+| 409 | `controller_mismatch` | launcher 的 ready URL 与插件代理 `controller` 不同。统一两处配置；不会挂载错误工作区，也不会停止已启动实例 |
+| 403 | `forbidden_host` / `origin_*` / `cross_site_request` | 启动 POST 的 Host/Origin/Fetch Metadata 安全门拒绝；没有调用 EXE。正常用户应从 DSH 同源左栏进入 |
+| 415 | `unsupported_media_type` | 自建脚本未使用 `application/json`；普通表单不能触发启动 |
+| 400 | `launcher_header_required` / `invalid_body` | 缺 `x-acp-launcher-request: 1`，或请求体不是空/`{}`、超过 1 KiB |
 | 502 | `launcher_bad_output` | 启动器 stdout 不是单个 `acp.launcher.result.*` JSON（被别的程序替换、或版本不兼容） |
 | 502 | `launcher_output_too_large` | 输出超过 256 KiB，子进程被终止；查启动器是否在刷错误栈 |
 | 502 | `launcher_unavailable` | EXE 无法执行（路径错、权限、宿主关闭中）；路径不会回显，按 §3.3 自查 |
@@ -241,14 +267,20 @@ node --test "frontend/dsh-plugin/test/*.test.mjs"
 
 # 真实 Chromium + fixture API（不是真实 Controller、不是真实 DSH）
 node frontend/dsh-plugin/test/browser-smoke.mjs
+
+# 桌面 APP：真实 WebView2 + FakeAcp；需要固定 WebView2 SDK 包与本机 Runtime
+python -m pytest tests/test_acp2_windows_app.py -q
+python scripts/acceptance/windows_app_probe.py --webview2-package <Microsoft.Web.WebView2.1.0.4314.35.nupkg>
 ```
 
 | 范围 | 状态（2026-11-05 文档核对时） |
 |---|---|
 | 启动器生产构建 + `acp.windows.manifest.v1` + 无 spawn `status --json` | **PASS**（`facts.version=0.3.0`；`status --json` 返回 `PROFILE_NOT_FOUND`、exit 3） |
-| `tests/test_acp2_windows_launcher.py` | **21 passed / 1 skipped**；跳过项 = DSH 宿主 live 测试（本机无 Node，`NOT_VERIFIED`） |
-| 插件 `build.mjs --check` / `node --test` | **NOT_VERIFIED**：本轮未运行（本机无 Node，未设 `ACP_TEST_NODE`） |
-| 真实 DSH GUI 的 slot / 焦点 / SSE 整链（左栏启动 → 工作台 → 任务可见） | **NOT_VERIFIED**：无证据 |
+| `tests/test_acp2_windows_launcher.py` | **27 passed**；含真实 DSH host → EXE → FakeAcp、超时重试、跨 profile 互斥与调用方终止后对账 |
+| 插件 `build.mjs --check` / `node --test` | **PASS**：39 个资产一致；**139 passed**，含 Origin/CSRF 与 controller 错配负例 |
+| 真实 Chromium + fixture API | **PASS**：挂载、宽度、保留/恢复、原地健康恢复和 launcher 零后台 POST |
+| `tests/test_acp2_windows_app.py` + APP 构建/Runtime 探针 | **7 passed / PASS**：真实 WebView2 精确 Source、外域取消、后端存活、payload hash 与 Runtime 检测 |
+| 真实 DSH GUI 的 slot / 焦点 / SSE 整链（左栏启动 → 工作台 → 任务可见） | **NOT_VERIFIED**：未安装/重启真实 DSH，无整链证据 |
 | 真实计算 / 模型 / QC / LSF | **不涉及**：本指南不提交任何计算，也不重启生产服务 |
 
 fixture 与单测通过不能替代真实 DSH 验收；`NOT_VERIFIED` 不因文档更新变成 PASS。

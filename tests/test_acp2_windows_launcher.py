@@ -935,6 +935,7 @@ def test_live_dsh_host_ensure_and_status(
     script = ROOT / "frontend" / "dsh-plugin" / "test" / "launcher-live.mjs"
     env = dict(case["env"])
     env["ACP_LAUNCHER"] = str(launcher_build["production"])
+    env["ACP_TEST_CONTROLLER"] = f"http://127.0.0.1:{case['port']}"
     can_spawn, spawn_detail = _node_can_spawn_with_pipes(node, env)
     if not can_spawn:
         if "EPERM" in spawn_detail:
@@ -973,6 +974,226 @@ def test_live_dsh_host_ensure_and_status(
     cleanup_pids.append((pid, int(case["port"])))
     assert _service_ready(int(case["port"]))
     assert _spawn_count(case["spawn_log"]) == 1  # type: ignore[arg-type]
+
+
+def test_ready_timeout_retry_reconciles_without_second_spawn(
+    launcher_build: dict[str, object],
+    fake_acp: Path,
+    cleanup_pids: list[tuple[int, int]],
+) -> None:
+    case = _setup(fake_acp, prefix="acp-launcher-timeout-retry")
+    executable = Path(launcher_build["hooked"])
+    slow = {
+        **case["env"],
+        "ACP_FAKE_SLOW_START_MS": "5000",
+        "ACP_LAUNCHER_POLL_MS": "100",
+    }
+    first = _run_launcher(
+        executable,
+        ["ensure", "--json", "--no-browser"],
+        {**slow, "ACP_LAUNCHER_READY_TIMEOUT_MS": "900"},
+        timeout=30,
+    )
+    first_payload = _json_output(first)
+    assert first.returncode == 10
+    assert first_payload["error"]["code"] == "READY_TIMEOUT"
+    pid = _wait_pid(case["pid_file"])  # type: ignore[arg-type]
+    cleanup_pids.append((pid, int(case["port"])))
+    assert _spawn_count(case["spawn_log"]) == 1  # type: ignore[arg-type]
+
+    second = _run_launcher(
+        executable,
+        ["ensure", "--json", "--no-browser"],
+        {**slow, "ACP_LAUNCHER_READY_TIMEOUT_MS": "12000"},
+        timeout=30,
+    )
+    second_payload = _json_output(second)
+    assert second.returncode == 0
+    assert second_payload["ok"] is True
+    assert second_payload["backend"]["state"] == "ready"
+    assert second_payload["backend"]["action"] == "reused"
+    assert _spawn_count(case["spawn_log"]) == 1  # type: ignore[arg-type]
+    assert _service_ready(int(case["port"]))
+
+
+def test_different_profiles_same_target_share_one_spawn(
+    launcher_build: dict[str, object],
+    fake_acp: Path,
+    cleanup_pids: list[tuple[int, int]],
+) -> None:
+    case = _setup(fake_acp, prefix="acp-launcher-shared-target")
+    _write_profile(
+        case["home"],  # type: ignore[arg-type]
+        "alias",
+        fake_acp=fake_acp,
+        work=case["work"],  # type: ignore[arg-type]
+        run_root=case["run_root"],  # type: ignore[arg-type]
+        controller=f"http://127.0.0.1:{case['port']}",
+    )
+    executable = Path(launcher_build["production"])
+    processes = [
+        (
+            profile,
+            subprocess.Popen(
+                [str(executable), "ensure", "--profile", profile, "--json", "--no-browser"],
+                env=case["env"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            ),
+        )
+        for profile in ("default", "alias")
+    ]
+    actions = []
+    for profile, process in processes:
+        stdout, stderr = process.communicate(timeout=60)
+        assert process.returncode == 0, (profile, stderr)
+        actions.append(json.loads(stdout)["backend"]["action"])
+    assert actions.count("started") == 1, actions
+    assert actions.count("reused") == 1, actions
+    assert _spawn_count(case["spawn_log"]) == 1  # type: ignore[arg-type]
+    pid = _wait_pid(case["pid_file"])  # type: ignore[arg-type]
+    cleanup_pids.append((pid, int(case["port"])))
+    assert _service_ready(int(case["port"]))
+
+
+def test_different_profiles_same_target_sequential_share_one_spawn(
+    launcher_build: dict[str, object],
+    fake_acp: Path,
+    cleanup_pids: list[tuple[int, int]],
+) -> None:
+    case = _setup(fake_acp, prefix="acp-launcher-shared-sequential")
+    _write_profile(
+        case["home"],  # type: ignore[arg-type]
+        "alias",
+        fake_acp=fake_acp,
+        work=case["work"],  # type: ignore[arg-type]
+        run_root=case["run_root"],  # type: ignore[arg-type]
+        controller=f"http://127.0.0.1:{case['port']}",
+    )
+    executable = Path(launcher_build["production"])
+    first = _run_launcher(
+        executable,
+        ["ensure", "--profile", "default", "--json", "--no-browser"],
+        case["env"],
+    )
+    first_payload = _json_output(first)
+    assert first.returncode == 0
+    assert first_payload["backend"]["action"] == "started"
+    pid = _wait_pid(case["pid_file"])  # type: ignore[arg-type]
+    cleanup_pids.append((pid, int(case["port"])))
+
+    second = _run_launcher(
+        executable,
+        ["ensure", "--profile", "alias", "--json", "--no-browser"],
+        case["env"],
+    )
+    second_payload = _json_output(second)
+    assert second.returncode == 0
+    assert second_payload["backend"]["action"] == "reused"
+    assert _spawn_count(case["spawn_log"]) == 1  # type: ignore[arg-type]
+    assert _service_ready(int(case["port"]))
+
+
+def test_different_targets_do_not_block_each_other(
+    launcher_build: dict[str, object],
+    fake_acp: Path,
+    cleanup_pids: list[tuple[int, int]],
+) -> None:
+    case_a = _setup(fake_acp, prefix="acp-launcher-target-a")
+    root_b = Path(case_a["root"]) / "target-b"
+    root_b.mkdir()
+    work_b = root_b / "work"
+    work_b.mkdir()
+    run_b = root_b / "run root"
+    run_b.mkdir()
+    port_b = _free_port()
+    pid_b = root_b / "fake.pid"
+    spawn_b = root_b / "spawn.log"
+    _write_profile(
+        case_a["home"],  # type: ignore[arg-type]
+        "other",
+        fake_acp=fake_acp,
+        work=work_b,
+        run_root=run_b,
+        controller=f"http://127.0.0.1:{port_b}",
+    )
+    env_b = _environment(case_a["home"], pid_b, spawn_b)  # type: ignore[arg-type]
+    executable = Path(launcher_build["production"])
+    processes = [
+        subprocess.Popen(
+            [str(executable), "ensure", "--json", "--no-browser"],
+            env=case_a["env"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        ),
+        subprocess.Popen(
+            [str(executable), "ensure", "--profile", "other", "--json", "--no-browser"],
+            env=env_b,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        ),
+    ]
+    for process in processes:
+        stdout, stderr = process.communicate(timeout=60)
+        assert process.returncode == 0, stderr
+        assert json.loads(stdout)["backend"]["action"] == "started"
+    pid_a = _wait_pid(case_a["pid_file"])  # type: ignore[arg-type]
+    pid_b_value = _wait_pid(pid_b)
+    cleanup_pids.append((pid_a, int(case_a["port"])))
+    cleanup_pids.append((pid_b_value, port_b))
+    assert _spawn_count(case_a["spawn_log"]) == 1  # type: ignore[arg-type]
+    assert _spawn_count(spawn_b) == 1
+    assert _service_ready(int(case_a["port"]))
+    assert _service_ready(port_b)
+
+
+def test_caller_killed_after_start_reconciles_without_second_spawn(
+    launcher_build: dict[str, object],
+    fake_acp: Path,
+    cleanup_pids: list[tuple[int, int]],
+) -> None:
+    case = _setup(fake_acp, prefix="acp-launcher-caller-killed")
+    executable = Path(launcher_build["hooked"])
+    env = {
+        **case["env"],
+        "ACP_FAKE_SLOW_START_MS": "5000",
+        "ACP_LAUNCHER_READY_TIMEOUT_MS": "15000",
+        "ACP_LAUNCHER_POLL_MS": "100",
+    }
+    first = subprocess.Popen(
+        [str(executable), "ensure", "--json", "--no-browser"],
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    pid = _wait_pid(case["pid_file"])  # type: ignore[arg-type]
+    cleanup_pids.append((pid, int(case["port"])))
+    try:
+        first.kill()
+    except OSError as error:  # pragma: no cover - sandbox-specific
+        first.wait(timeout=10)
+        pytest.skip(f"NOT_VERIFIED: cannot terminate the launcher caller: {error}")
+    first.wait(timeout=10)
+
+    second = _run_launcher(
+        executable,
+        ["ensure", "--json", "--no-browser"],
+        {
+            **case["env"],
+            "ACP_LAUNCHER_READY_TIMEOUT_MS": "12000",
+            "ACP_LAUNCHER_POLL_MS": "100",
+        },
+        timeout=30,
+    )
+    payload = _json_output(second)
+    assert second.returncode == 0
+    assert payload["backend"]["action"] == "reused"
+    assert _spawn_count(case["spawn_log"]) == 1  # type: ignore[arg-type]
+    assert _service_ready(int(case["port"]))
 
 
 def test_status_ready_is_structured(

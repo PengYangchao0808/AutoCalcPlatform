@@ -51,6 +51,14 @@ namespace AcpLauncher
                 }
             };
 
+            int supervisorPid = Process.GetCurrentProcess().Id;
+            string claimError;
+            if (!InstanceRegistry.TryRegisterStart(home, profile, supervisorPid, out claimError))
+            {
+                write("supervise refused ownership: " + claimError);
+                return 4;
+            }
+
             ProcessStartInfo info = new ProcessStartInfo();
             info.FileName = profile.AcpExecutable;
             info.Arguments = ProcessUtil.JoinArguments(new string[]
@@ -86,6 +94,7 @@ namespace AcpLauncher
             }
             catch (Exception ex)
             {
+                InstanceRegistry.RemoveIfOwned(home, profile, supervisorPid, 0);
                 write("supervisor failed to start backend: " + ex.Message);
                 Console.Error.WriteLine("START_FAILED: " + ex.Message);
                 return 1;
@@ -93,6 +102,7 @@ namespace AcpLauncher
 
             if (backend == null)
             {
+                InstanceRegistry.RemoveIfOwned(home, profile, supervisorPid, 0);
                 write("supervisor failed to start backend: Process.Start returned null");
                 Console.Error.WriteLine("START_FAILED: Process.Start returned null");
                 return 1;
@@ -100,12 +110,14 @@ namespace AcpLauncher
 
             try
             {
-                InstanceRegistry.Write(
-                    home,
-                    profile.Id,
-                    profile.RunRoot,
-                    profile.CanonicalController,
-                    backend.Id);
+                if (!InstanceRegistry.UpdateBackend(
+                        home,
+                        profile,
+                        supervisorPid,
+                        backend.Id))
+                {
+                    write("could not update instance record: target ownership changed");
+                }
                 write("backend pid=" + backend.Id);
             }
             catch (Exception ex)
@@ -154,11 +166,11 @@ namespace AcpLauncher
             write("=== controller exit code=" + exitCode + " ===");
             try
             {
-                InstanceRegistry.RemoveIfMatches(
+                InstanceRegistry.RemoveIfOwned(
                     home,
-                    profile.Id,
-                    backend.Id,
-                    profile.CanonicalController);
+                    profile,
+                    supervisorPid,
+                    backend.Id);
             }
             catch (Exception)
             {

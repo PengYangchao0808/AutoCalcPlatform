@@ -371,7 +371,8 @@ window.__ModuleLoader__.load({
                 pending = w.fetch(launcherEndpoint(config), {
                     method: "POST",
                     credentials: "same-origin",
-                    headers: { accept: "application/json" }
+                    headers: { "content-type": "application/json", "x-acp-launcher-request": "1" },
+                    body: "{}"
                 });
             } catch (err) {
                 pending = Promise.reject(err);

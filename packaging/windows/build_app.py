@@ -23,10 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 WEBVIEW2_VERSION = "1.0.4314.35"
-WEBVIEW2_URL = (
-    "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/"
-    + WEBVIEW2_VERSION
-)
+WEBVIEW2_URL = "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/" + WEBVIEW2_VERSION
 WEBVIEW2_SHA256 = "90778deb1b77e36292828b4b5833c9255c27533f40e0ddd55891ae718944edc4"
 SCHEMA = "acp.windows.app.manifest.v1"
 CORE_ENTRY = "lib/net462/Microsoft.Web.WebView2.Core.dll"
@@ -61,8 +58,7 @@ def _package_entries(package: Path) -> dict[str, bytes]:
     actual = _sha256(package)
     if actual != WEBVIEW2_SHA256:
         raise SystemExit(
-            "WebView2 package SHA-256 mismatch: "
-            f"expected {WEBVIEW2_SHA256}, got {actual}"
+            f"WebView2 package SHA-256 mismatch: expected {WEBVIEW2_SHA256}, got {actual}"
         )
     try:
         with zipfile.ZipFile(package) as archive:
@@ -73,15 +69,15 @@ def _package_entries(package: Path) -> dict[str, bytes]:
             nuspec = archive.read("Microsoft.Web.WebView2.nuspec").decode("utf-8")
             match = re.search(r"<version>([^<]+)</version>", nuspec)
             if not match or match.group(1) != WEBVIEW2_VERSION:
-                raise SystemExit(
-                    f"WebView2 nuspec version must be {WEBVIEW2_VERSION}"
-                )
+                raise SystemExit(f"WebView2 nuspec version must be {WEBVIEW2_VERSION}")
             return {entry: archive.read(entry) for entry in REQUIRED_ENTRIES}
     except zipfile.BadZipFile as error:
         raise SystemExit(f"invalid WebView2 nupkg: {error}") from error
 
 
-def _compile_app(root: Path, out: Path, csc: Path, entries: dict[str, bytes], test_hooks: bool) -> Path:
+def _compile_app(
+    root: Path, out: Path, csc: Path, entries: dict[str, bytes], test_hooks: bool
+) -> Path:
     source_dir = HERE / "app"
     sources = sorted(source_dir.glob("*.cs"))
     if not sources:
@@ -120,7 +116,9 @@ def _compile_app(root: Path, out: Path, csc: Path, entries: dict[str, bytes], te
     )
     if completed.returncode != 0:
         detail = (completed.stdout or "") + (completed.stderr or "")
-        raise SystemExit(f"AcpWorkbench csc failed with exit code {completed.returncode}:\n{detail}")
+        raise SystemExit(
+            f"AcpWorkbench csc failed with exit code {completed.returncode}:\n{detail}"
+        )
     if not executable.is_file():
         raise SystemExit("csc reported success but AcpWorkbench.exe is missing")
     return executable
@@ -197,7 +195,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--webview2-package",
         required=True,
-        help="already-downloaded pinned Microsoft.Web.WebView2 nupkg; never downloaded by this build",
+        help=(
+            "already-downloaded pinned Microsoft.Web.WebView2 nupkg; never downloaded by this build"
+        ),
     )
     parser.add_argument(
         "--test-hooks",

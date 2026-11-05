@@ -20,6 +20,19 @@
  *      success: {ok:true, result:<acp.launcher.result.v1>}
  *      failure: {ok:false, error:{code,message,retryable}, result?:<raw result>}
  *    and never a raw launcher stdout/stderr transcript.
+ *
+ * POST is a state-changing control action, so it is CSRF-hardened:
+ *   - the Host header must name a loopback host (the launcher only ever manages
+ *     a local backend, so a DNS-rebound attacker hostname is refused outright);
+ *   - `Origin` is mandatory and must match the Host header (scheme http/https,
+ *     hostname and EFFECTIVE port — default ports are resolved, not string
+ *     compared); `Origin: null` is refused;
+ *   - `Sec-Fetch-Site`, when present, must be `same-origin`;
+ *   - `Content-Type` must be `application/json` (charset allowed) and the
+ *     custom header `x-acp-launcher-request: 1` must be present, so a plain
+ *     HTML form or a "simple" cross-site request can never reach the launcher;
+ *   - the body must be empty or exactly `{}`.
+ * GET/HEAD stay read-only (they only ever run `status`).
  */
 
 import { execFile as nodeExecFile } from 'node:child_process';
@@ -35,6 +48,18 @@ export const LAUNCHER_ALLOWED_METHODS = Object.freeze(['GET', 'HEAD', 'POST']);
 /** Hard cap on captured stdout+stderr; exceeding it kills the child (502). */
 export const MAX_LAUNCHER_OUTPUT_BYTES = 262_144;
 
+/** Hard cap on a POST body; only `""` or `{}` is accepted anyway. */
+export const MAX_LAUNCHER_REQUEST_BODY_BYTES = 1024;
+
+/** The custom header a cross-site form/ajax cannot send without a CORS preflight. */
+export const LAUNCHER_REQUEST_HEADER = 'x-acp-launcher-request';
+
+/** Hostnames the launcher control route answers for (the DSH host is local). */
+export const LOOPBACK_HOSTS = Object.freeze(['127.0.0.1', 'localhost', '::1']);
+
+/** `application/json`, optionally with a charset parameter. */
+const JSON_CONTENT_TYPE_RE = /^application\/json(?:\s*;\s*charset\s*=\s*"?[A-Za-z0-9._-]+"?)?$/i;
+
 /** Error.message is a launcher diagnostic, not a log dump. */
 const MAX_ERROR_MESSAGE_CHARS = 300;
 
@@ -43,6 +68,8 @@ const RETRYABLE_LAUNCHER_CODES = new Set(['LOCK_TIMEOUT', 'READY_TIMEOUT', 'CONT
 
 /** execFile's own "captured more than maxBuffer" error code. */
 const MAXBUFFER_CODE = 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER';
+
+const LOOPBACK_HOST_SET = new Set(LOOPBACK_HOSTS);
 
 function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -90,6 +117,247 @@ export function buildLauncherArgs(command, profile) {
 }
 
 /**
+ * Read one request header as a string. A repeated header arrives as an array
+ * and is treated as ABSENT: duplicated security headers are never trusted.
+ * @param {object} req
+ * @param {string} name lower-case header name
+ * @returns {string|undefined}
+ */
+function headerValue(req, name) {
+  const raw = req?.headers?.[name];
+  return typeof raw === 'string' ? raw : undefined;
+}
+
+/** Strip IPv6 brackets so `[::1]` and `::1` compare equal. */
+function normaliseHostname(value) {
+  const text = String(value ?? '').trim().toLowerCase();
+  return text.startsWith('[') && text.endsWith(']') ? text.slice(1, -1) : text;
+}
+
+/**
+ * Parse a `Host` header into {hostname, port|null}.
+ * @returns {{hostname:string, port:number|null}|null} null when malformed
+ */
+function parseHostHeader(value) {
+  if (typeof value !== 'string') return null;
+  const text = value.trim().toLowerCase();
+  if (text.length === 0) return null;
+
+  let hostname;
+  let portText = null;
+  if (text.startsWith('[')) {
+    const close = text.indexOf(']');
+    if (close === -1) return null;
+    hostname = text.slice(0, close + 1);
+    const rest = text.slice(close + 1);
+    if (rest.length > 0) {
+      if (!rest.startsWith(':')) return null;
+      portText = rest.slice(1);
+    }
+  } else {
+    const colon = text.indexOf(':');
+    if (colon === -1) {
+      hostname = text;
+    } else {
+      /* A second colon means a bare IPv6 literal without brackets: refuse it. */
+      if (text.indexOf(':', colon + 1) !== -1) return null;
+      hostname = text.slice(0, colon);
+      portText = text.slice(colon + 1);
+    }
+  }
+  if (hostname.length === 0) return null;
+  if (portText !== null) {
+    if (!/^\d{1,5}$/.test(portText)) return null;
+    const port = Number(portText);
+    if (port < 1 || port > 65535) return null;
+    return { hostname: normaliseHostname(hostname), port };
+  }
+  return { hostname: normaliseHostname(hostname), port: null };
+}
+
+/** Effective port of a URL: explicit, else the scheme default. */
+function effectivePort(url) {
+  if (url.port !== '') return Number(url.port);
+  return url.protocol === 'https:' ? 443 : 80;
+}
+
+/**
+ * CSRF / same-origin gate for the state-changing POST. Pure and total.
+ * @param {object} req
+ * @returns {null|{status:number, code:string, message:string}} null when allowed
+ */
+export function checkPostRequest(req) {
+  const host = parseHostHeader(headerValue(req, 'host'));
+  if (host === null) {
+    return { status: 403, code: 'forbidden_host', message: 'the Host header must be a loopback host with a valid port' };
+  }
+  if (!LOOPBACK_HOST_SET.has(host.hostname)) {
+    return { status: 403, code: 'forbidden_host', message: 'the launcher control route only answers on a loopback host' };
+  }
+
+  const originRaw = headerValue(req, 'origin');
+  if (originRaw === undefined || originRaw.trim() === '') {
+    return { status: 403, code: 'origin_required', message: 'a same-origin Origin header is required' };
+  }
+  if (originRaw.trim().toLowerCase() === 'null') {
+    return { status: 403, code: 'origin_null', message: 'Origin: null is not a same-origin request' };
+  }
+
+  let origin;
+  try {
+    origin = new URL(originRaw.trim());
+  } catch {
+    return { status: 403, code: 'origin_mismatch', message: 'the Origin header is not a valid origin' };
+  }
+  if (origin.protocol !== 'http:' && origin.protocol !== 'https:') {
+    return { status: 403, code: 'origin_mismatch', message: 'the Origin header must be http or https' };
+  }
+  if (origin.username !== '' || origin.password !== '') {
+    return { status: 403, code: 'origin_mismatch', message: 'the Origin header must not carry credentials' };
+  }
+  /* A browser sends a bare origin; anything with a path/query/fragment is not
+   * one and is refused rather than "normalised" into acceptance. */
+  if (origin.pathname !== '/' || origin.search !== '' || origin.hash !== '') {
+    return { status: 403, code: 'origin_mismatch', message: 'the Origin header must be a bare origin' };
+  }
+  if (normaliseHostname(origin.hostname) !== host.hostname) {
+    return { status: 403, code: 'origin_mismatch', message: 'the Origin host does not match the Host header' };
+  }
+  /* Compare EFFECTIVE ports: `http://h` and `http://h:80` are the same origin,
+   * and a Host header without a port means "the default for the Origin scheme". */
+  const originPort = effectivePort(origin);
+  const hostPort = host.port === null ? (origin.protocol === 'https:' ? 443 : 80) : host.port;
+  if (originPort !== hostPort) {
+    return { status: 403, code: 'origin_mismatch', message: 'the Origin port does not match the Host header' };
+  }
+
+  const site = headerValue(req, 'sec-fetch-site');
+  if (site !== undefined && site.trim().toLowerCase() !== 'same-origin') {
+    return { status: 403, code: 'cross_site_request', message: 'Sec-Fetch-Site must be same-origin' };
+  }
+
+  const contentType = headerValue(req, 'content-type');
+  if (typeof contentType !== 'string' || !JSON_CONTENT_TYPE_RE.test(contentType.trim())) {
+    return {
+      status: 415,
+      code: 'unsupported_media_type',
+      message: 'the launcher request body must be application/json',
+    };
+  }
+
+  if (headerValue(req, LAUNCHER_REQUEST_HEADER)?.trim() !== '1') {
+    return {
+      status: 400,
+      code: 'launcher_header_required',
+      message: `the ${LAUNCHER_REQUEST_HEADER}: 1 header is required`,
+    };
+  }
+
+  return null;
+}
+
+/**
+ * Read and validate a POST body: only empty or `{}` is accepted, and the read
+ * itself is bounded so a hostile body cannot grow memory.
+ * @param {object} req
+ * @returns {Promise<{ok:true}|{ok:false, status:number, code:string, message:string}>}
+ */
+function readRequestBody(req) {
+  return new Promise((resolve) => {
+    let size = 0;
+    let overflow = false;
+    let done = false;
+    const chunks = [];
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      resolve(value);
+    };
+    const invalid = (message) => finish({ ok: false, status: 400, code: 'invalid_body', message });
+
+    req.on('data', (chunk) => {
+      if (overflow || done) return;
+      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), 'utf8');
+      size += buffer.length;
+      if (size > MAX_LAUNCHER_REQUEST_BODY_BYTES) {
+        overflow = true;
+        chunks.length = 0;
+        finish({
+          ok: false,
+          status: 400,
+          code: 'invalid_body',
+          message: 'the launcher request body must be empty or {}',
+        });
+        return;
+      }
+      chunks.push(buffer);
+    });
+    req.on('end', () => {
+      if (overflow || done) return;
+      const text = Buffer.concat(chunks).toString('utf8').trim();
+      if (text === '') {
+        finish({ ok: true });
+        return;
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        invalid('the launcher request body must be empty or {}');
+        return;
+      }
+      if (!isPlainObject(parsed) || Object.keys(parsed).length !== 0) {
+        invalid('the launcher request body must be empty or {}');
+        return;
+      }
+      finish({ ok: true });
+    });
+    req.on('error', () => invalid('the launcher request body could not be read'));
+  });
+}
+
+/**
+ * Normalise a URL to the three parts that identify a controller origin.
+ * @param {unknown} value
+ * @returns {{protocol:string, hostname:string, port:number}|null}
+ */
+function originParts(value) {
+  if (typeof value !== 'string' || value.trim() === '') return null;
+  let url;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  if (url.username !== '' || url.password !== '') return null;
+  return {
+    protocol: url.protocol,
+    hostname: normaliseHostname(url.hostname),
+    port: effectivePort(url),
+  };
+}
+
+/**
+ * True when the launcher reports the backend this plugin is configured to proxy
+ * to. Compared as `scheme + hostname + EFFECTIVE port` — never as strings, and
+ * default ports / trailing slashes / extra path segments are normalised so
+ * `http://127.0.0.1`, `http://127.0.0.1:80/` and `http://127.0.0.1:80/acp`
+ * are the same controller.
+ * @param {{controller:string}} config
+ * @param {unknown} backendUrl the launcher's `backend.url`
+ * @returns {boolean}
+ */
+export function controllerMatches(config, backendUrl) {
+  const expected = originParts(config?.controller);
+  const actual = originParts(backendUrl);
+  if (expected === null || actual === null) return false;
+  return expected.protocol === actual.protocol
+    && expected.hostname === actual.hostname
+    && expected.port === actual.port;
+}
+
+/**
  * Reduce a launcher `error` object to the allowlisted fields the client uses.
  * Paths (e.g. `logPath`) and anything unrecognised are dropped.
  * @param {unknown} raw
@@ -132,7 +400,7 @@ export function parseLauncherOutput(stdout) {
 /**
  * Install the launcher route handler.
  * @param {object} options
- * @param {object} options.config normalised config (launcherEnv/launcherProfile/launcherTimeoutMs)
+ * @param {object} options.config normalised config (controller/launcherEnv/launcherProfile/launcherTimeoutMs)
  * @param {Record<string,string|undefined>} [options.env] host environment (defaults to process.env)
  * @param {Function} [options.log] metadata-only logger
  * @param {Function} [options.execFile] injection point for tests; defaults to node:child_process.execFile
@@ -231,6 +499,19 @@ export function createLauncherHandler({ config, env, log, execFile = nodeExecFil
           return;
         }
         if (parsed.value.ok === true) {
+          /* A ready backend must be the one this plugin proxies to, otherwise
+           * the browser would mount an instance the host cannot reach (or the
+           * wrong one). The launcher is NOT stopped: it already reported a
+           * healthy backend and killing it is not this handler's business. */
+          const state = parsed.value.backend?.state;
+          if (state === 'ready' && !controllerMatches(config, parsed.value.backend?.url)) {
+            finish(409, errorEnvelope(
+              'controller_mismatch',
+              'the launcher backend origin does not match the configured controller; the backend was left running',
+              false,
+            ));
+            return;
+          }
           finish(200, okEnvelope(parsed.value));
           return;
         }
@@ -305,6 +586,9 @@ export function createLauncherHandler({ config, env, log, execFile = nodeExecFil
       sendJson(res, outcome.status, outcome.payload, extraHeaders);
       emit(outcome.status);
     };
+    const drain = () => {
+      if (typeof req?.resume === 'function') req.resume();
+    };
 
     if (!LAUNCHER_ALLOWED_METHODS.includes(method)) {
       answer(
@@ -314,9 +598,6 @@ export function createLauncherHandler({ config, env, log, execFile = nodeExecFil
       return;
     }
 
-    /* A POST carries no body; drain it so the keep-alive connection stays sane. */
-    if (typeof req?.resume === 'function') req.resume();
-
     if (disposed) {
       answer({
         status: 503,
@@ -325,27 +606,67 @@ export function createLauncherHandler({ config, env, log, execFile = nodeExecFil
       return;
     }
 
-    const launcherPath = resolveLauncherPath(config, env ?? process.env);
-    if (launcherPath === undefined) {
-      /* Not configured is a first-class state, not a crash: no process is
-       * started and no environment value is echoed. */
+    /** resolve the launcher and run the subcommand */
+    const runLauncher = () => {
+      if (disposed) {
+        answer({
+          status: 503,
+          payload: errorEnvelope('launcher_unavailable', 'launcher control is shutting down', true),
+        });
+        return;
+      }
+      const launcherPath = resolveLauncherPath(config, env ?? process.env);
+      if (launcherPath === undefined) {
+        /* Not configured is a first-class state, not a crash: no process is
+         * started and no environment value is echoed. */
+        answer({
+          status: 503,
+          payload: errorEnvelope(
+            'launcher_unconfigured',
+            `the launcher is not configured: set the ${config.launcherEnv} environment variable on the host`,
+            false,
+          ),
+        });
+        return;
+      }
+
+      const work = method === 'POST' ? ensureOnce(launcherPath) : invoke('status', launcherPath);
+      work.then(
+        (outcome) => answer(outcome),
+        () => answer({
+          status: 502,
+          payload: errorEnvelope('launcher_failed', 'the launcher request failed', true),
+        }),
+      );
+    };
+
+    /* GET/HEAD only ever run `status`: no body, no side effect, no CSRF gate. */
+    if (method !== 'POST') {
+      runLauncher();
+      return;
+    }
+
+    const problem = checkPostRequest(req);
+    if (problem !== null) {
+      drain();
       answer({
-        status: 503,
-        payload: errorEnvelope(
-          'launcher_unconfigured',
-          `the launcher is not configured: set the ${config.launcherEnv} environment variable on the host`,
-          false,
-        ),
+        status: problem.status ?? 403,
+        payload: errorEnvelope(problem.code, problem.message, false),
       });
       return;
     }
 
-    const work = method === 'POST' ? ensureOnce(launcherPath) : invoke('status', launcherPath);
-    work.then(
-      (outcome) => answer(outcome),
+    readRequestBody(req).then(
+      (body) => {
+        if (body.ok !== true) {
+          answer({ status: body.status, payload: errorEnvelope(body.code, body.message, false) });
+          return;
+        }
+        runLauncher();
+      },
       () => answer({
-        status: 502,
-        payload: errorEnvelope('launcher_failed', 'the launcher request failed', true),
+        status: 400,
+        payload: errorEnvelope('invalid_body', 'the launcher request body could not be read', false),
       }),
     );
   }

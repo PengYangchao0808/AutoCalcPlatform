@@ -35,9 +35,15 @@ WEBVIEW2_URL = "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.
 RUNTIME_GUID = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 CSC_CANDIDATES = (
     Path(os.environ.get("WINDIR", r"C:\Windows"))
-    / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe",
+    / "Microsoft.NET"
+    / "Framework64"
+    / "v4.0.30319"
+    / "csc.exe",
     Path(os.environ.get("WINDIR", r"C:\Windows"))
-    / "Microsoft.NET" / "Framework" / "v4.0.30319" / "csc.exe",
+    / "Microsoft.NET"
+    / "Framework"
+    / "v4.0.30319"
+    / "csc.exe",
 )
 
 pytestmark = pytest.mark.skipif(
@@ -456,7 +462,9 @@ def test_real_webview2_loads_exact_workbench_and_backend_survives(
 ) -> None:
     expected_runtime = _runtime_version()
     if expected_runtime is None:
-        pytest.skip("NOT_VERIFIED: WebView2 Runtime is not installed; APP shows the official install link")
+        pytest.skip(
+            "NOT_VERIFIED: WebView2 Runtime is not installed; APP shows the official install link"
+        )
     case = _setup_case(fake_acp, "acp-app-webview-ready")
     fake_cases.append(case)
     status = Path(case["root"]) / "status.jsonl"

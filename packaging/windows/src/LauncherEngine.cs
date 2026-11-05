@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
@@ -216,7 +214,7 @@ namespace AcpLauncher
                 return Fail(result, conflict.Code, conflict.Message, conflict.Retryable, conflict.LogPath, profile);
             }
 
-            string mutexName = MutexName(profile);
+            string mutexName = TargetIdentity.MutexName(profile);
             bool contended = false;
             using (Mutex mutex = new Mutex(false, mutexName))
             {
@@ -264,9 +262,9 @@ namespace AcpLauncher
 
                 try
                 {
-                    // A concurrent launcher for a different controller can finish
+                    // A concurrent launcher for a different target can finish
                     // between the pre-lock check and lock acquisition.  Re-check
-                    // the explicit conflict rules while holding this profile lock.
+                    // the explicit conflict rules while holding this target lock.
                     LauncherError lockConflict = InstanceRegistry.CheckConflicts(_home, profile);
                     if (lockConflict != null)
                     {
@@ -311,7 +309,33 @@ namespace AcpLauncher
                         }
                     }
 
+                    // A previous ensure may have timed out or its caller may have
+                    // exited while the supervisor/backend kept starting.  Wait for
+                    // that existing start instead of spawning a duplicate.  Small
+                    // grace covers the supervisor-registration race.
+                    InstanceRecord existing = InstanceRegistry.FindLiveTarget(_home, profile);
+                    if (existing == null)
+                    {
+                        DateTime liveDeadline = DateTime.UtcNow.AddMilliseconds(500);
+                        while (existing == null && DateTime.UtcNow < liveDeadline)
+                        {
+                            Thread.Sleep(50);
+                            existing = InstanceRegistry.FindLiveTarget(_home, profile);
+                        }
+                    }
+                    if (existing != null)
+                    {
+                        stage("检测到同一目标已有启动，等待其就绪…");
+                        return WaitForExistingStartup(
+                            profile,
+                            result,
+                            requestBrowser,
+                            contended,
+                            first);
+                    }
+
                     stage("正在启动 ACP 服务…");
+                    InstanceRegistry.RemoveStale(_home, profile);
                     Process supervisor;
                     string startError;
                     if (!SupervisorProcess.Start(_home, profile, out supervisor, out startError))
@@ -328,6 +352,17 @@ namespace AcpLauncher
 
                     result.Backend.Action = "started";
                     result.Backend.State = "starting";
+                    string intentError;
+                    if (!InstanceRegistry.TryRegisterSpawnIntent(
+                            _home,
+                            profile,
+                            supervisor.Id,
+                            out intentError))
+                    {
+                        result.Warnings.Add(
+                            "Could not register the spawn intent; the supervisor will arbitrate: " +
+                            intentError);
+                    }
                     stage("正在等待服务就绪…");
                     DateTime deadline = DateTime.UtcNow.AddMilliseconds(TestHooks.ReadyTimeoutMs);
                     ProbeResult lastProbe = first;
@@ -369,6 +404,7 @@ namespace AcpLauncher
                         }
                         if (exited)
                         {
+                            InstanceRegistry.RemoveStale(_home, profile);
                             result.Backend.State = "exited";
                             return Fail(
                                 result,
@@ -407,6 +443,132 @@ namespace AcpLauncher
                     }
                 }
             }
+        }
+
+        private LauncherResult WaitForExistingStartup(
+            Profile profile,
+            LauncherResult result,
+            bool requestBrowser,
+            bool contended,
+            ProbeResult first)
+        {
+            result.Backend.Action = "reused";
+            result.Backend.State = "starting";
+            DateTime deadline = DateTime.UtcNow.AddMilliseconds(TestHooks.ReadyTimeoutMs);
+            ProbeResult lastProbe = first;
+            while (DateTime.UtcNow < deadline)
+            {
+                Thread.Sleep(TestHooks.PollIntervalMs);
+                ProbeResult probe = HttpProbe.Probe(profile);
+                lastProbe = probe;
+                if (probe.Kind == ProbeKind.Ready)
+                {
+                    result.Ok = true;
+                    result.Backend.State = "ready";
+                    result.Backend.Version = probe.Version;
+                    result.Backend.InstanceId = probe.InstanceId;
+                    FinishBrowser(result, requestBrowser, contended, false);
+                    return result;
+                }
+                if (probe.Kind == ProbeKind.Incompatible ||
+                    probe.Kind == ProbeKind.Unauthorized ||
+                    probe.Kind == ProbeKind.InstanceMismatch)
+                {
+                    LauncherError error = ErrorForProbe(profile, probe, false);
+                    result.Backend.State = "not_ready";
+                    return Fail(
+                        result,
+                        error.Code,
+                        error.Message,
+                        error.Retryable,
+                        error.LogPath,
+                        profile);
+                }
+
+                InstanceRecord current = InstanceRegistry.FindTargetRecord(_home, profile);
+                if (current == null)
+                {
+                    ProbeResult afterRecord = HttpProbe.Probe(profile);
+                    if (afterRecord.Kind == ProbeKind.Ready)
+                    {
+                        result.Ok = true;
+                        result.Backend.State = "ready";
+                        result.Backend.Version = afterRecord.Version;
+                        result.Backend.InstanceId = afterRecord.InstanceId;
+                        FinishBrowser(result, requestBrowser, contended, false);
+                        return result;
+                    }
+                    result.Backend.State = "exited";
+                    return Fail(
+                        result,
+                        ErrorCodes.ProcessExited,
+                        "The existing supervisor record disappeared before readiness. Last probe: " +
+                        afterRecord.Message,
+                        true,
+                        LauncherPaths.LogPath(_home),
+                        profile);
+                }
+                if (!ProcessUtil.IsAlive(current.SupervisorPid))
+                {
+                    // Observe the exit first, then probe once more before deciding.
+                    ProbeResult afterExit = HttpProbe.Probe(profile);
+                    if (afterExit.Kind == ProbeKind.Ready)
+                    {
+                        result.Ok = true;
+                        result.Backend.State = "ready";
+                        result.Backend.Version = afterExit.Version;
+                        result.Backend.InstanceId = afterExit.InstanceId;
+                        FinishBrowser(result, requestBrowser, contended, false);
+                        return result;
+                    }
+                    if (afterExit.Kind == ProbeKind.Incompatible ||
+                        afterExit.Kind == ProbeKind.Unauthorized ||
+                        afterExit.Kind == ProbeKind.InstanceMismatch)
+                    {
+                        LauncherError afterError = ErrorForProbe(profile, afterExit, false);
+                        result.Backend.State = "not_ready";
+                        return Fail(
+                            result,
+                            afterError.Code,
+                            afterError.Message,
+                            afterError.Retryable,
+                            afterError.LogPath,
+                            profile);
+                    }
+                    bool backendStillAlive = ProcessUtil.IsAlive(current.BackendPid);
+                    if (!backendStillAlive)
+                    {
+                        InstanceRegistry.RemoveStale(_home, profile);
+                    }
+                    result.Backend.State = "exited";
+                    string suffix = backendStillAlive
+                        ? " The backend process is still alive but not ready; it was not stopped."
+                        : " No live backend remained.";
+                    return Fail(
+                        result,
+                        ErrorCodes.ProcessExited,
+                        "The existing supervisor exited before readiness." + suffix +
+                        " Last probe: " + afterExit.Message,
+                        true,
+                        LauncherPaths.LogPath(_home),
+                        profile);
+                }
+            }
+
+            result.Backend.State = "not_ready";
+            result.Warnings.Add(
+                "Readiness timed out while waiting for an existing start; " +
+                "the supervisor/backend were not assumed to be stopped.");
+            return Fail(
+                result,
+                ErrorCodes.ReadyTimeout,
+                "ACP did not become ready within " +
+                TestHooks.ReadyTimeoutMs +
+                " ms while waiting for an existing start. Last probe: " +
+                lastProbe.Message,
+                true,
+                LauncherPaths.LogPath(_home),
+                profile);
         }
 
         private static LauncherResult NewResult()
@@ -512,37 +674,6 @@ namespace AcpLauncher
             }
             error.Message = probe.Message;
             return error;
-        }
-
-        private static string MutexName(Profile profile)
-        {
-            string material = Environment.UserName + "|" + profile.Id + "|" +
-                              Profile.CanonicalPath(profile.RunRoot) + "|" + profile.CanonicalController;
-            byte[] hash;
-            using (SHA256 sha = SHA256.Create())
-            {
-                hash = sha.ComputeHash(Encoding.UTF8.GetBytes(material));
-            }
-            StringBuilder builder = new StringBuilder();
-            for (int i = 0; i < 16; i++)
-            {
-                builder.Append(hash[i].ToString("x2"));
-            }
-            string user = Environment.UserName;
-            StringBuilder safeUser = new StringBuilder();
-            for (int i = 0; i < user.Length && safeUser.Length < 24; i++)
-            {
-                char ch = user[i];
-                if (char.IsLetterOrDigit(ch) || ch == '-' || ch == '_')
-                {
-                    safeUser.Append(ch);
-                }
-            }
-            if (safeUser.Length == 0)
-            {
-                safeUser.Append("user");
-            }
-            return "Local\\ACP.Launcher." + safeUser + "." + profile.Id + "." + builder;
         }
     }
 

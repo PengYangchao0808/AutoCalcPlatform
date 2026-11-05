@@ -220,7 +220,9 @@ ACP 工作台是**窗口级单实例**：DSH 对话只是它的关联对象，�
 | 请求 | 宿主执行 | 结果 |
 |---|---|---|
 | `GET`/`HEAD <apiPrefix>/launcher` | `<launcher> status --profile <profile> --json` | 只探测，不启动后端服务；`backend.state` 非 ready 时客户端进入未就绪态 |
-| `POST <apiPrefix>/launcher` | `<launcher> ensure --profile <profile> --no-browser --json` | single-flight；`ready` 才进入 ready 态 |
+| `POST <apiPrefix>/launcher` | `<launcher> ensure --profile <profile> --no-browser --json` | single-flight；`ready` 且与插件 `controller` 同 origin 才进入 ready 态 |
+
+启动 POST 在调用 EXE 前强制要求 loopback Host、与 Host 主机/有效端口一致的 Origin、`Sec-Fetch-Site: same-origin`（若提供）、`Content-Type: application/json`、自定义头 `x-acp-launcher-request: 1`，请求体仅允许空或 `{}`（最大 1 KiB）。跨 Origin、`Origin: null`、表单 POST 和伪造 Host 均在 spawn 前拒绝。ready 结果的 `backend.url` 还会与插件 `controller` 比较 scheme/host/effective port；不同工作区/端口返回 409 `controller_mismatch`，不返回可挂载结果，也不 kill 已启动实例。
 
 失败统一映射为 `{ok:false, error:{code,message,retryable}, result?}`：
 
@@ -228,6 +230,10 @@ ACP 工作台是**窗口级单实例**：DSH 对话只是它的关联对象，�
 |---|---|---|
 | 503 | `launcher_unconfigured` | 宿主进程环境里没有 `launcherEnv` 指定的变量（或为空/非字符串）。不 spawn、不回显变量值 |
 | 504 | `launcher_timeout` | 超过 `launcherTimeoutMs`；插件只终止自己启动的子进程，启动器可能已经拉起的后端仍在运行，下一次 `status`/`ensure` 负责对账（`retryable=true`） |
+| 409 | `controller_mismatch` | launcher 已确认的 ready 实例与插件代理 `controller` 不同；不挂载、不停止实例，先统一 profile 与插件配置 |
+| 403 | `forbidden_host` / `origin_required` / `origin_null` / `origin_mismatch` / `cross_site_request` | 启动 POST 的同源安全门未通过；execFile 调用次数为零 |
+| 415 | `unsupported_media_type` | 启动 POST 不是 `application/json` |
+| 400 | `launcher_header_required` / `invalid_body` | 缺少 `x-acp-launcher-request: 1`，或请求体不是空/`{}`、超过 1 KiB |
 | 502 | `launcher_bad_output` | 启动器 stdout 不是单个 `acp.launcher.result.*` JSON |
 | 502 | `launcher_output_too_large` | 输出超过 256 KiB，子进程被终止 |
 | 502 | `launcher_unavailable` | 变量指向的可执行文件无法执行（ENOENT/EACCES 等，路径不回显），或宿主正在关闭 |
@@ -250,9 +256,10 @@ ACP 工作台是**窗口级单实例**：DSH 对话只是它的关联对象，�
 | 范围 | 状态 | 证据 / 命令 |
 |---|---|---|
 | 启动器生产构建 + `acp.windows.manifest.v1` + 无 spawn `status --json` | **PASS**（2026-11-05，Windows 工作机） | `python scripts/acceptance/windows_launcher_probe.py`（`facts.version=0.3.0`，`status_probe.error=PROFILE_NOT_FOUND`、exit 3） |
-| 启动器 pytest（真实 EXE + FakeAcp：冷启动/热复用/并发/早退/冲突/超时/external 零 spawn） | **21 passed / 1 skipped** | `python -m pytest tests/test_acp2_windows_launcher.py -q`；跳过项是 DSH 宿主 live 测试（本机无 Node，`NOT_VERIFIED`） |
-| 宿主半与左栏 node:test（含 launcher 路由、single-flight、超时、只读、degraded 恢复） | **NOT_VERIFIED（本轮未运行）** | `node --test "frontend/dsh-plugin/test/*.test.mjs"`、`node frontend/dsh-plugin/scripts/build.mjs --check`；需要 Node ≥ 24（或经 `ACP_TEST_NODE` 指定） |
-| 真实 Chromium + fixture API（挂载/宽度/停用恢复/断线原地恢复/关联） | 历史 PASS，本轮未重跑 | `node frontend/dsh-plugin/test/browser-smoke.mjs`；fixture API 不是真实 Controller |
-| 真实 DSH GUI 的 slot / 焦点 / SSE 整链（左栏启动 → 工作台 → 任务可见） | **NOT_VERIFIED** | 本轮未操作真实 DSH、未重启生产、未提交任何计算或模型消息 |
+| 启动器 pytest（真实 EXE + FakeAcp + 真实 DSH host 进程链） | **27 passed** | `python -m pytest tests/test_acp2_windows_launcher.py -q`；含超时重试、跨 profile 互斥、调用方终止后对账与 live Node → EXE → FakeAcp |
+| 宿主半与左栏 node:test（含 Origin/CSRF 负例、controller 绑定、single-flight、degraded 恢复） | **139 passed** | `node --test "frontend/dsh-plugin/test/*.test.mjs"`；`node frontend/dsh-plugin/scripts/build.mjs --check` 同时通过（39 files） |
+| 真实 Chromium + fixture API（挂载/宽度/停用恢复/断线原地恢复/关联） | **PASS** | `node frontend/dsh-plugin/test/browser-smoke.mjs`；fixture API 不是真实 Controller |
+| 桌面 APP（真实 WebView2 + FakeAcp、精确 Source、外域拦截、后端存活） | **7 passed** | `python -m pytest tests/test_acp2_windows_app.py -q`；另 `windows_app_probe.py` 的生产构建/manifest/Runtime 检查 PASS |
+| 真实 DSH GUI 的 slot / 焦点 / SSE 整链（左栏启动 → 工作台 → 任务可见） | **NOT_VERIFIED** | 本轮未安装/重启真实 DSH，也未提交任何计算或模型消息 |
 
 fixture 通过不等于真实 DSH 通过：本节的左栏行为按源码与单测契约描述，slot 注入、原生停靠时序、真实 SSE 与 `reassociate` 租约仍需在真实 DSH 中逐项验收。文档更新不授权生产重启或 QC 复跑。
