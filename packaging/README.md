@@ -31,6 +31,33 @@ python -m venv /绝对路径/新的角色环境
 保留现有单发行安装方式以兼容已有部署；一个环境选择根 `acp` 发行或这组
 独立角色，避免把两个发行的同路径文件混装。
 
+## Windows 外层启动器（不属于四发行，2026-11-05）
+
+[`packaging/windows/`](windows/README.md) 提供 `AcpLauncher.exe`：Windows 桌面的**外层**
+启动器，只负责检查/复用/启动唯一的 `acp run serve` 后端，再打开默认浏览器。
+
+- **四发行不变**：`scripts/build_release.py` 仍只产出 `cccp` / `acp-worker` / `acp-web`
+  三个角色与根 `acp`；BOM、wheel/sdist 内容与角色依赖都不因本目录改变，`--role all`
+  仍只出三个角色。本目录不参与发行构建，也不新增 console script。
+- **不是新的科学执行入口**：启动器不执行任何科学任务、不复制科学配置、不接管
+  ACP 的 run-root 所有权锁，也不是第四个角色的安装面。
+- **不改 `scripts/build_release.py`**：版本仍从 `src/cccp/version.py` 读取，启动器不复制
+  版本常量。
+
+```powershell
+python packaging/windows/build.py --out <空目录>
+python scripts/acceptance/windows_launcher_probe.py --run-tests
+```
+
+`--out` 必须是空目录；产出 `AcpLauncher.exe` 与 `AcpLauncher.manifest.json`
+（schema `acp.windows.manifest.v1`，含源文件与 EXE 的 SHA-256/size facts）。生成物不提交。
+探针输出 PASS/FAIL/NOT_VERIFIED 三态，非 Windows 或缺 `csc.exe` 时是 `NOT_VERIFIED`，
+不能当 PASS。
+
+CLI / profile / 日志 / 错误码 / 生命周期见 [windows/README.md](windows/README.md)；
+用户操作与故障排查见 [ACP_Windows_Launcher_DSH.md](../docs/reference/current/ACP_Windows_Launcher_DSH.md)；
+DSH 左栏集成见 [DSH 插件 README](../frontend/dsh-plugin/README.md) §9。
+
 验收工具：
 
 ```bash

@@ -36,12 +36,15 @@ test/*.test.mjs     node:test 套件
 | `GET`/`HEAD` | `<apiPrefix>/health` | 探测 Controller（`GET <controller>/api/backends`，2.5s 超时），只回结构不泄凭据 |
 | `GET`/`HEAD` | `<apiPrefix>/ui/focus` | 无 `session` → `{sessions:[...]}`；`?session=` → 该会话最新快照 |
 | `POST` | `<apiPrefix>/ui/focus` | 焦点上行；按 `session` 做 generation + revision 单调栅栏（409） |
-| `ANY` | `<apiPrefix>/*` | 白名单前缀转发到 `<controller>/api/*`，SSE 不缓冲 |
+| `GET`/`HEAD`/`POST` | `<apiPrefix>/launcher` | Windows 启动器控制。`GET`/`HEAD` 只执行 `<launcher> status --profile <id> --json`（探测，**不启动后端服务**）；`POST` 执行 `<launcher> ensure --profile <id> --no-browser --json`，并发 `POST` 共享同一次调用（single-flight，不返回 409、不重复 spawn）。响应恒为 `{ok,result}` / `{ok,error,result?}`，不转发启动器原始 stdout/stderr |
+| `ANY` | `<apiPrefix>/*` | 白名单前缀转发到 `<controller>/api/*`，SSE 不缓冲；`/launcher` 是注册在前面的 exact 路由，代理看不到它 |
 | `GET` | `<uiBase>/*` | 已提交资源树；带 `ETag`/304、`Cache-Control: no-cache` |
 
 默认：`apiPrefix=/acp-api`、`uiBase=/acp`。**不使用 `/api`** —— DSH 自身占用该命名空间。
 
 安全不变式（`src/proxy.js::resolveUpstream`，纯函数，测试覆盖）：只接受白名单首段；拒绝 `..`、`//`、反斜杠、控制字符；上游 URL 由 `controller + "/api" + rest` 字符串拼接，绝不解析请求方提供的绝对 URL；逐跳头与 `host`/`cookie` 被剥除；`x-api-key` 只来自宿主进程环境（`apiKeyEnv` 只配**变量名**）。
+
+启动器路由只接受固定 argv（`src/launcher.js::buildLauncherArgs`）：浏览器既不能指定命令之外的可执行文件、参数或 profile 路径，也不能注入 shell；`profile` 取自宿主配置的已验证 id，可执行文件取自宿主进程环境变量。stdout/stderr 有上限（256 KiB，超限终止子进程并回 502），每次调用都有墙钟超时，退出时只终止**我们自己启动的**子进程。
 
 ## 3. 配置
 
@@ -55,9 +58,22 @@ test/*.test.mjs     node:test 套件
         apiPrefix: /acp-api
         apiKeyEnv: ACP_API_KEY
         readOnly: true
+        launcherEnv: ACP_LAUNCHER
+        launcherProfile: default
+        launcherTimeoutMs: 45000
 ```
 
 `readOnly: true`（默认）会把面板数据客户端换成只读 facade：`jobCommands` / `researchCommands` / `wizardEndpoints` 不暴露，`science.preflight` 与 `frameCandidates.save/remove` 被剥离。模块本身不改——`task-explorer` 等在缺少写命名空间时已自动隐藏写操作。
+
+启动器三项配置（缺省即下表值，都是可选键，不新增必填项）：
+
+| 键 | 缺省 | 约束与含义 |
+|---|---|---|
+| `launcherEnv` | `ACP_LAUNCHER` | 只配**环境变量名**（`^[A-Z][A-Z0-9_]*$`），绝不配路径；宿主在处理请求时从 `process.env` 读该变量得到 EXE 绝对路径，值不回显给浏览器 |
+| `launcherProfile` | `default` | 启动器 profile **id**（`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`），不是路径；文件位置由启动器自己决定 |
+| `launcherTimeoutMs` | `45000` | 单次启动器调用的墙钟上限，整数 100—300000 ms |
+
+机器路径不能写进 `cordis.patch.yml`：该文件随插件包分发、由设计只留一行可读的控制器地址，写入本机绝对路径既会随插件升级被覆盖，也把机器事实带进了包。EXE 路径由**用户环境变量** `ACP_LAUNCHER` 提供，改完必须重启 DSH（或正式安装 / 升级插件）让宿主进程重新读取环境。
 
 配置非法时**不注册任何路由**，只注入一行诊断行（`__ACP_PANELS_CONFIG__ = {ok:false, code, field}`），客户端据此显示可读错误而不是白屏。
 
@@ -178,3 +194,65 @@ ACP 工作台是**窗口级单实例**：DSH 对话只是它的关联对象，�
 [本轮实现与验收回执](../../../reports/dsh_acp_docking_repair_20261104/REPORT.md)。[11-03 的加载修复记录](../../../reports/dsh_acp_ui_repair_20261103/REPORT.md)保留历史范围，不能作为本轮冷启动通过的依据。
 
 部署时通过 DSH 支持的重载/重启方式装载整套新资源。当前运行实例已经观察到客户端热更新和原生停靠；这不等于验证了完整升级或冷启动流程。若宿主提示有运行中的任务，等待其结束后再重启，不取消或强制终止。
+
+## 9. 左栏 ACP 状态页与 Windows 启动器（2026-11-05）
+
+左栏 `ACP` 入口把「本机后端是否已就绪」做成一个状态页，ready 之后在同一位置给出工作台；`AcpLauncher.exe` 是宿主侧唯一的启动手段。用户操作、profile 字段与逐条故障排查见 [Windows AcpLauncher 与 DSH 左栏：用户操作与故障排查](../../../docs/reference/current/ACP_Windows_Launcher_DSH.md)，启动器自身的 CLI/日志/错误码见 [packaging/windows/README.md](../../../packaging/windows/README.md)。
+
+### 9.1 入口与状态页
+
+- 左栏列表项与 main body 用同一个 `ACP` id 注册（`slots.inject(SLOT_PANEL_LIST / SLOT_MAIN)`），页面顶部是启动器状态区（`data-acp-launcher-status`），下面是 `data-acp-main-mount` 的工作台挂载点。ready 后状态区收窄成一条摘要，工作台占据剩余高度。
+- **只有显式进入左栏 ACP 才请求启动器**：`AcpMain` 的挂载 effect 调一次 `ensureOnce(false)`。注册插件、原生停靠自动就位（autoDock）、健康探测都不发 `POST /launcher`，也不因此启动后端；`test/client.test.mjs` 的「autoDock restoration never POSTs the launcher」与 `browser-smoke.mjs` 的 `launcherRequests` 断言各固定一侧。
+- 文案只陈述真实结果：正在检查 / 正在复用 / 正在启动 / 正在等待 / 服务已就绪 / 服务尚未就绪，阶段来自 `result.backend.state/action`；没有百分比或假进度，也没有 stop/restart 按钮。
+- `backend.url|workbenchUrl` 以可选中的文本显示，可「复制地址」；「诊断」展开的是允许列表后的 `{code,message,retryable,httpStatus,backend,browser}`，不含启动器 stdout/stderr 原文。
+- 失败 / 未配置时提供「重新检查并重试」，重新发起一次 `POST`（强制模式）。
+
+### 9.2 单一工作台与原地恢复
+
+- ready 后工作台根节点被移动到左栏 main 区，**复用同一个 runtime 与同一个 root**：不重建 shell、不重放请求、不调用 `suspend/resume`；离开左栏只 detach，运行时就绪状态保留。这与 §7 的窗口级单实例是同一条机制，只是落点从右侧原生 tab 换成了左栏 main。
+- 迟到的启动器响应不会抢回焦点或覆盖用户已经切换的视图：结果按 `requestId`/`mainToken` 栅栏落地，重进左栏时直接消费同一份结果。
+- 未配置启动器（`launcher_unconfigured`）不是崩溃：不启动后端，但允许打开**已有**工作台，并靠健康探测等待连接恢复。
+- 连接中断时工作台内联琥珀横幅「连接中断不代表计算已停止」；恢复由独立的 `GET <apiPrefix>/health` 探测完成——原地清除横幅、保持 same shell / 同一 host、不 reboot、**不重放任何写请求**（`degraded health recovery clears the banner in place…` 与浏览器 smoke 的 `recovered` 断言）。挂起（suspend）时暂停重试，恢复后只重启 GET 探测。
+- `readOnly`（默认 `true`）由宿主配置决定，组件参数不能把它降级为可写；左栏权限徽标在权限未确认时显示「当前入口只读」。启动器**不**解决 Origin 与写授权：能启动后端不等于能提交写入。
+
+### 9.3 宿主侧调用语义
+
+| 请求 | 宿主执行 | 结果 |
+|---|---|---|
+| `GET`/`HEAD <apiPrefix>/launcher` | `<launcher> status --profile <profile> --json` | 只探测，不启动后端服务；`backend.state` 非 ready 时客户端进入未就绪态 |
+| `POST <apiPrefix>/launcher` | `<launcher> ensure --profile <profile> --no-browser --json` | single-flight；`ready` 才进入 ready 态 |
+
+失败统一映射为 `{ok:false, error:{code,message,retryable}, result?}`：
+
+| 状态 | `error.code` | 含义 |
+|---|---|---|
+| 503 | `launcher_unconfigured` | 宿主进程环境里没有 `launcherEnv` 指定的变量（或为空/非字符串）。不 spawn、不回显变量值 |
+| 504 | `launcher_timeout` | 超过 `launcherTimeoutMs`；插件只终止自己启动的子进程，启动器可能已经拉起的后端仍在运行，下一次 `status`/`ensure` 负责对账（`retryable=true`） |
+| 502 | `launcher_bad_output` | 启动器 stdout 不是单个 `acp.launcher.result.*` JSON |
+| 502 | `launcher_output_too_large` | 输出超过 256 KiB，子进程被终止 |
+| 502 | `launcher_unavailable` | 变量指向的可执行文件无法执行（ENOENT/EACCES 等，路径不回显），或宿主正在关闭 |
+| 405 | `method_not_allowed` | 除 GET/HEAD/POST 之外的方法；`allow` 头列出允许方法 |
+
+启动器自己返回的非零结果（`PROFILE_NOT_FOUND`、`PORT_CONFLICT`、`READY_TIMEOUT` …）以 502 + 原错误码透出（消息截断到 300 字符，`retryable` 只保留布尔值）。逐码处置见用户指南 §5。
+
+### 9.4 一次设置（用户侧）
+
+1. 构建 EXE（需要 .NET Framework 4.x 的 `csc.exe`，无 NuGet / dotnet SDK）：
+   `python packaging/windows/build.py --out <空目录>`。
+2. 把 `AcpLauncher.exe` 放到长期位置，例如 `<启动器目录>\AcpLauncher.exe`（文档只用占位符，不代表任何机器已经这样配置）。
+3. 为它准备一个 `managed-local` profile：`%LOCALAPPDATA%\ACP\launcher\profiles\default.json`，`schema=acp.launcher.profile.v1`，字段 `controller` / `acpExecutable`（绝对路径）/`workingDirectory`/`runRoot`。也可用 `mode=external` 只探测远程 HTTP(S)，该模式**绝不 spawn**。
+4. 在**承载 DSH 的进程环境**里设置 `ACP_LAUNCHER=<启动器目录>\AcpLauncher.exe`（用户环境变量；插件配置里只写变量名）。
+5. 安装或升级本插件后完整退出并重启 DSH，让宿主进程读到新的环境变量与插件资源。
+6. 打开 DSH 左栏 `ACP`：状态页检查 → 复用或启动后端 → ready 后同一窗口出现工作台；或者双击 `AcpLauncher.exe` 走浏览器路径。
+
+### 9.5 验证范围与未验证项
+
+| 范围 | 状态 | 证据 / 命令 |
+|---|---|---|
+| 启动器生产构建 + `acp.windows.manifest.v1` + 无 spawn `status --json` | **PASS**（2026-11-05，Windows 工作机） | `python scripts/acceptance/windows_launcher_probe.py`（`facts.version=0.3.0`，`status_probe.error=PROFILE_NOT_FOUND`、exit 3） |
+| 启动器 pytest（真实 EXE + FakeAcp：冷启动/热复用/并发/早退/冲突/超时/external 零 spawn） | **21 passed / 1 skipped** | `python -m pytest tests/test_acp2_windows_launcher.py -q`；跳过项是 DSH 宿主 live 测试（本机无 Node，`NOT_VERIFIED`） |
+| 宿主半与左栏 node:test（含 launcher 路由、single-flight、超时、只读、degraded 恢复） | **NOT_VERIFIED（本轮未运行）** | `node --test "frontend/dsh-plugin/test/*.test.mjs"`、`node frontend/dsh-plugin/scripts/build.mjs --check`；需要 Node ≥ 24（或经 `ACP_TEST_NODE` 指定） |
+| 真实 Chromium + fixture API（挂载/宽度/停用恢复/断线原地恢复/关联） | 历史 PASS，本轮未重跑 | `node frontend/dsh-plugin/test/browser-smoke.mjs`；fixture API 不是真实 Controller |
+| 真实 DSH GUI 的 slot / 焦点 / SSE 整链（左栏启动 → 工作台 → 任务可见） | **NOT_VERIFIED** | 本轮未操作真实 DSH、未重启生产、未提交任何计算或模型消息 |
+
+fixture 通过不等于真实 DSH 通过：本节的左栏行为按源码与单测契约描述，slot 注入、原生停靠时序、真实 SSE 与 `reassociate` 租约仍需在真实 DSH 中逐项验收。文档更新不授权生产重启或 QC 复跑。

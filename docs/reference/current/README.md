@@ -14,6 +14,7 @@
 | 文档 | 内容 | 状态 |
 |---|---|---|
 | [ACP_RPH_Status_20261028.md](ACP_RPH_Status_20261028.md) | ACP / RPH 当前实现、验证范围与剩余缺口（审查基线 `fd2087c7`） | 状态说明；与 `reports/acp2_function_audit_20261028/REPORT.md` 配套读，**不得**据此提升放行状态 |
+| [ACP_Windows_Launcher_DSH.md](ACP_Windows_Launcher_DSH.md) | Windows 启动器、网页自动打开、DSH 左栏连接与故障排查 | 现行操作指南；真实 DSH 整链按文内三态证据界定 |
 
 ## 架构、任务与执行契约
 
