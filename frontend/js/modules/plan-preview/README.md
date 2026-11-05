@@ -31,10 +31,23 @@ GET  /api/v2/chemistry/catalog[?project_id=…]     （可选，缺失即降级�
 
 ### 未就绪（blocked）
 
-面板不合成 IR（理由与 `chemistry-diagnostics` 相同：`source.digest` / `source.relative_path` /
-`bonds` 都是服务端产物）。来源引用没有 `ir` 时显示
-`未就绪：导入结果还不是 Chemical IR，无法生成计划预览。` + 缺项说明 + 禁用按钮，不发请求。
+面板不合成 IR：IR 由服务端 `POST /api/v2/chemistry/import` 生成并被 `structure-import` 挂在
+`structureRef.ir`（`source.digest` / `source.relative_path` / `bonds` 都是服务端事实）。没有 `ir`
+时显示 `未就绪：导入结果还不是 Chemical IR，无法生成计划预览。` + 导入步骤记录的原因
+（`ref.ir_missing.reason`）+ 禁用按钮，不发请求。
 422 `input_invalid` 时显示 `请求被拒绝：input_invalid` 与 `规则：{rule} · 位置：{where}`。
+
+### 导入提示 ≠ 计划内容
+
+`ref.import` 的 `warnings` / `foundation` 渲染在独立的 `data-plan-import="notes"` 块，位于动作行之下、
+拒绝块与两级内容之外；`diagnostics` 只显示条数：
+
+- 键感知未运行 → `未感知到键`（`键感知不可用（{reason}）…` 或 `本次导入没有做键感知（{code}）…`，
+  都带 `不代表该物种没有键`）；
+- 键感知已运行且 `bonds` 为空 → `该 IR 未包含任何键（服务端未报告键感知被跳过）。`
+
+**XYZ 已知限制**：XYZ 不在 Foundation 闭集格式内，所以 XYZ 来源的预览恒为 atoms-only +
+`bond_perception_skipped`，显示「未感知到键」。预期行为，非 bug；后续 A 切片补感知。
 
 ## 信息层级
 

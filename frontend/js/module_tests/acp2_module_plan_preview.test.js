@@ -623,6 +623,74 @@ module.exports.register = async function (h) {
     blocked.instance.dispose();
   });
 
+  await test("plan-preview: import notes are their own block and 未感知到键 differs from a bond-less IR", async function () {
+    const { sandbox, dom } = load();
+    const pure = sandbox.ACPNextPlanPreview;
+
+    // (a) an XYZ import: perception did not run.
+    const xyz = await mountPanel(sandbox, dom, {
+      context: makeContext({
+        structureRef: Object.assign(sourceRef("CCO"), {
+          import: {
+            ir_digest: "v2:abc",
+            source: { kind: "xyz" },
+            warnings: ["bond_perception_skipped:source_format_not_perceived"],
+            foundation: { available: false, reason: "format_not_supported" },
+            diagnostics_count: 1,
+          },
+        }),
+      }),
+    });
+    const root = await runTo(xyz);
+    const notes = byAttr(root, "data-plan-import", "notes")[0];
+    assert(!!notes, "the import-notes block exists");
+    assertEq(notes.hidden, false);
+    const bonds = byAttr(root, "data-plan-bond-claim", "unperceived")[0];
+    assert(!!bonds, "the bond claim is marked unperceived");
+    assert(text(bonds).indexOf("未感知到键") !== -1, "the phrase 未感知到键 is used");
+    assert(text(bonds).indexOf("不代表该物种没有键") !== -1, "it refuses the other reading");
+    assert(text(notes).indexOf("bond_perception_skipped:source_format_not_perceived") !== -1,
+      "the raw warning is listed verbatim");
+    assert(text(notes).indexOf("导入时诊断 1 条") !== -1, "diagnostics stay a count, not a findings list");
+    // The notes never leak into the plan or the capability level.
+    assertEq(byAttr(root, "data-plan-step", "step-1").length, 1, "the plan is unaffected");
+    assertEq(byAttr(root, "data-plan-level", "plan").length, 1);
+    xyz.instance.dispose();
+
+    // (b) perception ran, the IR genuinely lists no bonds → the other sentence.
+    const empty = await mountPanel(sandbox, dom, {
+      context: makeContext({
+        structureRef: Object.assign(sourceRef("CCN"), {
+          ir: { kind: "molecular", payload: Object.assign({}, IR.payload, { bonds: [] }) },
+          import: {
+            ir_digest: "v2:def",
+            source: { kind: "molfile" },
+            warnings: [],
+            foundation: { available: true, reason: null },
+            diagnostics_count: 0,
+          },
+        }),
+      }),
+    });
+    const emptyRoot = await runTo(empty);
+    const emptyBonds = byAttr(emptyRoot, "data-plan-bond-claim", "empty")[0];
+    assert(!!emptyBonds, "the genuinely bond-less case has its own state");
+    assert(text(emptyBonds).indexOf("该 IR 未包含任何键") !== -1);
+    assert(text(emptyBonds).indexOf("未感知到键") === -1, "it must NOT claim perception was skipped");
+
+    // (c) the pure rule behind it.
+    assertEq(pure.bondClaim(null, { payload: { bonds: [] } }), null);
+    assertEq(pure.bondClaim({ warnings: [], foundation: { available: true, reason: "" } }, { payload: { bonds: [] } }),
+      { state: "empty", code: "", reason: "" });
+    assertEq(pure.bondClaim({ warnings: [], foundation: { available: false, reason: "no_provider" } }, { payload: { bonds: [] } }),
+      { state: "unperceived", code: "", reason: "no_provider" });
+    assertEq(pure.bondClaim({ warnings: [], foundation: { available: true, reason: "" } }, { payload: { bonds: [{}, {}] } }), null,
+      "bonds present → nothing to explain");
+    assertEq(pure.readImport({ import: { warnings: ["w"], foundation: { available: true }, diagnostics_count: 0 } }).warnings, ["w"]);
+    assertEq(pure.readIrMissing({ ir_missing: { reason: "unavailable", status: 404 } }).status, 404);
+    empty.instance.dispose();
+  });
+
   await test("plan-preview: a 422 input_invalid shows the IR rule and field path", async function () {
     const { sandbox, dom } = load();
     const panel = await mountPanel(sandbox, dom, {

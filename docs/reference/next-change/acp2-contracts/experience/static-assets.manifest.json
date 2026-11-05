@@ -1,12 +1,12 @@
 {
   "counts": {
-    "bytes": 16326680,
+    "bytes": 16448349,
     "css": 40,
     "files": 254,
     "html": 4,
     "js": 168
   },
-  "digest": "b3f2b980d30be8467e41dfd3e68dae9ac176c1a3819bda7d94fe066cf92a1625",
+  "digest": "9f5d19aebfd735f3033b3d63afada12ad29a89bb752d99318bcc8451142bbb5e",
   "digest_rule": "sha256 over sorted lines \"<path> <sha256>\\n\"",
   "entry_points": {
     "index": "ACP_Workbench_v2.html",
@@ -47,8 +47,8 @@
     {
       "media_type": "text/css",
       "path": "css/modules/chemistry-diagnostics.css",
-      "sha256": "acaee08c563525804bc4ee3fac2997e5e3e44c451f33bb27f5cabe9e1bef5d28",
-      "size_bytes": 11100
+      "sha256": "84486bdc8e1073aec14649762b3d47f4ce6d0fefa1f5adca4b265d92f2fd900c",
+      "size_bytes": 12145
     },
     {
       "media_type": "text/css",
@@ -113,8 +113,8 @@
     {
       "media_type": "text/css",
       "path": "css/modules/plan-preview.css",
-      "sha256": "0a824fc84a1146c83948be341b94c3e3775dc37baea9caf1ceefc6547195bfa1",
-      "size_bytes": 14969
+      "sha256": "e93118064581c4ef283da99a2c3a7f4af8096bc9e733de856b75da188eaaa289",
+      "size_bytes": 16000
     },
     {
       "media_type": "text/css",
@@ -137,8 +137,8 @@
     {
       "media_type": "text/css",
       "path": "css/modules/structure-import.css",
-      "sha256": "7d38e221f7949a0c70612362097f0cad371b53000fe722e4882f3ed5b06dddab",
-      "size_bytes": 2187
+      "sha256": "33106dcbed19c8ff311178429e3d45790606b134093c7828301564c71a319292",
+      "size_bytes": 3929
     },
     {
       "media_type": "text/css",
@@ -299,13 +299,13 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/core.bundle.js",
-      "sha256": "24e18cbed8be29a9caf1981d78fd64366cda8ce551883785fc7bace38231d5ee",
-      "size_bytes": 3280833
+      "sha256": "fdb47e43cf4729edb1b6332cadc1e167d89d8479390dd02a2212025f6f60d458",
+      "size_bytes": 3321063
     },
     {
       "media_type": "application/json",
       "path": "dsh-plugin/assets/manifest.json",
-      "sha256": "4c1fb084055d745fe382a93451c2a492b57a8becf36dc10922afbe5ee69ada4e",
+      "sha256": "31c6eeba634692824df03b7c7a11784a2879089228d26dc4bc021a348665812c",
       "size_bytes": 13888
     },
     {
@@ -329,8 +329,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/modules/chemistry-diagnostics.js",
-      "sha256": "3bb37b4c2d932454835ae6591e86bad704c6f2d227578cc4f084e8928b58abfc",
-      "size_bytes": 47243
+      "sha256": "03e7e8b811f08b30a6bec7683a4eff8b499af4e91f328b8cb5e74869944f4d76",
+      "size_bytes": 55199
     },
     {
       "media_type": "text/javascript",
@@ -401,8 +401,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/modules/plan-preview.js",
-      "sha256": "c7eea3495c2c92a29aa8572a86fa23cf1ae73654c5c040a071949c0f7b1222fb",
-      "size_bytes": 60973
+      "sha256": "6c10408986cf760a4590f3bef3e67f5201074a4819f0704378021f48e6806d9c",
+      "size_bytes": 68489
     },
     {
       "media_type": "text/javascript",
@@ -431,8 +431,8 @@
     {
       "media_type": "text/javascript",
       "path": "dsh-plugin/assets/modules/structure-import.js",
-      "sha256": "5b4ec35ecbcf08f0adeb5293efaa5c70026148dc5750e9d7c07731adcd4a1644",
-      "size_bytes": 12612
+      "sha256": "9f9322e89934eaff876e87cbf31143a7808d62428863e8078f86838a0f709e9b",
+      "size_bytes": 29337
     },
     {
       "media_type": "text/javascript",
@@ -467,8 +467,8 @@
     {
       "media_type": "text/css",
       "path": "dsh-plugin/assets/panels.css",
-      "sha256": "614430e57288aa6abb31278484a9b0cf68722ce7e6b21e9b732d12eaad0f881b",
-      "size_bytes": 394137
+      "sha256": "e5eb63b8ef5e5c36efa28a10c8a58953b5a7d7392fe918625a080ec9b8ab9f08",
+      "size_bytes": 397955
     },
     {
       "media_type": "text/javascript",
@@ -677,8 +677,8 @@
     {
       "media_type": "text/javascript",
       "path": "js/client/chemistry-preview-query.js",
-      "sha256": "aa89099cbac2f53eaef781d392da88a697502926dafa3061e6cc7dee5b4d907f",
-      "size_bytes": 15505
+      "sha256": "e80fe4d4d20d0c8a897f85610051d06b21ff56af0af30f0776f6aa3fde2070f0",
+      "size_bytes": 19737
     },
     {
       "media_type": "text/javascript",
@@ -827,14 +827,14 @@
     {
       "media_type": "text/markdown",
       "path": "js/modules/chemistry-diagnostics/README.md",
-      "sha256": "7d003ef42fd411d63966166df384a6a26eefdf0be4335d8e6a57b438edb9436b",
-      "size_bytes": 5776
+      "sha256": "6268bc7c630b506f8c81cb57ffdc1587a1e2685c0f40af88319a5da53f8770d8",
+      "size_bytes": 6313
     },
     {
       "media_type": "text/javascript",
       "path": "js/modules/chemistry-diagnostics/module.js",
-      "sha256": "1d946fa4d582bab5e672320a089615eb4f9a28e54c724aa5835053eabc993507",
-      "size_bytes": 47187
+      "sha256": "626f370135e63ed509b8894374ef2dbc9671d3ef3b92c8515f947f40514757d9",
+      "size_bytes": 55143
     },
     {
       "media_type": "text/javascript",
@@ -959,14 +959,14 @@
     {
       "media_type": "text/markdown",
       "path": "js/modules/plan-preview/README.md",
-      "sha256": "c39370dfd788559cdeaf9b8484dd95aba38abc21fadc1e4711f3f7119702881a",
-      "size_bytes": 5497
+      "sha256": "6f3c94fb30276d7fc1de803f828b8936f88f5ab8e4bf319fe8090ec2f5b4336c",
+      "size_bytes": 6336
     },
     {
       "media_type": "text/javascript",
       "path": "js/modules/plan-preview/module.js",
-      "sha256": "47f38c32a015f4658f64f5db0d1b5cfaf1eb2481590c0f184a29bdc73770e9cc",
-      "size_bytes": 60926
+      "sha256": "9c8b8212d7260ea61b5f720e803924a7e1dfbbb8fbf72a9ca19232449da59968",
+      "size_bytes": 68442
     },
     {
       "media_type": "text/javascript",
@@ -1007,8 +1007,8 @@
     {
       "media_type": "text/javascript",
       "path": "js/modules/structure-import/module.js",
-      "sha256": "2f761411d4f4f93e2ccbce36fccc9ee20d341f2e727fa9ee886e519fe4eb68ef",
-      "size_bytes": 12561
+      "sha256": "b043b1fa7888d50fce73a4e9b61edbfd3ee297a933a683fd8a0c03d0cd10fd51",
+      "size_bytes": 29286
     },
     {
       "media_type": "text/markdown",
@@ -1097,8 +1097,8 @@
     {
       "media_type": "text/javascript",
       "path": "js/shell/i18n.js",
-      "sha256": "14bd197d5a4c64d77a1fc0f9f28c873837a7c27ac85ff9d1aa2b3730a17c2c5f",
-      "size_bytes": 327455
+      "sha256": "a64c52c3cb820d0bda35c299c1bd4aa4a1af38936a5505e139565e1ea90daa86",
+      "size_bytes": 331256
     },
     {
       "media_type": "text/javascript",

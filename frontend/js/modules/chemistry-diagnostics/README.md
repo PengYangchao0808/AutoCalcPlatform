@@ -27,19 +27,26 @@ POST /api/v2/chemistry/diagnostics
 
 ### 未就绪（blocked）——本面板不合成 IR
 
-`/structures/parse` 返回的是 `StructureAssetModel`（原子/坐标 + 默认 `charge:0`/`multiplicity:1`
-+ 通常为 null 的 `normalized_path`）。冻结的 molecular IR 还要求客户端**拿不到**的三件事：
+IR 由服务端 `POST /api/v2/chemistry/import`（UI-05b）生成：`source.digest`、`source.relative_path` 与
+`bonds` 都是服务端事实。`structure-import` 把它带回并挂在 `structureRef.ir`；面板只**读取**它。
+没有 `ir` 就显示 **未就绪**，并复述导入步骤记录的原因（`ref.ir_missing.reason`：
+`project` / `format` / `input` / `unavailable` / `rejected` / `kind`），运行按钮禁用，不发任何请求。
 
-- `source.digest`：导入字节的 sha256，规范来源是 `cccp.analysis.identity.content_sha256`（"never re-invented"）；
-- `source.relative_path`：workspace 相对 posix 路径（粘贴没有路径）；
-- `bonds`：只有 molfile 带键；SMILES/XYZ 的解析结果没有键，`bonds: []` 等于宣称"这个物种没有键"，
-  服务端会据此给出错误诊断。
+### 导入提示 ≠ 诊断条目
 
-因此面板**只接受来源引用自带的 `ir: {kind, payload}`**（由服务端的「导入 → Chemical IR」步骤生成），
-没有就显示 **未就绪**：`未就绪：导入结果还不是 Chemical IR，无法运行化学诊断。` + 说明缺哪些字段 +
-`这需要后端先提供「导入 → Chemical IR」；它是后端契约的后续步骤，前端不代劳。`，运行按钮禁用。
-`charge`/`multiplicity` 一律不转发（`0/1` 是 dataclass 静默默认值，无法与真实值区分；诚实编码只有
-`{"unknown_reason": …}`）。
+`ref.import` 的 `warnings` 与 `foundation` 渲染在独立的 `data-diag-import="notes"` 块里，
+**永不**进入 findings 列表、**永不**改变 counts；导入时的 `diagnostics` 只显示条数（明细留给诊断运行）：
+
+- `foundation.available === false` → `键感知不可用（{reason}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。`
+- `bond_perception_skipped:*` / `bond_perception_dropped:*` → `本次导入没有做键感知（{code}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。`
+- 键感知已运行且 `bonds` 为空 → `该 IR 未包含任何键（服务端未报告键感知被跳过）。`（**另一句话**，绝不混用）
+
+`charge`/`multiplicity` 不由前端声明：解析结果的 `0/1` 是 dataclass 静默默认值，导入请求一律发送
+`null`（服务端回落到来源值或 `{"unknown_reason":...}`）。
+
+**XYZ 已知限制**：XYZ 不在 Foundation 闭集格式内（`ir | mol | smiles`），所以 XYZ 导入恒为
+atoms-only + `bonds: []` + `bond_perception_skipped:source_format_not_perceived`。
+「未感知到键」是预期行为、不是 bug；补 XYZ 感知属于后续 A 切片。
 
 ## 状态（六态，绝不混同）
 

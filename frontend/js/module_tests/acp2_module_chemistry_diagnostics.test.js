@@ -531,6 +531,120 @@ module.exports.register = async function (h) {
     panel.instance.dispose();
   });
 
+  await test("chemistry-diagnostics: 未就绪 repeats the import step's own reason", async function () {
+    const { sandbox, dom } = load();
+    const ref = Object.assign(sourceRef("CCO"), {
+      ir: null,
+      import: null,
+      ir_missing: { reason: "format", format: "log" },
+    });
+    const panel = await mountPanel(sandbox, dom, { ref });
+    await flush();
+    const root = panel.host.children[0];
+    assertEq(root.getAttribute("data-diag-phase"), "blocked");
+    const notice = byAttr(root, "data-diag-notice", "blocked")[0];
+    assert(text(notice).indexOf("文档类型 log 还没有导入路径") !== -1, "the recorded import reason is shown verbatim");
+
+    const rejected = await mountPanel(sandbox, dom, {
+      ref: Object.assign(sourceRef("CCO"), { ir: null, import: null, ir_missing: { reason: "rejected", code: "input_invalid" } }),
+    });
+    await flush();
+    const rejectedRoot = rejected.host.children[0];
+    assert(text(byAttr(rejectedRoot, "data-diag-notice", "blocked")[0]).indexOf("服务端拒绝了这次导入：input_invalid") !== -1);
+    panel.instance.dispose();
+    rejected.instance.dispose();
+  });
+
+  await test("chemistry-diagnostics: import warnings are their own block and an empty bond list is worded honestly", async function () {
+    const { sandbox, dom } = load();
+    const pure = sandbox.ACPNextChemistryDiagnostics;
+
+    // (a) XYZ import: perception did not run → 未感知到键, NOT "the species has no bonds".
+    const unperceived = await mountPanel(sandbox, dom, {
+      ref: Object.assign(sourceRef("CCO"), {
+        import: {
+          ir_digest: "v2:abc",
+          source: { kind: "xyz", digest: "sha256:" + "a".repeat(64), relative_path: "imports/x.xyz" },
+          warnings: ["bond_perception_skipped:source_format_not_perceived"],
+          foundation: { available: false, reason: "format_not_supported" },
+          diagnostics_count: 2,
+        },
+      }),
+    });
+    await flush();
+    const root = unperceived.host.children[0];
+    const notes = byAttr(root, "data-diag-import", "notes")[0];
+    assert(!!notes, "the import-notes block exists");
+    assertEq(notes.hidden, false);
+    const bonds = byAttr(root, "data-diag-bond-claim", "unperceived")[0];
+    assert(!!bonds, "the bond claim is marked unperceived");
+    const bondText = text(bonds);
+    assert(bondText.indexOf("未感知到键") !== -1, "the phrase 未感知到键 is used");
+    assert(bondText.indexOf("不代表该物种没有键") !== -1, "it explicitly refuses the other reading");
+    assert(bondText.indexOf("format_not_supported") !== -1, "the foundation reason is named");
+    assert(text(notes).indexOf("bond_perception_skipped:source_format_not_perceived") !== -1,
+      "the raw warning is listed verbatim");
+    assert(text(notes).indexOf("导入时诊断 2 条") !== -1, "diagnostics are only a count here");
+    assertEq(byAttr(root, "data-diag-group", "error").length, 0, "import notes never become findings");
+    assertEq(attrValue(root, "data-diag-total"), null, "and never change the counts");
+
+    // (b) perception ran and the IR genuinely lists no bonds → the OTHER sentence.
+    const empty = await mountPanel(sandbox, dom, {
+      ref: Object.assign(sourceRef("CCN"), {
+        ir: { kind: "molecular", payload: Object.assign({}, IR.payload, { bonds: [] }) },
+        import: {
+          ir_digest: "v2:def",
+          source: { kind: "molfile" },
+          warnings: [],
+          foundation: { available: true, reason: null },
+          diagnostics_count: 0,
+        },
+      }),
+    });
+    await flush();
+    const emptyRoot = empty.host.children[0];
+    const emptyBonds = byAttr(emptyRoot, "data-diag-bond-claim", "empty")[0];
+    assert(!!emptyBonds, "the genuinely bond-less case has its own state");
+    assert(text(emptyBonds).indexOf("该 IR 未包含任何键") !== -1, "its own sentence");
+    assert(text(emptyBonds).indexOf("未感知到键") === -1, "it must NOT claim perception was skipped");
+
+    // (c) an IR that carries bonds explains nothing at all.
+    const withBonds = {
+      kind: "molecular",
+      payload: Object.assign({}, IR.payload, { bonds: [{ a_uid: "a1", b_uid: "a1", order: 1 }] }),
+    };
+    assertEq(pure.bondClaim(null, withBonds), null, "no claim without import provenance");
+    assertEq(pure.bondClaim({ warnings: [], foundation: { available: true, reason: "" } }, withBonds), null,
+      "bonds present → nothing to explain");
+    assertEq(pure.bondClaim({ warnings: ["bond_perception_skipped:x"], foundation: null }, withBonds),
+      { state: "unperceived", code: "bond_perception_skipped:x", reason: "" });
+    unperceived.instance.dispose();
+    empty.instance.dispose();
+  });
+
+  await test("chemistry-diagnostics: the panel never computes the import facts it prints", function () {
+    const { sandbox } = load();
+    const pure = sandbox.ACPNextChemistryDiagnostics;
+    const info = pure.readImport({
+      import: {
+        ir_digest: "v2:abc",
+        source: { kind: "xyz" },
+        warnings: ["a", "b"],
+        foundation: { available: true, reason: "x" },
+        diagnostics_count: 3,
+      },
+    });
+    assertEq(info.ir_digest, "v2:abc");
+    assertEq(info.source_kind, "xyz");
+    assertEq(info.warnings, ["a", "b"]);
+    assertEq(info.foundation, { available: true, reason: "x" });
+    assertEq(info.diagnostics_count, 3);
+    assertEq(pure.readImport(null), null);
+    assertEq(pure.readImport({}), null);
+    assertEq(pure.readIrMissing({ ir_missing: { reason: "project" } }).reason, "project");
+    assertEq(pure.readIrMissing({}), null);
+  });
+
   await test("chemistry-diagnostics: a 422 input_invalid shows the IR rule and field path", async function () {
     const { sandbox, dom } = load();
     const panel = await mountPanel(sandbox, dom, {
@@ -670,6 +784,292 @@ module.exports.register = async function (h) {
     const status = walk(root).find((n) => String(n.className).indexOf("acp-import-next-status") !== -1);
     assert(text(status).indexOf("没有计划预览面板") !== -1);
     instance.dispose();
+  });
+
+  /* ── structure-import → POST /chemistry/import → Chemical IR (UI-05b) ── */
+
+  function mountImportHarness(options) {
+    options = options || {};
+    const dom = makeDom();
+    const requests = [];
+    const importCalls = [];
+    const focusPatches = [];
+    const loadSourceCalls = [];
+    const sandbox = makeSandbox({
+      document: dom.document,
+      setTimeout: (fn) => { fn(); return 1; },
+      clearTimeout: () => {},
+      navigator: {},
+    });
+    sandbox.ACPShell = {
+      env: { apiBase: () => "/api/v1" },
+      i18n: { t: (key) => key },
+      context: { setFocus(patch) { focusPatches.push(patch); return patch; } },
+      layout: {
+        findPanelFor(binds, provides) {
+          if (provides === "chemistry.diagnostics") {
+            return { instanceId: "chemistry-diagnostics", workspaceId: "config", instance: { loadSource(ref) { loadSourceCalls.push(ref); } } };
+          }
+          return null;
+        },
+        switchWorkspace() {},
+      },
+    };
+    sandbox.ACPClient = {
+      transport: {
+        request(path) {
+          requests.push(path);
+          return Promise.resolve({
+            ok: true,
+            detected_format: options.detectedFormat === undefined ? "xyz" : options.detectedFormat,
+            structures: [{
+              xyz: "3\nCCO\nC 0 0 0\nC 1.5 0 0\nO 2.0 1.2 0",
+              molfile: options.molfile === undefined ? null : options.molfile,
+              formula: "C2H6O",
+              atom_count: 9,
+              charge: 0,
+              multiplicity: 1,
+            }],
+          });
+        },
+      },
+    };
+    loadScript("js/modules/structure-import/module.js", sandbox);
+    const instance = sandbox.ACPNextModules["structure-import"].factory({
+      commands: { openStructure() {}, openConfiguration() {} },
+      irSource: options.irSource === false ? null : {
+        importIr(params) {
+          importCalls.push(params);
+          if (options.importRun) return options.importRun(params, importCalls.length);
+          return Promise.resolve({
+            available: true,
+            status: 200,
+            route: "/chemistry/import",
+            reason: null,
+            payload: {
+              schema: "acp3.chemistry.import.v1",
+              preview_only: true,
+              project_id: "proj-a",
+              ir: options.ir ? options.ir : IR,
+              ir_digest: "v2:" + "c".repeat(64),
+              revision: options.revision === undefined ? 1 : options.revision,
+              source: {
+                digest: options.sourceDigest || "sha256:" + "d".repeat(64),
+                relative_path: "imports/x.xyz",
+                kind: params.source.kind,
+              },
+              diagnostics: [{ code: "chem.ir.unknown_state", severity: "warning" }],
+              warnings: options.warnings || ["bond_perception_skipped:source_format_not_perceived"],
+              foundation: options.foundation || { available: false, reason: "format_not_supported" },
+            },
+          });
+        },
+      },
+    });
+    const host = dom.document.createElement("div");
+    if (options.project !== false) instance.updateContext({ projectId: "proj-a" });
+    instance.mount(host);
+    return { sandbox, dom, instance, host, requests, importCalls, focusPatches, loadSourceCalls };
+  }
+
+  async function parseIn(harness, content) {
+    const root = harness.host.children[0];
+    const textarea = walk(root).find((n) => n.getAttribute && n.getAttribute("aria-label") === "结构内容");
+    textarea.value = content;
+    buttons(root).find((b) => text(b) === "解析结构").fire("click");
+    await flush();
+    return root;
+  }
+
+  function irBox(root) {
+    return walk(root).find((n) => String(n.className).indexOf("acp-import-ir") === 0 || n.getAttribute("data-import-ir") !== null) || null;
+  }
+
+  await test("structure-import: an XYZ parse imports the IR server-side and carries it on the same reference", async function () {
+    const harness = mountImportHarness();
+    const root = await parseIn(harness, "3\nCCO\nC 0 0 0\nC 1.5 0 0\nO 2.0 1.2 0");
+
+    assertEq(harness.requests.length, 1, "the parse is the only legacy request");
+    assertEq(harness.importCalls.length, 1, "the IR import ran exactly once");
+    const call = harness.importCalls[0];
+    assertEq(call.projectId, "proj-a");
+    assertEq(call.source.kind, "xyz", "an XYZ document is imported as xyz");
+    assertEq(call.source.value, "3\nCCO\nC 0 0 0\nC 1.5 0 0\nO 2.0 1.2 0", "the value is exactly the parsed text");
+    assertEq(call.source.relativePath, null);
+    assertEq(call.source.charge, null, "charge 0 from the parse is a dataclass default — never forwarded");
+    assertEq(call.source.multiplicity, null, "multiplicity 1 from the parse is a dataclass default — never forwarded");
+    assertEq(call.formatHint, null);
+
+    const box = irBox(root);
+    assert(!!box && box.hidden === false, "the import result block is visible");
+    assertEq(box.getAttribute("data-import-ir"), "ready");
+    const boxText = text(box);
+    assert(boxText.indexOf("导入结果（服务端生成）") !== -1, "the block names its server provenance");
+    assert(boxText.indexOf("v2:") !== -1, "the IR digest is shown verbatim");
+    assert(boxText.indexOf("未感知到键") !== -1, "an XYZ import says 未感知到键");
+    assert(boxText.indexOf("不代表该物种没有键") !== -1, "and refuses the other reading");
+    assert(byAttr(root, "data-import-warning", "bond_perception_skipped:source_format_not_perceived").length === 1,
+      "the raw warning is listed as an import note");
+
+    // The hand-off carries the server IR, so the panel can run immediately.
+    buttons(root).find((b) => b.getAttribute("data-import-next") === "diagnostics").fire("click");
+    await flush();
+    const ref = harness.focusPatches[0].structureRef;
+    assertEq(ref.ir.kind, "molecular", "the reference carries the server-built IR");
+    assertEq(ref.ir.payload.revision, 1);
+    assertEq(ref.import.ir_digest, "v2:" + "c".repeat(64), "and the import provenance");
+    assertEq(ref.import.foundation.available, false);
+    assertEq(ref.import.warnings, ["bond_perception_skipped:source_format_not_perceived"]);
+    assertEq(ref.ir_missing, null, "nothing is missing once the IR exists");
+    assertEq(harness.loadSourceCalls.length, 1);
+    harness.instance.dispose();
+  });
+
+  await test("structure-import: the import kind follows the parsed document (molfile / smiles), never a guess", async function () {
+    // A molfile document: the molblock is the perceivable one and wins.
+    const mol = mountImportHarness({ detectedFormat: "mol", molfile: "\n  CCO\n\n  3  2  0  0\n" });
+    await parseIn(mol, "\n  CCO\n\n  3  2  0  0\n");
+    assertEq(mol.importCalls[0].source.kind, "molfile");
+    // `run()` trims the textarea before parsing, so the parsed text — and only
+    // that — is what the import sends.
+    assertEq(mol.importCalls[0].source.value, "CCO\n\n  3  2  0  0", "exactly the text that was parsed");
+    mol.instance.dispose();
+
+    // A SMILES document.
+    const smiles = mountImportHarness({ detectedFormat: "smiles" });
+    await parseIn(smiles, "CCO");
+    assertEq(smiles.importCalls[0].source.kind, "smiles");
+    assertEq(smiles.importCalls[0].source.value, "CCO");
+    smiles.instance.dispose();
+
+    // A QC log has no import path: nothing is sent and the format is named.
+    const log = mountImportHarness({ detectedFormat: "log" });
+    const logRoot = await parseIn(log, "some orca output");
+    assertEq(log.importCalls.length, 0, "no import is attempted for an unsupported document kind");
+    assert(text(irBox(logRoot)).indexOf("文档类型 log 还没有导入路径") !== -1);
+    assertEq(irBox(logRoot).getAttribute("data-import-ir"), "skipped");
+    log.instance.dispose();
+  });
+
+  await test("structure-import: no project, an absent route and a 422 all stay honest", async function () {
+    // (a) no project selected → the import is skipped with the project reason.
+    const noProject = mountImportHarness({ project: false });
+    const noProjectRoot = await parseIn(noProject, "CCO");
+    assertEq(noProject.importCalls.length, 0);
+    assertEq(irBox(noProjectRoot).getAttribute("data-import-ir"), "skipped");
+    assert(text(irBox(noProjectRoot)).indexOf("未选择项目") !== -1);
+    assertEq(buttons(noProjectRoot).find((b) => b.getAttribute("data-import-next") === "diagnostics").disabled, false,
+      "the hand-off is still offered; the panel will explain the missing IR");
+    noProject.instance.dispose();
+
+    // (b) the endpoint is not deployed (404) → named, and no IR is invented.
+    const absent = mountImportHarness({
+      irSource: false,
+      importRun: null,
+    });
+    absent.sandbox.ACPClient.chemistryPreview = {
+      importIr: () => Promise.resolve({ available: false, status: 404, route: "/chemistry/import", reason: "route_absent", payload: null }),
+    };
+    const absentRoot = await parseIn(absent, "CCO");
+    assertEq(irBox(absentRoot).getAttribute("data-import-ir"), "unavailable");
+    assert(text(irBox(absentRoot)).indexOf("404") !== -1);
+    assertEq(absent.instance._state.ir, null, "no IR is fabricated");
+    absent.instance.dispose();
+
+    // (c) a 422 input_invalid shows the rule and the field.
+    const rejected = mountImportHarness({
+      importRun: () => {
+        const error = new Error("HTTP 422");
+        error.status = 422;
+        error.body = { detail: { code: "input_invalid", message: "source.value is empty", params: { rule: "source_value_missing", where: "source.value" }, retryable: false } };
+        return Promise.reject(error);
+      },
+    });
+    const rejectedRoot = await parseIn(rejected, "CCO");
+    assertEq(irBox(rejectedRoot).getAttribute("data-import-ir"), "failed");
+    const rejectedText = text(irBox(rejectedRoot));
+    assert(rejectedText.indexOf("input_invalid") !== -1, "the closed code is named");
+    assert(rejectedText.indexOf("source_value_missing") !== -1, "params.rule is shown");
+    assert(rejectedText.indexOf("source.value") !== -1, "params.where is shown");
+    rejected.instance.dispose();
+  });
+
+  await test("structure-import: charge/multiplicity are read from the server IR with provenance", async function () {
+    // A molfile with `M  CHG` genuinely carries a charge: the server's provider
+    // reads it, so the block must SHOW it (never suppress a real fact), sourced
+    // from the IR — not from the parse response's default 0/1.
+    const charged = mountImportHarness({
+      detectedFormat: "mol",
+      molfile: "mol\n  ACP\n\n  2  1  0  0\n",
+      ir: {
+        kind: "molecular",
+        payload: Object.assign({}, IR.payload, { charge: 1, multiplicity: 2 }),
+      },
+      revision: 7,
+    });
+    const root = await parseIn(charged, "mol\n  ACP\n\n  2  1  0  0\n");
+    const chargeRow = byAttr(root, "data-import-ir-value", "charge")[0];
+    const multiplicityRow = byAttr(root, "data-import-ir-value", "multiplicity")[0];
+    assert(!!chargeRow && !!multiplicityRow, "both rows exist in the intake block");
+    assertEq(chargeRow.getAttribute("data-import-ir-value-state"), "known", "an integer is a known value");
+    assert(text(chargeRow).indexOf("电荷") !== -1);
+    assert(text(chargeRow).indexOf("1") !== -1, "the server charge is displayed");
+    assert(text(chargeRow).indexOf("来源：服务端 IR") !== -1, "with its provenance marked");
+    assertEq(multiplicityRow.getAttribute("data-import-ir-value-state"), "known");
+    assert(text(multiplicityRow).indexOf("2") !== -1);
+    assert(text(root).indexOf("修订") !== -1, "the revision is shown");
+    assert(text(root).indexOf("7") !== -1);
+    charged.instance.dispose();
+
+    // The default fixture's IR carries the closed unknown object: shown AS unknown.
+    const unknown = mountImportHarness();
+    const unknownRoot = await parseIn(unknown, "CCO");
+    const unknownCharge = byAttr(unknownRoot, "data-import-ir-value", "charge")[0];
+    assertEq(unknownCharge.getAttribute("data-import-ir-value-state"), "unknown");
+    assert(text(unknownCharge).indexOf("未知（not_specified）") !== -1, "未知（reason） is spelled out");
+    assert(text(unknownCharge).indexOf("来源：服务端 IR") !== -1);
+    unknown.instance.dispose();
+
+    // The pure reader behind it: integer, closed unknown, and nothing else.
+    const probe = mountImportHarness();
+    const fact = probe.instance._readIrFact;
+    assertEq(fact(0), { state: "known", text: "0", value: 0 }, "0 is a value, not 'unknown'");
+    assertEq(fact(-2).state, "known");
+    assertEq(fact({ unknown_reason: "charge_required" }).state, "unknown");
+    assertEq(fact({ unknown_reason: "charge_required" }).text, "未知（charge_required）");
+    assertEq(fact(null).state, "missing");
+    assertEq(fact(undefined).state, "missing");
+    assertEq(fact(1.5).state, "missing", "a float is not a stated integer value");
+    assertEq(fact({}).state, "missing");
+    assertEq(probe.instance._shortDigest("sha256:0123456789abcdef" + "0".repeat(48)), "0123456789ab");
+    assertEq(probe.instance._shortDigest("0123456789abcdef"), "0123456789ab");
+    assertEq(probe.instance._shortDigest(""), "");
+    probe.instance.dispose();
+  });
+
+  await test("structure-import: the source receipt exposes the digest, short by default and full on demand", async function () {
+    const digest = "sha256:" + "0123456789abcdef" + "a".repeat(48);
+    const harness = mountImportHarness({ sourceDigest: digest });
+    const root = await parseIn(harness, "CCO");
+    const short = byAttr(root, "data-import-source-short", "0123456789ab")[0];
+    assert(!!short, "the first 12 hex characters are always visible");
+    const full = byAttr(root, "data-import-source-full", digest)[0];
+    assert(!!full, "the full digest is carried in the DOM");
+    assertEq(full.textContent, digest);
+    const details = walk(root).find((n) => n.tagName === "DETAILS");
+    assert(!!details, "the full digest lives in a collapsed <details> area");
+    assert(text(root).indexOf("导入类型") !== -1, "source.kind is shown");
+    assert(text(root).indexOf("xyz") !== -1);
+    // A copy control with its own live region; without a clipboard it must NOT
+    // pretend to have copied anything.
+    const copy = buttons(root).find((b) => b.getAttribute("data-import-action") === "copy-digest");
+    assert(!!copy, "a copy control exists for the full digest");
+    copy.fire("click");
+    await flush();
+    const live = walk(root).find((n) => String(n.className).indexOf("acp-import-ir-copy-status") !== -1);
+    assert(!!live, "the copy feedback is a live region");
+    assert(text(live).indexOf("复制失败") !== -1, "no clipboard API → an honest failure, never a fake success");
+    harness.instance.dispose();
   });
 
   /* ── client facade (js/client/chemistry-preview-query.js) ────────────── */
@@ -817,5 +1217,95 @@ module.exports.register = async function (h) {
     assertEq(catalog.available, false);
     assertEq(calls[calls.length - 1].path, "/chemistry/catalog?project_id=p1");
     assertEq(calls[calls.length - 1].opts.method, "GET");
+  });
+
+  await test("chemistry-preview: the import body never launders an unknown charge, and absence still resolves", async function () {
+    const sandbox = makeSandbox({});
+    loadScript("js/client/chemistry-preview-query.js", sandbox);
+    const calls = [];
+    const api = sandbox.ACPClient.chemistryPreview;
+    let mode = "ok";
+    api.init({
+      v1: () => Promise.reject(new Error("v1 must not be used")),
+      v2: (path, opts) => {
+        calls.push({ path, opts });
+        if (mode === "absent") {
+          const error = new Error("HTTP 404");
+          error.status = 404;
+          return Promise.reject(error);
+        }
+        return Promise.resolve({
+          schema: "acp3.chemistry.import.v1",
+          preview_only: true,
+          project_id: "p1",
+          ir: IR,
+          ir_digest: "v2:" + "e".repeat(64),
+          revision: 1,
+          source: { digest: "sha256:" + "f".repeat(64), relative_path: "imports/a.xyz", kind: "xyz" },
+          diagnostics: [],
+          warnings: [],
+          foundation: { available: false, reason: "format_not_supported" },
+        });
+      },
+    });
+
+    // The body: closed kind, verbatim value, null caller facts.
+    assertEq(api.importBody({ projectId: "p1", source: { kind: "xyz", value: "3\nH2O\n" } }),
+      {
+        project_id: "p1",
+        source: { kind: "xyz", value: "3\nH2O\n", relative_path: null, charge: null, multiplicity: null },
+        format_hint: null,
+      });
+    // An explicit user value IS passed; 0 is a value, not "unknown".
+    assertEq(api.importBody({ projectId: "p1", source: { kind: "smiles", value: "CCO", charge: 0, multiplicity: 2 } }).source,
+      { kind: "smiles", value: "CCO", relative_path: null, charge: 0, multiplicity: 2 });
+    // Non-integers are not forwarded as numbers at all.
+    assertEq(api.wholeOrNull("2"), 2);
+    assertEq(api.wholeOrNull("-1"), -1);
+    assertEq(api.wholeOrNull(1.5), null);
+    assertEq(api.wholeOrNull("x"), null);
+    assertEq(api.wholeOrNull(null), null);
+    assertEq(api.isImportPayload({ schema: "acp3.chemistry.import.v1" }), true);
+    assertEq(api.isImportPayload({ schema: "acp3.chemistry.diagnostics.v1" }), false);
+    assertEq(api.IMPORT_KINDS, ["smiles", "molfile", "xyz", "asset_id"]);
+
+    const ok = await api.importIr({ projectId: "p1", source: { kind: "xyz", value: "3\nH2O\n" } });
+    assertEq(ok.available, true);
+    assertEq(ok.payload.schema, "acp3.chemistry.import.v1");
+    assertEq(calls[0].path, "/chemistry/import");
+    assertEq(calls[0].opts.method, "POST");
+    assertEq(calls[0].opts.timeoutMs, undefined, "no second timeout table (ANTI #28)");
+    assertEq(JSON.parse(calls[0].opts.body).source.kind, "xyz");
+    assertEq(api.support().import, "ok");
+
+    // Absence resolves; the import case is memoised exactly like the others.
+    mode = "absent";
+    const absent = await api.importIr({ projectId: "p1", source: { kind: "xyz", value: "3\nH2O\n" } });
+    assertEq(absent.available, false);
+    assertEq(absent.status, 404);
+    assertEq(absent.reason, "route_absent");
+
+    // Structured rejections before any request.
+    let badKind = null;
+    try {
+      await api.importIr({ projectId: "p1", source: { kind: "gjf", value: "x" } });
+    } catch (caught) {
+      badKind = caught;
+    }
+    assertEq(badKind.acpShell && badKind.acpShell.code, "E_IMPORT_SOURCE");
+    let noValue = null;
+    try {
+      await api.importIr({ projectId: "p1", source: { kind: "xyz", value: "  " } });
+    } catch (caught) {
+      noValue = caught;
+    }
+    assertEq(noValue.acpShell && noValue.acpShell.code, "E_IMPORT_VALUE");
+    let noProject = null;
+    try {
+      await api.importIr({ source: { kind: "xyz", value: "x" } });
+    } catch (caught) {
+      noProject = caught;
+    }
+    assertEq(noProject.acpShell && noProject.acpShell.code, "E_PROJECT");
   });
 };

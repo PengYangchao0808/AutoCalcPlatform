@@ -38,7 +38,9 @@ The IR rule (A-PR5 sends a Chemical IR, not free text) is guarded the same way:
 the panels must not assemble an IR — ``source.digest``, ``source.relative_path``
 and ``bonds`` are server-produced — so an IR-shaped object literal in a panel is
 a failure, and ``ref.ir`` / ``E_IR_NOT_PROVIDED`` must both be present (the panel
-consumes an IR it received and can name the 未就绪 reason).
+consumes an IR it received and can name the 未就绪 reason). The intake panel is
+guarded too: it must not forward the parse response's ``charge``/``multiplicity``
+(its 0/1 are silent dataclass defaults) and must send the explicit ``null``.
 """
 
 from __future__ import annotations
@@ -61,6 +63,7 @@ CHEMISTRY_PANELS = (
     FRONTEND / "js" / "modules" / "chemistry-diagnostics" / "module.js",
     FRONTEND / "js" / "modules" / "plan-preview" / "module.js",
 )
+CHEMISTRY_INTAKE = FRONTEND / "js" / "modules" / "structure-import" / "module.js"
 CHEMISTRY_CLIENT = FRONTEND / "js" / "client" / "chemistry-preview-query.js"
 
 # Every module id the NEXT entry must still resolve. Fixed on purpose: a rename or
@@ -221,7 +224,7 @@ def test_chemistry_panels_never_build_a_chemical_ir() -> None:
         r"|\b(atoms|bonds)\s*:\s*[\[{]"
     )
     offenders: list[str] = []
-    for path in CHEMISTRY_PANELS:
+    for path in CHEMISTRY_PANELS + (CHEMISTRY_INTAKE,):
         code = _strip_comments(_read(path))
         for match in ir_keys.finditer(code):
             line = code.count("\n", 0, match.start()) + 1
@@ -235,6 +238,120 @@ def test_chemistry_panels_never_build_a_chemical_ir() -> None:
         code = _strip_comments(_read(path))
         assert "ref.ir" in code, f"{path.name} must read the IR off the source reference"
         assert "E_IR_NOT_PROVIDED" in code, f"{path.name} must name the 未就绪 reason"
+
+
+def test_intake_never_forwards_the_parse_charge_or_multiplicity() -> None:
+    """`charge: 0` / `multiplicity: 1` in the parse response are silent defaults.
+
+    Forwarding them would turn "unknown" into a stated fact, so the import body
+    must carry the explicit ``null`` and the panel must not read the parse values
+    into it.
+    """
+    code = _strip_comments(_read(CHEMISTRY_INTAKE))
+    assert "charge: null" in code, "the import source must send charge: null explicitly"
+    assert "multiplicity: null" in code, "the import source must send multiplicity: null explicitly"
+    assert re.search(r"\bcharge:\s*parsed\.charge", code) is None, (
+        "the parse response's charge must never be forwarded as a stated value"
+    )
+    assert re.search(r"\bmultiplicity:\s*parsed\.multiplicity", code) is None, (
+        "the parse response's multiplicity must never be forwarded as a stated value"
+    )
+    assert "parsed.charge" not in code, (
+        "the parse charge (a silent default) must not reach any downstream reference either"
+    )
+    assert "parsed.multiplicity" not in code, (
+        "the parse multiplicity (a silent default) must not reach any downstream reference either"
+    )
+    # The IR must arrive from the server endpoint, not from local assembly.
+    assert "/chemistry/import" in code or "importIr" in code, (
+        "the intake must obtain the IR from POST /chemistry/import"
+    )
+
+
+def test_bond_perception_copy_is_not_the_bondless_copy() -> None:
+    """「未感知到键」 and 「该 IR 未包含任何键」 are different claims.
+
+    An empty ``bonds`` list means "perception did not run" when the server said so
+    (`bond_perception_skipped` / `foundation.available === false`) and "no bonds"
+    only when it did run. Both sentences must exist, be distinct, and be rendered
+    by both preview panels from the import block — never as a finding.
+    """
+    i18n = _read(FRONTEND / "js" / "shell" / "i18n.js")
+    unperceived = re.search(r'"next\.ir\.bonds\.unperceived_body":\s*"([^"]+)"', i18n)
+    bondless = re.search(r'"next\.ir\.bonds\.empty":\s*"([^"]+)"', i18n)
+    assert unperceived is not None, "the 未感知到键 sentence must exist"
+    assert bondless is not None, "the genuinely bond-less sentence must exist"
+    assert "未感知到键" in unperceived.group(1), "the unperceived sentence says 未感知到键"
+    assert "不代表该物种没有键" in unperceived.group(1), "and refuses the other reading"
+    assert "未感知到键" not in bondless.group(1), "the bond-less sentence must not reuse that phrase"
+    assert unperceived.group(1) != bondless.group(1), "the two claims must not collapse into one string"
+
+    for path, block, warning, claim in (
+        (CHEMISTRY_PANELS[0], "data-diag-import", "data-diag-warning", "data-diag-bond-claim"),
+        (CHEMISTRY_PANELS[1], "data-plan-import", "data-plan-warning", "data-plan-bond-claim"),
+    ):
+        code = _strip_comments(_read(path))
+        assert block in code, f"{path.name} needs its own import-notes block ({block})"
+        assert warning in code, f"{path.name} must mark each import warning ({warning})"
+        assert claim in code, f"{path.name} must mark the bond claim ({claim})"
+        assert "next.ir.bonds.unperceived_body" in code, f"{path.name} must use the unperceived copy"
+        assert "next.ir.bonds.empty" in code, f"{path.name} must use the bond-less copy"
+        assert "bond_perception_skipped" in code, f"{path.name} must recognise the perception warning"
+
+
+def test_intake_shows_the_server_ir_values_with_provenance() -> None:
+    """A real charge/multiplicity must be shown, an unknown shown AS unknown.
+
+    The parse response's 0/1 are dataclass defaults (guarded above), but the IR the
+    server builds carries the authoritative value — a molfile's `M  CHG` is read by
+    the provider. So the intake must render it from `ir.payload`, mark the
+    provenance, and never fall back to the parse numbers.
+    """
+    code = _strip_comments(_read(CHEMISTRY_INTAKE))
+    assert "readIrFact" in code, "the intake must read the IR scalar through one reader"
+    assert "payload[spec[0]]" in code, "charge/multiplicity must be read from the IR payload"
+    assert '"next.ir.provenance.server_ir"' in code, "the value row must mark its provenance"
+    assert '"next.ir.value.unknown"' in code, "the closed unknown object must render as 未知（reason）"
+    assert "unknown_reason" in code, "the reader must recognise the frozen unknown convention"
+    assert "data-import-ir-value" in code, "the rendered value needs a stable marker"
+    # The parse's defaults must not sneak back in as the displayed value.
+    assert "parsed.charge" not in code
+    assert "parsed.multiplicity" not in code
+
+    i18n = _read(FRONTEND / "js" / "shell" / "i18n.js")
+    assert '"next.ir.facts.charge"' in i18n and '"next.ir.facts.multiplicity"' in i18n
+    assert '"next.ir.provenance.server_ir"' in i18n
+    assert re.search(r'"next\.ir\.value\.unknown":\s*"[^"]*\{reason\}[^"]*"', i18n) is not None, (
+        "the 未知 copy must interpolate the closed reason"
+    )
+
+
+def test_intake_shows_a_copyable_source_receipt() -> None:
+    """A digest the user cannot see is not traceability (§13.16.5).
+
+    The source digest is shown short (first 12 hex) with the full value in a
+    collapsed, copyable area; `source.kind` and `revision` accompany it.
+    """
+    code = _strip_comments(_read(CHEMISTRY_INTAKE))
+    assert "shortDigest" in code, "the receipt must shorten the digest for display"
+    assert "slice(0, 12)" in code, "the short form is the first 12 hex characters"
+    assert "sha256:" in code, "the canonical digest prefix must be understood"
+    assert '"details"' in code, "the full digest lives in a collapsed <details> area"
+    assert "data-import-source-short" in code and "data-import-source-full" in code
+    assert "copy-digest" in code, "the full digest must be copyable"
+    assert '"next.ir.facts.revision"' in code, "the revision is part of the receipt"
+
+    i18n = _read(FRONTEND / "js" / "shell" / "i18n.js")
+    for key in (
+        "next.ir.source.title",
+        "next.ir.source.short",
+        "next.ir.source.copy",
+        "next.ir.source.copied",
+        "next.ir.source.copy_failed",
+        "next.ir.facts.revision",
+    ):
+        assert f'"{key}"' in i18n, f"missing receipt key: {key}"
+    assert i18n.count('"next.ir.source.copy_failed"') == 2, "zh + en, same batch"
 
 
 def test_chemistry_panels_render_the_four_states_separately() -> None:

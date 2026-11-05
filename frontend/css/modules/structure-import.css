@@ -67,6 +67,183 @@
   cursor: not-allowed;
 }
 
+/* ── server-built Chemical IR block (import notes, not findings) ─────── */
+
+.acp-import-ir {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #c4d1de;
+}
+
+.acp-import-paper .acp-import-ir h3 {
+  margin: 0 0 6px;
+  color: #223449;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.acp-import-ir-state,
+.acp-import-ir-detail {
+  margin: 0 0 6px;
+  color: #40566c;
+  font-size: 12px;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+.acp-import-ir-state.is-error {
+  color: #9d2b2b;
+}
+
+.acp-import-ir-facts {
+  margin: 0 0 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 16px;
+}
+
+.acp-import-ir-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.acp-import-ir-row dt {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #5b7089;
+  font-size: 11px;
+}
+
+.acp-import-ir-row dd {
+  margin: 0;
+  min-width: 0;
+  margin-left: auto;
+  color: #1d3450;
+  font: 11.5px/1.5 Consolas, monospace;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* 未感知到键 is a warning, not an error: amber rule, plain wording. */
+.acp-import-ir-warn {
+  margin: 0 0 6px;
+  padding: 6px 9px;
+  border-left: 2px solid #b8860b;
+  background: #fdf6e6;
+  color: #4a3a12;
+  font-size: 12px;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+.acp-import-ir-ok {
+  margin: 0 0 6px;
+  color: #2f6b46;
+  font-size: 12px;
+}
+
+/* Charge / multiplicity row: the value came from the server IR, and says so. */
+.acp-import-ir-provenance {
+  flex: 0 0 auto;
+  margin-left: 6px;
+  color: #5b7089;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* Source receipt: short digest always visible, full digest on demand. */
+.acp-import-ir-source {
+  margin: 0 0 8px;
+  padding: 6px 9px;
+  border: 1px solid #c4d1de;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #40566c;
+  font-size: 12px;
+}
+
+.acp-import-ir-source > summary {
+  cursor: pointer;
+  color: #1d3450;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.acp-import-ir-source > summary:focus-visible {
+  outline: 2px solid #1f6fd0;
+  outline-offset: 1px;
+}
+
+.acp-import-ir-digest {
+  display: block;
+  margin: 6px 0 0;
+  padding: 4px 6px;
+  border: 1px solid #dbe4ec;
+  border-radius: 3px;
+  background: #f6f8fb;
+  color: #1d3450;
+  font: 11.5px/1.5 Consolas, monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.acp-import-ir-copy {
+  margin-top: 6px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid #9db2c6;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1d3450;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.acp-import-ir-copy:hover {
+  border-color: #1f6fd0;
+  background: #eef4fb;
+}
+
+.acp-import-ir-copy:focus-visible {
+  outline: 2px solid #1f6fd0;
+  outline-offset: 1px;
+}
+
+.acp-import-ir-copy-status {
+  margin: 4px 0 0;
+  color: #5b7089;
+  font-size: 11px;
+}
+
+.acp-import-ir-copy-status:empty {
+  display: none;
+}
+
+.acp-import-ir-notes-title {
+  margin: 8px 0 2px;
+  color: #5b7089;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-import-ir-notes {
+  margin: 0 0 6px;
+  padding-left: 18px;
+  color: #40566c;
+  font: 11.5px/1.6 Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.acp-import-ir-notes-hint {
+  margin: 0;
+  color: #5b7089;
+  font-size: 11.5px;
+}
+
 .acp-import-next-status {
   margin: 10px 0 0;
   color: #40566c;

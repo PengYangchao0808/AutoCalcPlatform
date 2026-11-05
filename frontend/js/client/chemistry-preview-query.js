@@ -30,6 +30,17 @@
  *
  *   GET  /api/v2/chemistry/catalog[?project_id=…]
  *
+ *   POST /chemistry/import  (ACP3 UI-05b — the ONLY way this client may obtain
+ *     a Chemical IR; the server owns digest, relative path and bonds)
+ *     { project_id, source: {kind: "smiles"|"molfile"|"xyz"|"asset_id",
+ *                            value: "<document text | asset id>",
+ *                            relative_path: null, charge: null, multiplicity: null},
+ *       format_hint: null }
+ *     -> {schema:"acp3.chemistry.import.v1", preview_only, project_id,
+ *         ir:{kind:"molecular", payload}, ir_digest, revision,
+ *         source:{digest, relative_path, kind}, diagnostics[],
+ *         warnings:[str], foundation:{available, reason}}
+ *
  * ABSENCE IS NOT AN ERROR. 404 / 405 / 501 — and a 2xx body that does not
  * declare the negotiated `schema` — resolve to
  * `{ available:false, status, route, reason }`; the panels render an honest
@@ -72,14 +83,18 @@ ACPClient.chemistryPreview = (function () {
   var DIAGNOSTICS_SCHEMA = "acp3.chemistry.diagnostics.v1";
   var PLAN_SCHEMA = "acp3.chemistry.plan-preview.v1";
   var CATALOG_SCHEMA = "acp3.chemistry.catalog.v1";
+  var IMPORT_SCHEMA = "acp3.chemistry.import.v1";
   var DIAGNOSTICS_ROUTE = "/chemistry/diagnostics";
   var COMPILE_ROUTE = "/chemistry/compile-preview";
   var CATALOG_ROUTE = "/chemistry/catalog";
+  var IMPORT_ROUTE = "/chemistry/import";
   // The closed IR kind set enforced by the server's decode step.
   var IR_KINDS = ["molecular", "reaction", "research"];
+  // The closed import `source.kind` set (chemistry_import.py::SOURCE_KINDS).
+  var IMPORT_KINDS = ["smiles", "molfile", "xyz", "asset_id"];
 
   // endpoint -> "unknown" (probe) | "ok" (served) | "absent" (skip the probe)
-  var support = { diagnostics: "unknown", compile: "unknown", catalog: "unknown" };
+  var support = { diagnostics: "unknown", compile: "unknown", catalog: "unknown", import: "unknown" };
 
   var adapters = { v1: null, v2: null }; // injected: v1(url, opts), v2(path, opts)
 
@@ -155,6 +170,41 @@ ACPClient.chemistryPreview = (function () {
     return payload;
   }
 
+  /**
+   * The import body (POST /chemistry/import).
+   *
+   * `charge`/`multiplicity` are sent as `null` unless the caller passes real
+   * integers: an explicit `null` means "the caller did not state it", and the
+   * server then uses what the source reported or emits the closed
+   * `{"unknown_reason": ...}`. The parse response's `charge: 0` / `multiplicity: 1`
+   * are silent dataclass defaults, so forwarding them would launder an unknown
+   * into a fact — the structure-import panel therefore always sends `null`.
+   */
+  function importBody(params) {
+    params = params || {};
+    var source = params.source && typeof params.source === "object" ? params.source : {};
+    var kind = typeof source.kind === "string" ? source.kind : "";
+    return {
+      project_id: normalizeProjectId(params.projectId) || null,
+      source: {
+        kind: kind,
+        value: typeof source.value === "string" ? source.value : "",
+        relative_path: source.relativePath == null || source.relativePath === "" ? null : String(source.relativePath),
+        charge: wholeOrNull(source.charge),
+        multiplicity: wholeOrNull(source.multiplicity),
+      },
+      format_hint: typeof params.formatHint === "string" && params.formatHint ? params.formatHint : null,
+    };
+  }
+
+  /** A stated integer, or null. Never 0/1 by default, never a coerced string. */
+  function wholeOrNull(value) {
+    if (value == null || value === "") return null;
+    var n = Number(value);
+    if (!isFinite(n) || Math.floor(n) !== n) return null;
+    return n;
+  }
+
   /* ── 404/405/501 = "this Controller does not serve the A-PR5 surface yet" ── */
 
   function isAbsentStatus(status) {
@@ -177,6 +227,11 @@ ACPClient.chemistryPreview = (function () {
   function isPlanPayload(payload) {
     return !!payload && typeof payload === "object" && !Array.isArray(payload) &&
       payload.schema === PLAN_SCHEMA;
+  }
+
+  function isImportPayload(payload) {
+    return !!payload && typeof payload === "object" && !Array.isArray(payload) &&
+      payload.schema === IMPORT_SCHEMA;
   }
 
   /** A catalog read is optional: the negotiated schema or a usable block counts. */
@@ -269,6 +324,31 @@ ACPClient.chemistryPreview = (function () {
   }
 
   /**
+   * POST /chemistry/import — the server builds the Chemical IR from a document.
+   *
+   * This is the only way the frontend may obtain an IR: `source.digest`,
+   * `source.relative_path` and `bonds` are server facts (chemistry_import.py).
+   * Same absence rule as the other reads (404/405/501 → `available:false`); a
+   * 422/409 rejects with the `input_invalid` envelope, which `describeInputError`
+   * turns into rule/where for the panel.
+   */
+  function importIr(params) {
+    params = params || {};
+    var projectId = normalizeProjectId(params.projectId);
+    if (!projectId) return Promise.reject(fail("E_PROJECT", "chemistryPreview: projectId is required"));
+    var source = params.source && typeof params.source === "object" ? params.source : {};
+    var kind = typeof source.kind === "string" ? source.kind : "";
+    if (IMPORT_KINDS.indexOf(kind) < 0) {
+      return Promise.reject(fail("E_IMPORT_SOURCE", "chemistryPreview: source.kind must be one of " + IMPORT_KINDS.join("|")));
+    }
+    var value = typeof source.value === "string" ? source.value : "";
+    if (!value.trim()) {
+      return Promise.reject(fail("E_IMPORT_VALUE", "chemistryPreview: source.value is required"));
+    }
+    return read("import", IMPORT_ROUTE, importBody(params), isImportPayload);
+  }
+
+  /**
    * GET /chemistry/catalog — optional. A read failure that is NOT an absent
    * route resolves to `{available:false}` (the panel decides whether the
    * capability view it already has is enough); a transport failure rejects.
@@ -307,13 +387,19 @@ ACPClient.chemistryPreview = (function () {
 
   /** Test/diagnostic seam: the memoised endpoint-support decisions. */
   function supportState() {
-    return { diagnostics: support.diagnostics, compile: support.compile, catalog: support.catalog };
+    return {
+      diagnostics: support.diagnostics,
+      compile: support.compile,
+      catalog: support.catalog,
+      import: support.import,
+    };
   }
 
   function resetSupport() {
     support.diagnostics = "unknown";
     support.compile = "unknown";
     support.catalog = "unknown";
+    support.import = "unknown";
     return supportState();
   }
 
@@ -321,9 +407,12 @@ ACPClient.chemistryPreview = (function () {
     init: init,
     runDiagnostics: runDiagnostics,
     compilePreview: compilePreview,
+    importIr: importIr,
     readCatalog: readCatalog,
     diagnosticsBody: diagnosticsBody,
     compileBody: compileBody,
+    importBody: importBody,
+    wholeOrNull: wholeOrNull,
     isIrEnvelope: isIrEnvelope,
     readIr: readIr,
     describeInputError: describeInputError,
@@ -331,15 +420,19 @@ ACPClient.chemistryPreview = (function () {
     isAbsentStatus: isAbsentStatus,
     isDiagnosticsPayload: isDiagnosticsPayload,
     isPlanPayload: isPlanPayload,
+    isImportPayload: isImportPayload,
     isCatalogPayload: isCatalogPayload,
     support: supportState,
     resetSupport: resetSupport,
     IR_KINDS: IR_KINDS,
+    IMPORT_KINDS: IMPORT_KINDS,
     DIAGNOSTICS_SCHEMA: DIAGNOSTICS_SCHEMA,
     PLAN_SCHEMA: PLAN_SCHEMA,
     CATALOG_SCHEMA: CATALOG_SCHEMA,
+    IMPORT_SCHEMA: IMPORT_SCHEMA,
     DIAGNOSTICS_ROUTE: DIAGNOSTICS_ROUTE,
     COMPILE_ROUTE: COMPILE_ROUTE,
     CATALOG_ROUTE: CATALOG_ROUTE,
+    IMPORT_ROUTE: IMPORT_ROUTE,
   };
 })();

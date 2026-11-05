@@ -34,8 +34,8 @@
     },
     {
       "path": "core.bundle.js",
-      "sha256": "24e18cbed8be29a9caf1981d78fd64366cda8ce551883785fc7bace38231d5ee",
-      "size_bytes": 3280833,
+      "sha256": "fdb47e43cf4729edb1b6332cadc1e167d89d8479390dd02a2212025f6f60d458",
+      "size_bytes": 3321063,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -58,8 +58,8 @@
     },
     {
       "path": "modules/chemistry-diagnostics.js",
-      "sha256": "3bb37b4c2d932454835ae6591e86bad704c6f2d227578cc4f084e8928b58abfc",
-      "size_bytes": 47243,
+      "sha256": "03e7e8b811f08b30a6bec7683a4eff8b499af4e91f328b8cb5e74869944f4d76",
+      "size_bytes": 55199,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -130,8 +130,8 @@
     },
     {
       "path": "modules/plan-preview.js",
-      "sha256": "c7eea3495c2c92a29aa8572a86fa23cf1ae73654c5c040a071949c0f7b1222fb",
-      "size_bytes": 60973,
+      "sha256": "6c10408986cf760a4590f3bef3e67f5201074a4819f0704378021f48e6806d9c",
+      "size_bytes": 68489,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -160,8 +160,8 @@
     },
     {
       "path": "modules/structure-import.js",
-      "sha256": "5b4ec35ecbcf08f0adeb5293efaa5c70026148dc5750e9d7c07731adcd4a1644",
-      "size_bytes": 12612,
+      "sha256": "9f9322e89934eaff876e87cbf31143a7808d62428863e8078f86838a0f709e9b",
+      "size_bytes": 29337,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -196,8 +196,8 @@
     },
     {
       "path": "panels.css",
-      "sha256": "614430e57288aa6abb31278484a9b0cf68722ce7e6b21e9b732d12eaad0f881b",
-      "size_bytes": 394137,
+      "sha256": "e5eb63b8ef5e5c36efa28a10c8a58953b5a7d7392fe918625a080ec9b8ab9f08",
+      "size_bytes": 397955,
       "media_type": "text/css; charset=utf-8"
     },
     {
@@ -219,7 +219,7 @@
       "media_type": "text/javascript; charset=utf-8"
     }
   ],
-  "digest": "370aea5f83002f20fa7a0fc37b5ef847618ba69d59011e08e16e3e2d61c22b2c",
+  "digest": "d91f8cb177e6eae3dc1631bcf796db2fd1b6ae1db8ce1e43aa06a91e567b86c8",
   "core": [
     "js/shell/host-env.js",
     "js/client/transport.js",

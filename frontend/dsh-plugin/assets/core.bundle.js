@@ -4846,6 +4846,17 @@ ACPWorkbench = window.ACPWorkbench;
  *
  *   GET  /api/v2/chemistry/catalog[?project_id=…]
  *
+ *   POST /chemistry/import  (ACP3 UI-05b — the ONLY way this client may obtain
+ *     a Chemical IR; the server owns digest, relative path and bonds)
+ *     { project_id, source: {kind: "smiles"|"molfile"|"xyz"|"asset_id",
+ *                            value: "<document text | asset id>",
+ *                            relative_path: null, charge: null, multiplicity: null},
+ *       format_hint: null }
+ *     -> {schema:"acp3.chemistry.import.v1", preview_only, project_id,
+ *         ir:{kind:"molecular", payload}, ir_digest, revision,
+ *         source:{digest, relative_path, kind}, diagnostics[],
+ *         warnings:[str], foundation:{available, reason}}
+ *
  * ABSENCE IS NOT AN ERROR. 404 / 405 / 501 — and a 2xx body that does not
  * declare the negotiated `schema` — resolve to
  * `{ available:false, status, route, reason }`; the panels render an honest
@@ -4888,14 +4899,18 @@ ACPClient.chemistryPreview = (function () {
   var DIAGNOSTICS_SCHEMA = "acp3.chemistry.diagnostics.v1";
   var PLAN_SCHEMA = "acp3.chemistry.plan-preview.v1";
   var CATALOG_SCHEMA = "acp3.chemistry.catalog.v1";
+  var IMPORT_SCHEMA = "acp3.chemistry.import.v1";
   var DIAGNOSTICS_ROUTE = "/chemistry/diagnostics";
   var COMPILE_ROUTE = "/chemistry/compile-preview";
   var CATALOG_ROUTE = "/chemistry/catalog";
+  var IMPORT_ROUTE = "/chemistry/import";
   // The closed IR kind set enforced by the server's decode step.
   var IR_KINDS = ["molecular", "reaction", "research"];
+  // The closed import `source.kind` set (chemistry_import.py::SOURCE_KINDS).
+  var IMPORT_KINDS = ["smiles", "molfile", "xyz", "asset_id"];
 
   // endpoint -> "unknown" (probe) | "ok" (served) | "absent" (skip the probe)
-  var support = { diagnostics: "unknown", compile: "unknown", catalog: "unknown" };
+  var support = { diagnostics: "unknown", compile: "unknown", catalog: "unknown", import: "unknown" };
 
   var adapters = { v1: null, v2: null }; // injected: v1(url, opts), v2(path, opts)
 
@@ -4971,6 +4986,41 @@ ACPClient.chemistryPreview = (function () {
     return payload;
   }
 
+  /**
+   * The import body (POST /chemistry/import).
+   *
+   * `charge`/`multiplicity` are sent as `null` unless the caller passes real
+   * integers: an explicit `null` means "the caller did not state it", and the
+   * server then uses what the source reported or emits the closed
+   * `{"unknown_reason": ...}`. The parse response's `charge: 0` / `multiplicity: 1`
+   * are silent dataclass defaults, so forwarding them would launder an unknown
+   * into a fact — the structure-import panel therefore always sends `null`.
+   */
+  function importBody(params) {
+    params = params || {};
+    var source = params.source && typeof params.source === "object" ? params.source : {};
+    var kind = typeof source.kind === "string" ? source.kind : "";
+    return {
+      project_id: normalizeProjectId(params.projectId) || null,
+      source: {
+        kind: kind,
+        value: typeof source.value === "string" ? source.value : "",
+        relative_path: source.relativePath == null || source.relativePath === "" ? null : String(source.relativePath),
+        charge: wholeOrNull(source.charge),
+        multiplicity: wholeOrNull(source.multiplicity),
+      },
+      format_hint: typeof params.formatHint === "string" && params.formatHint ? params.formatHint : null,
+    };
+  }
+
+  /** A stated integer, or null. Never 0/1 by default, never a coerced string. */
+  function wholeOrNull(value) {
+    if (value == null || value === "") return null;
+    var n = Number(value);
+    if (!isFinite(n) || Math.floor(n) !== n) return null;
+    return n;
+  }
+
   /* ── 404/405/501 = "this Controller does not serve the A-PR5 surface yet" ── */
 
   function isAbsentStatus(status) {
@@ -4993,6 +5043,11 @@ ACPClient.chemistryPreview = (function () {
   function isPlanPayload(payload) {
     return !!payload && typeof payload === "object" && !Array.isArray(payload) &&
       payload.schema === PLAN_SCHEMA;
+  }
+
+  function isImportPayload(payload) {
+    return !!payload && typeof payload === "object" && !Array.isArray(payload) &&
+      payload.schema === IMPORT_SCHEMA;
   }
 
   /** A catalog read is optional: the negotiated schema or a usable block counts. */
@@ -5085,6 +5140,31 @@ ACPClient.chemistryPreview = (function () {
   }
 
   /**
+   * POST /chemistry/import — the server builds the Chemical IR from a document.
+   *
+   * This is the only way the frontend may obtain an IR: `source.digest`,
+   * `source.relative_path` and `bonds` are server facts (chemistry_import.py).
+   * Same absence rule as the other reads (404/405/501 → `available:false`); a
+   * 422/409 rejects with the `input_invalid` envelope, which `describeInputError`
+   * turns into rule/where for the panel.
+   */
+  function importIr(params) {
+    params = params || {};
+    var projectId = normalizeProjectId(params.projectId);
+    if (!projectId) return Promise.reject(fail("E_PROJECT", "chemistryPreview: projectId is required"));
+    var source = params.source && typeof params.source === "object" ? params.source : {};
+    var kind = typeof source.kind === "string" ? source.kind : "";
+    if (IMPORT_KINDS.indexOf(kind) < 0) {
+      return Promise.reject(fail("E_IMPORT_SOURCE", "chemistryPreview: source.kind must be one of " + IMPORT_KINDS.join("|")));
+    }
+    var value = typeof source.value === "string" ? source.value : "";
+    if (!value.trim()) {
+      return Promise.reject(fail("E_IMPORT_VALUE", "chemistryPreview: source.value is required"));
+    }
+    return read("import", IMPORT_ROUTE, importBody(params), isImportPayload);
+  }
+
+  /**
    * GET /chemistry/catalog — optional. A read failure that is NOT an absent
    * route resolves to `{available:false}` (the panel decides whether the
    * capability view it already has is enough); a transport failure rejects.
@@ -5123,13 +5203,19 @@ ACPClient.chemistryPreview = (function () {
 
   /** Test/diagnostic seam: the memoised endpoint-support decisions. */
   function supportState() {
-    return { diagnostics: support.diagnostics, compile: support.compile, catalog: support.catalog };
+    return {
+      diagnostics: support.diagnostics,
+      compile: support.compile,
+      catalog: support.catalog,
+      import: support.import,
+    };
   }
 
   function resetSupport() {
     support.diagnostics = "unknown";
     support.compile = "unknown";
     support.catalog = "unknown";
+    support.import = "unknown";
     return supportState();
   }
 
@@ -5137,9 +5223,12 @@ ACPClient.chemistryPreview = (function () {
     init: init,
     runDiagnostics: runDiagnostics,
     compilePreview: compilePreview,
+    importIr: importIr,
     readCatalog: readCatalog,
     diagnosticsBody: diagnosticsBody,
     compileBody: compileBody,
+    importBody: importBody,
+    wholeOrNull: wholeOrNull,
     isIrEnvelope: isIrEnvelope,
     readIr: readIr,
     describeInputError: describeInputError,
@@ -5147,16 +5236,20 @@ ACPClient.chemistryPreview = (function () {
     isAbsentStatus: isAbsentStatus,
     isDiagnosticsPayload: isDiagnosticsPayload,
     isPlanPayload: isPlanPayload,
+    isImportPayload: isImportPayload,
     isCatalogPayload: isCatalogPayload,
     support: supportState,
     resetSupport: resetSupport,
     IR_KINDS: IR_KINDS,
+    IMPORT_KINDS: IMPORT_KINDS,
     DIAGNOSTICS_SCHEMA: DIAGNOSTICS_SCHEMA,
     PLAN_SCHEMA: PLAN_SCHEMA,
     CATALOG_SCHEMA: CATALOG_SCHEMA,
+    IMPORT_SCHEMA: IMPORT_SCHEMA,
     DIAGNOSTICS_ROUTE: DIAGNOSTICS_ROUTE,
     COMPILE_ROUTE: COMPILE_ROUTE,
     CATALOG_ROUTE: CATALOG_ROUTE,
+    IMPORT_ROUTE: IMPORT_ROUTE,
   };
 })();
 
@@ -6231,7 +6324,7 @@ ACPWorkbench = window.ACPWorkbench;
 ;
 /* file: js/shell/i18n.js */
 (function () {
-﻿/*
+/*
  * ACP Next Shell — independent i18n instance (UI-01).
  * Authority: docs/reference/next-change/ACP_Frontend_UI01_Shell_Design_20261030.md §6
  *
@@ -8395,6 +8488,29 @@ ACPShell.i18n = (function () {
       "next.import.moved.preview": "已把该结构交给计划预览面板（只读预览，未提交任何任务）。",
       "next.import.no_panel.diagnostics": "当前布局没有化学诊断面板：可在「配置布局」中把 chemistry-diagnostics 放到任一位置。",
       "next.import.no_panel.preview": "当前布局没有计划预览面板：可在「配置布局」中把 plan-preview 放到任一位置。",
+      // ── Chemical IR import (UI-05b), shared by intake + both preview panels ──
+      // 「未感知到键」and「该 IR 未包含任何键」are DIFFERENT claims and must never
+      // collapse: the first means perception did not run, the second that it ran.
+      "next.ir.title": "导入结果（服务端生成）",
+      "next.ir.state.importing": "正在由服务端生成 Chemical IR…",
+      "next.ir.digest": "IR 摘要",
+      "next.ir.source_kind": "导入类型",
+      "next.ir.missing": "未提供",
+      "next.ir.warnings.title": "导入提示",
+      "next.ir.bonds.perceived": "键感知已运行",
+      "next.ir.bonds.unperceived_body": "本次导入没有做键感知（{code}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。",
+      "next.ir.bonds.foundation_unavailable": "键感知不可用（{reason}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。",
+      "next.ir.bonds.empty": "该 IR 未包含任何键（服务端未报告键感知被跳过）。",
+      "next.ir.diagnostics.count": "导入时诊断 {count} 条，明细见化学诊断",
+      "next.ir.error.title": "导入失败：{code}",
+      "next.ir.error.where": "规则：{rule} · 位置：{where}",
+      "next.ir.blocked.project": "未选择项目：导入需要 project_id，请先在顶栏选择项目。",
+      "next.ir.blocked.format": "文档类型 {format} 还没有导入路径（当前支持 molfile / xyz / smiles）。",
+      "next.ir.blocked.input": "没有可用于导入的原文。",
+      "next.ir.blocked.unavailable": "导入接口不可用：HTTP {status}。服务端需要部署 /api/v2/chemistry/import。",
+      "next.ir.blocked.rejected": "服务端拒绝了这次导入：{code}。",
+      "next.ir.blocked.kind": "服务端返回的 IR 类型 {kind} 不在 molecular / reaction / research 之内。",
+      "next.ir.blocked.unknown": "导入没有完成，原因未记录。",
       // ── chemistry-diagnostics ──
       "next.diag.title": "化学诊断",
       "next.diag.preview_only": "仅预览",
@@ -10673,6 +10789,26 @@ ACPShell.i18n = (function () {
       "next.import.moved.preview": "Handed this structure to the plan-preview panel (read-only preview, nothing was submitted).",
       "next.import.no_panel.diagnostics": "This layout has no diagnostics panel: put chemistry-diagnostics in any slot from “Configure layout”.",
       "next.import.no_panel.preview": "This layout has no plan-preview panel: put plan-preview in any slot from “Configure layout”.",
+      "next.ir.title": "Import result (server-built)",
+      "next.ir.state.importing": "The server is building the Chemical IR…",
+      "next.ir.digest": "IR digest",
+      "next.ir.source_kind": "Import kind",
+      "next.ir.missing": "not provided",
+      "next.ir.warnings.title": "Import notes",
+      "next.ir.bonds.perceived": "Bond perception ran",
+      "next.ir.bonds.unperceived_body": "This import did not run bond perception ({code}): an empty bonds list means “bonds not perceived”, never “this species has no bonds”.",
+      "next.ir.bonds.foundation_unavailable": "Bond perception is unavailable ({reason}): an empty bonds list means “bonds not perceived”, never “this species has no bonds”.",
+      "next.ir.bonds.empty": "This IR lists no bonds (the server did not report perception being skipped).",
+      "next.ir.diagnostics.count": "Diagnostics at import time: {count}; see Chemistry diagnostics for the details",
+      "next.ir.error.title": "Import failed: {code}",
+      "next.ir.error.where": "Rule: {rule} · Where: {where}",
+      "next.ir.blocked.project": "No project selected: the import needs a project_id — pick a project in the top bar first.",
+      "next.ir.blocked.format": "Documents of type {format} have no import path yet (molfile / xyz / smiles are supported).",
+      "next.ir.blocked.input": "There is no source text to import.",
+      "next.ir.blocked.unavailable": "The import endpoint is unavailable: HTTP {status}. The server needs /api/v2/chemistry/import deployed.",
+      "next.ir.blocked.rejected": "The server rejected this import: {code}.",
+      "next.ir.blocked.kind": "The server returned IR kind {kind}, which is outside molecular / reaction / research.",
+      "next.ir.blocked.unknown": "The import did not complete and no reason was recorded.",
       "next.diag.title": "Chemistry diagnostics",
       "next.diag.preview_only": "Preview only",
       "next.diag.preview_hint": "Read-only server check: no task, no database write, no calculation submitted.",
@@ -41875,26 +42011,59 @@ ACPWorkbench = window.ACPWorkbench;
 (function () {
 /* B view: real structure import only. No drawing surface or implied Ketcher capability.
  *
- * ACP3 A-PR7 extension — the intake half of 导入 → 诊断 → 计划预览:
+ * ACP3 A-PR7 + UI-05b extension — the intake half of 导入 → 诊断 → 计划预览:
  *   - a successful server parse now offers two EXPLICIT next actions,
  *     「用该结构做化学诊断」 and 「生成科学计划预览」, carrying the SAME source
  *     reference into the diagnostics / plan-preview panels;
- *   - nothing is submitted automatically, here or there: the next action only
- *     performs a zero-side-effect read (POST /api/v2/chemistry/{diagnostics,
- *     compile-preview}) and never creates a task or a draft;
+ *   - after the parse this panel calls `POST /api/v2/chemistry/import` so the
+ *     SERVER builds the Chemical IR (`source.digest` / `source.relative_path` /
+ *     `bonds` are facts only the server can state). The returned
+ *     `{kind, payload}` rides on `structureRef.ir`, which is exactly what both
+ *     preview panels read;
+ *   - `charge` / `multiplicity` are sent as `null`: the parse response's 0/1 are
+ *     silent dataclass defaults, so forwarding them would launder an unknown into
+ *     a fact. This panel has no charge/multiplicity input, so it never states one;
+ *   - the import's `warnings` are rendered as IMPORT NOTES, never as findings, and
+ *     an empty `bonds` list is explained as 「未感知到键」 (or, when perception ran
+ *     and simply found none, as 「该 IR 未包含任何键」) — two different claims,
+ *     worded differently;
+ *   - nothing is submitted: parse, import and both previews are zero-side-effect
+ *     reads; no task, no draft, no calculation;
  *   - the existing honest notice stays: the 2D drawing surface is NOT integrated
  *     and this module never pretends otherwise.
+ *
+ * XYZ is atoms-only by contract (chemistry_import.py: FOUNDATION_FORMATS is
+ * `ir | mol | smiles`, so an XYZ document is never offered to the foundation).
+ * An XYZ-sourced import therefore answers `bonds: []` with
+ * `bond_perception_skipped:source_format_not_perceived` and
+ * `foundation.available: false`; that is expected, not a bug — closing it is a
+ * later perception slice, not something the UI may paper over.
  *
  * Cross-panel state: the WorkspaceContext `structureRef` field is the single
  * carrier (ACPShell.context.setFocus). The panel hop reuses the shell's own
  * resolution primitive (`ACPShell.layout.findPanelFor`, the same lookup
- * commands.js:43 uses) and the panel's `loadSource(ref)` instance method — no
- * second state store, no second navigation table, and no new command surface.
+ * commands.js uses) and the panel's `loadSource(ref)` instance method — no
+ * second state store and no new command surface.
  */
 (function () {
   "use strict";
   function create(deps) {
     var doc = document, disposed = false, generation = 0, parsed = null, lastFilename = "", lastInput = "";
+    var context = deps.context || null;
+    // Optional seam: { importIr(params) } returning the chemistryPreview envelope.
+    var irSource = deps.irSource || null;
+
+    var state = {
+      projectId: "",
+      detectedFormat: "",
+      irPhase: "idle", // idle | skipped | importing | ready | unavailable | failed
+      ir: null,
+      importInfo: null,
+      irMissing: null, // {reason, status, code, rule, where, format, kind}
+      irError: null, // {code, rule, where, message}
+      irToken: 0,
+    };
+
     function el(tag, cls, text) { var n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
     function request(path, options) {
       var base = window.ACPShell.env ? window.ACPShell.env.apiBase() : "/api/v1";
@@ -41904,8 +42073,8 @@ ACPWorkbench = window.ACPWorkbench;
 
     /**
      * Shell dictionary first, then the zh literal beside it. The strings that
-     * already shipped here stay zh-only on purpose; only the A-PR7 additions are
-     * bilingual (keys under next.import.*).
+     * already shipped here stay zh-only on purpose; only the A-PR7 / UI-05b
+     * additions are bilingual (keys under next.import.* and next.ir.*).
      */
     function t(key, fallback) {
       var s = shell();
@@ -41917,6 +42086,181 @@ ACPWorkbench = window.ACPWorkbench;
       return fallback == null ? key : fallback;
     }
 
+    function describeError(error) {
+      if (!error) return "unknown error";
+      var body = error.body;
+      if (body && typeof body === "object") {
+        var detail = body.detail;
+        if (detail && typeof detail === "object" && detail.message) {
+          return (detail.code ? detail.code + " — " : "") + detail.message;
+        }
+        if (typeof detail === "string") return detail;
+      }
+      return error.message ? String(error.message) : String(error);
+    }
+
+    function readInputError(error) {
+      if (!error) return null;
+      var body = error.body;
+      var detail = body && typeof body === "object" ? body.detail : null;
+      if (!detail || typeof detail !== "object" || Array.isArray(detail)) return null;
+      if (typeof detail.code !== "string" || !detail.code) return null;
+      var params = detail.params && typeof detail.params === "object" ? detail.params : {};
+      return {
+        code: detail.code,
+        message: typeof detail.message === "string" ? detail.message : "",
+        rule: params.rule == null ? "" : String(params.rule),
+        where: params.where == null ? "" : String(params.where),
+      };
+    }
+
+    function textOf(value) { return value == null ? "" : String(value); }
+
+    /**
+     * Map the parse result to a closed import `source.kind`.
+     *
+     * `asset.molfile` is set only for MOL/SDF documents (cccp/analysis/structure/
+     * parsers.py: the XYZ and SMILES parsers never set it), so a molblock is both
+     * the parsed document and the perceivable one — it wins. Otherwise the
+     * server-reported `detected_format` names the document, and `value` is exactly
+     * the text that was parsed. A document kind with no import path (log / gjf /
+     * inp) stays 未就绪 instead of being re-encoded into another format.
+     */
+    function importSource(asset, inputText, detectedFormat) {
+      var format = textOf(detectedFormat).toLowerCase();
+      var hasBlock = !!(asset && typeof asset.molfile === "string" && asset.molfile.trim());
+      var kind = "";
+      if (format === "mol" || format === "sdf" || (hasBlock && format === "")) kind = "molfile";
+      else if (format === "smiles" || format === "smi") kind = "smiles";
+      else if (format === "xyz") kind = "xyz";
+      if (!inputText || !textOf(inputText).trim()) return { ok: false, reason: "input", format: format || "unknown" };
+      if (!kind) return { ok: false, reason: "format", format: format || "unknown" };
+      return { ok: true, kind: kind, value: inputText };
+    }
+
+    function resetIr() {
+      state.irToken += 1;
+      state.irPhase = "idle";
+      state.ir = null;
+      state.importInfo = null;
+      state.irMissing = null;
+      state.irError = null;
+    }
+
+    function irKinds() {
+      var client = typeof window !== "undefined" ? window.ACPClient : null;
+      return client && client.chemistryPreview && Array.isArray(client.chemistryPreview.IR_KINDS)
+        ? client.chemistryPreview.IR_KINDS : null;
+    }
+
+    function importApi() {
+      if (irSource && typeof irSource.importIr === "function") return irSource.importIr.bind(irSource);
+      var client = typeof window !== "undefined" ? window.ACPClient : null;
+      if (client && client.chemistryPreview && typeof client.chemistryPreview.importIr === "function") {
+        return client.chemistryPreview.importIr.bind(client.chemistryPreview);
+      }
+      return null;
+    }
+
+    /** Build the Chemical IR server-side for the structure that was just parsed. */
+    function startImport(ui) {
+      resetIr();
+      var projectId = state.projectId;
+      if (!projectId) {
+        state.irPhase = "skipped";
+        state.irMissing = { reason: "project" };
+        renderIr(ui);
+        setNextEnabled(ui, true);
+        return Promise.resolve({ ok: false, code: "E_PROJECT" });
+      }
+      var source = importSource(parsed, lastInput, state.detectedFormat);
+      if (!source.ok) {
+        state.irPhase = "skipped";
+        state.irMissing = { reason: source.reason, format: source.format };
+        renderIr(ui);
+        setNextEnabled(ui, true);
+        return Promise.resolve({ ok: false, code: source.reason === "format" ? "E_IMPORT_FORMAT" : "E_IMPORT_INPUT" });
+      }
+      var run = importApi();
+      if (!run) {
+        state.irPhase = "failed";
+        state.irError = { code: "E_CLIENT", rule: "", where: "", message: "ACPClient.chemistryPreview is not available" };
+        renderIr(ui);
+        setNextEnabled(ui, true);
+        return Promise.resolve({ ok: false, code: "E_CLIENT" });
+      }
+      var token = state.irToken + 1;
+      state.irToken = token;
+      state.irPhase = "importing";
+      renderIr(ui);
+      setNextEnabled(ui, false);
+      // charge / multiplicity: deliberately null (see the module header).
+      var params = {
+        projectId: projectId,
+        source: { kind: source.kind, value: source.value, relativePath: null, charge: null, multiplicity: null },
+        formatHint: null,
+      };
+      return Promise.resolve(run(params)).then(function (result) {
+        if (disposed || token !== state.irToken) return { ok: false, code: "E_STALE" };
+        if (!result || result.available !== true) {
+          state.irPhase = "unavailable";
+          state.irMissing = {
+            reason: "unavailable",
+            status: result ? result.status : null,
+            route: result ? result.route : "/chemistry/import",
+          };
+          renderIr(ui);
+          setNextEnabled(ui, true);
+          return { ok: false, code: "E_UNAVAILABLE", message: "import route absent" };
+        }
+        var payload = result.payload || {};
+        var ir = payload.ir && typeof payload.ir === "object" ? payload.ir : null;
+        var kinds = irKinds();
+        if (!ir || typeof ir.kind !== "string" || !ir.payload || typeof ir.payload !== "object") {
+          // A 200 that carries no usable IR is 未就绪, never a guess.
+          state.irPhase = "skipped";
+          state.irMissing = { reason: "unknown" };
+          renderIr(ui);
+          setNextEnabled(ui, true);
+          return { ok: false, code: "E_IMPORT_NO_IR" };
+        }
+        if (kinds && kinds.indexOf(ir.kind) < 0) {
+          state.irPhase = "skipped";
+          state.irMissing = { reason: "kind", kind: ir.kind };
+          renderIr(ui);
+          setNextEnabled(ui, true);
+          return { ok: false, code: "E_IMPORT_KIND" };
+        }
+        state.ir = { kind: ir.kind, payload: ir.payload };
+        state.importInfo = {
+          schema: payload.schema,
+          ir_digest: payload.ir_digest || "",
+          revision: payload.revision == null ? null : payload.revision,
+          source: payload.source && typeof payload.source === "object" ? payload.source : null,
+          warnings: Array.isArray(payload.warnings) ? payload.warnings.slice() : [],
+          foundation: payload.foundation && typeof payload.foundation === "object" ? payload.foundation : null,
+          diagnostics_count: Array.isArray(payload.diagnostics) ? payload.diagnostics.length : 0,
+        };
+        state.irMissing = null;
+        state.irError = null;
+        state.irPhase = "ready";
+        renderIr(ui);
+        setNextEnabled(ui, true);
+        return { ok: true, ir: state.ir, import: state.importInfo };
+      }).catch(function (error) {
+        if (disposed || token !== state.irToken) return { ok: false, code: "E_STALE" };
+        var input = readInputError(error);
+        state.irPhase = "failed";
+        state.irError = input
+          ? { code: input.code, rule: input.rule, where: input.where, message: input.message }
+          : { code: "", rule: "", where: "", message: describeError(error) };
+        state.irMissing = { reason: "rejected", code: state.irError.code || "input_invalid" };
+        renderIr(ui);
+        setNextEnabled(ui, true);
+        return { ok: false, code: "E_IMPORT", message: state.irError.message };
+      });
+    }
+
     /** The source reference handed to every downstream chemistry panel. */
     function sourceRef(action) {
       if (!parsed) return null;
@@ -41926,17 +42270,20 @@ ACPWorkbench = window.ACPWorkbench;
         source: "structure-import",
         kind: "inline-xyz",
         text: parsed.xyz || "",
-        // `content` is what the user imported, verbatim — the preview endpoints
-        // parse it server-side (the UI never parses chemistry itself).
+        // `content` is what the user imported, verbatim (the panels use it only as
+        // a change tag; the IR is what the server reads).
         content: lastInput,
-        format: "auto",
+        format: state.detectedFormat || "auto",
         filename: lastFilename,
         asset: {
           formula: parsed.formula || null,
           atom_count: parsed.atom_count == null ? null : parsed.atom_count,
-          charge: parsed.charge == null ? null : parsed.charge,
-          multiplicity: parsed.multiplicity == null ? null : parsed.multiplicity,
         },
+        // The server-built Chemical IR and its provenance. Absent when the import
+        // could not run; both panels then render 未就绪 and name the reason.
+        ir: state.ir || null,
+        import: state.importInfo || null,
+        ir_missing: state.ir ? null : state.irMissing,
         // The user's click is the explicit instruction; each panel runs ONE
         // zero-side-effect read for it and never again for the same input.
         action: action,
@@ -41967,6 +42314,129 @@ ACPWorkbench = window.ACPWorkbench;
       return !!target;
     }
 
+    /* ── IR block rendering (import notes ≠ findings) ─────────────────── */
+
+    function setNextEnabled(ui, enabled) {
+      ui.diagnose.disabled = !enabled || !parsed;
+      ui.preview.disabled = !enabled || !parsed;
+    }
+
+    function warningsOf(info) {
+      return info && Array.isArray(info.warnings) ? info.warnings : [];
+    }
+
+    function perceptionWarning(info) {
+      var found = null;
+      warningsOf(info).forEach(function (code) {
+        var text = textOf(code);
+        if (!found && (text.indexOf("bond_perception_skipped") === 0 || text.indexOf("bond_perception_dropped") === 0)) {
+          found = text;
+        }
+      });
+      return found;
+    }
+
+    function fill(template, key, value) {
+      return template.split("{" + key + "}").join(value);
+    }
+
+    function renderIr(ui) {
+      var box = ui.ir;
+      if (!box) return;
+      box.replaceChildren();
+      box.setAttribute("data-import-ir", state.irPhase);
+      if (state.irPhase === "idle") { box.hidden = true; return; }
+      box.hidden = false;
+      box.appendChild(el("h3", "acp-import-ir-title", t("next.ir.title", "导入结果（服务端生成）")));
+
+      if (state.irPhase === "importing") {
+        box.appendChild(el("p", "acp-import-ir-state", t("next.ir.state.importing", "正在由服务端生成 Chemical IR…")));
+        return;
+      }
+
+      if (state.irPhase === "unavailable") {
+        var missing = state.irMissing || {};
+        box.appendChild(el("p", "acp-import-ir-state",
+          fill(t("next.ir.blocked.unavailable", "导入接口不可用：HTTP {status}。服务端需要部署 /api/v2/chemistry/import。"),
+            "status", String(missing.status == null ? "?" : missing.status))));
+        return;
+      }
+
+      if (state.irPhase === "failed") {
+        var error = state.irError || {};
+        box.appendChild(el("p", "acp-import-ir-state is-error",
+          fill(t("next.ir.error.title", "导入失败：{code}"), "code", error.code || "input_invalid")));
+        if (error.rule || error.where) {
+          box.appendChild(el("p", "acp-import-ir-detail",
+            fill(fill(t("next.ir.error.where", "规则：{rule} · 位置：{where}"), "rule", error.rule || t("next.ir.missing", "未提供")),
+              "where", error.where || t("next.ir.missing", "未提供"))));
+        }
+        if (error.message) box.appendChild(el("p", "acp-import-ir-detail", error.message));
+        return;
+      }
+
+      if (state.irPhase === "skipped") {
+        var reason = state.irMissing || {};
+        var line;
+        if (reason.reason === "project") line = t("next.ir.blocked.project", "未选择项目：导入需要 project_id，请先在顶栏选择项目。");
+        else if (reason.reason === "format") {
+          line = fill(t("next.ir.blocked.format", "文档类型 {format} 还没有导入路径（当前支持 molfile / xyz / smiles）。"),
+            "format", reason.format || "unknown");
+        } else if (reason.reason === "input") line = t("next.ir.blocked.input", "没有可用于导入的原文。");
+        else if (reason.reason === "kind") {
+          line = fill(t("next.ir.blocked.kind", "服务端返回的 IR 类型 {kind} 不在 molecular / reaction / research 之内。"),
+            "kind", reason.kind || "unknown");
+        } else line = t("next.ir.blocked.unknown", "导入没有完成，原因未记录。");
+        box.appendChild(el("p", "acp-import-ir-state", line));
+        return;
+      }
+
+      // ready: facts, then foundation/bonds, then import notes.
+      var info = state.importInfo || {};
+      var facts = doc.createElement("dl");
+      facts.className = "acp-import-ir-facts";
+      function fact(labelKey, fallbackLabel, value) {
+        var row = doc.createElement("div");
+        row.className = "acp-import-ir-row";
+        row.appendChild(el("dt", "", t(labelKey, fallbackLabel)));
+        row.appendChild(el("dd", "", value ? String(value) : t("next.ir.missing", "未提供")));
+        return row;
+      }
+      facts.appendChild(fact("next.ir.digest", "IR 摘要", info.ir_digest));
+      facts.appendChild(fact("next.ir.source_kind", "导入类型", info.source && info.source.kind));
+      box.appendChild(facts);
+
+      var foundation = info.foundation || null;
+      var perception = perceptionWarning(info);
+      if (foundation && foundation.available === false) {
+        box.appendChild(el("p", "acp-import-ir-warn",
+          fill(t("next.ir.bonds.foundation_unavailable", "键感知不可用（{reason}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。"),
+            "reason", foundation.reason || t("next.ir.missing", "未提供"))));
+      } else if (perception) {
+        box.appendChild(el("p", "acp-import-ir-warn",
+          fill(t("next.ir.bonds.unperceived_body", "本次导入没有做键感知（{code}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。"),
+            "code", perception)));
+      } else if (foundation && foundation.available === true) {
+        box.appendChild(el("p", "acp-import-ir-ok", t("next.ir.bonds.perceived", "键感知已运行")));
+      }
+
+      var warnings = warningsOf(info);
+      if (warnings.length) {
+        box.appendChild(el("p", "acp-import-ir-notes-title", t("next.ir.warnings.title", "导入提示")));
+        var list = el("ul", "acp-import-ir-notes");
+        warnings.forEach(function (code) {
+          var item = el("li", "", String(code));
+          item.setAttribute("data-import-warning", String(code));
+          list.appendChild(item);
+        });
+        box.appendChild(list);
+      }
+      if (info.diagnostics_count) {
+        box.appendChild(el("p", "acp-import-ir-notes-hint",
+          fill(t("next.ir.diagnostics.count", "导入时诊断 {count} 条，明细见化学诊断"), "count", String(info.diagnostics_count))));
+      }
+    }
+
     function mount(host) {
       var page = el("div", "acp-import-page");
       var notice = el("div", "acp-import-notice"); notice.innerHTML = "<strong>二维绘制器尚未集成</strong><span>当前可使用真实 SMILES / XYZ / SDF / MOL / GJF / ORCA 导入。导入不会提交计算。</span>"; page.appendChild(notice);
@@ -41980,12 +42450,18 @@ ACPWorkbench = window.ACPWorkbench;
       var status = el("p", "acp-import-status", "尚未导入结构"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
       paper.appendChild(title); paper.appendChild(hint); paper.appendChild(label); paper.appendChild(file); paper.appendChild(actions); paper.appendChild(status);
 
+      // ── server-built Chemical IR (import notes, never findings) ──
+      var irBox = el("section", "acp-import-ir");
+      irBox.setAttribute("aria-label", t("next.ir.title", "导入结果（服务端生成）"));
+      irBox.hidden = true;
+      paper.appendChild(irBox);
+
       // ── ACP3 next actions (only after a successful parse) ──
       var next = el("section", "acp-import-next");
       next.setAttribute("aria-label", "化学诊断与计划预览");
       next.hidden = true;
       var nextTitle = el("h3", "", t("next.import.next_title", "下一步：化学诊断与计划预览"));
-      var nextHint = el("p", "acp-import-next-hint", t("next.import.next_hint", "两者都是只读预览：只在点击后读取服务端结果，不创建任务、不提交计算。"));
+      var nextHint = el("p", "acp-import-next-hint", t("next.import.next_hint", "两者都是只读预览：不会创建任务、不提交计算。预览请求需要 Chemical IR；导入结果还没有 IR 时，面板会说明缺什么，不会自行补造。"));
       var nextActions = el("div", "acp-import-next-actions");
       var diagnose = el("button", "acp-btn", t("next.import.action.diagnostics", "用该结构做化学诊断")); diagnose.type = "button";
       diagnose.setAttribute("data-import-next", "diagnostics");
@@ -42002,20 +42478,29 @@ ACPWorkbench = window.ACPWorkbench;
 
       work.appendChild(paper); page.appendChild(work); host.appendChild(page);
 
-      function setReady(asset) { parsed = asset; view.disabled = !(asset && asset.xyz); configure.disabled = !(asset && asset.xyz); next.hidden = !(asset && asset.xyz); diagnose.disabled = !(asset && asset.xyz); preview.disabled = !(asset && asset.xyz); var bits = []; if (asset.formula) bits.push(asset.formula); if (asset.atom_count != null) bits.push(asset.atom_count + " 个原子"); if (asset.charge != null) bits.push("电荷 " + asset.charge); if (asset.multiplicity != null) bits.push("自旋 " + asset.multiplicity); status.textContent = "解析成功" + (bits.length ? " · " + bits.join(" · ") : ""); }
+      var ui = { ir: irBox, diagnose: diagnose, preview: preview, nextStatus: nextStatus };
+
+      // The parse's `charge`/`multiplicity` are dataclass defaults (0/1), so the
+      // status line reports only what the document itself states: formula + atoms.
+      function setReady(asset) { parsed = asset; view.disabled = !(asset && asset.xyz); configure.disabled = !(asset && asset.xyz); next.hidden = !(asset && asset.xyz); var bits = []; if (asset.formula) bits.push(asset.formula); if (asset.atom_count != null) bits.push(asset.atom_count + " 个原子"); status.textContent = "解析成功" + (bits.length ? " · " + bits.join(" · ") : ""); }
       function run() {
         var content = textarea.value.trim(); if (!content) { status.textContent = "请先粘贴结构文本或选择文件。"; textarea.focus(); return; }
         var gen = ++generation; parsed = null; view.disabled = configure.disabled = true; parse.disabled = true; parse.textContent = "解析中…"; status.textContent = "正在由服务端解析结构…";
         // A new input invalidates the previous next-action target immediately.
         next.hidden = true; diagnose.disabled = true; preview.disabled = true; nextStatus.textContent = "";
+        resetIr(); renderIr(ui);
         lastInput = content;
+        state.detectedFormat = "";
         request("/structures/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: content, format: "auto", filename: lastFilename }), timeoutMs: 0 }).then(function (body) {
           if (disposed || gen !== generation) return;
           if (!body || body.ok === false || !Array.isArray(body.structures) || !body.structures.length || !body.structures[0].xyz) throw new Error(body && body.errors && body.errors[0] || "未解析到可显示的三维结构");
+          state.detectedFormat = typeof body.detected_format === "string" ? body.detected_format : "";
           setReady(body.structures[0]);
+          // The IR is built server-side for exactly this parsed document.
+          startImport(ui);
         }).catch(function (e) { if (!disposed && gen === generation) status.textContent = "结构解析失败：" + ((e && e.message) || String(e)); }).then(function () { if (!disposed && gen === generation) { parse.disabled = false; parse.textContent = "解析结构"; } });
       }
-      function open(ref, config) { if (!parsed || !parsed.xyz) return; var payload = { kind: "inline-xyz", text: parsed.xyz, frameIndex: 0, source: "structure-import" }; if (config) { deps.commands.openConfiguration(payload); } else { deps.commands.openStructure(payload); } }
+      function open(asset, config) { if (!parsed || !parsed.xyz) return; var payload = { kind: "inline-xyz", text: parsed.xyz, frameIndex: 0, source: "structure-import" }; if (config) { deps.commands.openConfiguration(payload); } else { deps.commands.openStructure(payload); } }
       parse.addEventListener("click", run); view.addEventListener("click", function () { open(parsed, false); }); configure.addEventListener("click", function () { open(parsed, true); });
       diagnose.addEventListener("click", function () {
         if (!parsed) return;
@@ -42033,10 +42518,23 @@ ACPWorkbench = window.ACPWorkbench;
       });
       file.addEventListener("change", function () { var f = file.files && file.files[0]; if (!f) return; lastFilename = f.name || ""; f.text().then(function (text) { if (!disposed) { textarea.value = text; run(); } }).catch(function (e) { status.textContent = "文件读取失败：" + e.message; }); });
     }
-    return { mount: mount, updateContext: function () {}, dispose: function () { disposed = true; generation += 1; } };
+
+    function updateContext(snapshot) {
+      if (disposed) return;
+      state.projectId = snapshot && snapshot.projectId ? String(snapshot.projectId) : "";
+    }
+
+    return {
+      mount: mount,
+      updateContext: updateContext,
+      // test seams: the closed-source mapping, the IR phase, and the live state
+      _importSource: importSource,
+      _state: state,
+      dispose: function () { disposed = true; generation += 1; resetIr(); },
+    };
   }
   window.ACPNextModules = window.ACPNextModules || {};
-  window.ACPNextModules["structure-import"] = { descriptor: { id: "structure-import", interfaceVersion: 1, version: "0.2.0", provides: ["structure.import"], binds: [], hosts: ["acp-web"], supportedInstancing: "single" }, factory: create };
+  window.ACPNextModules["structure-import"] = { descriptor: { id: "structure-import", interfaceVersion: 1, version: "0.3.0", provides: ["structure.import"], binds: [], hosts: ["acp-web"], supportedInstancing: "single" }, factory: create };
 })();
 
 }).call(window);
@@ -42131,6 +42629,20 @@ ACPWorkbench = window.ACPWorkbench;
   // Standalone/test fallback. The shell dictionary (js/shell/i18n.js) carries the
   // same keys in zh-CN and en-US; t() prefers it when it is loaded.
   var ZH = {
+    // Import notes share one vocabulary with plan-preview and structure-import.
+    "next.ir.warnings.title": "导入提示",
+    "next.ir.missing": "未提供",
+    "next.ir.bonds.unperceived_body": "本次导入没有做键感知（{code}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。",
+    "next.ir.bonds.foundation_unavailable": "键感知不可用（{reason}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。",
+    "next.ir.bonds.empty": "该 IR 未包含任何键（服务端未报告键感知被跳过）。",
+    "next.ir.diagnostics.count": "导入时诊断 {count} 条，明细见化学诊断",
+    "next.ir.blocked.project": "未选择项目：导入需要 project_id，请先在顶栏选择项目。",
+    "next.ir.blocked.format": "文档类型 {format} 还没有导入路径（当前支持 molfile / xyz / smiles）。",
+    "next.ir.blocked.input": "没有可用于导入的原文。",
+    "next.ir.blocked.unavailable": "导入接口不可用：HTTP {status}。服务端需要部署 /api/v2/chemistry/import。",
+    "next.ir.blocked.rejected": "服务端拒绝了这次导入：{code}。",
+    "next.ir.blocked.kind": "服务端返回的 IR 类型 {kind} 不在 molecular / reaction / research 之内。",
+    "next.ir.blocked.unknown": "导入没有完成，原因未记录。",
     "next.diag.title": "化学诊断",
     "next.diag.preview_only": "仅预览",
     "next.diag.preview_hint": "服务端只读检查：不创建任务、不写库、不提交计算。",
@@ -42342,13 +42854,74 @@ ACPWorkbench = window.ACPWorkbench;
   }
 
   /**
+   * The import provenance a source reference carries (UI-05b). Read-only: the
+   * panel prints the server's warnings and its foundation answer, it never
+   * re-derives them.
+   */
+  function readImport(ref) {
+    var info = ref && typeof ref === "object" && ref.import && typeof ref.import === "object" ? ref.import : null;
+    if (!info) return null;
+    var source = info.source && typeof info.source === "object" ? info.source : null;
+    var foundation = info.foundation && typeof info.foundation === "object" ? info.foundation : null;
+    return {
+      ir_digest: textOf(info.ir_digest),
+      source_kind: source ? textOf(source.kind) : "",
+      warnings: Array.isArray(info.warnings) ? info.warnings.map(textOf) : [],
+      foundation: foundation
+        ? { available: foundation.available === true, reason: textOf(foundation.reason) }
+        : null,
+      diagnostics_count: Number(info.diagnostics_count) > 0 ? Math.floor(Number(info.diagnostics_count)) : 0,
+    };
+  }
+
+  /** Why a source reference has no IR (recorded by the import step, if it ran). */
+  function readIrMissing(ref) {
+    var missing = ref && typeof ref === "object" && ref.ir_missing && typeof ref.ir_missing === "object"
+      ? ref.ir_missing : null;
+    if (!missing) return null;
+    return {
+      reason: textOf(missing.reason),
+      status: missing.status == null ? null : missing.status,
+      code: textOf(missing.code),
+      rule: textOf(missing.rule),
+      where: textOf(missing.where),
+      format: textOf(missing.format),
+      kind: textOf(missing.kind),
+    };
+  }
+
+  /**
+   * The bond claim of an import, in the states that must read differently:
+   *   "unperceived" — perception did not run, so an empty `bonds` means
+   *                   「未感知到键」 (never "this species has no bonds");
+   *   "empty"       — perception ran and the IR genuinely lists no bonds.
+   * Returns null when the IR carries bonds (nothing to explain).
+   */
+  function bondClaim(info, ir) {
+    if (!info) return null;
+    if (info.foundation && info.foundation.available === false) {
+      return { state: "unperceived", code: "", reason: info.foundation.reason };
+    }
+    var perception = "";
+    info.warnings.forEach(function (code) {
+      if (!perception && (code.indexOf("bond_perception_skipped") === 0 || code.indexOf("bond_perception_dropped") === 0)) {
+        perception = code;
+      }
+    });
+    if (perception) return { state: "unperceived", code: perception, reason: "" };
+    var bonds = ir && ir.payload && Array.isArray(ir.payload.bonds) ? ir.payload.bonds : null;
+    if (bonds && bonds.length === 0) return { state: "empty", code: "", reason: "" };
+    return null;
+  }
+
+  /**
    * The Chemical IR a source reference carries, or null.
    *
-   * The A-PR5 request body is an IR (`ir: {kind, payload}`), and this panel does
-   * NOT synthesise one from an imported structure: `source.digest`,
-   * `source.relative_path` and `bonds` are server-produced facts that the
-   * `/structures/parse` response does not carry (see the client facade header).
-   * A reference without `ir` therefore renders the explicit 未就绪 state.
+   * The A-PR5 request body is an IR (`ir: {kind, payload}`) built server-side by
+   * `POST /api/v2/chemistry/import`. This panel never synthesises one: `digest`,
+   * `relative_path` and `bonds` are server facts (see the client facade header).
+   * A reference without `ir` renders the explicit 未就绪 state, with the reason
+   * the import step recorded.
    */
   function readIr(ref) {
     if (!ref || typeof ref !== "object") return null;
@@ -42401,6 +42974,9 @@ ACPWorkbench = window.ACPWorkbench;
       // The Chemical IR this panel may read: {kind, payload} when the source
       // reference carries one. Never synthesised here (see the module header).
       ir: null,
+      // Import provenance (warnings / foundation) and the reason an IR is absent.
+      importInfo: null,
+      irMissing: null,
       phase: "idle", // idle | blocked | unchecked | running | report | unavailable | error
       report: null,
       grouped: null,
@@ -42474,6 +43050,13 @@ ACPWorkbench = window.ACPWorkbench;
       notice.hidden = true;
       root.appendChild(notice);
 
+      // Import notes (warnings / bond perception): deliberately its own block,
+      // never folded into the findings list.
+      var importNotes = el(doc, "div", "acp-diag-import");
+      importNotes.hidden = true;
+      importNotes.setAttribute("data-diag-import", "notes");
+      root.appendChild(importNotes);
+
       var actions = el(doc, "div", "acp-diag-actions");
       root.appendChild(actions);
 
@@ -42498,7 +43081,7 @@ ACPWorkbench = window.ACPWorkbench;
       state.ui = {
         root: root, head: head, sourceLine: sourceLine, badge: badge,
         stateNode: stateNode, notice: notice, actions: actions, counts: counts,
-        body: body, prov: prov, live: live,
+        body: body, prov: prov, live: live, importNotes: importNotes,
       };
     }
 
@@ -42631,11 +43214,14 @@ ACPWorkbench = window.ACPWorkbench;
       }
       if (state.phase === "blocked") {
         // 未就绪: the panel has a parsed structure but no Chemical IR. Say exactly
-        // why, and never invent the missing scientific fields.
+        // why (the import step's own reason when it recorded one), and never
+        // invent the missing scientific fields.
         ui.notice.hidden = false;
         ui.notice.setAttribute("data-diag-notice", "blocked");
         ui.notice.appendChild(el(doc, "p", "acp-diag-notice-title", t("next.diag.blocked.title")));
-        ui.notice.appendChild(el(doc, "p", "acp-diag-notice-body", t("next.diag.blocked.body")));
+        var why = blockedReason(state.irMissing);
+        if (why) ui.notice.appendChild(el(doc, "p", "acp-diag-notice-body", why));
+        else ui.notice.appendChild(el(doc, "p", "acp-diag-notice-body", t("next.diag.blocked.body")));
         ui.notice.appendChild(el(doc, "p", "acp-diag-notice-hint", t("next.diag.blocked.next")));
         return;
       }
@@ -42674,6 +43260,21 @@ ACPWorkbench = window.ACPWorkbench;
         ui.notice.appendChild(el(doc, "p", "acp-diag-notice-title", t("next.diag.stale.title", { reason: reason })));
         ui.notice.appendChild(el(doc, "p", "acp-diag-notice-hint", t("next.diag.stale.hint")));
       }
+    }
+
+    /**
+     * The 未就绪 reason, when the import step recorded one. Shared vocabulary
+     * (`next.ir.blocked.*`) with plan-preview so both panels word it the same way.
+     */
+    function blockedReason(missing) {
+      if (!missing) return "";
+      if (missing.reason === "project") return t("next.ir.blocked.project");
+      if (missing.reason === "format") return t("next.ir.blocked.format", { format: missing.format || "unknown" });
+      if (missing.reason === "input") return t("next.ir.blocked.input");
+      if (missing.reason === "unavailable") return t("next.ir.blocked.unavailable", { status: missing.status == null ? "?" : missing.status });
+      if (missing.reason === "rejected") return t("next.ir.blocked.rejected", { code: missing.code || "input_invalid" });
+      if (missing.reason === "kind") return t("next.ir.blocked.kind", { kind: missing.kind || "unknown" });
+      return t("next.ir.blocked.unknown");
     }
 
     function renderCounts() {
@@ -42820,10 +43421,54 @@ ACPWorkbench = window.ACPWorkbench;
       }
     }
 
+    /**
+     * Import notes — warnings and the bond-perception claim, in their own block.
+     * They are NOT findings: they never appear in the diagnostic groups, never
+     * change the counts, and an empty `bonds` list is worded as 「未感知到键」
+     * (perception did not run) or 「该 IR 未包含任何键」 (it ran and found none).
+     */
+    function renderImportNotes() {
+      var ui = state.ui;
+      if (!ui.importNotes) return;
+      ui.importNotes.replaceChildren();
+      var info = state.importInfo;
+      var claim = bondClaim(info, state.ir);
+      var warnings = info ? info.warnings : [];
+      var show = !!info && (!!claim || warnings.length > 0 || info.diagnostics_count > 0);
+      ui.importNotes.hidden = !show;
+      if (!show) return;
+      ui.importNotes.setAttribute("aria-label", t("next.ir.warnings.title"));
+      ui.importNotes.appendChild(el(doc, "p", "acp-diag-import-title", t("next.ir.warnings.title")));
+      if (claim) {
+        var line = claim.state !== "unperceived"
+          ? t("next.ir.bonds.empty")
+          : (claim.reason
+            ? t("next.ir.bonds.foundation_unavailable", { reason: claim.reason || t("next.ir.missing") })
+            : t("next.ir.bonds.unperceived_body", { code: claim.code || t("next.ir.missing") }));
+        var node = el(doc, "p", "acp-diag-import-bonds", line);
+        node.setAttribute("data-diag-bond-claim", claim.state);
+        ui.importNotes.appendChild(node);
+      }
+      if (warnings.length) {
+        var list = el(doc, "ul", "acp-diag-import-list");
+        warnings.forEach(function (code) {
+          var item = el(doc, "li", "", code);
+          item.setAttribute("data-diag-warning", code);
+          list.appendChild(item);
+        });
+        ui.importNotes.appendChild(list);
+      }
+      if (info.diagnostics_count > 0) {
+        ui.importNotes.appendChild(el(doc, "p", "acp-diag-import-hint",
+          t("next.ir.diagnostics.count", { count: info.diagnostics_count })));
+      }
+    }
+
     function render() {
       renderSource();
       renderState();
       renderNotice();
+      renderImportNotes();
       renderActions();
       renderCounts();
       renderBody();
@@ -42901,6 +43546,8 @@ ACPWorkbench = window.ACPWorkbench;
       state.sourceRef = ref;
       state.sourceTag = tag;
       state.ir = ir;
+      state.importInfo = readImport(ref);
+      state.irMissing = readIrMissing(ref);
       state.unavailable = null;
       state.failure = null;
       // A report belongs to one input: keep it, but mark it stale instead of
@@ -43102,6 +43749,11 @@ ACPWorkbench = window.ACPWorkbench;
     readCounts: readCounts,
     detailPairs: detailPairs,
     isReportPayload: isReportPayload,
+    // UI-05b: import provenance, the 未就绪 reason, and the bond claim.
+    readImport: readImport,
+    readIrMissing: readIrMissing,
+    readIr: readIr,
+    bondClaim: bondClaim,
     widthBucketFor: function (width) {
       for (var index = 0; index < WIDTH_BUCKETS.length; index += 1) {
         if (width >= WIDTH_BUCKETS[index].min) return WIDTH_BUCKETS[index].name;
@@ -43221,6 +43873,20 @@ ACPWorkbench = window.ACPWorkbench;
 
   // Standalone/test fallback; js/shell/i18n.js carries the same keys in zh + en.
   var ZH = {
+    // Import notes share one vocabulary with chemistry-diagnostics and intake.
+    "next.ir.warnings.title": "导入提示",
+    "next.ir.missing": "未提供",
+    "next.ir.bonds.unperceived_body": "本次导入没有做键感知（{code}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。",
+    "next.ir.bonds.foundation_unavailable": "键感知不可用（{reason}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。",
+    "next.ir.bonds.empty": "该 IR 未包含任何键（服务端未报告键感知被跳过）。",
+    "next.ir.diagnostics.count": "导入时诊断 {count} 条，明细见化学诊断",
+    "next.ir.blocked.project": "未选择项目：导入需要 project_id，请先在顶栏选择项目。",
+    "next.ir.blocked.format": "文档类型 {format} 还没有导入路径（当前支持 molfile / xyz / smiles）。",
+    "next.ir.blocked.input": "没有可用于导入的原文。",
+    "next.ir.blocked.unavailable": "导入接口不可用：HTTP {status}。服务端需要部署 /api/v2/chemistry/import。",
+    "next.ir.blocked.rejected": "服务端拒绝了这次导入：{code}。",
+    "next.ir.blocked.kind": "服务端返回的 IR 类型 {kind} 不在 molecular / reaction / research 之内。",
+    "next.ir.blocked.unknown": "导入没有完成，原因未记录。",
     "next.plan.title": "科学计划预览",
     "next.plan.preview_only": "仅预览",
     "next.plan.preview_hint": "编译预览只读：不创建任务、不写库、不提交计算。",
@@ -43554,9 +44220,8 @@ ACPWorkbench = window.ACPWorkbench;
 
   /**
    * The Chemical IR a source reference carries, or null. The A-PR5 request body
-   * is an IR; `source.digest`, `source.relative_path` and `bonds` are
-   * server-produced, so this panel never synthesises one from a parsed structure
-   * (see the client facade header) and shows 未就绪 instead.
+   * is an IR built server-side by `POST /api/v2/chemistry/import`; this panel
+   * never synthesises one (see the client facade header) and shows 未就绪 instead.
    */
   function readIr(ref) {
     if (!ref || typeof ref !== "object") return null;
@@ -43565,6 +44230,60 @@ ACPWorkbench = window.ACPWorkbench;
     if (typeof ir.kind !== "string" || !ir.kind) return null;
     if (!ir.payload || typeof ir.payload !== "object" || Array.isArray(ir.payload)) return null;
     return { kind: ir.kind, payload: ir.payload };
+  }
+
+  /** Import provenance the intake step recorded (UI-05b). Read-only. */
+  function readImport(ref) {
+    var info = ref && typeof ref === "object" && ref.import && typeof ref.import === "object" ? ref.import : null;
+    if (!info) return null;
+    var source = info.source && typeof info.source === "object" ? info.source : null;
+    var foundation = info.foundation && typeof info.foundation === "object" ? info.foundation : null;
+    return {
+      ir_digest: textOf(info.ir_digest),
+      source_kind: source ? textOf(source.kind) : "",
+      warnings: Array.isArray(info.warnings) ? info.warnings.map(textOf) : [],
+      foundation: foundation
+        ? { available: foundation.available === true, reason: textOf(foundation.reason) }
+        : null,
+      diagnostics_count: Number(info.diagnostics_count) > 0 ? Math.floor(Number(info.diagnostics_count)) : 0,
+    };
+  }
+
+  /** Why a source reference has no IR (recorded by the import step). */
+  function readIrMissing(ref) {
+    var missing = ref && typeof ref === "object" && ref.ir_missing && typeof ref.ir_missing === "object"
+      ? ref.ir_missing : null;
+    if (!missing) return null;
+    return {
+      reason: textOf(missing.reason),
+      status: missing.status == null ? null : missing.status,
+      code: textOf(missing.code),
+      rule: textOf(missing.rule),
+      where: textOf(missing.where),
+      format: textOf(missing.format),
+      kind: textOf(missing.kind),
+    };
+  }
+
+  /**
+   * The bond claim of an import: "unperceived" (perception did not run, so an
+   * empty `bonds` means 「未感知到键」) vs "empty" (it ran and found none).
+   */
+  function bondClaim(info, ir) {
+    if (!info) return null;
+    if (info.foundation && info.foundation.available === false) {
+      return { state: "unperceived", code: "", reason: info.foundation.reason };
+    }
+    var perception = "";
+    info.warnings.forEach(function (code) {
+      if (!perception && (code.indexOf("bond_perception_skipped") === 0 || code.indexOf("bond_perception_dropped") === 0)) {
+        perception = code;
+      }
+    });
+    if (perception) return { state: "unperceived", code: perception, reason: "" };
+    var bonds = ir && ir.payload && Array.isArray(ir.payload.bonds) ? ir.payload.bonds : null;
+    if (bonds && bonds.length === 0) return { state: "empty", code: "", reason: "" };
+    return null;
   }
 
   /** The frozen `422 input_invalid` envelope off the transport error. */
@@ -43602,6 +44321,9 @@ ACPWorkbench = window.ACPWorkbench;
       sourceTag: "",
       autoRunTag: "",
       ir: null,
+      // Import provenance (warnings / foundation) and the reason an IR is absent.
+      importInfo: null,
+      irMissing: null,
       phase: "idle", // idle | blocked | unchecked | running | ready | unavailable | error
       payload: null,
       steps: [],
@@ -43687,6 +44409,13 @@ ACPWorkbench = window.ACPWorkbench;
       notice.hidden = true;
       root.appendChild(notice);
 
+      // Import notes (warnings / bond perception): its own block, never folded
+      // into the plan, the capability view or the refusal.
+      var importNotes = el(doc, "div", "acp-plan-import");
+      importNotes.hidden = true;
+      importNotes.setAttribute("data-plan-import", "notes");
+      root.appendChild(importNotes);
+
       var actions = el(doc, "div", "acp-plan-actions");
       root.appendChild(actions);
 
@@ -43708,7 +44437,7 @@ ACPWorkbench = window.ACPWorkbench;
       state.ui = {
         root: root, head: head, sourceLine: sourceLine, badge: badge,
         stateNode: stateNode, notice: notice, actions: actions,
-        refusal: refusal, body: body, live: live,
+        refusal: refusal, body: body, live: live, importNotes: importNotes,
       };
     }
 
@@ -43830,7 +44559,9 @@ ACPWorkbench = window.ACPWorkbench;
         ui.notice.hidden = false;
         ui.notice.setAttribute("data-plan-notice", "blocked");
         ui.notice.appendChild(el(doc, "p", "acp-plan-notice-title", t("next.plan.blocked.title")));
-        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-body", t("next.plan.blocked.body")));
+        var why = blockedReason(state.irMissing);
+        if (why) ui.notice.appendChild(el(doc, "p", "acp-plan-notice-body", why));
+        else ui.notice.appendChild(el(doc, "p", "acp-plan-notice-body", t("next.plan.blocked.body")));
         ui.notice.appendChild(el(doc, "p", "acp-plan-notice-hint", t("next.plan.blocked.next")));
         return;
       }
@@ -44138,10 +44869,69 @@ ACPWorkbench = window.ACPWorkbench;
       ui.body.appendChild(capLevel);
     }
 
+    /**
+     * The 未就绪 reason recorded by the import step (shared `next.ir.blocked.*`
+     * vocabulary with chemistry-diagnostics, so both panels word it the same).
+     */
+    function blockedReason(missing) {
+      if (!missing) return "";
+      if (missing.reason === "project") return t("next.ir.blocked.project");
+      if (missing.reason === "format") return t("next.ir.blocked.format", { format: missing.format || "unknown" });
+      if (missing.reason === "input") return t("next.ir.blocked.input");
+      if (missing.reason === "unavailable") return t("next.ir.blocked.unavailable", { status: missing.status == null ? "?" : missing.status });
+      if (missing.reason === "rejected") return t("next.ir.blocked.rejected", { code: missing.code || "input_invalid" });
+      if (missing.reason === "kind") return t("next.ir.blocked.kind", { kind: missing.kind || "unknown" });
+      return t("next.ir.blocked.unknown");
+    }
+
+    /**
+     * Import notes: the server's warnings and its bond-perception claim, in their
+     * own block. They are NOT findings and NOT steps, and an empty `bonds` list is
+     * worded as 「未感知到键」 (perception did not run) or 「该 IR 未包含任何键」
+     * (it ran and found none) — two different claims.
+     */
+    function renderImportNotes() {
+      var ui = state.ui;
+      if (!ui.importNotes) return;
+      ui.importNotes.replaceChildren();
+      var info = state.importInfo;
+      var claim = bondClaim(info, state.ir);
+      var warnings = info ? info.warnings : [];
+      var show = !!info && (!!claim || warnings.length > 0 || info.diagnostics_count > 0);
+      ui.importNotes.hidden = !show;
+      if (!show) return;
+      ui.importNotes.setAttribute("aria-label", t("next.ir.warnings.title"));
+      ui.importNotes.appendChild(el(doc, "p", "acp-plan-import-title", t("next.ir.warnings.title")));
+      if (claim) {
+        var line = claim.state !== "unperceived"
+          ? t("next.ir.bonds.empty")
+          : (claim.reason
+            ? t("next.ir.bonds.foundation_unavailable", { reason: claim.reason || t("next.ir.missing") })
+            : t("next.ir.bonds.unperceived_body", { code: claim.code || t("next.ir.missing") }));
+        var node = el(doc, "p", "acp-plan-import-bonds", line);
+        node.setAttribute("data-plan-bond-claim", claim.state);
+        ui.importNotes.appendChild(node);
+      }
+      if (warnings.length) {
+        var list = el(doc, "ul", "acp-plan-import-list");
+        warnings.forEach(function (code) {
+          var item = el(doc, "li", "", code);
+          item.setAttribute("data-plan-warning", code);
+          list.appendChild(item);
+        });
+        ui.importNotes.appendChild(list);
+      }
+      if (info.diagnostics_count > 0) {
+        ui.importNotes.appendChild(el(doc, "p", "acp-plan-import-hint",
+          t("next.ir.diagnostics.count", { count: info.diagnostics_count })));
+      }
+    }
+
     function render() {
       renderSource();
       renderState();
       renderNotice();
+      renderImportNotes();
       renderActions();
       renderRefusal();
       renderLevels();
@@ -44249,6 +45039,8 @@ ACPWorkbench = window.ACPWorkbench;
       state.sourceRef = ref;
       state.sourceTag = tag;
       state.ir = ir;
+      state.importInfo = readImport(ref);
+      state.irMissing = readIrMissing(ref);
       state.unavailable = null;
       state.failure = null;
       if (state.payload) state.stale = { reason: "input" };
@@ -44456,6 +45248,11 @@ ACPWorkbench = window.ACPWorkbench;
     readLowering: readLowering,
     readRefusal: readRefusal,
     stepMapCount: stepMapCount,
+    // UI-05b: import provenance, the 未就绪 reason, and the bond claim.
+    readImport: readImport,
+    readIrMissing: readIrMissing,
+    readIr: readIr,
+    bondClaim: bondClaim,
     widthBucketFor: function (width) {
       for (var index = 0; index < WIDTH_BUCKETS.length; index += 1) {
         if (width >= WIDTH_BUCKETS[index].min) return WIDTH_BUCKETS[index].name;

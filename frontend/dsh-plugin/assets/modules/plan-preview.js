@@ -86,6 +86,20 @@
 
   // Standalone/test fallback; js/shell/i18n.js carries the same keys in zh + en.
   var ZH = {
+    // Import notes share one vocabulary with chemistry-diagnostics and intake.
+    "next.ir.warnings.title": "导入提示",
+    "next.ir.missing": "未提供",
+    "next.ir.bonds.unperceived_body": "本次导入没有做键感知（{code}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。",
+    "next.ir.bonds.foundation_unavailable": "键感知不可用（{reason}）：bonds 为空只表示“未感知到键”，不代表该物种没有键。",
+    "next.ir.bonds.empty": "该 IR 未包含任何键（服务端未报告键感知被跳过）。",
+    "next.ir.diagnostics.count": "导入时诊断 {count} 条，明细见化学诊断",
+    "next.ir.blocked.project": "未选择项目：导入需要 project_id，请先在顶栏选择项目。",
+    "next.ir.blocked.format": "文档类型 {format} 还没有导入路径（当前支持 molfile / xyz / smiles）。",
+    "next.ir.blocked.input": "没有可用于导入的原文。",
+    "next.ir.blocked.unavailable": "导入接口不可用：HTTP {status}。服务端需要部署 /api/v2/chemistry/import。",
+    "next.ir.blocked.rejected": "服务端拒绝了这次导入：{code}。",
+    "next.ir.blocked.kind": "服务端返回的 IR 类型 {kind} 不在 molecular / reaction / research 之内。",
+    "next.ir.blocked.unknown": "导入没有完成，原因未记录。",
     "next.plan.title": "科学计划预览",
     "next.plan.preview_only": "仅预览",
     "next.plan.preview_hint": "编译预览只读：不创建任务、不写库、不提交计算。",
@@ -419,9 +433,8 @@
 
   /**
    * The Chemical IR a source reference carries, or null. The A-PR5 request body
-   * is an IR; `source.digest`, `source.relative_path` and `bonds` are
-   * server-produced, so this panel never synthesises one from a parsed structure
-   * (see the client facade header) and shows 未就绪 instead.
+   * is an IR built server-side by `POST /api/v2/chemistry/import`; this panel
+   * never synthesises one (see the client facade header) and shows 未就绪 instead.
    */
   function readIr(ref) {
     if (!ref || typeof ref !== "object") return null;
@@ -430,6 +443,60 @@
     if (typeof ir.kind !== "string" || !ir.kind) return null;
     if (!ir.payload || typeof ir.payload !== "object" || Array.isArray(ir.payload)) return null;
     return { kind: ir.kind, payload: ir.payload };
+  }
+
+  /** Import provenance the intake step recorded (UI-05b). Read-only. */
+  function readImport(ref) {
+    var info = ref && typeof ref === "object" && ref.import && typeof ref.import === "object" ? ref.import : null;
+    if (!info) return null;
+    var source = info.source && typeof info.source === "object" ? info.source : null;
+    var foundation = info.foundation && typeof info.foundation === "object" ? info.foundation : null;
+    return {
+      ir_digest: textOf(info.ir_digest),
+      source_kind: source ? textOf(source.kind) : "",
+      warnings: Array.isArray(info.warnings) ? info.warnings.map(textOf) : [],
+      foundation: foundation
+        ? { available: foundation.available === true, reason: textOf(foundation.reason) }
+        : null,
+      diagnostics_count: Number(info.diagnostics_count) > 0 ? Math.floor(Number(info.diagnostics_count)) : 0,
+    };
+  }
+
+  /** Why a source reference has no IR (recorded by the import step). */
+  function readIrMissing(ref) {
+    var missing = ref && typeof ref === "object" && ref.ir_missing && typeof ref.ir_missing === "object"
+      ? ref.ir_missing : null;
+    if (!missing) return null;
+    return {
+      reason: textOf(missing.reason),
+      status: missing.status == null ? null : missing.status,
+      code: textOf(missing.code),
+      rule: textOf(missing.rule),
+      where: textOf(missing.where),
+      format: textOf(missing.format),
+      kind: textOf(missing.kind),
+    };
+  }
+
+  /**
+   * The bond claim of an import: "unperceived" (perception did not run, so an
+   * empty `bonds` means 「未感知到键」) vs "empty" (it ran and found none).
+   */
+  function bondClaim(info, ir) {
+    if (!info) return null;
+    if (info.foundation && info.foundation.available === false) {
+      return { state: "unperceived", code: "", reason: info.foundation.reason };
+    }
+    var perception = "";
+    info.warnings.forEach(function (code) {
+      if (!perception && (code.indexOf("bond_perception_skipped") === 0 || code.indexOf("bond_perception_dropped") === 0)) {
+        perception = code;
+      }
+    });
+    if (perception) return { state: "unperceived", code: perception, reason: "" };
+    var bonds = ir && ir.payload && Array.isArray(ir.payload.bonds) ? ir.payload.bonds : null;
+    if (bonds && bonds.length === 0) return { state: "empty", code: "", reason: "" };
+    return null;
   }
 
   /** The frozen `422 input_invalid` envelope off the transport error. */
@@ -467,6 +534,9 @@
       sourceTag: "",
       autoRunTag: "",
       ir: null,
+      // Import provenance (warnings / foundation) and the reason an IR is absent.
+      importInfo: null,
+      irMissing: null,
       phase: "idle", // idle | blocked | unchecked | running | ready | unavailable | error
       payload: null,
       steps: [],
@@ -552,6 +622,13 @@
       notice.hidden = true;
       root.appendChild(notice);
 
+      // Import notes (warnings / bond perception): its own block, never folded
+      // into the plan, the capability view or the refusal.
+      var importNotes = el(doc, "div", "acp-plan-import");
+      importNotes.hidden = true;
+      importNotes.setAttribute("data-plan-import", "notes");
+      root.appendChild(importNotes);
+
       var actions = el(doc, "div", "acp-plan-actions");
       root.appendChild(actions);
 
@@ -573,7 +650,7 @@
       state.ui = {
         root: root, head: head, sourceLine: sourceLine, badge: badge,
         stateNode: stateNode, notice: notice, actions: actions,
-        refusal: refusal, body: body, live: live,
+        refusal: refusal, body: body, live: live, importNotes: importNotes,
       };
     }
 
@@ -695,7 +772,9 @@
         ui.notice.hidden = false;
         ui.notice.setAttribute("data-plan-notice", "blocked");
         ui.notice.appendChild(el(doc, "p", "acp-plan-notice-title", t("next.plan.blocked.title")));
-        ui.notice.appendChild(el(doc, "p", "acp-plan-notice-body", t("next.plan.blocked.body")));
+        var why = blockedReason(state.irMissing);
+        if (why) ui.notice.appendChild(el(doc, "p", "acp-plan-notice-body", why));
+        else ui.notice.appendChild(el(doc, "p", "acp-plan-notice-body", t("next.plan.blocked.body")));
         ui.notice.appendChild(el(doc, "p", "acp-plan-notice-hint", t("next.plan.blocked.next")));
         return;
       }
@@ -1003,10 +1082,69 @@
       ui.body.appendChild(capLevel);
     }
 
+    /**
+     * The 未就绪 reason recorded by the import step (shared `next.ir.blocked.*`
+     * vocabulary with chemistry-diagnostics, so both panels word it the same).
+     */
+    function blockedReason(missing) {
+      if (!missing) return "";
+      if (missing.reason === "project") return t("next.ir.blocked.project");
+      if (missing.reason === "format") return t("next.ir.blocked.format", { format: missing.format || "unknown" });
+      if (missing.reason === "input") return t("next.ir.blocked.input");
+      if (missing.reason === "unavailable") return t("next.ir.blocked.unavailable", { status: missing.status == null ? "?" : missing.status });
+      if (missing.reason === "rejected") return t("next.ir.blocked.rejected", { code: missing.code || "input_invalid" });
+      if (missing.reason === "kind") return t("next.ir.blocked.kind", { kind: missing.kind || "unknown" });
+      return t("next.ir.blocked.unknown");
+    }
+
+    /**
+     * Import notes: the server's warnings and its bond-perception claim, in their
+     * own block. They are NOT findings and NOT steps, and an empty `bonds` list is
+     * worded as 「未感知到键」 (perception did not run) or 「该 IR 未包含任何键」
+     * (it ran and found none) — two different claims.
+     */
+    function renderImportNotes() {
+      var ui = state.ui;
+      if (!ui.importNotes) return;
+      ui.importNotes.replaceChildren();
+      var info = state.importInfo;
+      var claim = bondClaim(info, state.ir);
+      var warnings = info ? info.warnings : [];
+      var show = !!info && (!!claim || warnings.length > 0 || info.diagnostics_count > 0);
+      ui.importNotes.hidden = !show;
+      if (!show) return;
+      ui.importNotes.setAttribute("aria-label", t("next.ir.warnings.title"));
+      ui.importNotes.appendChild(el(doc, "p", "acp-plan-import-title", t("next.ir.warnings.title")));
+      if (claim) {
+        var line = claim.state !== "unperceived"
+          ? t("next.ir.bonds.empty")
+          : (claim.reason
+            ? t("next.ir.bonds.foundation_unavailable", { reason: claim.reason || t("next.ir.missing") })
+            : t("next.ir.bonds.unperceived_body", { code: claim.code || t("next.ir.missing") }));
+        var node = el(doc, "p", "acp-plan-import-bonds", line);
+        node.setAttribute("data-plan-bond-claim", claim.state);
+        ui.importNotes.appendChild(node);
+      }
+      if (warnings.length) {
+        var list = el(doc, "ul", "acp-plan-import-list");
+        warnings.forEach(function (code) {
+          var item = el(doc, "li", "", code);
+          item.setAttribute("data-plan-warning", code);
+          list.appendChild(item);
+        });
+        ui.importNotes.appendChild(list);
+      }
+      if (info.diagnostics_count > 0) {
+        ui.importNotes.appendChild(el(doc, "p", "acp-plan-import-hint",
+          t("next.ir.diagnostics.count", { count: info.diagnostics_count })));
+      }
+    }
+
     function render() {
       renderSource();
       renderState();
       renderNotice();
+      renderImportNotes();
       renderActions();
       renderRefusal();
       renderLevels();
@@ -1114,6 +1252,8 @@
       state.sourceRef = ref;
       state.sourceTag = tag;
       state.ir = ir;
+      state.importInfo = readImport(ref);
+      state.irMissing = readIrMissing(ref);
       state.unavailable = null;
       state.failure = null;
       if (state.payload) state.stale = { reason: "input" };
@@ -1321,6 +1461,11 @@
     readLowering: readLowering,
     readRefusal: readRefusal,
     stepMapCount: stepMapCount,
+    // UI-05b: import provenance, the 未就绪 reason, and the bond claim.
+    readImport: readImport,
+    readIrMissing: readIrMissing,
+    readIr: readIr,
+    bondClaim: bondClaim,
     widthBucketFor: function (width) {
       for (var index = 0; index < WIDTH_BUCKETS.length; index += 1) {
         if (width >= WIDTH_BUCKETS[index].min) return WIDTH_BUCKETS[index].name;

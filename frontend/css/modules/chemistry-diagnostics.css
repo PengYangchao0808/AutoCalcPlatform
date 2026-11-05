@@ -203,6 +203,55 @@
   line-height: 1.55;
 }
 
+/* ── import notes (warnings ≠ findings) ──────────────────────────────── */
+
+.acp-diag-import {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 14px 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--accent);
+  background: rgba(var(--accent-rgb), 0.06);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.acp-diag-import-title {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-diag-import-bonds {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.acp-diag-import-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-secondary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.acp-diag-import-hint {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
 .acp-diag-passed {
   color: var(--green);
 }

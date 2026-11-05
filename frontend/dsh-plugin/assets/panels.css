@@ -13343,6 +13343,105 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   cursor: not-allowed;
 }
 
+/* ── server-built Chemical IR block (import notes, not findings) ─────── */
+
+.acp-import-ir {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #c4d1de;
+}
+
+.acp-import-paper .acp-import-ir h3 {
+  margin: 0 0 6px;
+  color: #223449;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.acp-import-ir-state,
+.acp-import-ir-detail {
+  margin: 0 0 6px;
+  color: #40566c;
+  font-size: 12px;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+.acp-import-ir-state.is-error {
+  color: #9d2b2b;
+}
+
+.acp-import-ir-facts {
+  margin: 0 0 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 16px;
+}
+
+.acp-import-ir-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.acp-import-ir-row dt {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #5b7089;
+  font-size: 11px;
+}
+
+.acp-import-ir-row dd {
+  margin: 0;
+  min-width: 0;
+  margin-left: auto;
+  color: #1d3450;
+  font: 11.5px/1.5 Consolas, monospace;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* 未感知到键 is a warning, not an error: amber rule, plain wording. */
+.acp-import-ir-warn {
+  margin: 0 0 6px;
+  padding: 6px 9px;
+  border-left: 2px solid #b8860b;
+  background: #fdf6e6;
+  color: #4a3a12;
+  font-size: 12px;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+.acp-import-ir-ok {
+  margin: 0 0 6px;
+  color: #2f6b46;
+  font-size: 12px;
+}
+
+.acp-import-ir-notes-title {
+  margin: 8px 0 2px;
+  color: #5b7089;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-import-ir-notes {
+  margin: 0 0 6px;
+  padding-left: 18px;
+  color: #40566c;
+  font: 11.5px/1.6 Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.acp-import-ir-notes-hint {
+  margin: 0;
+  color: #5b7089;
+  font-size: 11.5px;
+}
+
 .acp-import-next-status {
   margin: 10px 0 0;
   color: #40566c;
@@ -13571,6 +13670,55 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.55;
+}
+
+/* ── import notes (warnings ≠ findings) ──────────────────────────────── */
+
+.acp-diag-import {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 14px 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--accent);
+  background: rgba(var(--accent-rgb), 0.06);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.acp-diag-import-title {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-diag-import-bonds {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.acp-diag-import-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-secondary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.acp-diag-import-hint {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
 }
 
 .acp-diag-passed {
@@ -14088,6 +14236,55 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   margin: 12px 14px;
   color: var(--text-secondary);
   font-size: 13px;
+}
+
+/* ── import notes (warnings ≠ plan, ≠ findings) ──────────────────────── */
+
+.acp-plan-import {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 14px 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--accent);
+  background: rgba(var(--accent-rgb), 0.06);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.acp-plan-import-title {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-plan-import-bonds {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.acp-plan-import-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-secondary);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.acp-plan-import-hint {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
 }
 
 .acp-plan-level {
