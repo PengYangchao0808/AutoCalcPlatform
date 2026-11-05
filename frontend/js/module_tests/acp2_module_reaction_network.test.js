@@ -45,16 +45,23 @@ module.exports.register = async function (h) {
       return {
         tagName: String(tag).toUpperCase(),
         children: [], parentNode: null, className: "", textContent: "", innerHTML: "",
-        hidden: false, disabled: false, attrs: {}, listeners,
+        hidden: false, disabled: false, attrs: {}, listeners, focused: false,
         setAttribute(k, v) { this.attrs[k] = String(v); },
         getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; },
         removeAttribute(k) { delete this.attrs[k]; },
         appendChild(child) { child.parentNode = this; this.children.push(child); return child; },
+        removeChild(child) {
+          const index = this.children.indexOf(child);
+          if (index >= 0) this.children.splice(index, 1);
+          child.parentNode = null;
+          return child;
+        },
         replaceChildren(...nodes) {
           this.children.forEach((c) => { c.parentNode = null; });
           this.children = nodes.slice();
           nodes.forEach((n) => { n.parentNode = this; });
         },
+        focus() { this.focused = true; },
         addEventListener(type, fn) {
           if (!listeners.has(type)) listeners.set(type, new Set());
           listeners.get(type).add(fn);
@@ -1086,14 +1093,19 @@ module.exports.register = async function (h) {
     const instances = [];
     function cytoscape(options) {
       const handlers = [];
-      const elements = (options.elements || []).map((raw) => {
-        const classes = new Set(String(raw.classes || "").split(/\s+/).filter(Boolean));
+      function makeElement(raw) {
+        const initial = Array.isArray(raw.classes) ? raw.classes : String(raw.classes || "").split(/\s+/);
+        const classes = new Set(initial.filter(Boolean));
         let position = Object.assign({ x: 0, y: 0 }, raw.position || {});
         let selected = false;
         return {
           raw,
           id: () => raw.data.id,
-          data: (key) => raw.data[key],
+          data(arg) {
+            if (typeof arg === "string") return raw.data[arg];
+            if (arg && typeof arg === "object") { Object.assign(raw.data, arg); return raw.data; }
+            return raw.data;
+          },
           position(next) { if (next) position = { x: next.x, y: next.y }; return Object.assign({}, position); },
           select() { selected = true; },
           unselect() { selected = false; },
@@ -1101,17 +1113,27 @@ module.exports.register = async function (h) {
           addClass(name) { String(name).split(/\s+/).filter(Boolean).forEach((c) => classes.add(c)); },
           removeClass(name) { String(name).split(/\s+/).filter(Boolean).forEach((c) => classes.delete(c)); },
           hasClass(name) { return classes.has(name); },
+          classes(arg) {
+            if (arg == null) return [...classes];
+            const list = Array.isArray(arg) ? arg : String(arg).split(/\s+/);
+            classes.clear();
+            list.filter(Boolean).forEach((c) => classes.add(c));
+            return [...classes];
+          },
         };
-      });
+      }
+      const elements = (options.elements || []).map(makeElement);
       const cy = {
         options, elements, layouts: [], fitCalls: [], zoomLevel: 1,
-        destroyed: false, resizeCalls: 0,
+        destroyed: false, resizeCalls: 0, panValue: { x: 0, y: 0 },
       };
       function collection(items) {
         return {
           items,
           length: items.length,
           filter(fn) { return collection(items.filter(fn)); },
+          forEach(fn) { items.forEach(fn); return this; },
+          map(fn) { return items.map(fn); },
           add(other) {
             const merged = items.slice();
             other.items.forEach((item) => { if (merged.indexOf(item) === -1) merged.push(item); });
@@ -1141,6 +1163,20 @@ module.exports.register = async function (h) {
       cy.edges = () => collection(elements.filter((e) => e.raw.group === "edges"));
       cy.elements = () => collection(elements);
       cy.getElementById = (id) => elements.find((e) => e.id() === id) || null;
+      cy.add = (raws) => {
+        (Array.isArray(raws) ? raws : [raws]).forEach((raw) => {
+          if (!raw || !raw.data || elements.some((e) => e.id() === raw.data.id)) return;
+          elements.push(makeElement(raw));
+        });
+        return cy;
+      };
+      cy.remove = (items) => {
+        (Array.isArray(items) ? items : [items]).forEach((item) => {
+          const index = elements.indexOf(item);
+          if (index >= 0) elements.splice(index, 1);
+        });
+        return cy;
+      };
       cy.on = (event, arg1, arg2) => {
         const selector = typeof arg1 === "string" ? arg1 : null;
         const fn = typeof arg1 === "function" ? arg1 : arg2;
@@ -1159,8 +1195,13 @@ module.exports.register = async function (h) {
       cy.fit = (eles, padding) => { cy.fitCalls.push({ eles, padding }); };
       cy.zoom = (arg) => {
         if (arg == null) return cy.zoomLevel;
-        cy.zoomLevel = arg.level;
+        cy.zoomLevel = typeof arg === "number" ? arg : arg.level;
         return cy.zoomLevel;
+      };
+      cy.pan = (arg) => {
+        if (arg == null) return Object.assign({}, cy.panValue);
+        cy.panValue = { x: arg.x, y: arg.y };
+        return cy;
       };
       cy.width = () => 900;
       cy.height = () => 480;
@@ -1180,7 +1221,14 @@ module.exports.register = async function (h) {
     if (options.width) {
       host.getBoundingClientRect = () => ({ width: options.width, height: 800 });
     }
-    const overrides = { document: dom.document, setTimeout: (fn) => { fn(); return 1; }, clearTimeout: () => {} };
+    const overrides = {
+      document: dom.document,
+      // A manual timer queue, so the 180 ms hover delay can be driven by a test.
+      setTimeout: options.timers
+        ? (fn, ms) => options.timers.push({ fn, ms })
+        : (fn) => { fn(); return 1; },
+      clearTimeout: options.timers ? (id) => { id && (id.cleared = true); } : () => {},
+    };
     if (options.ResizeObserver) overrides.ResizeObserver = options.ResizeObserver;
     const sandbox = makeSandbox(overrides);
     if (options.i18n) {
@@ -1202,7 +1250,7 @@ module.exports.register = async function (h) {
     const commands = makeCommands();
     const context = makeContext(options.projectId === null ? null : "proj-a", "P");
     const cytoscape = options.cytoscape === null ? null : (options.cytoscape || makeCytoscapeV2());
-    const instance = sandbox.ACPNextModules["reaction-network"].factory({
+    const deps = {
       doc: dom.document,
       request: makeRequest().request,
       context,
@@ -1210,11 +1258,15 @@ module.exports.register = async function (h) {
       graphSource,
       cytoscape,
       cytoscapeElk: function extension() {},
-    });
+    };
+    if (options.clickCompat) deps.clickCompat = options.clickCompat;
+    if (options.depictionSource) deps.depictionSource = options.depictionSource;
+    if (options.theme) deps.theme = options.theme;
+    const instance = sandbox.ACPNextModules["reaction-network"].factory(deps);
     await instance.mount(host, { context });
     await flush();
     return {
-      dom, host, sandbox, commands, context, calls, cytoscape, instance,
+      dom, host, sandbox, commands, context, calls, cytoscape, instance, deps,
       root: host.children[0],
       cy: cytoscape ? cytoscape.instances[cytoscape.instances.length - 1] : null,
       lib: sandbox.ACPNextReactionNetwork,
@@ -1303,7 +1355,9 @@ module.exports.register = async function (h) {
     const { sandbox } = load();
     const lib = sandbox.ACPNextReactionNetwork;
     const grouped = lib.groupGraph(lib.mapGraphPayload(GRAPH_WIRE));
-    const elements = lib.layeredElements(grouped, lib.layoutLayered(grouped));
+    const layout = lib.layoutLayered(grouped);
+    // Expert presentation = the shipped full layering (byte-compatible classes).
+    const elements = lib.layeredElements(grouped, layout, { presentation: "expert" });
 
     const edges = elements.filter((e) => e.group === "edges");
     assertEq(edges.length, 4);
@@ -1311,18 +1365,31 @@ module.exports.register = async function (h) {
     edges.forEach((edge) => { byRelation[edge.data.relation] = edge; });
     ["lineage", "shared_structure", "verified_relation", "hypothesis"].forEach((relation) => {
       assert(byRelation[relation], "edge present: " + relation);
-      assertEq(byRelation[relation].classes, "is-relation-" + relation, "styled per relation");
+      assert(Array.isArray(byRelation[relation].classes), "classes are a list, never a packed string");
+      assert(byRelation[relation].classes.indexOf("is-relation-" + relation) !== -1, "styled per relation");
+      assertEq(byRelation[relation].classes.filter((c) => c.indexOf("is-relation-") === 0),
+        ["is-relation-" + relation], "exactly one relation class");
       assert(byRelation[relation].data.label && byRelation[relation].data.label.length > 0,
         "every edge carries its relation in text, never colour alone: " + relation);
     });
     assertEq(byRelation.hypothesis.data.label, "假设", "hypothesis is labelled explicitly");
+    // Lineage + shared_structure are expert-only: task/structural genealogy is
+    // never a chemical reaction, so the main graph does not draw it.
+    assertEq(lib.EXPERT_ONLY_RELATIONS, { lineage: true, shared_structure: true });
+    const mainElements = lib.layeredElements(grouped, layout, { presentation: "main" });
+    const mainLineage = mainElements.find((e) => e.group === "edges" && e.data.relation === "lineage");
+    assert(mainLineage.classes.indexOf("is-expert-only") !== -1, "lineage is hidden in the main graph");
+    assert(mainLineage.classes.indexOf("is-main") !== -1, "and carries the presentation class");
+    const mainVerified = mainElements.find((e) => e.group === "edges" && e.data.relation === "verified_relation");
+    assert(mainVerified.classes.indexOf("is-expert-only") === -1,
+      "verified_relation comes from a persisted backend relation and stays in the main graph");
 
     const nodes = elements.filter((e) => e.group === "nodes" && e.data.nodeId);
     const refuted = nodes.find((n) => n.data.id === "sha256:str1");
-    assert(String(refuted.classes).indexOf("is-claim-refuted") !== -1, "claim state is a class");
+    assert(refuted.classes.indexOf("is-claim-refuted") !== -1, "claim state is a class");
     assert(refuted.data.label.indexOf("已反驳") !== -1, "and a text token, not colour only");
     const unclaimed = nodes.find((n) => n.data.id === "sha256:str2");
-    assert(String(unclaimed.classes).indexOf("is-claim-none") !== -1, "no claim is its own state");
+    assert(unclaimed.classes.indexOf("is-claim-none") !== -1, "no claim is its own state");
     assert(unclaimed.data.label.indexOf("无声明") === -1, "an absent claim adds no label noise");
 
     const species = nodes.find((n) => n.data.id === "mol_caffeine");
@@ -1331,13 +1398,27 @@ module.exports.register = async function (h) {
     assert(species.data.label.indexOf("2 任务/尝试") !== -1,
       "distinct referencing task count is on the anchor, got: " + species.data.label);
     assert(species.data.collapsedLabel.indexOf("▸") === 0, "collapsed variant keeps the counts");
+    // The main graph shows the user name ONLY — the expert text stays in `label`
+    // so switching the presentation never rewrites data.
+    assertEq(species.data.mainLabel, "caffeine");
+    assertEq(species.data.w, lib.SPECIES_W);
+    assertEq(species.data.h, lib.SPECIES_H);
+    assert(lib.SPECIES_W >= 120 && lib.SPECIES_W <= 220, "species box is 120—220 px wide");
+    assertEq(lib.SPECIES_H, 42, "species box is 42 px high");
 
     const ts = nodes.find((n) => n.data.id === "sha256:ts1");
-    assert(String(ts.classes).indexOf("is-transition_state") !== -1, "TS has its own layer class");
+    assert(ts.classes.indexOf("is-transition_state") !== -1, "TS has its own layer class");
     assert(ts.data.label.indexOf("过渡态") !== -1, "and its layer text");
+    assert(ts.data.capsuleLabel.indexOf("过渡态") === 0, "the main-graph capsule names the object type");
+    assert(ts.data.capsuleLabel.indexOf("TS 证据待补") !== -1,
+      "no comparable barrier → the capsule names the missing evidence");
+    assert(ts.data.capsuleLabel.indexOf("能量不可比较") !== -1, "and says the energies are not comparable");
+    assert(ts.data.capsuleLabel.indexOf("0") === -1, "a missing barrier is never rendered as 0");
+    assert(ts.data.capsuleLabel.indexOf("18.4") === -1, "and never as an example number");
 
-    const bands = elements.filter((e) => e.group === "nodes" && String(e.classes).indexOf("is-band-title") !== -1);
-    assertEq(bands.map((b) => b.data.label), ["过渡态", "任务与尝试"], "band titles are text");  });
+    const bands = elements.filter((e) => e.group === "nodes" && e.classes.indexOf("is-band-title") !== -1);
+    assertEq(bands.map((b) => b.data.label), ["过渡态", "任务与尝试"], "band titles are text");
+  });
 
   await test("reaction-network: graph.v1 renders as a layered canvas and never runs a layout", async () => {
     const mounted = await mountGraph();
@@ -1347,8 +1428,15 @@ module.exports.register = async function (h) {
     assertEq(root.getAttribute("data-net-renderer"), "cytoscape");
     assertEq(mounted.cytoscape.instances.length, 1, "one canvas instance");
     assertEq(mounted.cy.layouts.length, 0, "preset geometry — no layout engine is run at all");
-    assert(!action(root, "relayout") || action(root, "relayout").hidden === true,
-      "a deterministic layout has no re-layout control");
+    // §13.16.6: 重新布局 / 适应视图 are the ONLY controls that recompute or fit.
+    assert(!!action(root, "relayout") && action(root, "relayout").hidden === false,
+      "the explicit re-layout control is available");
+    assertEq(action(root, "relayout").textContent, "重新布局");
+    assertEq(action(root, "fit").textContent, "适应视图");
+    assertEq(root.getAttribute("data-net-presentation"), "main", "the main graph is the default");
+    // The first render fits the camera once; nothing else does.
+    assertEq(mounted.cy.fitCalls.length, 1, "exactly one initial fit");
+    assertEq(mounted.cy.layouts.length, 0, "still no layout engine");
 
     // The legend names every relation and every claim in text.
     const legend = byClass(root, "acp-net-legend");
@@ -1387,22 +1475,51 @@ module.exports.register = async function (h) {
     assert(body.indexOf("无证据记录") !== -1, "a missing evidence reference is stated, not invented");
     assert(body.indexOf("2 个结构归属该物种") !== -1, "cluster size shown");
 
+    // UI-03: selecting ONLY sets the focus — nothing navigates, nothing touches
+    // the viewer. The explicit 查看 3D / 查看任务 controls perform navigation.
+    assertEq(mounted.commands.calls.length, 0, "selection issues no navigation command");
+    assertEq(mounted.context.focus.length, 1, "the object focus is published");
+    assertEq(mounted.context.focus[0].networkNodeId, "mol_caffeine");
+    assertEq(detail.getAttribute("data-net-inspector-fixed"), "true", "the inspector is a fixed surface");
+    assert(mounted.cy.getElementById("mol_caffeine").selected(), "canvas selection synced");
+    assertEq(mounted.cy.layouts.length, 0, "selection does not lay the graph out");
+    const viewer = walk(detail).find((n) => n.getAttribute
+      && n.getAttribute("data-net-inspector-action") === "next.network.inspector.view_3d");
+    assert(!!viewer && viewer.textContent === "查看 3D", "an explicit 查看 3D control exists");
+    viewer.fire("click", {});
+    await flush();
     const call = mounted.commands.calls.find((c) => c.command === "openStructure");
-    assert(!!call, "the structure is published for the viewer");
-    assertEq(call.ref.preview, true, "as a preview — the workspace is NOT switched");
+    assert(!!call, "the explicit control publishes the structure");
+    assertEq(call.ref.preview, undefined, "and it is a real navigation, not a preview");
     assertEq(call.ref.moleculeIdentityKey, "mol_caffeine", "molecule identity passed through");
     assertEq(call.ref.jobId, "job-s1");
     assertEq(call.ref.projectId, "proj-a");
     assert(!("contentChecksum" in call.ref), "no checksum is invented for a molecule identity");
-    assert(mounted.cy.getElementById("mol_caffeine").selected(), "canvas selection synced");
-    assertEq(mounted.cy.layouts.length, 0, "selection does not lay the graph out");
 
     const live = byClass(mounted.root, "acp-net-live");
     assert(text(live).indexOf("已选择物种：caffeine") !== -1, "selection announced: " + text(live));
+    assert(text(live).indexOf("mol_caffeine") !== -1, "the announcement carries the read-only identifier");
     mounted.cy.fireBackground("tap");
     await flush();
     assertEq(text(live), "已清除选择", "clearing the canvas selection is announced too");
     mounted.instance.dispose();
+  });
+
+  await test("reaction-network: the pre-UI-03 click semantics stay behind the compat switch", async () => {
+    const mounted = await mountGraph({ clickCompat: "legacy" });
+    mounted.cy.fire("tap", "node", mounted.cy.getElementById("mol_caffeine"));
+    await flush();
+    const call = mounted.commands.calls.find((c) => c.command === "openStructure");
+    assert(!!call, "compat mode publishes the structure on select");
+    assertEq(call.ref.preview, true, "as a preview — the workspace is still not switched");
+    mounted.instance.dispose();
+
+    // The default stays focus-only.
+    const modern = await mountGraph();
+    modern.cy.fire("tap", "node", modern.cy.getElementById("mol_caffeine"));
+    await flush();
+    assertEq(modern.commands.calls.length, 0, "default: selecting only sets focus");
+    modern.instance.dispose();
   });
 
   await test("reaction-network: a species lane expands and collapses without re-laying out", async () => {
@@ -1595,18 +1712,25 @@ module.exports.register = async function (h) {
     mounted.cy.fire("tap", "node", mounted.cy.getElementById("sha256:str2"));
     await flush();
     assertEq(mounted.cy.getElementById("sha256:str2").selected(), true);
+    const positionBefore = mounted.cy.getElementById("sha256:str2").position();
+    const fitsBefore = mounted.cy.fitCalls.length;
 
     action(root, "load-more").fire("click", {});
     await flush();
     assertEq(mounted.calls.length, 2, "second page requested");
     assertEq(mounted.calls[1].cursor, "cursor-2", "cursor replayed verbatim");
-    assertEq(mounted.cytoscape.instances.length, 2, "the merged page re-renders the canvas");
+    // §13.16.6: a graph update PATCHES the existing canvas. The same instance is
+    // kept, the camera is not fitted and no layout is run.
+    assertEq(mounted.cytoscape.instances.length, 1, "the same canvas instance is patched");
+    assertEq(mounted.cy.fitCalls.length, fitsBefore, "a patch never fits the camera");
+    assertEq(mounted.cy.layouts.length, 0, "a patch never runs a layout");
 
-    const cy2 = mounted.cytoscape.instances[1];
-    const ids = cy2.nodes().items.map((e) => e.id());
-    assert(ids.indexOf("sha256:str3") !== -1, "the new page's node is present");
+    const ids = mounted.cy.nodes().items.map((e) => e.id());
+    assert(ids.indexOf("sha256:str3") !== -1, "the new page's node was added");
     assertEq(ids.filter((id) => id === "sha256:str1").length, 1, "a duplicate node id is not appended twice");
-    assert(cy2.getElementById("sha256:str2").selected(),
+    assertEq(mounted.cy.getElementById("sha256:str2").position(), positionBefore,
+      "an existing node did not move");
+    assert(mounted.cy.getElementById("sha256:str2").selected(),
       "the selection survives the re-fetch");
     assert(byClass(root, "acp-net-partial").hidden, "the banner is gone once every page is loaded");
 
@@ -1723,15 +1847,24 @@ module.exports.register = async function (h) {
     const mounted = await mountGraph();
     mounted.cy.fire("tap", "edge", mounted.cy.getElementById("e-lineage"));
     await flush();
-    const taskCall = mounted.commands.calls.find((c) => c.command === "openTask");
-    assert(!!taskCall, "a lineage edge opens its downstream task");
-    assertEq(taskCall.ref.jobId, "job-s1", "genealogy points at the downstream task");
-    assertEq(taskCall.ref.source, "reaction-network");
+    // Selecting an edge is still selection: the inspector names the relation.
     const lineageBody = text(byClass(mounted.root, "acp-net-detail"));
     assert(lineageBody.indexOf("谱系") !== -1, "the inspector names the relation");
     assert(lineageBody.indexOf("不是反应路径") !== -1, "and says it is genealogy, not a reaction path");
+    assertEq(mounted.commands.calls.length, 0, "selection alone navigates nowhere");
+    const openTask = walk(byClass(mounted.root, "acp-net-detail"))
+      .find((n) => n.getAttribute
+        && n.getAttribute("data-net-inspector-action") === "next.network.inspector.view_task");
+    assert(!!openTask && openTask.textContent === "查看任务", "an explicit 查看任务 control exists");
+    openTask.fire("click", {});
+    await flush();
+    const taskCall = mounted.commands.calls.find((c) => c.command === "openTask");
+    assert(!!taskCall, "the explicit control opens the downstream task");
+    assertEq(taskCall.ref.jobId, "job-s1", "genealogy points at the downstream task");
+    assertEq(taskCall.ref.source, "reaction-network");
 
-    // A hypothesis edge is NOT a task relationship: it must not navigate.
+    // A hypothesis edge is NOT a task relationship: it must not navigate, and it
+    // offers no task control at all.
     mounted.commands.calls.length = 0;
     mounted.cy.fire("tap", "edge", mounted.cy.getElementById("e-hyp"));
     await flush();
@@ -1739,6 +1872,18 @@ module.exports.register = async function (h) {
     const hypothesisBody = text(byClass(mounted.root, "acp-net-detail"));
     assert(hypothesisBody.indexOf("未验证的研究假设") !== -1,
       "the hypothesis inspector marks it as unverified");
+    assert(!walk(byClass(mounted.root, "acp-net-detail"))
+      .some((n) => n.getAttribute
+        && n.getAttribute("data-net-inspector-action") === "next.network.inspector.view_task"),
+    "a hypothesis edge offers no task navigation");
     mounted.instance.dispose();
+
+    // Compatibility mode keeps the pre-UI-03 edge behaviour (open on select).
+    const legacy = await mountGraph({ clickCompat: "legacy" });
+    legacy.cy.fire("tap", "edge", legacy.cy.getElementById("e-lineage"));
+    await flush();
+    const legacyCall = legacy.commands.calls.find((c) => c.command === "openTask");
+    assert(!!legacyCall, "compat mode opens the task on edge select");
+    legacy.instance.dispose();
   });
 };

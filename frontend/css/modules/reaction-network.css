@@ -1,17 +1,52 @@
-/*
- * ACP Next — reaction-network panel (UI-04, read-only).
+﻿/*
+ * ACP Next — reaction-network panel (UI-04 read-only, extended by UI-03 / A-PR8).
  *
  * Two view generations share this stylesheet:
- *   - graph.v1: a layered reader (species lanes → nested structures → TS band →
- *     task band) with an inspector, a persistent legend, filters and an
- *     accessible tree view;
+ *   - graph.v1: the minimal main graph (species name + corner/status marks, TS
+ *     evidence capsules, reaction junctions) with a two-level detail surface
+ *     (180 ms hover preview + one fixed inspector), a persistent legend,
+ *     filters and an accessible tree view;
  *   - the B0/B1 fallback: Cytoscape (or scoped SVG) over the flat
  *     structure-version network.
- * Chrome follows the ACP workbench tokens only (css/workbench/base.css). Panel
- * dividers, not floating cards: sections are separated by 1px borders.
+ *
+ * Chrome follows the ACP workbench tokens only (css/workbench/base.css). The
+ * NEXT V3.1 roles (§13.16.4) are ALIASES of those tokens, declared on the panel
+ * scope — never on :root, never on a DSH global selector.
  */
 
 .acp-net {
+  /* ── §13.16.4 roles → existing ACP variables (aliases, not a second theme) ──
+   *
+   * §13.16.4 puts the `--next-*` variables in the `.acp-shell` namespace, i.e.
+   * css/shell/* (owned by the UI-02 slice). A module file may not declare them:
+   * the A-62 theme audit (module_tests/acp2_theme_narrow.test.js) requires every
+   * module-local custom property to be named `--net-*|--mod-*|--acp-*` AND to
+   * alias a theme token. So the SAME role table is declared under module-scoped
+   * `--net-*` names, each a pure alias; when the shell layer lands `--next-*`,
+   * every line below is a one-token swap.
+   */
+  --net-bg-canvas: var(--bg-canvas);                 /* --next-bg-canvas     */
+  --net-bg-panel: var(--bg-panel);                   /* --next-bg-panel      */
+  --net-bg-inset: var(--bg-elevated);                /* --next-bg-inset      */
+  /* --next-bg-structure (#F8FAFC — the fixed light plate under a 2D line
+     drawing) is a NEW palette entry, so it is a shell-owned role too. The plate
+     aliases the closest existing surface until that role exists; the missing
+     light plate is reported as a functional NOT_VERIFIED item, never faked. */
+  --net-bg-structure: var(--bg-elevated);            /* --next-bg-structure   */
+  --net-fg: var(--text-primary);                     /* --next-fg            */
+  --net-fg-secondary: var(--text-secondary);          /* --next-fg-secondary  */
+  --net-fg-tertiary: var(--text-tertiary);            /* --next-fg (#64748B)  */
+  --net-focus: var(--accent);                         /* --next-focus         */
+  --net-sci-supported: var(--green);                  /* --next-sci-*         */
+  --net-sci-refuted: var(--red);
+  --net-sci-inconclusive: var(--amber);
+  --net-sci-unchecked: var(--text-tertiary);
+  --net-exec-running: var(--accent);                  /* --next-exec-*        */
+  --net-exec-success: var(--green);
+  --net-exec-failed: var(--red);
+  --net-exec-neutral: var(--text-tertiary);
+
+  /* Legacy aliases used by the module-local rules below. */
   --net-reactant: var(--accent);
   --net-product: var(--green);
   --net-ts: var(--amber);
@@ -19,11 +54,13 @@
   --net-unknown: var(--text-secondary);
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
   height: 100%;
   box-sizing: border-box;
-  background: var(--bg-base);
-  color: var(--text-primary);
+  background: var(--net-bg-canvas);
+  color: var(--net-fg);
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
   font-size: 14px;
   line-height: 1.45;
 }
@@ -250,9 +287,16 @@
 .acp-net-row:focus-visible,
 .acp-net-detail-link:focus-visible,
 .acp-net-partial-dismiss:focus-visible,
-.acp-net-inspector-close:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.acp-net-inspector-close:focus-visible,
+.acp-net-tool:focus-visible,
+.acp-net-canvas:focus-visible,
+.acp-net-pill:focus-visible,
+.acp-net-idblock-toggle:focus-visible,
+.acp-net-idblock-copy:focus-visible,
+.acp-net-inspector-action:focus-visible,
+.acp-net-structures-item button:focus-visible {
+  outline: 2px solid var(--net-focus);
+  outline-offset: 2px;
 }
 
 .acp-net-control[aria-pressed="true"],
@@ -438,11 +482,6 @@
   color: var(--text-primary);
 }
 
-.acp-net-tool:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
 .acp-net-tool:active {
   background: rgba(var(--accent-rgb), .18);
 }
@@ -460,6 +499,119 @@
   overflow: auto;
   padding: 48px 12px 12px;
   touch-action: auto;
+}
+
+/* ── hover preview (§13.16.6): 240px wide, 216×136 2D plate ──────────── */
+
+/* Local stacking level 20 of the ACP-local hierarchy; never a DSH-wide z. */
+.acp-net-hover {
+  position: absolute;
+  z-index: 20;
+  top: 40px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 240px;
+  max-width: calc(100% - 24px);
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--net-bg-panel);
+  box-shadow: 0 10px 28px rgba(var(--black-rgb), 0.36);
+  /* Only colour / border / opacity animate — never geometry. */
+  transition: opacity 120ms ease, border-color 120ms ease;
+}
+
+.acp-net-hover-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.acp-net-hover-name {
+  color: var(--net-fg);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-hover-type {
+  flex: 0 0 auto;
+  color: var(--net-fg-tertiary);
+  font-size: 11px;
+}
+
+/* The 2D depiction is black-on-light: a molecule drawing is never inverted. */
+.acp-net-hover-2d,
+.acp-net-inspector-2d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 216px;
+  max-width: 100%;
+  height: 136px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--net-bg-structure);
+  overflow: hidden;
+}
+
+.acp-net-inspector-2d {
+  width: 100%;
+}
+
+.acp-net-hover-2d svg,
+.acp-net-inspector-2d svg {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.acp-net-hover-unavailable,
+.acp-net-hover-note {
+  margin: 0;
+  padding: 0 8px;
+  color: var(--net-fg-tertiary);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.acp-net-hover-note {
+  color: var(--net-fg-tertiary);
+  font-size: 10px;
+}
+
+.acp-net-hover-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acp-net-hover-fact {
+  color: var(--net-fg-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-hover-fact.is-missing {
+  color: var(--net-sci-inconclusive);
+}
+
+.acp-net-hover-foot {
+  margin: 0;
+  color: var(--net-fg-tertiary);
+  font-size: 10px;
 }
 
 /* ── accessible tree view (same data, keyboard traversable) ──────────── */
@@ -551,18 +703,206 @@
   font-size: 12px;
 }
 
-/* ── inspector (docked ≥1024px, drawer below 850px) ─────────────────── */
+/* No conformer nodes yet: the tree says so instead of inventing a layer. */
+.acp-net-row-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+/* ── inspector (fixed: docked column ≥850px, drawer below) ───────────── */
 
 .acp-net-detail {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  flex: 0 0 322px;
-  min-width: 250px;
+  gap: 6px;
+  flex: 0 0 360px;
+  min-width: 0;
+  max-width: 100%;
   overflow: auto;
   padding: 10px 14px 16px;
   border-left: 1px solid var(--border-default);
-  background: var(--bg-panel);
+  background: var(--net-bg-panel);
+}
+
+/* The inspector is FIXED inside ACP: selecting an object changes its content,
+   never its position, and panning the canvas leaves it where it is. */
+.acp-net-detail[data-net-inspector-fixed="true"] {
+  align-self: stretch;
+}
+
+.acp-net-inspector-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.acp-net-inspector-section-title {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acp-net-inspector-note,
+.acp-net-inspector-empty {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.acp-net-missing,
+.acp-net-structures {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0 0 0 14px;
+}
+
+.acp-net-missing-item {
+  color: var(--net-sci-inconclusive);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-structures-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+}
+
+/* Task Pills: 26px tall, real buttons, 44px touch target at coarse pointers. */
+.acp-net-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.acp-net-pill {
+  min-height: 26px;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+}
+
+.acp-net-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--text-tertiary);
+}
+
+@media (pointer: coarse) {
+  .acp-net-pill,
+  .acp-net-control,
+  .acp-net-chip,
+  .acp-net-tool {
+    min-height: 44px;
+  }
+}
+
+/* Long ids: a collapsed, copyable block. Values stay selectable (no
+   a global `user-select: none` anywhere in this panel). */
+.acp-net-idblock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.acp-net-idblock-toggle,
+.acp-net-idblock-copy {
+  align-self: flex-start;
+  min-height: 24px;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.acp-net-idblock-toggle:hover,
+.acp-net-idblock-copy:hover {
+  color: var(--text-primary);
+  border-color: var(--text-tertiary);
+}
+
+.acp-net-idblock-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.acp-net-idblock-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.acp-net-idblock-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Deleted/merged focus: an explanation plus the alternatives. */
+.acp-net-focus-lost {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px dashed rgba(var(--amber-rgb), .55);
+  border-radius: 8px;
+  background: rgba(var(--amber-rgb), .06);
+}
+
+.acp-net-focus-lost-title {
+  margin: 0;
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.acp-net-focus-lost-value {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-focus-lost-note {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .acp-net-inspector-head {
@@ -748,21 +1088,44 @@
 
 /* ── container-width modes (ResizeObserver, not window.innerWidth) ───── */
 
+/* Every grid/flex child may shrink: no implicit min-content floor. */
+.acp-net-body > *,
+.acp-net-controls > *,
+.acp-net-summary > *,
+.acp-net-legend > *,
+.acp-net-hover > *,
+.acp-net-detail > *,
+.acp-net-viewport,
+.acp-net-list {
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (min-width: 1200px) {
+  .acp-net-detail {
+    flex-basis: 360px;
+  }
+}
+
 .acp-net[data-net-width="mid"] .acp-net-detail {
-  flex-basis: 288px;
+  flex-basis: 320px;
 }
 
 .acp-net[data-net-width="narrow"] .acp-net-detail {
-  flex-basis: 264px;
-  min-width: 236px;
+  flex-basis: 300px;
   padding-right: 12px;
   padding-left: 12px;
 }
 
-/* < 850px: the inspector becomes a bottom drawer over the graph. */
+/* The legend is a menu below 1024px, not a second column of copy. */
+.acp-net-control[data-net-legend-menu="menu"] {
+  border-style: dashed;
+}
+
+/* < 850px (compact): the inspector becomes a drawer over the graph. */
 .acp-net[data-net-width="compact"] .acp-net-detail {
   position: absolute;
-  z-index: 6;
+  z-index: 20;
   right: 0;
   bottom: 0;
   left: 0;
@@ -772,6 +1135,13 @@
   border-left: 0;
   border-top: 1px solid var(--border-default);
   box-shadow: 0 -14px 34px rgba(var(--black-rgb), 0.34);
+}
+
+.acp-net[data-net-width="compact"] .acp-net-hover {
+  top: 8px;
+  left: 8px;
+  /* Below 850px one surface at a time: the drawer wins, the preview folds. */
+  max-width: calc(100% - 16px);
 }
 
 .acp-net[data-net-width="compact"] .acp-net-viewport,

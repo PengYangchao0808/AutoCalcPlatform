@@ -83,10 +83,10 @@
   "schema": "acp2.experience.release-manifest.v1",
   "schema_version": "1.0.0",
   "static_assets": {
-    "bytes": 16101025,
-    "digest": "9c016fe20c4634b4d262dd057876940ba51575fd0978666d926cf6cdc9d48c0d",
+    "bytes": 16326680,
+    "digest": "b3f2b980d30be8467e41dfd3e68dae9ac176c1a3819bda7d94fe066cf92a1625",
     "files": 254,
-    "note": "Regenerated from the merged frontend worktree after ACP3 A-PR7 (chemistry intake to diagnostics to plan preview): chemistry-preview-query, the chemistry-diagnostics and plan-preview panels, the structure-import next actions and their three stylesheets. module_tests remain excluded from shipped assets, and no installed-wheel or scientific-chain acceptance is implied.",
+    "note": "Regenerated from the merged frontend worktree after ACP3 A-PR8 (UI-03 minimal main graph + two-level detail): the reaction-network panel (minimal species graph, 180 ms cache-only hover preview, one fixed inspector, presentation transform for the structure/task layers, TS evidence capsules and reaction junctions), its stylesheet and the regenerated dsh-plugin assets. module_tests remain excluded from shipped assets, and no installed-wheel, browser-pixel or scientific-chain acceptance is implied.",
     "release_id": "acp2-experience-0.3.0"
   },
   "task_id": "M5-01",

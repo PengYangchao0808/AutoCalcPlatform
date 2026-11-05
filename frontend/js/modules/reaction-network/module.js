@@ -78,7 +78,40 @@
   var LANE_GAP_X = 24;
   var LANE_GAP_Y = 28;
   var LANE_PAD = 12;
-  var HEADER_H = 34;
+
+  /* ── NEXT V3.1 §13.16.6: minimal main graph + two-level detail ───────── */
+
+  // Main-graph object box: 120—220 × 42 px. The species node fills the lane's
+  // inner width (LANE_W − 2·LANE_PAD = 220), the maximum of the spec range.
+  var SPECIES_W = 220;
+  var SPECIES_MIN_W = 120;
+  var SPECIES_H = 42;
+  var HEADER_H = SPECIES_H;
+  // Hover: the pointer must rest 180 ms; the preview is 240 px wide with a
+  // 216×136 2D depiction on a light plate.
+  var HOVER_DELAY_MS = 180;
+  var HOVER_W = 240;
+  var DEPICTION_W = 216;
+  var DEPICTION_H = 136;
+  var HOVER_CACHE_MAX = 64;
+  // Presentation transform. Expert-only layers/relations are hidden in the main
+  // graph — the model and the accessible tree keep every record regardless.
+  var PRESENTATIONS = ["main", "expert"];
+  var EXPERT_ONLY_LAYERS = { structure: true, conformer: true, task_attempt: true };
+  var EXPERT_ONLY_RELATIONS = { lineage: true, shared_structure: true };
+  // Click semantics. "focus_only" is the UI-03 default (selecting only sets the
+  // object focus); "legacy" restores the pre-UI-03 publish/navigate behaviour so
+  // the B0/B1 acceptance path can run until the new semantics are accepted.
+  var CLICK_COMPAT_MODES = { focus_only: true, legacy: true };
+  var DEFAULT_CLICK_COMPAT = "focus_only";
+  // Small status marker glyphs. A claim the backend never set draws NOTHING —
+  // "no marker" is the honest rendering of "no claim".
+  var STATUS_GLYPH = {
+    supported: "✓",
+    refuted: "✕",
+    inconclusive: "?",
+    not_evaluated: "·",
+  };
   var CHILD_W = 104;
   var CHILD_H = 42;
   var CHILD_COLS = 2;
@@ -119,10 +152,12 @@
   var DESCRIPTOR = {
     id: MODULE_ID,
     interfaceVersion: 1,
-    // 0.3.0: layered acp3.chemistry.graph.v1 view (species lanes, relation and
-    // claim encodings, inspector, filters, accessible tree); the B0/B1
+    // 0.4.0 (UI-03 / A-PR8): minimal main graph (species name + marks only),
+    // two-level detail (hover 2D preview + fixed inspector), presentation
+    // transform for the structure/task layers, TS capsules + reaction
+    // junctions, patch-only graph updates, focus-only selection. The B0/B1
     // structure-version renderer is unchanged behind the same contract.
-    version: "0.3.0",
+    version: "0.4.0",
     provides: ["network.read"],
     binds: ["networkNodeId"],
     capabilities: { requires: [], provides: ["network.read"] },
@@ -165,11 +200,12 @@
     "next.network.edge_from": "上游任务",
     "next.network.edge_to": "下游任务",
     "next.network.fit": "适应画布",
+    "next.network.fit_view": "适应视图",
     "next.network.relayout": "重新布局",
     "next.network.zoom_in": "放大",
     "next.network.zoom_out": "缩小",
     "next.network.hint": "滚轮缩放，拖动空白区域平移；点击节点或箭头查看冻结字段。",
-    "next.network.hint.graph": "滚轮缩放，拖动空白区域平移；单击节点或边查看详情，双击物种展开或折叠，双击其他节点打开结构。",
+    "next.network.hint.graph": "滚轮缩放，拖动空白区域平移；悬停 180ms 显示二维预览，单击节点或边进入固定详情；Esc 关闭预览。",
     "next.network.errorTitle": "反应网络不可用",
     "next.network.errorMessage": "reaction-network 模块加载失败，请查看控制台。",
     // Layered graph vocabulary. Mirrors the shell dictionary (i18n.js); this copy
@@ -264,6 +300,63 @@
     "next.network.aria.cleared": "已清除选择",
     "next.network.aria.missing": "之前选择的项目已不在当前数据中",
     "next.network.load_more_error": "加载更多失败：{message}",
+    // UI-03 (A-PR8) — contractual copy mirrored 1:1 with shell i18n (zh + en).
+    "next.network.unnamed": "未命名物种",
+    "next.network.identity_hint": "只读标识：{id}",
+    "next.network.presentation.more": "更多层级",
+    "next.network.presentation.fewer": "收起到主图",
+    "next.network.presentation.main": "主图",
+    "next.network.presentation.expert": "专家层",
+    "next.network.presentation.main_note": "主图只显示物种名称与后端已持久化的关系；结构、构象和任务层是可恢复的呈现变换，数据与可访问树不被删除。",
+    "next.network.presentation.expert_note": "专家层恢复现有全部层级：结构、构象、任务/尝试与谱系。",
+    "next.network.conformer.none": "结构记录，尚未构象聚类",
+    "next.network.ts.capsule": "过渡态",
+    "next.network.ts.evidence_missing": "TS 证据待补",
+    "next.network.ts.energy_incomparable": "能量不可比较",
+    "next.network.ts.evidence_source": "来源：{source}",
+    "next.network.ts.junction": "反应连接点",
+    "next.network.ts.junction_note": "多反应物/产物经连接点汇合，不压成不守计量的二元箭头",
+    "next.network.ts.multiple_note": "每个过渡态是独立对象，从不合并",
+    "next.network.barrier.kind": "能量类型：{kind}",
+    "next.network.barrier.reference": "参考态：{reference}",
+    "next.network.barrier.method": "方法入口：{method}",
+    "next.network.hover.region": "悬停预览：{label}",
+    "next.network.hover.unavailable": "二维结构暂不可用",
+    "next.network.hover.unavailable_note": "不以三维视图替代。",
+    "next.network.hover.structures": "结构 {count}",
+    "next.network.hover.tasks": "任务 {count}",
+    "next.network.hover.claim": "声明：{claim}",
+    "next.network.hover.missing": "缺证据：{items}",
+    "next.network.hover.escape": "按 Esc 关闭预览",
+    "next.network.hover.cached": "只读缓存 · 不触发准备/质检",
+    "next.network.inspector.view_3d": "查看 3D",
+    "next.network.inspector.view_task": "查看任务",
+    "next.network.inspector.section_missing": "缺证据清单",
+    "next.network.inspector.no_missing": "后端未登记缺证据项",
+    "next.network.inspector.section_structures": "结构/构象",
+    "next.network.inspector.section_tasks": "Task Pills",
+    "next.network.inspector.no_tasks": "无关联任务",
+    "next.network.inspector.section_source": "来源与 claim 版本",
+    "next.network.inspector.ids": "标识（可复制）",
+    "next.network.inspector.ids_show": "展开标识",
+    "next.network.inspector.ids_hide": "收起标识",
+    "next.network.inspector.copy": "复制",
+    "next.network.inspector.copied": "已复制",
+    "next.network.inspector.copy_failed": "复制不可用",
+    "next.network.inspector.focus_only": "选择只改变焦点，不跳转页面。",
+    "next.network.inspector.structure_of": "结构 {index}/{total}",
+    "next.network.focus.missing_title": "原聚焦对象已不在当前图中",
+    "next.network.focus.missing_note": "不会按名称自动跳到另一个对象；请从下列可用替代中选择。",
+    "next.network.focus.alternatives": "可用替代",
+    "next.network.focus.no_alternatives": "当前图没有可用替代。",
+    "next.network.legend.menu": "图例菜单",
+    "next.network.legend.menu_open": "打开图例菜单",
+    "next.network.legend.menu_close": "关闭图例菜单",
+    "next.network.aria.hover": "预览 {label}",
+    "next.network.aria.hover_closed": "预览已关闭",
+    "next.network.aria.presentation": "已显示{layer}",
+    "next.network.aria.selected_node_id": "已选择{layer}：{label}（只读标识 {identity}）",
+    "next.network.aria.focus_missing": "原聚焦对象 {label} 已不在图中，未按名称跳转",
   };
 
   function t(key, vars) {
@@ -767,6 +860,196 @@
       text(payload.schema) === GRAPH_SCHEMA;
   }
 
+  /**
+   * A comparable barrier needs every field a reader must see: the energy kind
+   * (ΔE / ΔH / ΔG), the numeric value, the unit, the reference state and the
+   * method entry point. A partial object is NOT comparable — the caller then
+   * renders "TS 证据待补 · 能量不可比较" instead of a number it cannot defend.
+   * @returns {{kind:string,value:number,unit:string,reference_state:string,method_ref:string,source:string}|null}
+   */
+  function comparableBarrier(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    if (raw.value == null || raw.value === "") return null;
+    var value = Number(raw.value);
+    if (!isFinite(value)) return null;
+    var kind = text(raw.kind);
+    var unit = text(raw.unit);
+    var reference = text(raw.reference_state);
+    var method = text(raw.method_ref) || text(raw.method);
+    if (!kind || !unit || !reference || !method) return null;
+    return {
+      kind: kind,
+      value: value,
+      unit: unit,
+      reference_state: reference,
+      method_ref: method,
+      source: text(raw.source),
+    };
+  }
+
+  /** Named-or-unnamed display rule (§13.16.6): a missing name is stated, never
+   *  replaced by an id, an index or a formula. */
+  function displayName(node) {
+    if (!node) return "";
+    if (node.labelled === false) return t("next.network.unnamed");
+    return node.label;
+  }
+
+  /** The type / charge-spin corner mark: only what the wire actually carries. */
+  function cornerMark(node) {
+    var meta = (node && node.metadata) || {};
+    var bits = [];
+    if (meta.charge != null && meta.charge !== "") {
+      var charge = Number(meta.charge);
+      if (isFinite(charge) && charge !== 0) bits.push(charge > 0 ? "+" + charge : String(charge));
+    }
+    if (meta.multiplicity != null && meta.multiplicity !== "") {
+      var multiplicity = Number(meta.multiplicity);
+      if (isFinite(multiplicity) && multiplicity !== 1) bits.push("M" + multiplicity);
+    }
+    return bits.join("·");
+  }
+
+  /** Small status marker: a claim the backend never set draws nothing. */
+  function statusMark(node) {
+    var key = node && node.claim ? node.claim.key : "";
+    return STATUS_GLYPH[key] || "";
+  }
+
+  function centroid(ids, positions) {
+    var x = 0;
+    var y = 0;
+    var n = 0;
+    (ids || []).forEach(function (id) {
+      var point = positions && positions[id];
+      if (!point) return;
+      x += point.x;
+      y += point.y;
+      n += 1;
+    });
+    return n ? { x: x / n, y: y / n } : null;
+  }
+
+  function midpointOf(a, b) {
+    if (!a || !b) return a || b || null;
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  }
+
+  /**
+   * One reaction per transition state. `verified_relation` edges incident to a
+   * TS split into a reactant side (`→ TS`) and a product side (`TS →`). A side
+   * with more than one participant needs a reaction junction: the graph must
+   * not compress it into a binary arrow that breaks stoichiometry. Multiple
+   * TSs are never merged — the key is the TS id.
+   */
+  function tsReactions(grouped) {
+    grouped = grouped || {};
+    var edges = grouped.edges || [];
+    var byId = grouped.byId || {};
+    return (grouped.nodes || []).filter(function (node) {
+      return node.layer === "transition_state";
+    }).map(function (node) {
+      var reactants = [];
+      var products = [];
+      var barrier = null;
+      edges.forEach(function (edge) {
+        if (edge.relation !== "verified_relation") return;
+        if (edge.to === node.id && byId[edge.from]) {
+          if (reactants.indexOf(edge.from) === -1) reactants.push(edge.from);
+          if (!barrier && edge.barrier) barrier = edge.barrier;
+        } else if (edge.from === node.id && byId[edge.to]) {
+          if (products.indexOf(edge.to) === -1) products.push(edge.to);
+          if (!barrier && edge.barrier) barrier = edge.barrier;
+        }
+      });
+      return {
+        id: node.id,
+        ts: node,
+        reactants: reactants,
+        products: products,
+        participants: reactants.length + products.length,
+        is_reaction: reactants.length > 0 || products.length > 0,
+        junction: reactants.length > 1 || products.length > 1,
+        barrier: barrier,
+      };
+    });
+  }
+
+  function reactionById(reactions, tsId) {
+    var list = Array.isArray(reactions) ? reactions : [];
+    for (var index = 0; index < list.length; index += 1) {
+      if (list[index].id === tsId) return list[index];
+    }
+    return null;
+  }
+
+  /**
+   * Capsule copy for one transition state. With a comparable barrier the text
+   * names ΔE/ΔH/ΔG, the unit, the reference state and the method entry; without
+   * one it names BOTH missing facts and never shows 0 or an example number.
+   */
+  function capsuleLabel(reaction) {
+    var lines = [t("next.network.ts.capsule")];
+    var barrier = reaction ? reaction.barrier : null;
+    if (barrier) {
+      lines.push(barrier.kind + " " + numberText(barrier.value, 1) + " " + barrier.unit);
+      lines.push(t("next.network.barrier.reference", { reference: barrier.reference_state }));
+    } else {
+      lines.push(t("next.network.ts.evidence_missing") + " · " + t("next.network.ts.energy_incomparable"));
+    }
+    return lines.join("\n");
+  }
+
+  /** Missing-evidence list for one object (§13.16.6). Every entry names the
+   *  source of the gap; an empty list is reported as "not recorded", never as
+   *  "no gap exists". */
+  function missingEvidence(node, options) {
+    options = options || {};
+    var reaction = options.reaction || null;
+    var items = [];
+    if (node && node.layer === "transition_state" && (!reaction || !reaction.barrier)) {
+      items.push(t("next.network.ts.evidence_missing") + " · " + t("next.network.ts.energy_incomparable"));
+      items.push(t("next.network.ts.evidence_source", {
+        source: reaction && reaction.is_reaction
+          ? t("next.network.relation.verified_relation.note")
+          : t("next.network.inspector.no_evidence"),
+      }));
+    }
+    if (options.conformers === 0) items.push(t("next.network.conformer.none"));
+    return items;
+  }
+
+  /** Cache key of a prepared 2D depiction: structure digest + depiction version
+   *  + theme. No prepare, no QC, no full-graph scan is ever keyed off this. */
+  function depictionKey(node, theme) {
+    if (!node) return "";
+    var digest = text(node.structure_checksum) || text(node.molecule_key) || text(node.id);
+    if (!digest) return "";
+    var depiction = node.metadata && node.metadata.depiction ? node.metadata.depiction : null;
+    var version = depiction ? text(depiction.version) || "0" : "0";
+    return digest + "|" + version + "|" + text(theme || "dark");
+  }
+
+  /**
+   * Sanitise a prepared SVG depiction before it is shown. This is not a full
+   * parser: it is a closed allowlist that REJECTS anything active (script,
+   * handler attributes, foreignObject, javascript: URLs, external references).
+   * A rejected or absent depiction renders the explicit unavailable state — the
+   * 3D view is never substituted.
+   */
+  function safeDepictionSvg(svg) {
+    var value = text(svg);
+    if (!value) return null;
+    if (value.indexOf("<svg") === -1) return null;
+    if (/<\s*script/i.test(value)) return null;
+    if (/<\s*foreignObject/i.test(value)) return null;
+    if (/<\s*image\b/i.test(value)) return null;
+    if (/javascript\s*:/i.test(value)) return null;
+    if (/\son[a-z]+\s*=/i.test(value)) return null;
+    if (/\s(href|xlink:href)\s*=\s*["']\s*(?!#)/i.test(value)) return null;
+    return value;
+  }
+
   var COUNT_FIELDS = ["species", "structures", "conformers", "transition_states", "task_attempts", "edges"];
   var COUNT_LABEL_KEYS = {
     species: "next.network.count.species",
@@ -842,11 +1125,17 @@
       if (LAYER_KEYS.indexOf(layer) === -1) { out.dropped.nodes += 1; return; }
       seenNodes[nodeId] = true;
       var task = raw.task_ref && typeof raw.task_ref === "object" && !Array.isArray(raw.task_ref) ? raw.task_ref : null;
+      var wireLabel = text(raw.label);
       out.nodes.push({
         id: nodeId,
         node_id: nodeId,
         layer: layer,
-        label: text(raw.label) || abbreviated(nodeId),
+        // `labelled` keeps the difference between "the backend sent no name" and
+        // "the backend sent this name": the main graph shows 未命名物种 for the
+        // former instead of promoting the abbreviated id to a user name.
+        labelled: wireLabel !== "",
+        label: wireLabel || abbreviated(nodeId),
+        main_label: wireLabel,
         identity_kind: text(raw.identity_kind),
         molecule_key: text(raw.molecule_identity_key),
         structure_checksum: text(raw.structure_checksum),
@@ -881,6 +1170,11 @@
         to: to,
         label: text(raw.label),
         evidence_ref: text(raw.evidence_ref),
+        // A comparable barrier is ONLY the one the backend persisted with every
+        // field a reader needs (kind, value, unit, reference state, method
+        // entry). Anything less maps to null and the capsule says the evidence
+        // is missing — never 0, never an example value.
+        barrier: comparableBarrier(raw.barrier),
       });
     });
 
@@ -1031,11 +1325,12 @@
       var x = cell.col * (LANE_W + LANE_GAP_X);
       var top = rowTops[cell.row] || 0;
       laneBoxes.push({ id: lane.id, x: x, y: top, w: LANE_W, h: cell.height });
+      // The species object box is the main-graph node: 120—220 × 42 px.
       positions[lane.id] = {
         x: x + LANE_W / 2,
-        y: top + LANE_PAD + HEADER_H / 2,
-        w: LANE_W - LANE_PAD * 2,
-        h: HEADER_H,
+        y: top + LANE_PAD + SPECIES_H / 2,
+        w: SPECIES_W,
+        h: SPECIES_H,
       };
       positions["lane:" + lane.id] = {
         x: x + LANE_W / 2,
@@ -1126,15 +1421,54 @@
     return lines.join("\n");
   }
 
-  /** Cytoscape projection of the layered graph (preset positions, no layout). */
-  function layeredElements(grouped, layout) {
+  /** Accessible name: the user name PLUS a read-only identifier, so duplicate
+   *  names stay distinguishable in the a11y tree. A name never participates in
+   *  identity — the identifier is display-only and the id stays authoritative. */
+  function accessibleName(node) {
+    if (!node) return "";
+    var name = displayName(node);
+    var identity = text(node.id);
+    if (!identity || identity === name) return name;
+    return name + " · " + t("next.network.identity_hint", { id: abbreviated(identity) });
+  }
+
+  /** Presentation classes of one element: `is-main` XOR `is-expert`, plus the
+   *  one view the element belongs to.
+   *  @param {"expert"|"mark"|null} layerOf "expert" = only in the expert layers,
+   *    "mark" = main-graph decoration only, null = visible in BOTH views. */
+  function presentationClasses(classes, presentation, layerOf) {
+    var list = Array.isArray(classes) ? classes : [];
+    if (presentation === "expert") list.push("is-expert");
+    else list.push("is-main");
+    if (layerOf === "expert") list.push("is-expert-only");
+    if (layerOf === "mark") list.push("is-main-only");
+    return list;
+  }
+
+  /** Cytoscape projection of the layered graph (preset positions, no layout).
+   *
+   * `options.presentation` ("main" default | "expert") is a PRESENTATION
+   * transform only: every node and edge is still emitted, the expert-only ones
+   * simply carry `is-expert-only` and are hidden by CSS in the main graph. No
+   * record is dropped from the model and the accessible tree keeps them all.
+   *
+   * Marks are real canvas objects too — the alternative (drawing corners inside
+   * a Cytoscape label) would put the status into the name, which is exactly
+   * what the main graph must not do.
+   */
+  function layeredElements(grouped, layout, options) {
+    options = options || {};
+    var presentation = options.presentation === "expert" ? "expert" : "main";
+    var reactions = Array.isArray(options.reactions) ? options.reactions : tsReactions(grouped);
+    var junctionTs = Object.create(null);
+    reactions.forEach(function (reaction) { if (reaction.junction) junctionTs[reaction.id] = true; });
     var elements = [];
     layout = layout || { positions: Object.create(null), lanes: [], bands: [] };
     (layout.lanes || []).forEach(function (box) {
       elements.push({
         group: "nodes",
         data: { id: "lane:" + box.id, kind: "lane", w: box.w, h: box.h, label: "" },
-        classes: "is-lane",
+        classes: presentationClasses(["is-lane"], presentation, "expert"),
         selectable: false,
         position: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
       });
@@ -1143,7 +1477,7 @@
       elements.push({
         group: "nodes",
         data: { id: "bandbox:" + band.key, kind: "band", w: band.w, h: band.h, label: "" },
-        classes: "is-band-box",
+        classes: presentationClasses(["is-band-box"], presentation, "expert"),
         selectable: false,
         position: { x: band.x + band.w / 2, y: band.y + band.h / 2 },
       });
@@ -1156,7 +1490,7 @@
           h: BAND_TITLE_H,
           label: t("next.network.band." + band.key),
         },
-        classes: "is-band-title",
+        classes: presentationClasses(["is-band-title"], presentation, "expert"),
         selectable: false,
         position: { x: band.x + band.w / 2, y: band.y + BAND_TITLE_H / 2 },
       });
@@ -1166,6 +1500,7 @@
       if (!point) return;
       var lane = node.parent ? grouped.laneById[node.parent]
         : (node.layer === "species" ? grouped.laneById[node.id] : null);
+      var reaction = node.layer === "transition_state" ? reactionById(reactions, node.id) : null;
       elements.push({
         group: "nodes",
         data: {
@@ -1173,16 +1508,85 @@
           nodeId: node.id,
           w: point.w,
           h: point.h,
+          // `label` keeps the expert text in BOTH presentations (the inspector
+          // and the tree read it); the main graph swaps to `mainLabel`/`capsuleLabel`
+          // through CSS, so switching never rewrites data.
           label: nodeLabelText(node, lane),
           collapsedLabel: collapsedLabelText(node, lane),
+          mainLabel: displayName(node),
+          ariaLabel: accessibleName(node),
+          capsuleLabel: node.layer === "transition_state" ? capsuleLabel(reaction) : "",
+          junction: reaction && reaction.junction ? "true" : "",
           layer: node.layer,
           claim: node.claim.key,
         },
-        classes: "is-" + node.layer + " is-claim-" + node.claim.key,
+        classes: presentationClasses(
+          ["is-" + node.layer, "is-claim-" + node.claim.key],
+          presentation,
+          EXPERT_ONLY_LAYERS[node.layer] ? "expert" : null
+        ),
+        position: { x: point.x, y: point.y },
+      });
+
+      if (node.layer !== "species") return;
+      // Corner mark (type / charge-spin) and status marker: separate, small,
+      // non-selectable canvas objects so the node label stays the plain name.
+      var corner = cornerMark(node);
+      if (corner) {
+        elements.push({
+          group: "nodes",
+          data: {
+            id: "mark:corner:" + node.id, kind: "mark", w: 22, h: 14, label: corner,
+            proxyNodeId: node.id, mark: "corner",
+          },
+          classes: presentationClasses(["is-mark", "is-mark-corner"], presentation, "mark"),
+          selectable: false,
+          position: { x: point.x + point.w / 2 - 12, y: point.y - point.h / 2 + 8 },
+        });
+      }
+      var status = statusMark(node);
+      if (status) {
+        elements.push({
+          group: "nodes",
+          data: {
+            id: "mark:status:" + node.id, kind: "mark", w: 18, h: 14, label: status,
+            proxyNodeId: node.id, mark: "status",
+          },
+          classes: presentationClasses(["is-mark", "is-mark-status"], presentation, "mark"),
+          selectable: false,
+          position: { x: point.x + point.w / 2 - 12, y: point.y + point.h / 2 - 8 },
+        });
+      }
+    });
+
+    // Reaction junctions: one per multi-participant reaction, at the meeting
+    // point between the two sides. It never merges two transition states.
+    reactions.forEach(function (reaction) {
+      if (!reaction.junction) return;
+      var left = midpointOf(centroid(reaction.reactants, layout.positions),
+        layout.positions[reaction.id]);
+      var right = midpointOf(centroid(reaction.products, layout.positions),
+        layout.positions[reaction.id]);
+      var point = midpointOf(left, right) || layout.positions[reaction.id];
+      if (!point) return;
+      elements.push({
+        group: "nodes",
+        data: {
+          id: "junction:" + reaction.id, kind: "junction", w: 104, h: 22,
+          label: t("next.network.ts.junction"), note: t("next.network.ts.junction_note"),
+          proxyNodeId: reaction.id, mark: "junction",
+        },
+        classes: presentationClasses(["is-junction-mark"], presentation, "mark"),
+        selectable: false,
         position: { x: point.x, y: point.y },
       });
     });
+
     grouped.edges.forEach(function (edge) {
+      var classes = ["is-relation-" + edge.relation];
+      // A junction reaction edge carries no binary arrowhead: the stoichometry
+      // is expressed by the junction, not by compressing it into one arrow.
+      if (junctionTs[edge.from] || junctionTs[edge.to]) classes.push("is-junction");
       elements.push({
         group: "edges",
         data: {
@@ -1192,8 +1596,13 @@
           target: edge.to,
           relation: edge.relation,
           label: t("next.network.relation." + edge.relation),
+          junction: junctionTs[edge.from] || junctionTs[edge.to] ? "true" : "",
         },
-        classes: "is-relation-" + edge.relation,
+        classes: presentationClasses(
+          classes,
+          presentation,
+          EXPERT_ONLY_RELATIONS[edge.relation] ? "expert" : null
+        ),
       });
     });
     return elements;
@@ -1308,6 +1717,10 @@
     var commandsApi = deps.commands || null;
     var cytoscapeFn = deps.cytoscape || (typeof window !== "undefined" ? window.cytoscape : null);
     var cytoscapeElkExtension = deps.cytoscapeElk || (typeof window !== "undefined" ? window.cytoscapeElk : null);
+    // Optional read-only depiction cache. `peek({digest, version, theme})` must
+    // be synchronous and side-effect free: a miss renders 二维结构暂不可用. There
+    // is no prepare/QC/scan call anywhere in the hover path.
+    var depictionSource = deps.depictionSource || null;
 
     var state = {
       generation: 0,
@@ -1329,10 +1742,31 @@
       graphWire: null,
       graph: null,
       graphLayout: null,
+      // One reaction per transition state (pure projection of the same edges).
+      reactions: [],
       expanded: Object.create(null),
       filters: freshFilters(),
       focusMode: false,
       view: "graph",
+      // UI-03: "main" (default minimal graph) | "expert" (all layers restored).
+      presentation: "main",
+      // "focus_only" (UI-03 default) | "legacy" (pre-UI-03 click semantics).
+      clickCompat: DEFAULT_CLICK_COMPAT,
+      // Frozen geometry: id → {x, y, w, h}. A data update only adds entries, so
+      // a patch never moves an object the user is already looking at.
+      positions: Object.create(null),
+      // Hover preview bookkeeping. Nothing here can reach the request path.
+      hover: { nodeId: "", timer: null, token: 0, visible: false, generation: 0, projectId: "" },
+      depictionCache: Object.create(null),
+      depictionCacheOrder: [],
+      // Restored by resume(): centre / zoom / filters / expansion / focus.
+      viewSnapshot: null,
+      // Depiction cache key part (host theme). The cache is keyed by structure
+      // digest + depiction version + theme, so a theme switch cannot reuse a
+      // plate rendered for the other background.
+      theme: deps.theme ? String(deps.theme) : "dark",
+      // Explanation shown when the focused object left the graph.
+      focusLost: null,
       legendCollapsed: false,
       truncationDismissed: false,
       loadingMore: false,
@@ -1354,6 +1788,10 @@
       renderer: "svg",
       resizeObserver: null,
     };
+    // UI-03 click compatibility. `deps.clickCompat` switches the graph_v1 click
+    // semantics; the B0/B1 + legacy renderers always keep their shipped
+    // behaviour (that renderer IS the compatibility surface).
+    if (deps.clickCompat && CLICK_COMPAT_MODES[deps.clickCompat]) state.clickCompat = deps.clickCompat;
     var cleanup = [];
 
     function on(node, type, handler) {
@@ -1430,14 +1868,25 @@
 
       var zoomOut = tool("zoom-out", "next.network.zoom_out", "−", true);
       var zoomIn = tool("zoom-in", "next.network.zoom_in", "+", true);
-      var fit = tool("fit", "next.network.fit", t("next.network.fit"), false);
+      var fit = tool("fit", "next.network.fit_view", t("next.network.fit_view"), false);
       var relayout = tool("relayout", "next.network.relayout", t("next.network.relayout"), false);
       viewport.appendChild(tools);
 
       var canvas = el(doc, "div", "acp-net-canvas");
       canvas.setAttribute("role", "application");
       canvas.setAttribute("aria-label", t("next.network.aria.graph"));
+      // Focusable: Esc must be able to hand focus back to the graph, and every
+      // control has to be reachable by keyboard.
+      canvas.setAttribute("tabindex", "0");
       viewport.appendChild(canvas);
+
+      // Hover preview. Fixed 240 px wide, 216×136 light plate for the 2D
+      // depiction; it is a read-only snapshot of already-prepared data.
+      var hover = el(doc, "div", "acp-net-hover");
+      hover.hidden = true;
+      hover.setAttribute("data-net-hover", "empty");
+      hover.setAttribute("role", "region");
+      viewport.appendChild(hover);
 
       // Equivalent accessible view of the same data (keyboard traversal).
       var list = el(doc, "div", "acp-net-list");
@@ -1469,18 +1918,36 @@
         root: root, head: head, sub: sub, source: source, partial: partial,
         viewport: viewport, tools: tools, canvas: canvas, stateNode: stateNode,
         skeleton: skeleton, emptyActions: emptyActions, controls: controls,
-        body: body, list: list, detail: detail, hint: hint, live: live,
+        body: body, list: list, detail: detail, hint: hint, live: live, hover: hover,
         zoomOut: zoomOut, zoomIn: zoomIn, fit: fit, relayout: relayout,
       };
       on(canvas, "click", onCanvasClick);
+      on(canvas, "keydown", onCanvasKeydown);
+      on(canvas, "mouseleave", function () { cancelHover(); });
+      on(hover, "mouseenter", keepHover);
+      on(hover, "mouseleave", function () { cancelHover(); });
       on(zoomOut, "click", function () { zoomGraph(1 / 1.25); });
       on(zoomIn, "click", function () { zoomGraph(1.25); });
-      on(fit, "click", fitGraph);
+      on(fit, "click", function () { fitGraph(); });
       on(relayout, "click", function () {
-        if (state.schema === "graph_v1") { fitGraph(); return; }
+        // Explicit re-layout: the ONLY path that recomputes geometry.
+        if (state.schema === "graph_v1") { recomputeLayout(); return; }
         runGraphLayout();
       });
       on(list, "keydown", onListKeydown);
+      // Esc closes the hover preview and returns focus (document level so the
+      // pointer can be anywhere over the canvas).
+      if (doc && typeof doc.addEventListener === "function") {
+        var escapeHandler = function (event) {
+          if (!event || event.key !== "Escape" || state.disposed) return;
+          if (!state.hover.visible) return;
+          if (typeof event.preventDefault === "function") event.preventDefault();
+          cancelHover({ restoreFocus: true });
+          announce(t("next.network.aria.hover_closed"));
+        };
+        doc.addEventListener("keydown", escapeHandler);
+        cleanup.push(function () { doc.removeEventListener("keydown", escapeHandler); });
+      }
       buildControls();
     }
 
@@ -1522,13 +1989,20 @@
       var toggles = el(doc, "div", "acp-net-toggles");
       var viewToggle = controlButton("view", "next.network.view.list", t("next.network.view.list"));
       viewToggle.setAttribute("aria-pressed", state.view === "list" ? "true" : "false");
+      // Expert control: restores the full layering (presentation transform only).
+      var presentationToggle = controlButton("presentation",
+        state.presentation === "main" ? "next.network.presentation.more" : "next.network.presentation.fewer",
+        state.presentation === "main"
+          ? t("next.network.presentation.more") : t("next.network.presentation.fewer"));
+      presentationToggle.setAttribute("aria-pressed", state.presentation === "expert" ? "true" : "false");
+      presentationToggle.setAttribute("data-net-presentation", state.presentation);
       var focusToggle = controlButton("focus", "next.network.focus.on", t("next.network.focus.on"));
       focusToggle.setAttribute("aria-pressed", state.focusMode ? "true" : "false");
       var expandAll = controlButton("expand-all", "next.network.expand_all", t("next.network.expand_all"));
       var collapseAll = controlButton("collapse-all", "next.network.collapse_all", t("next.network.collapse_all"));
       var legendToggle = controlButton("legend", "next.network.legend.show", t("next.network.legend"));
       legendToggle.setAttribute("aria-expanded", state.legendCollapsed ? "false" : "true");
-      [viewToggle, focusToggle, expandAll, collapseAll, legendToggle].forEach(function (button) {
+      [viewToggle, presentationToggle, focusToggle, expandAll, collapseAll, legendToggle].forEach(function (button) {
         toggles.appendChild(button);
       });
       ui.controls.appendChild(toggles);
@@ -1598,6 +2072,7 @@
       ui.counts = counts;
       ui.dropped = dropped;
       ui.viewToggle = viewToggle;
+      ui.presentationToggle = presentationToggle;
       ui.focusToggle = focusToggle;
       ui.expandAll = expandAll;
       ui.collapseAll = collapseAll;
@@ -1608,6 +2083,7 @@
       ui.relationChips = relationChips;
 
       on(viewToggle, "click", toggleView);
+      on(presentationToggle, "click", togglePresentation);
       on(focusToggle, "click", toggleFocusMode);
       on(expandAll, "click", function () { setAllExpanded(true); });
       on(collapseAll, "click", function () { setAllExpanded(false); });
@@ -1627,27 +2103,41 @@
       ui.viewToggle.setAttribute("aria-label", ui.viewToggle.textContent);
       ui.focusToggle.textContent = state.focusMode ? t("next.network.focus.off") : t("next.network.focus.on");
       ui.focusToggle.setAttribute("aria-label", ui.focusToggle.textContent);
-      ui.legendToggle.setAttribute("aria-label", state.legendCollapsed
-        ? t("next.network.legend.show") : t("next.network.legend.hide"));
+      syncLegendToggle();
       updateCountsLine();
+    }
+
+    /** Legend toggle copy. Below 1024 px the legend is a MENU (the panel width is
+     *  the container's, not the window's), so the control announces a menu. */
+    function syncLegendToggle() {
+      var toggle = state.ui.legendToggle;
+      if (!toggle) return;
+      var menu = state.widthBucket === "narrow" || state.widthBucket === "compact";
+      toggle.setAttribute("data-net-legend-menu", menu ? "menu" : "inline");
+      toggle.setAttribute("aria-expanded", state.legendCollapsed ? "false" : "true");
+      toggle.setAttribute("aria-label", menu
+        ? (state.legendCollapsed ? t("next.network.legend.menu_open") : t("next.network.legend.menu_close"))
+        : (state.legendCollapsed ? t("next.network.legend.show") : t("next.network.legend.hide")));
+      toggle.setAttribute("title", t("next.network.legend." + (state.legendCollapsed ? "show" : "hide")));
+    }
+
+    /** Push the legend state to the DOM (collapsed = a menu below 1024 px). */
+    function applyLegendState() {
+      if (state.ui.legend) {
+        state.ui.legend.setAttribute("data-net-legend", state.legendCollapsed ? "collapsed" : "open");
+      }
+      syncLegendToggle();
     }
 
     function toggleLegend() {
       state.legendCollapsed = !state.legendCollapsed;
-      if (state.ui.legend) {
-        state.ui.legend.setAttribute("data-net-legend", state.legendCollapsed ? "collapsed" : "open");
-      }
-      if (state.ui.legendToggle) {
-        state.ui.legendToggle.setAttribute("aria-expanded", state.legendCollapsed ? "false" : "true");
-        state.ui.legendToggle.setAttribute("aria-label", state.legendCollapsed
-          ? t("next.network.legend.show") : t("next.network.legend.hide"));
-      }
+      applyLegendState();
     }
 
     function collapseLegend() {
       if (state.legendCollapsed) return;
       state.legendCollapsed = true;
-      toggleLegend();
+      applyLegendState();
     }
 
     function graphStyle() {
@@ -1911,6 +2401,34 @@
         { selector: "node.is-claim-not_evaluated", style: { "border-color": "#6b7b8a", "border-width": 1.6, "border-style": "dashed" } },
         { selector: "node.is-claim-unknown", style: { "border-color": "#6b7b8a", "border-width": 1.6, "border-style": "dotted" } },
         { selector: "node.is-collapsed", style: { label: "data(collapsedLabel)" } },
+        // ── presentation transform (§13.16.6) ───────────────────────────
+        // Expert-only layers (structures/conformers/tasks, lane + band chrome,
+        // lineage/shared-structure edges) are hidden in the MAIN graph only.
+        // The elements stay in the canvas, so restoring them is a class patch —
+        // no request, no re-layout, no moved node.
+        { selector: "node.is-main.is-expert-only", style: { display: "none" } },
+        { selector: "edge.is-main.is-expert-only", style: { display: "none" } },
+        { selector: "node.is-expert.is-main-only", style: { display: "none" } },
+        // Main graph object: the user name and nothing else. The corner mark and
+        // the status marker are separate canvas objects (below), never label text.
+        { selector: "node.is-species.is-main", style: { label: "data(mainLabel)" } },
+        // TS keeps its own object; in the main graph it is a capsule that names
+        // the evidence state (ΔE/ΔH/ΔG or the explicit missing copy).
+        { selector: "node.is-transition_state.is-main", style: {
+          shape: "round-rectangle", label: "data(capsuleLabel)",
+          "background-color": "#221c10", "border-color": "#4a3c22",
+        } },
+        { selector: "node.is-mark", style: {
+          "background-opacity": 0, "border-width": 0, events: "no",
+          "font-size": 9, color: "#b0bec8", "text-valign": "center", "text-halign": "center",
+        } },
+        { selector: "node.is-mark-corner", style: { color: "#8fd0ff" } },
+        { selector: "node.is-mark-status", style: { "font-size": 10 } },
+        { selector: "node.is-junction-mark", style: {
+          shape: "round-tag", "background-color": "#1b2430", "border-width": 1,
+          "border-color": "#3a4a5c", "border-style": "dashed",
+          "font-size": 9, color: "#c6d4e0", "text-valign": "center", "text-halign": "center",
+        } },
         { selector: "node:selected", style: {
           "outline-width": 2, "outline-color": "#e5edf5", "outline-offset": 2,
           "text-background-color": "#16222f", "text-background-opacity": 1,
@@ -1945,6 +2463,10 @@
           "line-color": "#f2b84b", "target-arrow-shape": "vee",
           "target-arrow-color": "#f2b84b", color: "#f2d79a",
         } },
+        // A multi-participant reaction is drawn through its junction, never as a
+        // binary arrow: the arrowhead is removed so the edge cannot assert a
+        // stoichiometry the record does not have.
+        { selector: "edge.is-junction", style: { "target-arrow-shape": "none", "line-style": "solid" } },
         { selector: "edge:selected", style: {
           width: 2.6, "outline-width": 2, "outline-color": "#e5edf5", "outline-offset": 1,
           color: "#ffffff", "text-background-opacity": 1,
@@ -2070,6 +2592,12 @@
       if (!cy || typeof cy.on !== "function") return;
       cy.on("tap", "node", function (event) {
         if (state.disposed || !event || !event.target) return;
+        var data = typeof event.target.data === "function" ? event.target : null;
+        if (!data) return;
+        // A mark (corner/status) is decoration; the junction is a proxy to its
+        // transition state, so clicking either lands on the real object.
+        var proxy = event.target.data("proxyNodeId");
+        if (proxy && state.graph && state.graph.byId[proxy]) { selectGraphNode(String(proxy)); return; }
         var id = event.target.data("nodeId");
         if (id && state.graph && state.graph.byId[id]) selectGraphNode(String(id));
       });
@@ -2080,7 +2608,7 @@
       });
       cy.on("dbltap", "node", function (event) {
         if (state.disposed || !event || !event.target) return;
-        var id = event.target.data("nodeId");
+        var id = event.target.data("proxyNodeId") || event.target.data("nodeId");
         var node = state.graph && state.graph.byId[id];
         if (!node) return;
         if (node.layer === "species") toggleLane(node.id);
@@ -2091,11 +2619,128 @@
         if (event.target !== cy) return;
         clearSelection();
       });
+      // Hover is purely local: a timer over already-loaded data. Nothing here
+      // can issue a request, publish WorkspaceContext, touch the viewer, run a
+      // layout or move a node.
+      cy.on("mouseover", "node", function (event) {
+        if (state.disposed || !event || !event.target) return;
+        if (event.target.data("kind") === "mark") return;
+        var id = event.target.data("proxyNodeId") || event.target.data("nodeId");
+        if (id && state.graph && state.graph.byId[id]) scheduleHover(String(id));
+      });
+      cy.on("mouseout", "node", function () {
+        if (state.disposed) return;
+        cancelHover();
+      });
+      cy.on("dragpan", function () {
+        if (state.disposed) return;
+        cancelHover();
+      });
     }
 
-    function renderLayeredGraph() {
-      if (!state.graph) return;
+    /** Geometry frozen for the current payload: existing ids keep their point so
+     *  a patched update can never move an object the user is watching. */
+    function freezePositions(fresh, keep) {
+      var merged = Object.create(null);
+      if (keep) {
+        Object.keys(state.positions).forEach(function (id) { merged[id] = state.positions[id]; });
+      }
+      Object.keys(fresh || {}).forEach(function (id) {
+        if (!merged[id]) merged[id] = fresh[id];
+      });
+      return merged;
+    }
+
+    /** Rebuild the canvas from scratch (first mount, renderer change, explicit
+     *  re-layout). The ONLY path that also fits the camera. */
+    function buildCanvas() {
       destroyGraph();
+      if (typeof cytoscapeFn !== "function") return false;
+      try {
+        state.cy = cytoscapeFn({
+          container: state.ui.canvas,
+          elements: layeredElements(state.graph, state.graphLayout, {
+            presentation: state.presentation,
+            reactions: state.reactions,
+          }),
+          style: layeredStyle(),
+          minZoom: 0.1,
+          maxZoom: 3,
+          wheelSensitivity: 0.2,
+          boxSelectionEnabled: false,
+          autounselectify: true,
+        });
+        state.renderer = "cytoscape";
+        if (state.ui.root) state.ui.root.setAttribute("data-net-renderer", "cytoscape");
+        bindCyHandlers(state.cy);
+        return true;
+      } catch (error) {
+        state.cy = null;
+        return false;
+      }
+    }
+
+    /**
+     * Patch the existing canvas: data, styles and only the elements that are
+     * genuinely new. Existing nodes keep their frozen position and the camera is
+     * untouched — a graph update is never a re-layout and never a fit.
+     * @returns {boolean} false when there is no canvas to patch.
+     */
+    function patchCanvas() {
+      var cy = state.cy;
+      if (!cy || typeof cy.getElementById !== "function") return false;
+      var elements = layeredElements(state.graph, state.graphLayout, {
+        presentation: state.presentation,
+        reactions: state.reactions,
+      });
+      var seen = Object.create(null);
+      elements.forEach(function (raw) {
+        var id = raw.data && raw.data.id;
+        if (!id) return;
+        seen[id] = true;
+        var element = cy.getElementById(id);
+        var empty = element && typeof element.empty === "function" ? element.empty() : !element;
+        if (empty) {
+          if (typeof cy.add === "function") cy.add([raw]);
+          return;
+        }
+        if (typeof element.data === "function") element.data(raw.data);
+        if (typeof element.classes === "function") {
+          element.classes(String(raw.classes || "").split(/\s+/).filter(Boolean));
+        }
+        // An existing object is NEVER repositioned by a patch; a brand-new one
+        // was added above with its frozen position already attached.
+      });
+      // Elements that left the payload are removed individually (no destroy).
+      if (typeof cy.elements === "function" && typeof cy.remove === "function") {
+        var stale = [];
+        cy.elements().forEach(function (element) {
+          var id = typeof element.id === "function" ? element.id() : "";
+          if (id && !seen[id]) stale.push(element);
+        });
+        if (stale.length) cy.remove(stale);
+      }
+      return true;
+    }
+
+    /** Presentation is a class patch on the live canvas: no request, no layout. */
+    function applyPresentationToCy() {
+      var cy = state.cy;
+      if (!cy || typeof cy.elements !== "function") return;
+      var wantMain = state.presentation !== "expert";
+      var add = wantMain ? "is-main" : "is-expert";
+      var drop = wantMain ? "is-expert" : "is-main";
+      cy.elements().forEach(function (element) {
+        if (!element) return;
+        if (typeof element.removeClass === "function") element.removeClass(drop);
+        if (typeof element.addClass === "function") element.addClass(add);
+      });
+    }
+
+    function renderLayeredGraph(options) {
+      options = options || {};
+      if (!state.graph) return;
+      cancelHover();
       state.ui.stateNode.hidden = true;
       state.ui.controls.hidden = false;
       state.ui.partial.hidden = true;
@@ -2104,23 +2749,11 @@
         state.ui.viewToggle.textContent = state.view === "list"
           ? t("next.network.view.graph") : t("next.network.view.list");
       }
-      if (typeof cytoscapeFn === "function") {
-        try {
-          state.cy = cytoscapeFn({
-            container: state.ui.canvas,
-            elements: layeredElements(state.graph, state.graphLayout),
-            style: layeredStyle(),
-            minZoom: 0.1,
-            maxZoom: 3,
-            wheelSensitivity: 0.2,
-            boxSelectionEnabled: false,
-            autounselectify: true,
-          });
-          state.renderer = "cytoscape";
-          if (state.ui.root) state.ui.root.setAttribute("data-net-renderer", "cytoscape");
-          bindCyHandlers(state.cy);
-        } catch (error) {
-          state.cy = null;
+      var patched = options.full ? false : patchCanvas();
+      if (!patched) {
+        buildCanvas();
+        if (state.ui.presentationToggle) {
+          state.ui.presentationToggle.setAttribute("data-net-presentation", state.presentation);
         }
       }
       if (!state.cy) {
@@ -2135,6 +2768,18 @@
       }
       state.ui.viewport.hidden = state.view === "list";
       state.ui.list.hidden = state.view !== "list";
+      // §13.16.6: 重新布局 / 适应视图 are the ONLY controls that recompute or fit.
+      if (state.ui.fit) {
+        state.ui.fit.textContent = t("next.network.fit_view");
+        state.ui.fit.setAttribute("aria-label", t("next.network.fit_view"));
+        state.ui.fit.setAttribute("title", t("next.network.fit_view"));
+      }
+      if (state.ui.relayout) {
+        state.ui.relayout.hidden = false;
+        state.ui.relayout.textContent = t("next.network.relayout");
+        state.ui.relayout.setAttribute("aria-label", t("next.network.relayout"));
+        state.ui.relayout.setAttribute("title", t("next.network.relayout"));
+      }
       syncCollapsedClasses();
       refreshVisibility();
       buildList();
@@ -2142,10 +2787,21 @@
       renderGraphInspector();
       updateCountsLine();
       renderPartial();
-      if (state.cy) fitGraph();
+      // Fit runs on the FIRST render and on the explicit 适应视图 control only —
+      // never as a side effect of a data update.
+      if (state.cy && !patched) fitGraph();
       state.ui.hint.textContent = state.view === "list"
         ? (state.notice || t("next.network.hint.graph")) : t("next.network.hint.graph");
       state.ui.hint.hidden = false;
+    }
+
+    /** The explicit 重新布局 control: the only geometry recomputation. */
+    function recomputeLayout() {
+      if (!state.graph) return;
+      state.positions = Object.create(null);
+      state.graphLayout = layoutLayered(state.graph);
+      state.positions = freezePositions(state.graphLayout.positions, false);
+      renderLayeredGraph({ full: true });
     }
 
     function selectGraphNode(id, options) {
@@ -2155,19 +2811,22 @@
       state.selected = { kind: "node", id: String(id) };
       state.selectedNodeId = String(id);
       state.selectedEdgeIndex = null;
+      state.focusLost = null;
       syncSelectionV1();
       renderGraphInspector();
-      announce(t("next.network.aria.selected_node", {
+      announce(t("next.network.aria.selected_node_id", {
         layer: t("next.network.layer." + node.layer),
-        label: node.label,
+        label: displayName(node),
+        identity: abbreviated(node.id),
       }));
       if (context && typeof context.setFocus === "function") {
         try { context.setFocus({ networkNodeId: String(id) }, MODULE_ID); } catch (error) { /* read-only host */ }
       }
-      if (!options.silent) {
-        // Inspect without losing context: publish the structure as a preview so a
-        // mounted viewer follows focus, but do not switch the workspace
-        // (shell/commands.js:86 skips navigate() for a preview ref).
+      // UI-03: selecting only sets the object focus — the inspector is fixed in
+      // place and NOTHING navigates. The explicit 查看 3D / 查看任务 controls do.
+      // The pre-UI-03 behaviour (publish a preview so a mounted viewer follows
+      // focus) stays available behind the compatibility switch.
+      if (!options.silent && state.clickCompat === "legacy") {
         openStructureForV1(node, true);
       }
     }
@@ -2179,16 +2838,19 @@
       state.selected = { kind: "edge", id: String(id) };
       state.selectedNodeId = null;
       state.selectedEdgeIndex = null;
+      state.focusLost = null;
       syncSelectionV1();
       renderGraphInspector();
       var from = state.graph.byId[edge.from];
       var to = state.graph.byId[edge.to];
       announce(t("next.network.aria.selected_edge", {
         relation: t("next.network.relation." + edge.relation),
-        from: from ? from.label : edge.from,
-        to: to ? to.label : edge.to,
+        from: from ? displayName(from) : edge.from,
+        to: to ? displayName(to) : edge.to,
       }));
-      if (!options.silent) openTaskForV1(edge);
+      // Same rule as a node: the inspector is the selection; opening the task is
+      // an explicit action (or the compatibility behaviour).
+      if (!options.silent && state.clickCompat === "legacy") openTaskForV1(edge);
     }
 
     function clearSelection() {
@@ -2196,6 +2858,7 @@
       state.selected = { kind: "", id: "" };
       state.selectedNodeId = null;
       state.selectedEdgeIndex = null;
+      state.focusLost = null;
       syncSelectionV1();
       renderGraphInspector();
       if (state.schema === "graph_v1") refreshVisibility();
@@ -2298,6 +2961,195 @@
       buildList();
     }
 
+    /**
+     * 更多层级 / 收起到主图 — the expert control of §13.16.6. This is a
+     * PRESENTATION transform: it patches classes on the live canvas and re-labels
+     * the inspector/list. It never issues a project-network request and never
+     * runs a layout, so the camera and every node position survive the toggle.
+     */
+    function togglePresentation() {
+      state.presentation = state.presentation === "expert" ? "main" : "expert";
+      var toggle = state.ui.presentationToggle;
+      if (toggle) {
+        var label = state.presentation === "main"
+          ? t("next.network.presentation.more") : t("next.network.presentation.fewer");
+        toggle.textContent = label;
+        toggle.setAttribute("aria-label", label);
+        toggle.setAttribute("title", state.presentation === "main"
+          ? t("next.network.presentation.main_note") : t("next.network.presentation.expert_note"));
+        toggle.setAttribute("aria-pressed", state.presentation === "expert" ? "true" : "false");
+        toggle.setAttribute("data-net-presentation", state.presentation);
+      }
+      if (state.ui.root) state.ui.root.setAttribute("data-net-presentation", state.presentation);
+      if (state.cy) applyPresentationToCy();
+      buildList();
+      renderGraphInspector();
+      announce(t("next.network.aria.presentation", {
+        layer: state.presentation === "main"
+          ? t("next.network.presentation.main") : t("next.network.presentation.expert"),
+      }));
+    }
+
+    /* ── hover preview (read-only, cache-only) ─────────────────────────── */
+
+    /**
+     * Look for an ALREADY PREPARED 2D depiction. Sources, in order:
+     *   1. an injected `deps.depictionSource` with a synchronous, cache-only
+     *      `peek({digest, version, theme})` — a miss is a miss, never a prepare;
+     *   2. `metadata.depiction` the graph read already carried.
+     * There is no third source: §13.16.10 confirms no depiction endpoint exists,
+     * so the panel shows the explicit unavailable state instead of a fake image.
+     */
+    function depictionFor(node) {
+      if (!node) return null;
+      var theme = state.theme || "dark";
+      var key = depictionKey(node, theme);
+      if (!key) return null;
+      if (Object.prototype.hasOwnProperty.call(state.depictionCache, key)) {
+        return state.depictionCache[key];
+      }
+      var found = null;
+      if (depictionSource && typeof depictionSource.peek === "function") {
+        try {
+          found = depictionSource.peek({
+            digest: text(node.structure_checksum) || text(node.molecule_key) || text(node.id),
+            version: node.metadata && node.metadata.depiction ? text(node.metadata.depiction.version) : "0",
+            theme: theme,
+          }) || null;
+        } catch (error) {
+          found = null;
+        }
+      }
+      if (!found) {
+        var raw = node.metadata && node.metadata.depiction ? node.metadata.depiction : null;
+        if (raw && typeof raw === "object") {
+          var svg = safeDepictionSvg(raw.svg);
+          if (svg) found = { svg: svg, version: text(raw.version), theme: theme };
+        }
+      }
+      state.depictionCache[key] = found;
+      state.depictionCacheOrder.push(key);
+      while (state.depictionCacheOrder.length > HOVER_CACHE_MAX) {
+        var oldest = state.depictionCacheOrder.shift();
+        delete state.depictionCache[oldest];
+      }
+      return found;
+    }
+
+    function hoverCounts(node) {
+      if (!node || !state.graph) return { structures: 0, tasks: 0 };
+      var lane = node.layer === "species" ? state.graph.laneById[node.id] : null;
+      var structures = lane ? lane.children.length : (node.layer === "structure" ? 1 : 0);
+      var jobs = taskJobIds(node, lane ? lane.children : []);
+      return { structures: structures, tasks: jobs.length };
+    }
+
+    /** 180 ms of stable hovering, then render — all from data already in hand. */
+    function scheduleHover(nodeId) {
+      var hover = state.hover;
+      if (hover.nodeId === nodeId && hover.visible) return;
+      cancelHover();
+      hover.nodeId = String(nodeId);
+      hover.token += 1;
+      var token = hover.token;
+      hover.generation = state.generation;
+      hover.projectId = state.projectId;
+      if (typeof setTimeout !== "function") { showHover(String(nodeId), token); return; }
+      hover.timer = setTimeout(function () {
+        hover.timer = null;
+        if (state.disposed || !state.mounted) return;
+        if (hover.token !== token || hover.nodeId !== nodeId) return;
+        if (hover.generation !== state.generation || hover.projectId !== state.projectId) return;
+        showHover(String(nodeId), token);
+      }, HOVER_DELAY_MS);
+    }
+
+    function cancelHover(options) {
+      options = options || {};
+      var hover = state.hover;
+      hover.token += 1;
+      if (hover.timer != null && typeof clearTimeout === "function") {
+        clearTimeout(hover.timer);
+      }
+      hover.timer = null;
+      hover.nodeId = "";
+      var wasVisible = hover.visible;
+      hover.visible = false;
+      if (state.ui.hover) {
+        state.ui.hover.hidden = true;
+        state.ui.hover.setAttribute("data-net-hover", "empty");
+        state.ui.hover.replaceChildren();
+      }
+      if (options.restoreFocus && wasVisible && state.ui.canvas && typeof state.ui.canvas.focus === "function") {
+        try { state.ui.canvas.focus(); } catch (error) { /* focus unsupported */ }
+      }
+    }
+
+    function keepHover() { /* pointer moved into the preview: stay open */ }
+
+    /**
+     * Render the hover preview. Every value here already exists in the loaded
+     * graph — the preview never prepares a depiction, runs QC, scans the graph,
+     * publishes WorkspaceContext, touches the viewer, runs ELK or moves a node.
+     */
+    function showHover(nodeId, token) {
+      var node = state.graph && state.graph.byId[nodeId];
+      var box = state.ui.hover;
+      if (!node || !box) return;
+      if (token != null && token !== state.hover.token) return;
+      var reaction = node.layer === "transition_state"
+        ? reactionById(state.reactions || [], node.id) : null;
+      var counts = hoverCounts(node);
+      var missing = missingEvidence(node, {
+        reaction: reaction,
+        conformers: state.graph.orphans && state.graph.orphans.conformer
+          ? state.graph.orphans.conformer.length : 0,
+      });
+      var depiction = depictionFor(node);
+
+      box.replaceChildren();
+      box.hidden = false;
+      box.setAttribute("data-net-hover", depiction ? "ready" : "unavailable");
+      box.setAttribute("data-net-hover-node", node.id);
+      box.setAttribute("aria-label", t("next.network.hover.region", { label: displayName(node) }));
+
+      var head = el(doc, "div", "acp-net-hover-head");
+      head.appendChild(el(doc, "span", "acp-net-hover-name", displayName(node)));
+      head.appendChild(el(doc, "span", "acp-net-hover-type", t("next.network.layer." + node.layer)));
+      box.appendChild(head);
+
+      var plate = el(doc, "div", "acp-net-hover-2d");
+      if (depiction) {
+        plate.setAttribute("data-net-depiction", "ready");
+        plate.innerHTML = depiction.svg;
+      } else {
+        // Explicit缺省 state. The 3D view is never substituted.
+        plate.setAttribute("data-net-depiction", "unavailable");
+        plate.appendChild(el(doc, "p", "acp-net-hover-unavailable", t("next.network.hover.unavailable")));
+        plate.appendChild(el(doc, "p", "acp-net-hover-note", t("next.network.hover.unavailable_note")));
+      }
+      box.appendChild(plate);
+
+      var facts = el(doc, "ul", "acp-net-hover-facts");
+      var claim = claimText(node.claim);
+      if (claim) {
+        facts.appendChild(el(doc, "li", "acp-net-hover-fact acp-net-hover-claim is-claim-" + node.claim.key,
+          t("next.network.hover.claim", { claim: claim })));
+      }
+      facts.appendChild(el(doc, "li", "acp-net-hover-fact",
+        t("next.network.hover.structures", { count: counts.structures })));
+      facts.appendChild(el(doc, "li", "acp-net-hover-fact",
+        t("next.network.hover.tasks", { count: counts.tasks })));
+      if (missing.length) {
+        facts.appendChild(el(doc, "li", "acp-net-hover-fact is-missing",
+          t("next.network.hover.missing", { items: missing.join(" · ") })));
+      }
+      box.appendChild(facts);
+      box.appendChild(el(doc, "p", "acp-net-hover-foot", t("next.network.hover.escape")));
+      state.hover.visible = true;
+      state.hover.nodeId = node.id;
+    }
+
     /* ── inspector ─────────────────────────────────────────────────────── */
 
     function claimLabel(claim) {
@@ -2339,6 +3191,137 @@
       return !!(node && (node.molecule_key || node.structure_checksum || node.id));
     }
 
+    function inspectorSection(container, titleKey) {
+      var section = el(doc, "section", "acp-net-inspector-section");
+      section.setAttribute("data-net-section", titleKey);
+      section.appendChild(el(doc, "h5", "acp-net-inspector-section-title", t(titleKey)));
+      container.appendChild(section);
+      return section;
+    }
+
+    /**
+     * Long ids live in a COLLAPSIBLE, COPYABLE area: the value stays selectable
+     * (no `select-none` anywhere) and the copy button uses the clipboard when the
+     * host exposes one — a missing clipboard is reported, never faked.
+     */
+    function idBlock(container, entries) {
+      if (!entries.length) return;
+      var block = el(doc, "div", "acp-net-idblock");
+      var toggle = el(doc, "button", "acp-net-idblock-toggle", t("next.network.inspector.ids_show"));
+      toggle.type = "button";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("data-net-action", "ids-toggle");
+      var body = el(doc, "dl", "acp-net-idblock-body");
+      body.hidden = true;
+      bindOnce(toggle, "click", function () {
+        var open = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", open ? "false" : "true");
+        toggle.textContent = open
+          ? t("next.network.inspector.ids_show") : t("next.network.inspector.ids_hide");
+        body.hidden = open;
+      });
+      entries.forEach(function (entry) {
+        var row = el(doc, "div", "acp-net-idblock-row");
+        row.appendChild(el(doc, "dt", "acp-net-detail-label", entry.label));
+        var value = el(doc, "dd", "acp-net-idblock-value", entry.value);
+        value.setAttribute("data-net-id", entry.key);
+        row.appendChild(value);
+        var copy = el(doc, "button", "acp-net-idblock-copy", t("next.network.inspector.copy"));
+        copy.type = "button";
+        copy.setAttribute("data-net-copy", entry.value);
+        copy.setAttribute("aria-label", t("next.network.inspector.copy") + " " + entry.label);
+        bindOnce(copy, "click", function () { copyValue(entry.value, copy); });
+        row.appendChild(copy);
+        body.appendChild(row);
+      });
+      block.appendChild(toggle);
+      block.appendChild(body);
+      container.appendChild(block);
+    }
+
+    function copyValue(value, button) {
+      var clipboard = typeof navigator !== "undefined" && navigator ? navigator.clipboard : null;
+      if (!clipboard || typeof clipboard.writeText !== "function") {
+        if (button) button.textContent = t("next.network.inspector.copy_failed");
+        return;
+      }
+      try {
+        Promise.resolve(clipboard.writeText(String(value))).then(function () {
+          if (button) button.textContent = t("next.network.inspector.copied");
+        }).catch(function () {
+          if (button) button.textContent = t("next.network.inspector.copy_failed");
+        });
+      } catch (error) {
+        if (button) button.textContent = t("next.network.inspector.copy_failed");
+      }
+    }
+
+    /** 2D structure block of the fixed inspector — same cache-only rule as hover. */
+    function depictionBlock(container, node) {
+      var depiction = depictionFor(node);
+      var plate = el(doc, "div", "acp-net-inspector-2d");
+      if (depiction) {
+        plate.setAttribute("data-net-depiction", "ready");
+        plate.innerHTML = depiction.svg;
+      } else {
+        plate.setAttribute("data-net-depiction", "unavailable");
+        plate.appendChild(el(doc, "p", "acp-net-hover-unavailable", t("next.network.hover.unavailable")));
+        plate.appendChild(el(doc, "p", "acp-net-hover-note", t("next.network.hover.unavailable_note")));
+      }
+      container.appendChild(plate);
+      return plate;
+    }
+
+    function taskPills(container, node, lane) {
+      var group = inspectorSection(container, "next.network.inspector.section_tasks");
+      var pills = el(doc, "div", "acp-net-pills");
+      var jobs = taskJobIds(node, lane ? lane.children : []);
+      var attemptOf = Object.create(null);
+      function note(n) {
+        if (n && n.task && n.task.jobId && n.task.attempt != null) attemptOf[n.task.jobId] = n.task.attempt;
+      }
+      note(node);
+      if (lane) lane.children.forEach(note);
+      jobs.forEach(function (jobId) {
+        var pill = el(doc, "button", "acp-net-pill", jobId + (attemptOf[jobId] != null ? " · a" + attemptOf[jobId] : ""));
+        pill.type = "button";
+        pill.setAttribute("data-net-pill", jobId);
+        pill.setAttribute("title", t("next.network.inspector.view_task"));
+        bindOnce(pill, "click", function () {
+          openTaskRef({ jobId: jobId, attempt: attemptOf[jobId] == null ? null : attemptOf[jobId] });
+        });
+        pills.appendChild(pill);
+      });
+      if (!jobs.length) group.appendChild(el(doc, "p", "acp-net-inspector-empty", t("next.network.inspector.no_tasks")));
+      else group.appendChild(pills);
+    }
+
+    function structuresGroup(container, node, lane) {
+      var group = inspectorSection(container, "next.network.inspector.section_structures");
+      var children = lane ? lane.children : (node.layer === "structure" ? [node] : []);
+      var conformers = state.graph.orphans && state.graph.orphans.conformer
+        ? state.graph.orphans.conformer.length : 0;
+      if (children.length) {
+        var list = el(doc, "ul", "acp-net-structures");
+        children.forEach(function (child, index) {
+          var item = el(doc, "li", "acp-net-structures-item");
+          var link = el(doc, "button", "acp-net-detail-link", child.label);
+          link.type = "button";
+          link.setAttribute("data-net-structure", child.id);
+          bindOnce(link, "click", function () { selectGraphNode(child.id, { silent: true }); });
+          item.appendChild(link);
+          item.appendChild(el(doc, "span", "acp-net-detail-label",
+            t("next.network.inspector.structure_of", { index: index + 1, total: children.length })));
+          list.appendChild(item);
+        });
+        group.appendChild(list);
+      }
+      // No conformer nodes yet → say so. Each structure keeps its own name; it is
+      // never renamed into a conformer it was not clustered into.
+      group.appendChild(el(doc, "p", "acp-net-inspector-note",
+        conformers ? t("next.network.count.conformers", { count: conformers }) : t("next.network.conformer.none")));
+    }
+
     function renderGraphInspector() {
       var container = state.ui.detail;
       if (!container) return;
@@ -2347,6 +3330,7 @@
       if (!selected.kind) {
         container.hidden = true;
         container.setAttribute("data-net-inspector", "empty");
+        renderFocusLost();
         return;
       }
       container.hidden = false;
@@ -2360,18 +3344,59 @@
       header.appendChild(close);
       container.appendChild(header);
       var title = header.children[0];
+      // A fixed inspector: selecting changes WHAT is shown, never WHERE the panel
+      // is and never the workspace.
+      container.setAttribute("data-net-inspector-fixed", "true");
 
       if (selected.kind === "node") renderNodeInspector(container, title, state.graph.byId[selected.id]);
       else renderEdgeInspector(container, title, edgeById(selected.id));
+      renderFocusLost();
+    }
+
+    /** Deleted/merged focus: an explanation plus the available alternatives —
+     *  never a jump to a different object that merely shares the name. */
+    function renderFocusLost() {
+      var previous = state.ui.focusLostBox;
+      if (previous && previous.parentNode && typeof previous.parentNode.removeChild === "function") {
+        try { previous.parentNode.removeChild(previous); } catch (error) { /* already gone */ }
+      }
+      state.ui.focusLostBox = null;
+      var lost = state.focusLost;
+      if (!lost || !state.ui.detail || !state.ui.controls) return;
+      var box = el(doc, "div", "acp-net-focus-lost");
+      box.setAttribute("data-net-focus-lost", lost.id || "unknown");
+      box.appendChild(el(doc, "p", "acp-net-focus-lost-title", t("next.network.focus.missing_title")));
+      if (lost.label) box.appendChild(el(doc, "p", "acp-net-focus-lost-value", lost.label));
+      box.appendChild(el(doc, "p", "acp-net-focus-lost-note", t("next.network.focus.missing_note")));
+      var alternatives = lost.alternatives || [];
+      if (alternatives.length) {
+        box.appendChild(el(doc, "p", "acp-net-focus-lost-title", t("next.network.focus.alternatives")));
+        var row = el(doc, "div", "acp-net-pills");
+        alternatives.forEach(function (candidate) {
+          var button = el(doc, "button", "acp-net-pill", displayName(candidate));
+          button.type = "button";
+          button.setAttribute("data-net-alternative", candidate.id);
+          bindOnce(button, "click", function () { selectGraphNode(candidate.id, { silent: true }); });
+          row.appendChild(button);
+        });
+        box.appendChild(row);
+      } else {
+        box.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.focus.no_alternatives")));
+      }
+      state.ui.controls.appendChild(box);
+      state.ui.focusLostBox = box;
     }
 
     function renderNodeInspector(container, title, node) {
       if (!node) { container.hidden = true; return; }
-      title.textContent = node.label;
+      title.textContent = displayName(node);
+      title.setAttribute("title", t("next.network.identity_hint", { id: node.id }));
       var badges = el(doc, "p", "acp-net-inspector-badges");
       badges.appendChild(el(doc, "span", "acp-net-badge is-" + node.layer, t("next.network.layer." + node.layer)));
       badges.appendChild(el(doc, "span", "acp-net-badge is-claim-" + node.claim.key, claimLabel(node.claim)));
       container.appendChild(badges);
+
+      depictionBlock(container, node);
 
       detailRow(container, t("next.network.inspector.node_id"), node.id);
       detailRow(container, t("next.network.inspector.identity"), identityLabel(node.identity_kind));
@@ -2397,9 +3422,55 @@
           t("next.network.inspector.children", { count: lane.children.length }));
       } else if (node.parent) {
         var parentLane = state.graph.laneById[node.parent];
-        detailLinkRow(container, t("next.network.layer.species"), parentLane ? parentLane.node.label : node.parent,
+        detailLinkRow(container, t("next.network.layer.species"), parentLane ? displayName(parentLane.node) : node.parent,
           function () { selectGraphNode(node.parent, { silent: true }); });
       }
+
+      var reaction = node.layer === "transition_state"
+        ? reactionById(state.reactions || [], node.id) : null;
+      if (reaction) {
+        var reactionGroup = inspectorSection(container, "next.network.ts.capsule");
+        reactionGroup.appendChild(el(doc, "p", "acp-net-inspector-note",
+          reaction.junction ? t("next.network.ts.junction_note") : t("next.network.ts.multiple_note")));
+        if (reaction.barrier) {
+          detailRow(reactionGroup, t("next.network.barrier.kind", { kind: reaction.barrier.kind }),
+            numberText(reaction.barrier.value, 1) + " " + reaction.barrier.unit);
+          reactionGroup.appendChild(el(doc, "p", "acp-net-inspector-note",
+            t("next.network.barrier.reference", { reference: reaction.barrier.reference_state })));
+          reactionGroup.appendChild(el(doc, "p", "acp-net-inspector-note",
+            t("next.network.barrier.method", { method: reaction.barrier.method_ref })));
+        }
+      }
+
+      // Missing evidence is a list of named gaps, not an empty green state.
+      var missingGroup = inspectorSection(container, "next.network.inspector.section_missing");
+      var missing = missingEvidence(node, {
+        reaction: reaction,
+        conformers: state.graph.orphans && state.graph.orphans.conformer
+          ? state.graph.orphans.conformer.length : 0,
+      });
+      if (missing.length) {
+        var missingList = el(doc, "ul", "acp-net-missing");
+        missing.forEach(function (item) { missingList.appendChild(el(doc, "li", "acp-net-missing-item", item)); });
+        missingGroup.appendChild(missingList);
+      } else {
+        missingGroup.appendChild(el(doc, "p", "acp-net-inspector-empty", t("next.network.inspector.no_missing")));
+      }
+
+      structuresGroup(container, node, lane);
+      taskPills(container, node, lane);
+
+      var sourceGroup = inspectorSection(container, "next.network.inspector.section_source");
+      sourceGroup.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.inspector.focus_only")));
+      if (state.projectId) detailRow(sourceGroup, t("next.network.inspector.identity"), state.projectId);
+
+      idBlock(container, [
+        { key: "node_id", label: t("next.network.inspector.node_id"), value: node.id },
+      ].concat(node.molecule_key
+        ? [{ key: "molecule_key", label: t("next.network.inspector.molecule_key"), value: node.molecule_key }]
+        : []).concat(node.structure_checksum
+        ? [{ key: "checksum", label: t("next.network.inspector.checksum"), value: node.structure_checksum }]
+        : []));
 
       var actions = el(doc, "div", "acp-net-inspector-actions");
       container.appendChild(actions);
@@ -2407,12 +3478,13 @@
         inspectorAction(actions, isExpanded(lane.id) ? "next.network.collapse" : "next.network.expand",
           function () { toggleLane(lane.id); });
       }
+      // Explicit navigation only: these are the controls that leave the network.
       if (canOpenStructure(node)) {
-        inspectorAction(actions, "next.network.inspector.open_structure",
+        inspectorAction(actions, "next.network.inspector.view_3d",
           function () { openStructureForV1(node, false); });
       }
       if (node.task && node.task.jobId) {
-        inspectorAction(actions, "next.network.inspector.open_task", function () {
+        inspectorAction(actions, "next.network.inspector.view_task", function () {
           openTaskRef({ jobId: node.task.jobId, attempt: node.task.attempt });
         });
       }
@@ -2428,12 +3500,20 @@
       container.appendChild(badges);
       detailRow(container, t("next.network.inspector.relation"),
         t("next.network.relation." + edge.relation) + " · " + t("next.network.relation." + edge.relation + ".note"));
+      // A junction reaction is named as such: the edge does NOT assert a binary
+      // stoichiometry, the junction does.
+      var junction = (state.reactions || []).some(function (reaction) {
+        return reaction.junction && (reaction.id === edge.from || reaction.id === edge.to);
+      });
+      if (junction) {
+        detailRow(container, t("next.network.ts.junction"), t("next.network.ts.junction_note"));
+      }
       var from = state.graph.byId[edge.from];
       var to = state.graph.byId[edge.to];
-      detailLinkRow(container, t("next.network.inspector.from"), from ? from.label : edge.from, function () {
+      detailLinkRow(container, t("next.network.inspector.from"), from ? displayName(from) : edge.from, function () {
         if (from) selectGraphNode(from.id, { silent: true });
       });
-      detailLinkRow(container, t("next.network.inspector.to"), to ? to.label : edge.to, function () {
+      detailLinkRow(container, t("next.network.inspector.to"), to ? displayName(to) : edge.to, function () {
         if (to) selectGraphNode(to.id, { silent: true });
       });
       if (edge.label) detailRow(container, t("next.network.step"), edge.label);
@@ -2458,8 +3538,10 @@
       }
       var actions = el(doc, "div", "acp-net-inspector-actions");
       container.appendChild(actions);
+      // Only `lineage` carries a task: a hypothesis / verified / shared-structure
+      // relation has no task to open and must not pretend to have one.
       if (edge.relation === "lineage" && to && to.task && to.task.jobId) {
-        inspectorAction(actions, "next.network.inspector.open_task", function () {
+        inspectorAction(actions, "next.network.inspector.view_task", function () {
           openTaskRef({ jobId: to.task.jobId, attempt: to.task.attempt });
         });
       }
@@ -2480,13 +3562,17 @@
         (isSelected ? " is-selected" : ""));
       row.setAttribute("role", "treeitem");
       row.setAttribute("data-node-id", node.id);
+      row.setAttribute("data-net-layer", node.layer);
       row.setAttribute("aria-level", String(level));
       row.setAttribute("aria-selected", isSelected ? "true" : "false");
+      // The accessible name carries the READ-ONLY identity, so two objects with
+      // the same user name stay distinguishable. A name is never an identity.
+      row.setAttribute("aria-label", accessibleName(node));
       if (node.layer === "species") row.setAttribute("aria-expanded", isExpanded(node.id) ? "true" : "false");
       row.setAttribute("tabindex", "-1");
       row.appendChild(el(doc, "span", "acp-net-row-layer", t("next.network.layer." + node.layer)));
       var main = el(doc, "span", "acp-net-row-main");
-      main.appendChild(el(doc, "span", "acp-net-row-label", node.label));
+      main.appendChild(el(doc, "span", "acp-net-row-label", displayName(node)));
       var meta = [];
       if (node.claim.key !== "none") meta.push(claimLabel(node.claim));
       if (lane) meta.push(t("next.network.inspector.children", { count: lane.children.length }));
@@ -2540,6 +3626,17 @@
       }
 
       rows.forEach(function (row) { tree.appendChild(row); });
+      // The tree is the equivalent accessible view and keeps EVERY layer even
+      // while the canvas shows the minimal main graph (§13.16.6: "原数据与可访问
+      // 树仍在"). It is the place where a keyboard user reaches hidden layers.
+      var conformers = state.graph.orphans && state.graph.orphans.conformer
+        ? state.graph.orphans.conformer.length : 0;
+      if (!conformers) {
+        var note = el(doc, "p", "acp-net-row-note", t("next.network.conformer.none"));
+        note.setAttribute("role", "presentation");
+        note.setAttribute("data-net-conformer-note", "1");
+        tree.appendChild(note);
+      }
       list.appendChild(tree);
       state.listRows = rows.filter(function (row) { return row.getAttribute("role") === "treeitem"; });
       if (!state.listRows.length) {
@@ -2690,7 +3787,9 @@
       });
       wire.truncated = payload.truncated === true;
       wire.next_cursor = payload.next_cursor == null ? null : payload.next_cursor;
-      applyGraphV1(wire, { keepSelection: true, keepExpansion: true });
+      // PATCH, not rebuild: the same canvas instance gains the new nodes, keeps
+      // its camera and never runs a layout or a fit.
+      applyGraphV1(wire, { keepSelection: true, keepExpansion: true, keepPositions: true, patch: true });
     }
 
     function loadMore() {
@@ -2743,10 +3842,13 @@
 
     function applyWidth() {
       var bucket = widthBucketFor(measureWidth());
-      if (bucket === state.widthBucket) return;
+      if (bucket === state.widthBucket) { syncLegendToggle(); return; }
       state.widthBucket = bucket;
       if (state.ui.root) state.ui.root.setAttribute("data-net-width", bucket);
+      // Below 1024 px the legend becomes a menu instead of a second column of
+      // copy: the panel width is the CONTAINER's width, never the window's.
       if (bucket === "narrow" || bucket === "compact") collapseLegend();
+      syncLegendToggle();
     }
 
     function observeWidth() {
@@ -2966,7 +4068,8 @@
       state.ui.head.hidden = !text;
       state.ui.hint.textContent = t("next.network.hint");
       // The layered layout is deterministic, so a legacy B0/B1 graph keeps its
-      // ELK re-layout control; the graph.v1 view has nothing to re-run.
+      // ELK re-layout control; the graph.v1 view relabels both controls
+      // (适应视图 / 重新布局) in renderLayeredGraph.
       state.ui.relayout.hidden = false;
       state.ui.zoomOut.setAttribute("aria-label", t("next.network.zoom_out"));
       state.ui.zoomOut.setAttribute("title", t("next.network.zoom_out"));
@@ -3012,6 +4115,47 @@
       if (edgeEl && edgeEl.getAttribute && edgeEl.getAttribute("data-edge") != null) {
         selectEdge(Number(edgeEl.getAttribute("data-edge")));
       }
+    }
+
+    /** Objects the canvas currently shows, in payload order (keyboard cursor). */
+    function canvasNodeOrder() {
+      if (!state.graph) return [];
+      var visibility = currentVisibility();
+      return state.graph.nodes.filter(function (node) {
+        if (visibility.hiddenNodes[node.id]) return false;
+        if (state.presentation !== "expert" && EXPERT_ONLY_LAYERS[node.layer]) return false;
+        return true;
+      }).map(function (node) { return node.id; });
+    }
+
+    /**
+     * Arrow-key traversal of the graph itself (the tree view stays the complete
+     * keyboard surface). Focus moves only — no navigation; Enter re-opens the
+     * fixed inspector for the current object.
+     */
+    function onCanvasKeydown(event) {
+      if (!event) return;
+      if (state.schema !== "graph_v1" || !state.graph) return;
+      var order = canvasNodeOrder();
+      if (!order.length) return;
+      var key = event.key;
+      var index = state.selected.kind === "node" ? order.indexOf(state.selected.id) : -1;
+      var handled = true;
+      if (key === "ArrowDown" || key === "ArrowRight") {
+        selectGraphNode(order[Math.min(order.length - 1, index + 1 < 0 ? 0 : index + 1)], { silent: true });
+      } else if (key === "ArrowUp" || key === "ArrowLeft") {
+        selectGraphNode(order[index <= 0 ? 0 : index - 1], { silent: true });
+      } else if (key === "Home") {
+        selectGraphNode(order[0], { silent: true });
+      } else if (key === "End") {
+        selectGraphNode(order[order.length - 1], { silent: true });
+      } else if (key === "Enter" || key === " ") {
+        if (state.selected.kind) renderGraphInspector();
+        else selectGraphNode(order[0], { silent: true });
+      } else {
+        handled = false;
+      }
+      if (handled && typeof event.preventDefault === "function") event.preventDefault();
     }
 
     function nodeById(id) {
@@ -3186,27 +4330,6 @@
       state.ui.detail.hidden = true;
     }
 
-    /** Retry replays the EXACT query that failed (same project/limit/cursor). */
-    function retryLast() {
-      if (state.lastQuery && state.lastQuery.projectId) {
-        loadProject(state.lastQuery.projectId, { cursor: state.lastQuery.cursor });
-        return;
-      }
-      if (state.taskRef) loadLegacyTask(state.taskRef);
-      else resetToIdle();
-    }
-
-    function resetToIdle() {
-      state.studyId = "";
-      state.network = null;
-      state.identityKind = "";
-      state.counts = { identified: null, unidentified: null };
-      state.sourceKind = "";
-      state.meta = null;
-      state.lastQuery = null;
-      showEmpty(t("next.network.empty"), "");
-    }
-
     function requestProjectNetwork(query) {
       var path = "/api/v2/projects/" + encodeURIComponent(query.projectId) +
         "/chemistry-network?limit=" + String(query.limit);
@@ -3320,29 +4443,74 @@
         }
         return false;
       }
+      // Remember what the user had focused BEFORE the model is replaced, so a
+      // deleted/merged object can be explained by its own name and identity.
+      var previousSelection = {
+        kind: state.selected.kind,
+        id: state.selected.id,
+        node: state.selected.kind === "node" && state.graph ? state.graph.byId[state.selected.id] : null,
+        edge: state.selected.kind === "edge" ? edgeById(state.selected.id) : null,
+      };
       state.graph = groupGraph(mapped);
+      state.reactions = tsReactions(state.graph);
+      // Geometry is computed once from the model and then FROZEN per object id: a
+      // PATCHED update keeps every existing point and only adds new ones; a full
+      // reload starts from a clean geometry.
       state.graphLayout = layoutLayered(state.graph);
+      state.positions = freezePositions(state.graphLayout.positions, options.patch === true);
+      state.graphLayout.positions = state.positions;
       if (!options.keepExpansion) state.expanded = Object.create(null);
       state.graph.lanes.forEach(function (lane) {
         if (state.expanded[lane.id] === undefined) {
           state.expanded[lane.id] = lane.children.length <= COLLAPSE_THRESHOLD;
         }
       });
-      if (state.selected.kind) {
-        var present = state.selected.kind === "node"
-          ? !!state.graph.byId[state.selected.id]
-          : !!edgeById(state.selected.id);
+      if (previousSelection.kind) {
+        var present = previousSelection.kind === "node"
+          ? !!state.graph.byId[previousSelection.id]
+          : !!edgeById(previousSelection.id);
         if (!present) {
+          var lostLabel = previousSelection.kind === "node"
+            ? (previousSelection.node ? displayName(previousSelection.node) : String(previousSelection.id))
+            : t("next.network.relation." + (previousSelection.edge ? previousSelection.edge.relation : ""));
+          state.focusLost = {
+            id: String(previousSelection.id || ""),
+            label: lostLabel,
+            alternatives: focusAlternatives(previousSelection.node),
+          };
           state.selected = { kind: "", id: "" };
-          announce(t("next.network.aria.missing"));
+          state.selectedNodeId = null;
+          announce(t("next.network.aria.focus_missing", { label: lostLabel }));
         }
       }
-      renderLayeredGraph();
-      state.ui.relayout.hidden = true;
+      renderLayeredGraph({ full: !options.patch });
+      state.ui.relayout.hidden = false;
+      if (state.ui.root) state.ui.root.setAttribute("data-net-presentation", state.presentation);
       renderSourceBanner();
       setModuleState("ready");
       setNetState("ready");
       return true;
+    }
+
+    /**
+     * Available alternatives after a deleted/merged focus. Candidates come from
+     * the SAME persisted identity family first (molecule identity key / structure
+     * checksum), then from the remaining species. A display-name match is never a
+     * reason to offer — or select — an object.
+     */
+    function focusAlternatives(lostNode) {
+      if (!state.graph) return [];
+      var family = lostNode ? (lostNode.molecule_key || lostNode.structure_checksum) : "";
+      var same = [];
+      var others = [];
+      state.graph.nodes.forEach(function (node) {
+        if (node.layer !== "species") return;
+        if (lostNode && node.id === lostNode.id) return;
+        var key = node.molecule_key || node.structure_checksum;
+        if (family && key && key === family) same.push(node);
+        else others.push(node);
+      });
+      return same.concat(others).slice(0, 6);
     }
 
     /** Retry replays the EXACT query that failed (same project/limit/cursor). */
@@ -3487,6 +4655,22 @@
         selectGraphNode(focusNode, { silent: true });
         return;
       }
+      // The focus object is NOT in this graph (deleted / merged since it was
+      // focused). Say so and offer the alternatives — never select a different
+      // object that merely shares the name.
+      if (focusNode && state.graph && !state.graph.byId[focusNode] && !(state.focusLost && state.focusLost.id === focusNode)) {
+        state.focusLost = {
+          id: focusNode,
+          label: focusNode,
+          alternatives: focusAlternatives(null),
+        };
+        state.selected = { kind: "", id: "" };
+        state.selectedNodeId = null;
+        syncSelectionV1();
+        renderGraphInspector();
+        announce(t("next.network.aria.focus_missing", { label: focusNode }));
+        return;
+      }
       // With a project the graph is project-scoped: a task switch does not
       // change it. Without one, the task IS the query (legacy projection).
       if (!projectId && nextJob !== previousJob) {
@@ -3554,13 +4738,87 @@
       }
       if (state.network) selectNode(nodeId);
     }
+    /**
+     * Leaving the network: capture the recoverable view state (centre, zoom,
+     * filters, expansion, focus, presentation, view). Nothing scientific is
+     * stored — the focus object comes back from WorkspaceContext on return.
+     */
+    function suspend() {
+      state.suspended = true;
+      cancelHover();
+      if (state.cy && typeof state.cy.zoom === "function") {
+        try {
+          state.viewSnapshot = {
+            zoom: state.cy.zoom(),
+            pan: typeof state.cy.pan === "function" ? state.cy.pan() : null,
+            filters: {
+              layers: Object.assign({}, state.filters.layers),
+              relations: Object.assign({}, state.filters.relations),
+              text: state.filters.text,
+            },
+            expanded: Object.assign({}, state.expanded),
+            focus: state.focusMode,
+            selected: { kind: state.selected.kind, id: state.selected.id },
+            presentation: state.presentation,
+            view: state.view,
+          };
+        } catch (error) {
+          state.viewSnapshot = null;
+        }
+      }
+    }
 
-    function suspend() { state.suspended = true; }
-
+    /**
+     * Returning to the network: restore centre/zoom/filter/expansion/focus. No
+     * request, no layout, no fit — the canvas is only resized to the container
+     * and the camera is put back exactly where the user left it.
+     */
     function resume() {
       state.suspended = false;
       if (state.cy) {
         try { state.cy.resize(); } catch (e) { /* viewport detached */ }
+      }
+      var snapshot = state.viewSnapshot;
+      if (!snapshot) return;
+      state.filters.layers = Object.assign(Object.create(null), snapshot.filters.layers);
+      state.filters.relations = Object.assign(Object.create(null), snapshot.filters.relations);
+      state.filters.text = snapshot.filters.text;
+      state.expanded = Object.assign(Object.create(null), snapshot.expanded);
+      state.focusMode = !!snapshot.focus;
+      state.presentation = snapshot.presentation === "expert" ? "expert" : "main";
+      state.view = snapshot.view === "list" ? "list" : "graph";
+      if (state.ui.root) state.ui.root.setAttribute("data-net-presentation", state.presentation);
+      if (state.cy) {
+        applyPresentationToCy();
+        try {
+          if (snapshot.zoom != null && typeof state.cy.zoom === "function") state.cy.zoom(snapshot.zoom);
+          if (snapshot.pan && typeof state.cy.pan === "function") state.cy.pan(snapshot.pan);
+        } catch (error) { /* camera unavailable */ }
+      }
+      if (state.ui.list && state.ui.viewport) {
+        state.ui.viewport.hidden = state.view === "list";
+        state.ui.list.hidden = state.view !== "list";
+      }
+      syncCollapsedClasses();
+      refreshVisibility();
+      buildList();
+      renderGraphInspector();
+      if (state.ui.focusToggle) {
+        state.ui.focusToggle.setAttribute("aria-pressed", state.focusMode ? "true" : "false");
+      }
+      if (snapshot.selected && snapshot.selected.kind && state.graph) {
+        if (snapshot.selected.kind === "node" && state.graph.byId[snapshot.selected.id]) {
+          selectGraphNode(snapshot.selected.id, { silent: true });
+        } else if (snapshot.selected.kind === "node") {
+          // The focused object left the graph while we were away: explain it and
+          // offer alternatives instead of silently focusing something else.
+          state.focusLost = {
+            id: String(snapshot.selected.id),
+            label: String(snapshot.selected.id),
+            alternatives: focusAlternatives(null),
+          };
+          renderGraphInspector();
+        }
       }
     }
 
@@ -3569,6 +4827,7 @@
       state.disposed = true;
       state.mounted = false;
       state.token += 1;
+      cancelHover();
       if (state.resizeObserver) {
         try { state.resizeObserver.disconnect(); } catch (e) { /* observer already gone */ }
         state.resizeObserver = null;
@@ -3623,6 +4882,28 @@
     visibleState: visibleState,
     countsText: countsText,
     laneHeight: laneHeight,
+    // UI-03 (A-PR8) — minimal main graph + two-level detail, pure surface
+    SPECIES_W: SPECIES_W,
+    SPECIES_MIN_W: SPECIES_MIN_W,
+    SPECIES_H: SPECIES_H,
+    HOVER_DELAY_MS: HOVER_DELAY_MS,
+    HOVER_W: HOVER_W,
+    DEPICTION_W: DEPICTION_W,
+    DEPICTION_H: DEPICTION_H,
+    PRESENTATIONS: PRESENTATIONS,
+    EXPERT_ONLY_LAYERS: EXPERT_ONLY_LAYERS,
+    EXPERT_ONLY_RELATIONS: EXPERT_ONLY_RELATIONS,
+    CLICK_COMPAT_MODES: CLICK_COMPAT_MODES,
+    displayName: displayName,
+    accessibleName: accessibleName,
+    cornerMark: cornerMark,
+    statusMark: statusMark,
+    comparableBarrier: comparableBarrier,
+    capsuleLabel: capsuleLabel,
+    missingEvidence: missingEvidence,
+    tsReactions: tsReactions,
+    depictionKey: depictionKey,
+    safeDepictionSvg: safeDepictionSvg,
   };
 
   window.ACPNextModules = window.ACPNextModules || {};

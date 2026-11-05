@@ -34,8 +34,8 @@
     },
     {
       "path": "core.bundle.js",
-      "sha256": "fd943e4023f83f22f9b03e413c5ed6eda3324604e10701b7df17484b56123245",
-      "size_bytes": 3208925,
+      "sha256": "24e18cbed8be29a9caf1981d78fd64366cda8ce551883785fc7bace38231d5ee",
+      "size_bytes": 3280833,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -136,8 +136,8 @@
     },
     {
       "path": "modules/reaction-network.js",
-      "sha256": "62719dacbff15803af85e4958fde1313afccdfeea8b03fa447165f0cd583e81c",
-      "size_bytes": 153628,
+      "sha256": "bef7bfc8c577e435414ae326acd081fe711f45b7f0ea93632fc5c4d826c44bcd",
+      "size_bytes": 216838,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -196,8 +196,8 @@
     },
     {
       "path": "panels.css",
-      "sha256": "8257e01b97c90b686b565896f686780789b4cfbe78ca7f29e54c01263702ecb0",
-      "size_bytes": 384822,
+      "sha256": "614430e57288aa6abb31278484a9b0cf68722ce7e6b21e9b732d12eaad0f881b",
+      "size_bytes": 394137,
       "media_type": "text/css; charset=utf-8"
     },
     {
@@ -219,7 +219,7 @@
       "media_type": "text/javascript; charset=utf-8"
     }
   ],
-  "digest": "e855022481df703ca36e296087bf50e05b110685e2788cfb8970b2ecb3b38cb7",
+  "digest": "370aea5f83002f20fa7a0fc37b5ef847618ba69d59011e08e16e3e2d61c22b2c",
   "core": [
     "js/shell/host-env.js",
     "js/client/transport.js",
