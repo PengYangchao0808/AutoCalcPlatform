@@ -25,9 +25,12 @@ src/cccp/   # QC 底座 + 科学分析/契约/插件层（four-layer ①qc → �
 ├── calculation/     # Task layer — the SINGLE execution station: tasks/ (15 cores), requests/results contracts, _common, batch, selection, progress + ACP2 NEW capabilities/ products/ recipes/ — see calculation/AGENTS.md
 ├── analysis/        # Science-analysis home (88 .py): nmr/ (full DP4/DP5/FCHL + model_assets), research/ (evidence/provenance/question/reaction/selectivity + packaged contract corpus), pes/, ensemble/, bounded/, structure/, confsearch/, tsmode/, sampling/, xtbmd/ — see analysis/AGENTS.md
 ├── plugin/          # Science plugin ecosystem (8 .py): metadata/discovery/host/sdk/errors + readonly_parser & example_xyz pilots — see plugin/AGENTS.md
-├── chemistry/       # NEW ACP3 A-line Chemical IR (C0): ir/ (unknown/molecular/reaction/research/codec) + contracts/ 语料；A 线主写、B 只读，纯语义无执行路径；compiler/（Chemical Compiler）尚不存在 — see chemistry/AGENTS.md
+├── chemistry/       # NEW ACP3 A-line Chemical IR (C0): ir/ (unknown/molecular/reaction/research/codec) + semantic/ 语义检查 + contracts/ 语料；A 线主写、B 只读，纯语义无执行路径 — see chemistry/AGENTS.md
+├── compiler/        # NEW ACP3 A-line Chemical Compiler (C0/C3): chemical/ 把 Chemical IR 编译成 ResearchPlan（rulepack + 显式 refusal + v2 plan_id）；无软件名/TaskKind/脚本，不做 lowering — see compiler/AGENTS.md
 └── utils/           # 5 shared utility modules (constants, file_io, geometry_tools, resource_utils, solvent_map)
 ```
+
+**Subpackage count note**: the OVERVIEW above still says "9 subpackages / 203 .py" (2026-10 snapshot); `chemistry/` and `compiler/` were added by the ACP3 A-line and the counts were not re-measured in that change.
 
 **History note:** ACP-only subpackages from the 2026-07 fork (`benchmark/`, `ensemble/`, `recipes/`, `funnel/`, `search/`, `thermo/`) were removed in the 2026-07-13 reverse-sync. **Do not confuse**: the names `ensemble/` and `recipes/` exist again since ACP 2.0 in **different scope** — `analysis/ensemble/` (ensemble science + A-24b protocol binding) and `calculation/recipes/` (recipe DAG compiler). `qc/interfaces/xtb.py` was re-created 2026-07-27; CENSO/ISOSTAT/Molclus subprocess logic consolidated into `qc/interfaces/{censo,isostat,molclus}.py` 2026-08-02; `run_isostat` removed in wave-8.
 
