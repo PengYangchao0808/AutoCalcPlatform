@@ -1006,6 +1006,9 @@ test("left main ensures once and ready moves the existing workbench root without
   assert.equal(calls.length,1);
   assert.equal(calls[0].url,"/acp-api/launcher");
   assert.equal(calls[0].opts.method,"POST");
+  assert.equal(calls[0].opts.credentials,"same-origin");
+  assert.deepEqual(plain(calls[0].opts.headers),{"content-type":"application/json","x-acp-launcher-request":"1"});
+  assert.equal(calls[0].opts.body,"{}","explicit ensure sends the host's empty JSON object body");
   await settleClient();
   assert.equal(calls.length,1,"ready reuses the shared ensure rather than posting again");
   assert.equal(runtime.mountCalls.length,1,"the existing runtime is reused");
