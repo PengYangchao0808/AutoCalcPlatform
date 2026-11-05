@@ -67,21 +67,21 @@ ACPShell.recipes = (function () {
       { instanceId: "chemistry-diagnostics", moduleId: "chemistry-diagnostics", slot: "side", titleKey: "shell.module.chemistry_diagnostics", loading: "list", binding: "follow-focus", flush: true },
       { instanceId: "plan-preview", moduleId: "plan-preview", slot: "bottom", titleKey: "shell.module.plan_preview", loading: "list", binding: "follow-focus", flush: true }]),
     // ACP3 A-PR8 / UI-04 (§13.16.7): ONE viewer, ONE current task.
-    //   main = the Validation composition (results-workspace): the surface
+    //   main = the ONE shared viewer (`shared-viewer`), showing structure /
+    //          trajectory / vibration / IRC frames — the VIEWER IS ON THE LEFT
+    //          (plan §13.16.7, superseding §13.13);
+    //   side = the Validation composition (results-workspace): the surface
     //          header (返回网络 · 对象 · 结构 · 任务·attempt · 执行状态), the
     //          science rail (claim / criteria / provenance / artifacts), the
-    //          applicable specialist result tabs and the collapsed mini network;
-    //   side = the ONE shared viewer (`shared-viewer`), showing structure /
-    //          trajectory / vibration / IRC frames.
+    //          applicable specialist result tabs and the collapsed mini network
+    //          — the SCIENTIFIC CONCLUSION IS ON THE RIGHT.
     // The viewer keeps the `shared-viewer` instance id, so arriving from
     // `molecular` (the compat alias) MOVES the same instance here — a second
-    // same-named viewer is never built and `execution.side` hosts exactly one.
-    // The slot assignment is the shipped layout contract (main = the wide
-    // column); the composition drives the side viewer through the shared
-    // ViewerSlot ownership model (acquire / attach / detach in molecule-viewer).
+    // same-named viewer is never built and `execution` still hosts exactly ONE
+    // viewer panel. Order matters for the focus walk (main before side).
     execution: recipe("execution", [
-      { instanceId: "exec-results", moduleId: "results-workspace", slot: "main", titleKey: "shell.module.results_workspace", loading: "canvas", binding: "follow-focus", flush: true },
-      Object.assign({}, VIEWER, { slot: "side" })
+      Object.assign({}, VIEWER, { slot: "main" }),
+      { instanceId: "exec-results", moduleId: "results-workspace", slot: "side", titleKey: "shell.module.results_workspace", loading: "canvas", binding: "follow-focus", flush: true }
     ]),
     files: recipe("files", [{ instanceId: "files-workspace", moduleId: "files-workspace", slot: "main", titleKey: "shell.module.files_workspace", loading: "list", binding: "follow-focus", flush: true }])
   };

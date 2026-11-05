@@ -934,16 +934,19 @@ module.exports.register = async function (h) {
     assert(/\.acp-guide\[hidden\]\s*\{\s*display:\s*none/.test(css), "the Guide honours its hidden attribute");
     assert(/\.acp-shell\[data-guide="true"\] \.acp-workspace\s*\{\s*display:\s*none/.test(css), "the Guide hides (never disposes) the workspaces");
 
-    // This slice introduces no token system (that is UI-02) and no new colour
-    // literal: every colour in the appended block already exists in the sheet.
+    // This slice introduced no token system of its own (that is UI-02, which
+    // has since landed): the UI-01 block CONSUMES the `--next-*` roles instead
+    // of adding one, and still carries no colour literal of its own.
     const marker = css.indexOf("ACP3 A-PR7+8 / UI-01: three-surface nav");
     assert(marker > 0, "the UI-01 block is marked in next-layout.css");
     const block = css.slice(marker);
-    assert(!/--next-/.test(block), "UI-01 adds no --next-* token");
+    assert(/var\(--next-/.test(block), "UI-01 consumes the UI-02 role table");
     assert(!/--(shell|ui|acp)-[a-z-]+\s*:/.test(block), "UI-01 declares no new custom property");
+    assert(!/\n\s*--next-[a-z0-9-]+\s*:/.test(block), "UI-01 declares no --next-* role (UI-02 owns them)");
     const before = css.slice(0, marker);
     const literals = new Set((block.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) || []).map((v) => v.toLowerCase()));
     const unknown = [...literals].filter((value) => before.toLowerCase().indexOf(value) === -1);
     assertEq(unknown, [], "every colour literal in the UI-01 block already exists in next-layout.css");
+    assertEq(literals.size, 0, "UI-01 adds no colour literal at all — the roles carry them");
   });
 };

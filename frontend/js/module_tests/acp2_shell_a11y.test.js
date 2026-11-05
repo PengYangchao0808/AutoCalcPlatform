@@ -458,14 +458,14 @@ module.exports.register = async function (h) {
     const css = fs.readFileSync(SHELL_CSS, "utf8");
     assert(css.indexOf(".acp-visually-hidden") !== -1, "visually-hidden utility exists for the live region");
     assert(/\.acp-skip-link:focus\s*\{[^}]*top:\s*8px/.test(css), "skip link becomes visible on focus");
-    assert(/\.acp-skip-link:focus,?[\s\S]{0,600}?outline:\s*2px solid var\(--accent\)/.test(css),
+    assert(/\.acp-skip-link:focus,?[\s\S]{0,600}?outline:\s*2px solid var\(--next-focus\)/.test(css),
       "skip link has a visible focus ring");
-    assert(/\.acp-shell :focus-visible[^{]*\{[^}]*outline:\s*2px solid var\(--accent\)/.test(css),
-      "shell-wide :focus-visible ring");
+    assert(/\.acp-shell :focus-visible[^{]*\{[^}]*outline:\s*2px solid var\(--next-focus\)[^}]*outline-offset:\s*2px/.test(css),
+      "shell-wide :focus-visible ring (UI-02 focus role, 2px + 2px)");
     assert(/\.acp-layout-dialog :focus-visible/.test(css), "dialog controls get the focus ring");
     assert(/\.acp-panel-body:focus-visible[^{]*\{[^}]*outline-offset:\s*-2px/.test(css),
       "panel body uses an inset ring (not clipped by the panel)");
-    assert(/\.acp-panel-title:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent\)/.test(css),
+    assert(/\.acp-panel-title:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--next-focus\)/.test(css),
       "focusable panel titles keep a visible ring");
   });
 
@@ -783,17 +783,19 @@ module.exports.register = async function (h) {
       "main:research-network",
       "workspace metadata lists the panel walk in slot order");
 
-    // Execution gets its own sequence after the switch.
+    // Execution gets its own sequence after the switch. Slot order is the walk,
+    // and since §13.16.7 the ONE viewer is the main (left) column and the
+    // science rail is the side column.
     dom.tabs.execution.focus();
     dom.tabs.execution.dispatch("keydown", evt("Enter"));
     await flush();
     assertEq(A.layout.focusOrder("execution").order, [
       "view:research", "view:drawing", "view:molecular", "view:config", "view:execution", "view:files",
-      "panel-title:exec-results", "panel-content:exec-results",
       "panel-title:shared-viewer", "panel-content:shared-viewer",
+      "panel-title:exec-results", "panel-content:exec-results",
     ]);
     assertEq(dom.sections.execution.getAttribute("data-acp-focus-sequence"),
-      "main:exec-results,side:shared-viewer");
+      "main:shared-viewer,side:exec-results");
   });
 
   await test("A-63: keyboard walk reaches a real module control and Escape climbs back out", async function () {

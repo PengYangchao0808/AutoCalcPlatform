@@ -21,7 +21,9 @@ module.exports.register = async function (h) {
     assertEq(s.ACPShell.recipes.get("config").panels[0].moduleId, "config-workspace");
     const viewers = [].concat(s.ACPShell.recipes.get("molecular").panels, s.ACPShell.recipes.get("execution").panels).filter(p => p.moduleId === "molecule-viewer");
     assertEq(viewers.map(p => p.instanceId), ["shared-viewer", "shared-viewer"]);
-    assertEq(s.ACPShell.recipes.get("execution").panels[0].moduleId, "results-workspace");
+    // §13.16.7: viewer left (main), Validation composition right (side).
+    assertEq(s.ACPShell.recipes.get("execution").panels[0].moduleId, "molecule-viewer");
+    assertEq(s.ACPShell.recipes.get("execution").panels[1].moduleId, "results-workspace");
     assertEq(s.ACPShell.recipes.get("files").panels[0].moduleId, "files-workspace");
   });
   function node(id) {

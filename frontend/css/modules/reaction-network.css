@@ -1,4 +1,4 @@
-﻿/*
+/*
  * ACP Next — reaction-network panel (UI-04 read-only, extended by UI-03 / A-PR8).
  *
  * Two view generations share this stylesheet:
@@ -15,43 +15,45 @@
  */
 
 .acp-net {
-  /* ── §13.16.4 roles → existing ACP variables (aliases, not a second theme) ──
+  /* ── §13.16.4 roles → the shell role layer (pure aliases, not a theme) ──
    *
    * §13.16.4 puts the `--next-*` variables in the `.acp-shell` namespace, i.e.
-   * css/shell/* (owned by the UI-02 slice). A module file may not declare them:
-   * the A-62 theme audit (module_tests/acp2_theme_narrow.test.js) requires every
-   * module-local custom property to be named `--net-*|--mod-*|--acp-*` AND to
-   * alias a theme token. So the SAME role table is declared under module-scoped
-   * `--net-*` names, each a pure alias; when the shell layer lands `--next-*`,
-   * every line below is a one-token swap.
+   * css/shell/*. They are declared there ONCE (UI-02), so this module does not
+   * declare them: the A-62 theme audit (module_tests/acp2_theme_narrow.test.js)
+   * requires every module-local custom property to be named
+   * `--net-*|--mod-*|--acp-*` AND to alias a theme token. The role table is
+   * therefore repeated here as `--net-*` names, each a pure alias of the shell
+   * role — so the light 2D plate (--next-bg-structure) and the DSH-driven theme
+   * reach the hover / inspector plate instead of a fixed dark surface.
    */
-  --net-bg-canvas: var(--bg-canvas);                 /* --next-bg-canvas     */
-  --net-bg-panel: var(--bg-panel);                   /* --next-bg-panel      */
-  --net-bg-inset: var(--bg-elevated);                /* --next-bg-inset      */
-  /* --next-bg-structure (#F8FAFC — the fixed light plate under a 2D line
-     drawing) is a NEW palette entry, so it is a shell-owned role too. The plate
-     aliases the closest existing surface until that role exists; the missing
-     light plate is reported as a functional NOT_VERIFIED item, never faked. */
-  --net-bg-structure: var(--bg-elevated);            /* --next-bg-structure   */
-  --net-fg: var(--text-primary);                     /* --next-fg            */
-  --net-fg-secondary: var(--text-secondary);          /* --next-fg-secondary  */
-  --net-fg-tertiary: var(--text-tertiary);            /* --next-fg (#64748B)  */
-  --net-focus: var(--accent);                         /* --next-focus         */
-  --net-sci-supported: var(--green);                  /* --next-sci-*         */
-  --net-sci-refuted: var(--red);
-  --net-sci-inconclusive: var(--amber);
-  --net-sci-unchecked: var(--text-tertiary);
-  --net-exec-running: var(--accent);                  /* --next-exec-*        */
-  --net-exec-success: var(--green);
-  --net-exec-failed: var(--red);
-  --net-exec-neutral: var(--text-tertiary);
+  --net-bg-canvas: var(--next-bg-canvas);             /* --next-bg-canvas     */
+  --net-bg-panel: var(--next-bg-panel);               /* --next-bg-panel      */
+  --net-bg-inset: var(--next-bg-inset);               /* --next-bg-inset      */
+  /* The fixed light plate under a 2D line drawing: a NEW palette entry owned
+     by the shell role table, never inverted with the molecule colours. */
+  --net-bg-structure: var(--next-bg-structure);       /* --next-bg-structure  */
+  --net-fg: var(--next-fg);                           /* --next-fg            */
+  --net-fg-secondary: var(--next-fg-secondary);       /* --next-fg-secondary  */
+  --net-fg-tertiary: var(--next-fg-tertiary);         /* --next-fg-tertiary   */
+  --net-fg-on-structure: var(--next-fg-on-structure); /* plate ink            */
+  --net-focus: var(--next-focus);                     /* --next-focus         */
+  --net-sci-supported: var(--next-sci-supported);     /* --next-sci-*         */
+  --net-sci-refuted: var(--next-sci-refuted);
+  --net-sci-inconclusive: var(--next-sci-inconclusive);
+  --net-sci-unchecked: var(--next-sci-unchecked);
+  --net-exec-running: var(--next-exec-running);       /* --next-exec-*        */
+  --net-exec-success: var(--next-exec-success);
+  --net-exec-failed: var(--next-exec-failed);
+  --net-exec-neutral: var(--next-exec-neutral);
+  --net-font-number: var(--next-font-number);         /* values / logs       */
+  --net-font-chem: var(--next-font-chem);             /* ΔG‡ / stereo        */
 
   /* Legacy aliases used by the module-local rules below. */
-  --net-reactant: var(--accent);
-  --net-product: var(--green);
-  --net-ts: var(--amber);
-  --net-intermediate: var(--text-secondary);
-  --net-unknown: var(--text-secondary);
+  --net-reactant: var(--next-accent);
+  --net-product: var(--next-sci-supported);
+  --net-ts: var(--next-warn);
+  --net-intermediate: var(--next-fg-secondary);
+  --net-unknown: var(--next-fg-secondary);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -94,7 +96,7 @@
   margin: 0;
   color: var(--text-tertiary);
   font-size: 12px;
-  font-family: "SFMono-Regular", Consolas, monospace;
+  font-family: var(--net-font-number);
   overflow-wrap: anywhere;
 }
 
@@ -240,7 +242,7 @@
   margin: 0;
   font-size: 12px;
   color: var(--text-secondary);
-  font-family: "SFMono-Regular", Consolas, monospace;
+  font-family: var(--net-font-number);
   overflow-wrap: anywhere;
 }
 
@@ -795,7 +797,7 @@
   border-radius: 8px;
   background: transparent;
   color: var(--text-secondary);
-  font-family: "JetBrains Mono", Consolas, monospace;
+  font-family: var(--net-font-number);
   font-size: 11px;
   cursor: pointer;
   transition: color 120ms ease, border-color 120ms ease, opacity 120ms ease;
@@ -865,7 +867,7 @@
   min-width: 0;
   margin: 0;
   color: var(--text-primary);
-  font-family: "JetBrains Mono", Consolas, monospace;
+  font-family: var(--net-font-number);
   font-size: 11px;
   overflow-wrap: anywhere;
   -webkit-user-select: text;
@@ -993,7 +995,7 @@
   background: transparent;
   color: var(--accent);
   font-size: 12px;
-  font-family: "SFMono-Regular", Consolas, monospace;
+  font-family: var(--net-font-number);
   text-align: right;
   text-decoration: underline;
   cursor: pointer;
@@ -1067,15 +1069,23 @@
 .acp-net-node-label {
   fill: var(--text-primary);
   font-size: 10px;
-  font-family: "SFMono-Regular", Consolas, monospace;
+  font-family: var(--net-font-number);
   pointer-events: none;
 }
 
 .acp-net-node-meta,
 .acp-net-edge-label {
   fill: var(--text-tertiary);
+  font-family: var(--net-font-number);
   font-size: 8.5px;
+  font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+
+/* A transition-state label is a chemistry descriptor (TS / ΔG‡), so it takes
+ * the chem role; ordinary species names stay on the UI font. */
+.acp-net-node.is-ts .acp-net-node-label {
+  font-family: var(--net-font-chem);
 }
 
 .acp-net-edge {

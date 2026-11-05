@@ -416,15 +416,18 @@ module.exports.register = async function (h) {
     assert(viewer.calls.includes("mount"), "viewer mounted in C");
     assert(network.calls.includes("suspend"), "hidden-workspace panel suspended");
 
-    // Alt+5 → execution: the same Viewer moves to the result inspector.
+    // Alt+5 → execution: the same Viewer moves to the Validation MAIN column
+    // (§13.16.7: viewer left / science rail right).
     doc.dispatchEvent({ type: "keydown", key: "5", altKey: true, ctrlKey: false, metaKey: false, preventDefault() {} });
     await flush();
     assertEq(A.layout.getCurrentWorkspace(), "execution");
-    assert(viewerEl.parentNode === dom.slots.execution.side, "viewer moved to F side");
+    assert(viewerEl.parentNode === dom.slots.execution.main, "viewer moved to F main (viewer left)");
     assertEq(viewer.calls.filter((c) => c === "mount").length, 1, "still one mount");
     assert(viewer.calls.includes("suspend"), "viewer suspended while moving C → F");
     assert(viewer.calls.includes("resume"), "viewer resumed after moving C → F");
     assert(doc.getElementById("acp-panel-exec-results"), "F results panel rendered");
+    assert(dom.slots.execution.side.children.indexOf(doc.getElementById("acp-panel-exec-results")) !== -1,
+      "the science rail is the side column");
 
     // Alt+6 → files: its own workspace panel is mounted, no viewer duplicate.
     doc.dispatchEvent({ type: "keydown", key: "6", altKey: true, ctrlKey: false, metaKey: false, preventDefault() {} });
@@ -437,7 +440,7 @@ module.exports.register = async function (h) {
     doc.dispatchEvent({ type: "keydown", key: "1", altKey: true, ctrlKey: false, metaKey: false, preventDefault() {} });
     await flush();
     assertEq(A.layout.getCurrentWorkspace(), "research");
-    assert(viewerEl.parentNode === dom.slots.execution.side, "hidden F keeps the single viewer instance");
+    assert(viewerEl.parentNode === dom.slots.execution.main, "hidden F keeps the single viewer instance");
     assertEq(viewer.calls.filter((c) => c === "mount").length, 1, "single mount across views");
     assert(network.calls.includes("resume"), "research panel resumed on return");
 
@@ -517,7 +520,7 @@ module.exports.register = async function (h) {
 
   // ── 3b. P0-2: real capability tags + binds route cross-workspace ──
 
-  await test("acp2_shell_bootstrap: openTask from Research routes to F results and focuses its title", async () => {
+  await test("acp2_shell_bootstrap: openTask from Research routes to F and focuses the new surface's first panel", async () => {
     const { doc, A } = setup(); const log = [];
     registerStub(A, "reaction-network", log, { provides: ["network.read"], binds: ["networkNodeId"] });
     registerStub(A, "molecule-viewer", log, { provides: ["structure.render"], binds: ["structureRef"] });
@@ -527,12 +530,22 @@ module.exports.register = async function (h) {
     const res = A.commands.openTask({ jobId: "job-p0-2", attempt: 1, source: "test:agent-card" });
     await flush();
     const energyEl = doc.getElementById("acp-panel-exec-results");
+    const viewerEl = doc.getElementById("acp-panel-shared-viewer");
     assertEq(res.ok, true, JSON.stringify(res));
     assertEq(res.targetInstanceId, null, "context is delivered while F mounts");
     assertEq(res.workspace, null);
     assertEq(A.layout.getCurrentWorkspace(), "execution");
-    assert(doc.activeElement === energyEl.querySelector(".acp-panel-title"));
+    // §13.16.7 flipped the columns: the focus walk is slot order, so the new
+    // surface's FIRST panel is now the viewer (main/left) and the task lands in
+    // the science rail (side/right). The task still arrives in the rail.
+    assert(doc.activeElement === viewerEl.querySelector(".acp-panel-title"),
+      "focus enters the Validation surface at its first panel (viewer, left)");
+    assertEq(A.layout.focusOrder("execution").order.slice(-4), [
+      "panel-title:shared-viewer", "panel-content:shared-viewer",
+      "panel-title:exec-results", "panel-content:exec-results",
+    ], "the science rail is the next stop in the walk");
     assertEq(A.context.getSnapshot().taskRef.jobId, "job-p0-2");
+    assertEq(energyEl.getAttribute("data-acp-state"), "ready", "the results rail mounted with the task");
   });
 
   // ── 4. whole-page fatal boundary ──

@@ -1021,32 +1021,34 @@ module.exports.register = async function (h) {
     assert(!/^\s*:root\b/m.test(css), "no :root selector in the panel stylesheet");
     assert(!/^html\b|^body\b|^\.dsh-/m.test(css), "no global selector either");
 
-    // §13.16.4 puts the --next-* variables in the .acp-shell namespace; this
-    // module declares the SAME role table under the module scope (the A-62 audit
-    // only allows --net-*/--mod-*/--acp-* aliases there), one alias per role.
+    // §13.16.4 puts the --next-* variables in the .acp-shell namespace (UI-02);
+    // this module declares the SAME role table under the module scope (the A-62
+    // audit only allows --net-*/--mod-*/--acp-* aliases there), one pure alias
+    // per role — each resolving to the shell role, never to a raw literal.
     const roles = {
-      "bg-canvas": "--bg-canvas",
-      "bg-panel": "--bg-panel",
-      "bg-inset": "--bg-elevated",
-      "bg-structure": "--bg-elevated",
-      "fg": "--text-primary",
-      "fg-secondary": "--text-secondary",
-      "fg-tertiary": "--text-tertiary",
-      "focus": "--accent",
-      "sci-supported": "--green",
-      "sci-refuted": "--red",
-      "sci-inconclusive": "--amber",
-      "sci-unchecked": "--text-tertiary",
-      "exec-running": "--accent",
-      "exec-success": "--green",
-      "exec-failed": "--red",
-      "exec-neutral": "--text-tertiary",
+      "bg-canvas": "next-bg-canvas",
+      "bg-panel": "next-bg-panel",
+      "bg-inset": "next-bg-inset",
+      "bg-structure": "next-bg-structure",
+      "fg": "next-fg",
+      "fg-secondary": "next-fg-secondary",
+      "fg-tertiary": "next-fg-tertiary",
+      "focus": "next-focus",
+      "sci-supported": "next-sci-supported",
+      "sci-refuted": "next-sci-refuted",
+      "sci-inconclusive": "next-sci-inconclusive",
+      "sci-unchecked": "next-sci-unchecked",
+      "exec-running": "next-exec-running",
+      "exec-success": "next-exec-success",
+      "exec-failed": "next-exec-failed",
+      "exec-neutral": "next-exec-neutral",
     };
     Object.keys(roles).forEach((role) => {
-      const pattern = new RegExp("--net-" + role + ":\\s*var\\(\\s*" + roles[role].replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&") + "\\s*\\)");
-      assert(pattern.test(css), "--net-" + role + " aliases " + roles[role]);
+      const pattern = new RegExp("--net-" + role + ":\\s*var\\(\\s*--" + roles[role] + "\\s*\\)");
+      assert(pattern.test(css), "--net-" + role + " aliases --" + roles[role]);
     });
-    assert(/--net-focus:\s*var\(--accent\)/.test(css), "--next-focus aliases the existing accent");
+    assert(/--net-focus:\s*var\(--next-focus\)/.test(css),
+      "--next-focus is the shell role, not a re-derived accent");
     // The inspector column is 360px (§13.16.4 --next-inspector-w as a layout value).
     assert(/flex:\s*0 0 360px/.test(css), "the inspector column is 360px");
     assert(/outline:\s*2px solid var\(--net-focus\)/.test(css), "2px focus outline");
@@ -1068,9 +1070,13 @@ module.exports.register = async function (h) {
     assert(/min-width:\s*0/.test(css), "grid children get min-width: 0");
     assert(/\.acp-net-hover/.test(css) && /\.acp-net-inspector-2d/.test(css),
       "the hover preview and the inspector 2D block are styled");
-    // The light plate role is documented as a shell-owned gap, not silently
-    // faked: the comment must state why the value is an alias for now.
-    assert(css.indexOf("--next-bg-structure") !== -1 && /NOT_VERIFIED/.test(css),
-      "the missing light plate is documented, not hidden");
+    // The light plate role is no longer a documented gap: UI-02 landed the
+    // shell role (#F8FAFC, dark AND light host), and the plate consumes it
+    // through the alias layer.
+    assert(/--net-bg-structure:\s*var\(--next-bg-structure\)/.test(css),
+      "the light plate is a real shell role now, not an alias to a dark surface");
+    const shellCss = fs.readFileSync(path.resolve(__dirname, "..", "..", "css", "shell", "shell.css"), "utf8");
+    assert(/--next-bg-structure:\s*#f8fafc/.test(shellCss),
+      "the shell declares the fixed light 2D plate");
   });
 };

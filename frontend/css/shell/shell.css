@@ -26,11 +26,132 @@
   --shell-danger-border: rgba(229, 83, 83, 0.45);
   --shell-pop-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 
+  /* ── §13.16.4 NEXT V3.1 role table (UI-02) ────────────────────────────
+   * The ONE declaration site for the `--next-*` roles: this `.acp-shell`
+   * scope, never `:root`, never a DSH global selector. Every role that has an
+   * existing ACP variable is a pure alias of it (base.css owns the palette,
+   * shell.css the shell-only tokens), so the shell keeps a single dark
+   * palette and the light theme arrives through
+   * js/adapters/dsh/theme.js — there is deliberately no second dark
+   * stylesheet and no load-order race with next-layout.css.
+   *
+   * Genuinely NEW values (no ACP variable models them today):
+   *   --next-bg-structure  the fixed light 2D depiction plate (#F8FAFC) and the
+   *                        ink/border/field it needs, so a black-line drawing
+   *                        never inverts its own molecule colours;
+   *   --next-focus         #38BDF8, always 2px outline + 2px offset;
+   *   --next-sci-*         science claim state  (#10B981/#F43F5E/#F59E0B/#94A3B8)
+   *   --next-exec-*        execution state       (#3B82F6/#059669/#EF4444/#94A3B8)
+   *                        — two SEPARATE dimensions; a paused/waiting task is
+   *                        never painted as a green science conclusion.
+   *   --next-border-strong the raised border (#30363D) between panel tiers.
+   */
+
+  /* surfaces */
+  --next-bg-canvas: var(--bg-base);
+  --next-bg-panel: var(--bg-panel);
+  --next-bg-inset: var(--bg-elevated);
+  --next-bg-structure: #f8fafc;
+  --next-bg-plate-field: #ffffff;
+
+  /* text */
+  --next-fg: var(--text-primary);
+  --next-fg-secondary: var(--text-secondary);
+  --next-fg-tertiary: var(--text-tertiary);
+  --next-fg-on-structure: #1e293b;
+
+  /* lines */
+  --next-border-subtle: var(--border-subtle);
+  --next-border: var(--border-default);
+  --next-border-strong: #30363d;
+  --next-border-on-structure: #cbd5e1;
+
+  /* focus + accent tints */
+  --next-focus: #38bdf8;
+  --next-accent: var(--accent);
+  --next-accent-deep: #2d6cdf;
+  --next-accent-soft: rgba(var(--accent-rgb), 0.12);
+  --next-accent-border: rgba(var(--accent-rgb), 0.4);
+  --next-accent-strong: rgba(var(--accent-rgb), 0.22);
+  --next-wash: rgba(var(--white-rgb), 0.06);
+
+  /* science state (claim area) — light theme supplies its own contrast */
+  --next-sci-supported: #10b981;
+  --next-sci-refuted: #f43f5e;
+  --next-sci-inconclusive: #f59e0b;
+  --next-sci-unchecked: #94a3b8;
+
+  /* execution state (task pill / progress) — never mixed with the above */
+  --next-exec-running: #3b82f6;
+  --next-exec-success: #059669;
+  --next-exec-failed: #ef4444;
+  --next-exec-neutral: #94a3b8;
+
+  /* semantic smoke */
+  --next-danger: var(--red);
+  --next-warn: var(--amber);
+
+  /* elevation (floating layers only — no decorative shadows) */
+  --next-shadow-pop: 0 14px 38px rgba(2, 6, 23, 0.65);
+  --next-shadow-drawer: -16px 0 40px rgba(2, 6, 23, 0.55);
+
+  /* fonts: three roles. UI = body copy, chem = ΔG‡ / stereo descriptors,
+     number = values and logs (tabular figures, units kept). No web-font
+     request in this slice: every family is local-or-fallback. */
+  --next-font-ui: Inter, system-ui, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --next-font-chem: "STIX Two Text", "Times New Roman", Times, serif;
+  --next-font-number: "JetBrains Mono", Consolas, "SFMono-Regular", monospace;
+
+  /* sizes (container-relative, never window-relative) */
+  --next-topbar-h: 48px;
+  --next-footer-h: 32px;
+  --next-inspector-w: 360px;
+  --next-config-w: 480px;
+  --next-viewer-min-w: 480px;
+  --next-task-w: 320px;
+  --next-task-h: 280px;
+  --next-mini-net-w: 260px;
+  --next-mini-net-h: 180px;
+
+  /* spacing / radius / control scale */
+  --next-space-1: 4px;
+  --next-space-2: 8px;
+  --next-space-3: 12px;
+  --next-space-4: 16px;
+  --next-space-5: 20px;
+  --next-space-6: 24px;
+  --next-radius-control: 6px;
+  --next-radius-object: 8px;
+  --next-radius-panel: 10px;
+  --next-control-primary-h: 36px;
+  --next-control-submit-h: 40px;
+  --next-control-secondary-h: 32px;
+  --next-control-ghost-h: 28px;
+  --next-control-pill-h: 26px;
+  --next-tap-target: 44px;
+  --next-icon-size: 16px;
+  --next-icon-stroke: 1.75;
+
+  /* motion: colours/borders/opacity only (see the reduced-motion block) */
+  --next-motion: var(--transition);
+
+  /* ACP-local z layers. The shell is its own stacking context, so these
+     rank inside ACP only; nothing here tries to out-rank DSH chrome. */
+  --next-z-canvas: 0;
+  --next-z-controls: 10;
+  --next-z-detail: 20;
+  --next-z-dock: 30;
+  --next-z-config: 40;
+  --next-z-confirm: 50;
+  --next-z-notify: 60;
+
   display: grid;
   grid-template-rows: var(--shell-topbar-h) minmax(0, 1fr);
   height: 100vh;
-  background: var(--bg-base);
-  color: var(--text-primary);
+  background: var(--next-bg-canvas);
+  color: var(--next-fg);
+  font-family: var(--next-font-ui);
+  isolation: isolate;
 }
 
 /* Utility classes (§1.5) */
@@ -75,7 +196,7 @@
   position: absolute;
   left: 8px;
   top: -48px;
-  z-index: 60;
+  z-index: var(--next-z-notify);
   padding: 8px 14px;
   background: var(--bg-elevated);
   color: var(--text-primary);
@@ -96,7 +217,7 @@
 .acp-skip-link:focus,
 .acp-shell :focus-visible,
 .acp-layout-dialog :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--next-focus);
   outline-offset: 2px;
 }
 /* The panel body scrolls inside an `overflow: hidden` panel, so an outside
@@ -190,7 +311,7 @@
   background: rgba(78, 161, 255, 0.11);
   color: var(--text-primary);
 }
-.acp-shell-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.acp-shell-tab:focus-visible { outline: 2px solid var(--next-focus); outline-offset: 2px; }
 .acp-shell-tab-icon { width: 16px; height: 16px; flex-shrink: 0; }
 
 /* Focus chip */
@@ -371,7 +492,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.acp-panel-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.acp-panel-title:focus-visible { outline: 2px solid var(--next-focus); outline-offset: 2px; }
 .acp-panel-instance {
   font-family: "SFMono-Regular", Consolas, monospace;
   font-size: 10px;
@@ -579,8 +700,8 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: var(--bg-base);
-  z-index: 40;
+  background: var(--next-bg-canvas);
+  z-index: var(--next-z-config);
 }
 .acp-shell-fatal[hidden] { display: none; }
 .acp-shell-fatal-card {

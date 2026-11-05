@@ -57,17 +57,21 @@ module.exports.register = async function (h) {
     assertEq(new Set((menu[0].match(/<small[^>]*>[^<]+/g) || []).map(x => x.replace(/<[^>]+>/g, ""))).size, 6, "six descriptions");
     assert(!html.includes(">A<") && !html.includes(">D<") && !html.includes(">G<") && !html.includes("acp-next-view-letter"), "no development letters in shell chrome");
     const css = fs.readFileSync(path.join(root, "css/shell/next-layout.css"), "utf8");
+    const shellCss = fs.readFileSync(path.join(root, "css/shell/shell.css"), "utf8");
     assert(/--shell-topbar-h:\s*48px/.test(css), "topbar is 48px");
-    assert(/\.acp-shell-topbar\s*\{[^}]*border-bottom:\s*1px solid #1f242c/.test(css), "topbar has one bottom hairline");
+    // UI-02: the chrome composes the role table instead of a colour literal.
+    assert(/\.acp-shell-topbar\s*\{[^}]*border-bottom:\s*1px solid var\(--next-border\)/.test(css), "topbar has one bottom hairline");
     const controlRule = /\.acp-project-btn, \.acp-view-btn, \.acp-settings-btn\s*\{([^}]*)\}/.exec(css)[1];
-    ["height: 32px", "padding: 0 10px", "gap: 6px", "border-radius: 5px", "font-size: 13px", "line-height: 18px", "font-weight: 500", "background: transparent"].forEach(function (part) {
+    ["height: var(--next-control-secondary-h)", "padding: 0 10px", "gap: 6px",
+      "border-radius: var(--next-radius-control)", "font-size: 13px", "line-height: 18px",
+      "font-weight: 500", "background: transparent"].forEach(function (part) {
       assert(controlRule.indexOf(part) !== -1, "project/view/settings share " + part);
     });
     assert(header.includes('<span data-i18n="shell.settings.title">设置</span>'), "settings shows icon + visible text");
     assert(!/\.acp-settings-btn\s*\{[^}]*width:\s*28px/.test(css), "settings is no longer a 28px icon-only button");
-    assert(/\.acp-settings-btn\s*>\s*span\s*\{[^}]*color:\s*#e6edf3/.test(css), "settings label uses the primary text color");
+    assert(/\.acp-settings-btn\s*>\s*span\s*\{[^}]*color:\s*var\(--next-fg\)/.test(css), "settings label uses the primary text role");
     assert(/\.acp-theme-btn\s*\{[^}]*width:\s*28px[^}]*height:\s*28px/.test(css), "theme remains an independent 28px icon button");
-    assert(/--next-task-w:\s*320px/.test(css), "task dock default is 320px");
+    assert(/--next-task-w:\s*320px/.test(shellCss), "task dock default is 320px (the role lives in the shell token block)");
     assert(/\.acp-next-task-sash\s*\{[^}]*width:\s*6px[^}]*cursor:\s*col-resize/.test(css), "task sash is a 6px resize target");
     assert(/data-workspace="files"[\s\S]*?\.acp-next-task-rail[\s\S]*?display:\s*none/.test(css), "D is hidden in files mode");
     assert(/@container \(max-width: 640px\)[\s\S]*?\.acp-view-btn strong#acp-current-view-name\s*\{\s*display:\s*none[\s\S]*?\.acp-current-view-short\s*\{\s*display:\s*block/.test(css), "narrow view uses its short label");

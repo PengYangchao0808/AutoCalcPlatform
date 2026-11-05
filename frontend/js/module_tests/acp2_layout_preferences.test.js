@@ -75,8 +75,11 @@ module.exports.register = async function (h) {
     });
     const a = setup({ getItem: (k) => saved[k], setItem() {} });
     assertEq(a.preferences.active(), "research", "old active workspace cannot suppress the new A default");
+    // §13.16.7 (V3.1, supersedes §13.13): the Validation surface is viewer LEFT
+    // (main) / scientific conclusion RIGHT (side). A retired v1 layout cannot
+    // resurrect the old results-main geometry either.
     assertEq(a.recipes.get("execution").panels.map((p) => p.slot + ":" + p.moduleId),
-      ["main:results-workspace", "side:molecule-viewer"]);
+      ["main:molecule-viewer", "side:results-workspace"]);
   });
 
   // ── research-slot migration (network contract §6): ONE-TIME ──────────
