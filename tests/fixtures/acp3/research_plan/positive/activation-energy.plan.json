@@ -1,0 +1,184 @@
+{
+  "compiler_version": "cccp.compiler.chemical.v1",
+  "diagnostics": [],
+  "ir_ref": {
+    "ir_digest": "v2:6573d2b10c76c7a891a212b87914a4e5",
+    "kind": "research_ir",
+    "revision": 2
+  },
+  "plan_id": "v2:292bbeb5634a335625fc0e3928357d6e",
+  "required_evidence_types": [
+    "path_endpoints",
+    "transition_state_geometry",
+    "energy_difference"
+  ],
+  "rulepack": {
+    "rule_id": "rulepack.cccp.research_plan.core",
+    "version": "1"
+  },
+  "schema_version": 1,
+  "steps": [
+    {
+      "capability_requirement": {
+        "description": "a geometry relaxation per declared endpoint returning a minimum together with the species it corresponds to",
+        "preferred_capability_ids": [
+          "geometry.optimize"
+        ]
+      },
+      "depends_on": [],
+      "diagnostic_only": false,
+      "input_roles": [
+        "structure.reactant",
+        "structure.product"
+      ],
+      "intent": "relax both declared path endpoints and record which species they are",
+      "output_roles": [
+        "structure.endpoint_forward",
+        "structure.endpoint_reverse"
+      ],
+      "quality_gates": [
+        "endpoint_optimization_converged"
+      ],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 0,
+            "multiplicity": 1,
+            "state_id": "state.cccp.research_plan.singlet.neutral"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "r2SCAN-3c",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.research_plan.separated_reactants",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": {
+          "charge": 0,
+          "multiplicity": 1,
+          "state_id": "state.cccp.research_plan.singlet.neutral"
+        },
+        "method": "r2SCAN-3c",
+        "unknown_state_reason": null
+      },
+      "step_id": "sp_1"
+    },
+    {
+      "capability_requirement": {
+        "description": "a stationary-point search that returns one first-order saddle geometry on the mapped reaction coordinate",
+        "preferred_capability_ids": [
+          "geometry.optimize"
+        ]
+      },
+      "depends_on": [],
+      "diagnostic_only": false,
+      "input_roles": [
+        "structure.reactant",
+        "structure.product"
+      ],
+      "intent": "locate the transition-state geometry on the mapped reaction coordinate",
+      "output_roles": [
+        "structure.transition_state"
+      ],
+      "quality_gates": [
+        "stationary_point_optimization_converged"
+      ],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 0,
+            "multiplicity": 1,
+            "state_id": "state.cccp.research_plan.singlet.neutral"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "r2SCAN-3c",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.research_plan.separated_reactants",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": {
+          "charge": 0,
+          "multiplicity": 1,
+          "state_id": "state.cccp.research_plan.singlet.neutral"
+        },
+        "method": "r2SCAN-3c",
+        "unknown_state_reason": null
+      },
+      "step_id": "sp_2"
+    },
+    {
+      "capability_requirement": {
+        "description": "an energy evaluation at fixed geometries whose results are comparable under the declared comparison envelope and reported in its energy unit",
+        "preferred_capability_ids": [
+          "electronic.energy"
+        ]
+      },
+      "depends_on": [
+        "sp_1",
+        "sp_2"
+      ],
+      "diagnostic_only": false,
+      "input_roles": [
+        "structure.transition_state",
+        "structure.endpoint_forward"
+      ],
+      "intent": "determine the activation energy as the comparable energy difference between the transition state and the declared reference endpoint",
+      "output_roles": [
+        "product.relative_energies"
+      ],
+      "quality_gates": [
+        "comparison_conditions_respected",
+        "energy_units_consistent"
+      ],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 0,
+            "multiplicity": 1,
+            "state_id": "state.cccp.research_plan.singlet.neutral"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "r2SCAN-3c",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.research_plan.separated_reactants",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": {
+          "charge": 0,
+          "multiplicity": 1,
+          "state_id": "state.cccp.research_plan.singlet.neutral"
+        },
+        "method": "r2SCAN-3c",
+        "unknown_state_reason": null
+      },
+      "step_id": "sp_3"
+    }
+  ],
+  "stopping_rules": [
+    {
+      "action": "stop_collection",
+      "condition": "the activation energy exceeds the declared decision threshold",
+      "rule_id": "rule.cccp.research_plan.barrier_threshold"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "comparison_conditions": {
+    "compatibility_requirements": [
+      "same_method",
+      "same_electronic_state",
+      "same_energy_unit"
+    ],
+    "electronic_state": {
+      "charge": 0,
+      "multiplicity": 1,
+      "state_id": "state.cccp.research_plan.singlet.neutral"
+    },
+    "energy_unit": "kcal_per_mol",
+    "method": "r2SCAN-3c",
+    "pressure_pa": 101325.0,
+    "reference_state": "reference.cccp.research_plan.separated_reactants",
+    "standard_state": "1_bar_ideal_gas",
+    "temperature_k": 298.15,
+    "unknown_fields": []
+  },
+  "competing_hypotheses": [
+    {
+      "disconfirming_evidence_types": [
+        "energy_difference",
+        "thermochemistry"
+      ],
+      "hypothesis_id": "hypothesis.cccp.research_plan.low_barrier",
+      "statement": "The activation energy stays below the declared decision threshold."
+    },
+    {
+      "disconfirming_evidence_types": [
+        "energy_difference",
+        "thermochemistry"
+      ],
+      "hypothesis_id": "hypothesis.cccp.research_plan.high_barrier",
+      "statement": "The activation energy exceeds the declared decision threshold."
+    }
+  ],
+  "electronic_state": {
+    "unknown_reason": "charge_required"
+  },
+  "question": {
+    "claim_status_vocabulary": [
+      "supported",
+      "refuted",
+      "inconclusive",
+      "not_evaluated"
+    ],
+    "comparison_conditions": {
+      "compatibility_requirements": [
+        "same_method",
+        "same_electronic_state",
+        "same_energy_unit"
+      ],
+      "electronic_state": {
+        "charge": 0,
+        "multiplicity": 1,
+        "state_id": "state.cccp.research_plan.singlet.neutral"
+      },
+      "energy_unit": "kcal_per_mol",
+      "method": "r2SCAN-3c",
+      "pressure_pa": 101325.0,
+      "reference_state": "reference.cccp.research_plan.separated_reactants",
+      "standard_state": "1_bar_ideal_gas",
+      "temperature_k": 298.15,
+      "unknown_fields": []
+    },
+    "hypothesis_refs": [
+      "hypothesis.cccp.research_plan.low_barrier",
+      "hypothesis.cccp.research_plan.high_barrier"
+    ],
+    "question_id": "question.cccp.research_plan.unknown_state.v1",
+    "question_type": "activation_energy",
+    "required_evidence_types": [
+      "path_endpoints",
+      "transition_state_geometry",
+      "energy_difference"
+    ],
+    "schema_version": 1
+  },
+  "required_evidence_types": [
+    "path_endpoints",
+    "transition_state_geometry",
+    "energy_difference"
+  ],
+  "revision": 4,
+  "schema_version": 1,
+  "stopping_rules": [],
+  "unresolved": [
+    {
+      "reason": "charge_required",
+      "where": "electronic_state"
+    }
+  ]
+}

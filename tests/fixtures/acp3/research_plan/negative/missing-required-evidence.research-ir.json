@@ -1,0 +1,78 @@
+{
+  "comparison_conditions": {
+    "compatibility_requirements": [
+      "same_method",
+      "same_electronic_state",
+      "same_energy_unit"
+    ],
+    "electronic_state": {
+      "charge": 1,
+      "multiplicity": 2,
+      "state_id": "state.cccp.research_plan.doublet.cation"
+    },
+    "energy_unit": "kcal_per_mol",
+    "method": "wB97X-D4/def2-TZVP",
+    "pressure_pa": 101325.0,
+    "reference_state": "reference.cccp.research_plan.adduct",
+    "standard_state": "1_bar_ideal_gas",
+    "temperature_k": 298.15,
+    "unknown_fields": []
+  },
+  "competing_hypotheses": [
+    {
+      "disconfirming_evidence_types": [
+        "irc_forward"
+      ],
+      "hypothesis_id": "hypothesis.cccp.research_plan.concerted_vs_stepwise",
+      "statement": "The mapped path is a single concerted step rather than a stepwise intermediate."
+    }
+  ],
+  "electronic_state": {
+    "charge": 1,
+    "multiplicity": 2,
+    "state_id": "state.cccp.research_plan.doublet.cation"
+  },
+  "question": {
+    "claim_status_vocabulary": [
+      "supported",
+      "refuted",
+      "inconclusive",
+      "not_evaluated"
+    ],
+    "comparison_conditions": {
+      "compatibility_requirements": [
+        "same_method",
+        "same_electronic_state",
+        "same_energy_unit"
+      ],
+      "electronic_state": {
+        "charge": 1,
+        "multiplicity": 2,
+        "state_id": "state.cccp.research_plan.doublet.cation"
+      },
+      "energy_unit": "kcal_per_mol",
+      "method": "wB97X-D4/def2-TZVP",
+      "pressure_pa": 101325.0,
+      "reference_state": "reference.cccp.research_plan.adduct",
+      "standard_state": "1_bar_ideal_gas",
+      "temperature_k": 298.15,
+      "unknown_fields": []
+    },
+    "hypothesis_refs": [
+      "hypothesis.cccp.research_plan.concerted_vs_stepwise"
+    ],
+    "question_id": "question.cccp.research_plan.missing_evidence.v1",
+    "question_type": "path_connectivity",
+    "required_evidence_types": [
+      "irc_forward"
+    ],
+    "schema_version": 1
+  },
+  "required_evidence_types": [
+    "irc_forward"
+  ],
+  "revision": 1,
+  "schema_version": 1,
+  "stopping_rules": [],
+  "unresolved": []
+}

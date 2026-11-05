@@ -1,0 +1,461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acp.local/acp3/research-plan/research-plan.schema.json",
+  "schema_version": 1,
+  "title": "ACP3 Research Plan",
+  "description": "Frozen ResearchPlan of the ACP3 Chemical Compiler (A line, A-PR3). It is the middle artifact between the Chemical IR and the WorkflowRecipe adaptation: it states the capability requirements and scientific constraints a study implies, with plan-local step ids, an explicit IR reference and rulepack version, and closed-shaped diagnostics. It is NOT an execution description: software names/classes, native keywords, scheduler/queue/account/path fields, a task kind and execution scripts are forbidden. The electronic-state reference and the comparison conditions are the frozen ACP2 science contracts, reused rather than redeclared; an unknown electronic state is carried as an explicit unknown_state_reason, never as a 0/1 substitution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "ir_ref",
+    "compiler_version",
+    "rulepack",
+    "steps",
+    "required_evidence_types",
+    "stopping_rules"
+  ],
+  "propertyNames": {
+    "not": {
+      "enum": [
+        "role",
+        "model_role",
+        "cost",
+        "price",
+        "job_status",
+        "queue",
+        "account"
+      ]
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "ResearchPlan contract major version. Unknown majors are rejected, never coerced."
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^v2:[0-9a-f]{32}$",
+      "description": "Identity fingerprint of the plan body EXCLUDING plan_id (cccp.analysis.identity.identity_fingerprint). Recomputing it from the body must reproduce this value."
+    },
+    "ir_ref": {
+      "$ref": "#/$defs/ir_ref"
+    },
+    "compiler_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the compiler implementation that produced this plan."
+    },
+    "rulepack": {
+      "$ref": "#/$defs/rulepack_ref"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/plan_step"
+      }
+    },
+    "required_evidence_types": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/evidence_type"
+      }
+    },
+    "stopping_rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stopping_rule"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "$defs": {
+    "evidence_type": {
+      "enum": [
+        "transition_state_geometry",
+        "imaginary_frequency",
+        "irc_forward",
+        "irc_reverse",
+        "stationary_point_gradient",
+        "path_endpoints",
+        "energy_difference",
+        "thermochemistry"
+      ]
+    },
+    "ir_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ir_digest",
+        "revision"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "research_ir"
+          ],
+          "description": "IR contract kind. Only a research Chemical IR is compilable; a reaction IR carries no research question."
+        },
+        "ir_digest": {
+          "type": "string",
+          "pattern": "^v2:[0-9a-f]{32}$",
+          "description": "Identity fingerprint of the canonical Chemical IR payload (existing identity implementation, no second hash)."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "IR revision that was compiled."
+        }
+      }
+    },
+    "rulepack_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "version"
+      ],
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "capability_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Scientific description of the required capability class."
+        },
+        "preferred_capability_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "description": "Advisory hints into the science capability catalog, taken verbatim from the rulepack. An empty array means the current catalog declares no capability for this requirement; provider resolution happens later through the capability catalog port. Never a software binary or class name."
+        }
+      }
+    },
+    "electronic_state_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "charge",
+        "multiplicity",
+        "state_id"
+      ],
+      "properties": {
+        "charge": {
+          "type": "integer"
+        },
+        "multiplicity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "Frozen ACP2 ElectronicStateRef. There is exactly one definition of this science contract (cccp.analysis.research.question)."
+    },
+    "comparison_conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "electronic_state",
+        "temperature_k",
+        "pressure_pa",
+        "standard_state",
+        "reference_state",
+        "energy_unit",
+        "compatibility_requirements",
+        "unknown_fields"
+      ],
+      "properties": {
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "electronic_state": {
+          "$ref": "#/$defs/electronic_state_ref"
+        },
+        "temperature_k": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pressure_pa": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "standard_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "energy_unit": {
+          "enum": [
+            "hartree",
+            "kcal_per_mol",
+            "kj_per_mol"
+          ]
+        },
+        "compatibility_requirements": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "same_method",
+              "same_electronic_state",
+              "same_temperature",
+              "same_pressure",
+              "same_standard_state",
+              "same_reference_state",
+              "same_energy_unit"
+            ]
+          }
+        },
+        "unknown_fields": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "description": "Frozen ACP2 ComparisonConditions. There is exactly one definition of this science contract (cccp.analysis.research.question)."
+    },
+    "scientific_constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "electronic_state"
+      ],
+      "properties": {
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "electronic_state": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/electronic_state_ref"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The study's concrete electronic state, or null exactly when the study leaves it explicitly unknown (then unknown_state_reason is mandatory)."
+        },
+        "comparison_conditions": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/comparison_conditions"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unknown_state_reason": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/unknown_reason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Closed-set reason the electronic state is unknown. Never a 0/1 stand-in for the missing state."
+        }
+      }
+    },
+    "unknown_reason": {
+      "enum": [
+        "not_specified",
+        "not_derived_from_bond_perception",
+        "charge_required",
+        "unresolved_import",
+        "not_applicable"
+      ]
+    },
+    "plan_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_id",
+        "intent",
+        "capability_requirement",
+        "scientific_constraints",
+        "input_roles",
+        "output_roles"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string",
+          "pattern": "^sp_[1-9][0-9]*$",
+          "description": "Plan-local, stable, contiguous id (sp_1..sp_N). Not a task id and not a step id of any execution plan."
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability_requirement": {
+          "$ref": "#/$defs/capability_requirement"
+        },
+        "scientific_constraints": {
+          "$ref": "#/$defs/scientific_constraints"
+        },
+        "input_roles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Scientific input roles consumed by the step."
+        },
+        "output_roles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Scientific output roles produced by the step."
+        },
+        "depends_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^sp_[1-9][0-9]*$"
+          },
+          "description": "Ids of EARLIER steps only; a forward or cyclic reference is rejected."
+        },
+        "quality_gates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Named scientific quality gates that must hold before the output may support a claim."
+        },
+        "diagnostic_only": {
+          "type": "boolean",
+          "default": false,
+          "description": "The step may only inform diagnostics, never a claim (for example geometry evidence collected while the electronic state is still unknown)."
+        }
+      }
+    },
+    "stopping_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "condition",
+        "action"
+      ],
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "enum": [
+            "stop_collection",
+            "mark_inconclusive",
+            "escalate"
+          ]
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "where",
+        "message",
+        "action"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "unknown_electronic_state_carried",
+            "unresolved_input_value",
+            "no_stopping_rules_declared",
+            "diagnostic_only_step"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "where": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Dotted location of the offending object/field."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

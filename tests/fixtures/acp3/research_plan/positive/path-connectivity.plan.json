@@ -1,0 +1,241 @@
+{
+  "compiler_version": "cccp.compiler.chemical.v1",
+  "diagnostics": [
+    {
+      "action": "declare the electronic state before any energetic comparison is claimed; the affected steps are diagnostic-only",
+      "code": "unknown_electronic_state_carried",
+      "message": "the study leaves the electronic state explicitly unknown (not_specified); the plan carries the hole instead of a guess",
+      "severity": "warning",
+      "where": "electronic_state"
+    },
+    {
+      "action": "supply the missing value at import time or accept an incomplete study",
+      "code": "unresolved_input_value",
+      "message": "the input declares this value explicitly unknown (not_specified)",
+      "severity": "warning",
+      "where": "electronic_state"
+    },
+    {
+      "action": "declare the missing scientific constraint and recompile",
+      "code": "diagnostic_only_step",
+      "message": "these steps can only inform diagnostics, never a claim: sp_1, sp_2, sp_3, sp_4",
+      "severity": "warning",
+      "where": "steps"
+    }
+  ],
+  "ir_ref": {
+    "ir_digest": "v2:078030090e09c6af2d7bd8ba539bda6f",
+    "kind": "research_ir",
+    "revision": 3
+  },
+  "plan_id": "v2:93adaa3547b0aba9640ab3fd06ed4376",
+  "required_evidence_types": [
+    "transition_state_geometry",
+    "imaginary_frequency",
+    "irc_forward",
+    "irc_reverse"
+  ],
+  "rulepack": {
+    "rule_id": "rulepack.cccp.research_plan.core",
+    "version": "1"
+  },
+  "schema_version": 1,
+  "steps": [
+    {
+      "capability_requirement": {
+        "description": "a stationary-point search that returns one first-order saddle geometry on the mapped reaction coordinate",
+        "preferred_capability_ids": [
+          "geometry.optimize"
+        ]
+      },
+      "depends_on": [],
+      "diagnostic_only": true,
+      "input_roles": [
+        "structure.reactant",
+        "structure.product"
+      ],
+      "intent": "locate the transition-state geometry on the mapped reaction coordinate",
+      "output_roles": [
+        "structure.transition_state"
+      ],
+      "quality_gates": [
+        "stationary_point_optimization_converged"
+      ],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 1,
+            "multiplicity": 2,
+            "state_id": "state.cccp.research_plan.doublet.cation"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "wB97X-D4/def2-TZVP",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.research_plan.adduct",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": null,
+        "method": "wB97X-D4/def2-TZVP",
+        "unknown_state_reason": "not_specified"
+      },
+      "step_id": "sp_1"
+    },
+    {
+      "capability_requirement": {
+        "description": "a Hessian-based frequency evaluation at a fixed geometry that reports the full mode list and the imaginary modes separately",
+        "preferred_capability_ids": [
+          "vibration.compute"
+        ]
+      },
+      "depends_on": [
+        "sp_1"
+      ],
+      "diagnostic_only": true,
+      "input_roles": [
+        "structure.transition_state"
+      ],
+      "intent": "evaluate the vibrational spectrum at the candidate stationary point",
+      "output_roles": [
+        "product.vibrational_frequencies"
+      ],
+      "quality_gates": [
+        "single_imaginary_mode"
+      ],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 1,
+            "multiplicity": 2,
+            "state_id": "state.cccp.research_plan.doublet.cation"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "wB97X-D4/def2-TZVP",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.research_plan.adduct",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": null,
+        "method": "wB97X-D4/def2-TZVP",
+        "unknown_state_reason": "not_specified"
+      },
+      "step_id": "sp_2"
+    },
+    {
+      "capability_requirement": {
+        "description": "an intrinsic-reaction-coordinate integration started along the sign-selected imaginary mode and followed to a declared endpoint",
+        "preferred_capability_ids": []
+      },
+      "depends_on": [
+        "sp_1",
+        "sp_2"
+      ],
+      "diagnostic_only": true,
+      "input_roles": [
+        "structure.transition_state",
+        "product.vibrational_frequencies"
+      ],
+      "intent": "trace the intrinsic reaction coordinate from the transition state towards the forward endpoint",
+      "output_roles": [
+        "structure.endpoint_forward"
+      ],
+      "quality_gates": [
+        "imaginary_mode_matches_reaction_coordinate",
+        "forward_endpoint_reached"
+      ],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 1,
+            "multiplicity": 2,
+            "state_id": "state.cccp.research_plan.doublet.cation"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "wB97X-D4/def2-TZVP",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.research_plan.adduct",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": null,
+        "method": "wB97X-D4/def2-TZVP",
+        "unknown_state_reason": "not_specified"
+      },
+      "step_id": "sp_3"
+    },
+    {
+      "capability_requirement": {
+        "description": "an intrinsic-reaction-coordinate integration started along the sign-selected imaginary mode and followed to a declared endpoint",
+        "preferred_capability_ids": []
+      },
+      "depends_on": [
+        "sp_1",
+        "sp_2"
+      ],
+      "diagnostic_only": true,
+      "input_roles": [
+        "structure.transition_state",
+        "product.vibrational_frequencies"
+      ],
+      "intent": "trace the intrinsic reaction coordinate from the transition state towards the reverse endpoint",
+      "output_roles": [
+        "structure.endpoint_reverse"
+      ],
+      "quality_gates": [
+        "imaginary_mode_matches_reaction_coordinate",
+        "reverse_endpoint_reached"
+      ],
+      "scientific_constraints": {
+        "comparison_conditions": {
+          "compatibility_requirements": [
+            "same_method",
+            "same_electronic_state",
+            "same_energy_unit"
+          ],
+          "electronic_state": {
+            "charge": 1,
+            "multiplicity": 2,
+            "state_id": "state.cccp.research_plan.doublet.cation"
+          },
+          "energy_unit": "kcal_per_mol",
+          "method": "wB97X-D4/def2-TZVP",
+          "pressure_pa": 101325.0,
+          "reference_state": "reference.cccp.research_plan.adduct",
+          "standard_state": "1_bar_ideal_gas",
+          "temperature_k": 298.15,
+          "unknown_fields": []
+        },
+        "electronic_state": null,
+        "method": "wB97X-D4/def2-TZVP",
+        "unknown_state_reason": "not_specified"
+      },
+      "step_id": "sp_4"
+    }
+  ],
+  "stopping_rules": [
+    {
+      "action": "mark_inconclusive",
+      "condition": "two consecutive IRC validations are inconclusive",
+      "rule_id": "rule.cccp.research_plan.irc_inconclusive"
+    }
+  ]
+}

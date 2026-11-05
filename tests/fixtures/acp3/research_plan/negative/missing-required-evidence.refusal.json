@@ -1,0 +1,9 @@
+{
+  "code": "missing_required_evidence",
+  "context": {
+    "evidence_type": "irc_forward",
+    "missing_prerequisite": "transition_state_geometry"
+  },
+  "message": "a required evidence type needs a prerequisite evidence type the study does not require",
+  "where": "rules[irc_forward].requires_evidence"
+}

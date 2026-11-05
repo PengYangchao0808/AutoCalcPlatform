@@ -1,0 +1,9 @@
+{
+  "code": "unknown_electronic_state",
+  "context": {
+    "evidence_type": "energy_difference",
+    "unknown_reason": "charge_required"
+  },
+  "message": "a required step is only meaningful for a declared electronic state, and the study leaves the state explicitly unknown; the compiler never invents one",
+  "where": "electronic_state"
+}

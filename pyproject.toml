@@ -111,6 +111,12 @@ include = ["cccp*", "acp*", "acp_services*"]
 # `tests/test_acp3_chemistry_contract_corpus.py`). Without this entry the
 # installed wheel silently loses the corpus.
 "cccp.chemistry" = ["contracts/*.json", "contracts/*.md"]
+# A-PR3 (ACP3 A line): the ResearchPlan contract lands under
+# `src/cccp/compiler/chemical/contracts/` and is byte-identical to the docs copy
+# under `docs/reference/next-change/acp3-contracts/research-plan/` (drift guard
+# `tests/test_acp3_research_plan_corpus.py`). Without this entry the installed
+# wheel silently loses the compiler contract.
+"cccp.compiler.chemical" = ["contracts/*.json"]
 "cccp" = ["py.typed"]
 
 [tool.pytest.ini_options]
