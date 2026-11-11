@@ -311,8 +311,8 @@ module.exports.register = async function (h) {
     const reasons = byAttr(run.instance._ui().root, "data-canvas-reason");
     assertEq(reasons.length, 2);
     const reasonText = reasons.map(text).join(" | ");
-    assert(reasonText.includes("ChemicalDocument"), "the reason names the undelivered protocol: " + reasonText);
-    assert(reasonText.includes("项目网络没有被更新"), "the copy never claims the network was updated: " + reasonText);
+    assert(reasonText.includes("暂不支持将草稿加入网络"), "the reason explains the unavailable action: " + reasonText);
+    assert(reasonText.includes("草稿尚未加入项目网络"), "the copy never claims the network was updated: " + reasonText);
     // Even a forced click changes nothing.
     save[0].fire("click");
     confirm[0].fire("click");

@@ -257,7 +257,7 @@ module.exports.register = async function (h) {
     assertEq(named, [], "no named colour used as a value in next-layout.css");
     // ...and the layout really consumes the roles.
     ["--next-bg-canvas", "--next-bg-panel", "--next-fg", "--next-focus", "--next-border",
-      "--next-inspector-w", "--next-viewer-min-w", "--next-z-dock"].forEach(function (role) {
+      "--next-z-dock"].forEach(function (role) {
       assert(layoutRaw.indexOf("var(" + role + ")") !== -1, "next-layout.css consumes " + role);
     });
   });
@@ -428,19 +428,10 @@ module.exports.register = async function (h) {
         "layout breakpoints are container queries, not window media queries: " + media);
     });
 
-    // The validation split reads its widths from the roles.
     const split = /\.acp-shell\[data-workspace="execution"\] \.acp-workspace\s*\{([^}]*)\}/.exec(layoutRaw);
-    assert(split, "the validation column geometry is declared");
-    assert(/--shell-side-w:\s*var\(--next-inspector-w\)/.test(split[1]),
-      "the science rail width is the --next-inspector-w role");
-    assert(/grid-template-columns:\s*minmax\(var\(--next-viewer-min-w\), 1fr\) var\(--shell-side-w\)/.test(split[1]),
-      "the viewer keeps the --next-viewer-min-w floor on the left");
-
-    // Buckets only redefine roles — never a pixel width on the rail.
-    assert(/--next-inspector-w:\s*320px/.test(buckets["1199"]), "1024—1199 narrows the rail role to 320");
-    assert(/--next-inspector-w:\s*300px/.test(buckets["1023"]), "850—1023 narrows the rail role to 300");
-    assert(/width:\s*min\(var\(--next-inspector-w\), 100%\)/.test(buckets["849"]),
-      "<850 the rail goes near full width through the role");
+    assert(split, "result geometry is declared");
+    assert(/grid-template-columns:\s*minmax\(0, 1fr\)/.test(split[1]), "result uses full width");
+    assert(!/var\(--shell-side-w\)/.test(split[1]), "no space reserved for deleted rail");
     const literalRailWidth = /\.acp-slot\[data-slot="side"\][^{]*\{[^}]*(?:^|;)\s*width:\s*\d+px/m.test(layoutRaw);
     assertEq(literalRailWidth, false, "no literal px width on the science rail");
     // Grid/flex children may shrink.

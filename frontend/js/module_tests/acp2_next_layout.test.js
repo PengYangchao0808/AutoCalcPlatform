@@ -6,7 +6,7 @@ module.exports.register = async function (h) {
   await test("NEXT production entry keeps six views and only the persistent D anchor", function () {
     const html = fs.readFileSync(path.join(root, "next/index.html"), "utf8");
     ["research", "drawing", "molecular", "config", "execution", "files"].forEach(id => {
-      assert(html.includes('id="acp-tab-' + id + '"')); assert(html.includes('id="acp-ws-' + id + '"'));
+      if (id !== "execution") assert(html.includes('id="acp-tab-' + id + '"')); assert(html.includes('id="acp-ws-' + id + '"'));
     });
     ["acp-next-task-host", "acp-next-task-rail", "acp-next-status", "acp-ws-files", "acp-slot-files-main"].forEach(id => assert(html.includes('id="' + id + '"')));
     assert(!html.includes("acp-next-dock") && !html.includes("acp-next-view-letter"), "global G dock and dev letters are gone");
@@ -20,10 +20,11 @@ module.exports.register = async function (h) {
     assertEq(s.ACPShell.recipes.list(), ["research", "drawing", "molecular", "config", "execution", "files"]);
     assertEq(s.ACPShell.recipes.get("config").panels[0].moduleId, "config-workspace");
     const viewers = [].concat(s.ACPShell.recipes.get("molecular").panels, s.ACPShell.recipes.get("execution").panels).filter(p => p.moduleId === "molecule-viewer");
-    assertEq(viewers.map(p => p.instanceId), ["shared-viewer", "shared-viewer"]);
+    assertEq(viewers.map(p => p.instanceId), ["shared-viewer"]);
     // §13.16.7: viewer left (main), Validation composition right (side).
-    assertEq(s.ACPShell.recipes.get("execution").panels[0].moduleId, "molecule-viewer");
-    assertEq(s.ACPShell.recipes.get("execution").panels[1].moduleId, "results-workspace");
+    assertEq(s.ACPShell.recipes.get("execution").panels[0].moduleId, "energy-profile");
+    assertEq(s.ACPShell.recipes.get("execution").panels.length, 1);
+    assertEq(s.ACPShell.recipes.surfaces().map(p => p.route), ["drawing", "research"]);
     assertEq(s.ACPShell.recipes.get("files").panels[0].moduleId, "files-workspace");
   });
   function node(id) {

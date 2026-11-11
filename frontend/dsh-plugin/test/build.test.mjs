@@ -137,10 +137,13 @@ test('core.bundle.js carries a banner per core source and no demo mocks', () => 
     for (const rel of rels) assert.ok(bundle.includes(`/* file: ${rel} */`));
   }
   assert.ok(bundle.includes("window.ACP_DSH_CREATE_RUNTIME = function"));
-  /* The vendor library keeps its own injection row and is not inlined; core
-   * sources may of course still mention $3Dmol. */
-  assert.equal(bundle.includes('/* file: js/vendor/'), false);
-  assert.equal(manifest.core.some((rel) => rel.startsWith('js/vendor/')), false);
+  /* Only the network renderer is evaluated inside the private mount scope.
+   * 3Dmol keeps its separate injection row. */
+  assert.deepEqual(manifest.core.filter((rel) => rel.startsWith('js/vendor/')), [
+    'js/vendor/cytoscape-3.34.4.min.js',
+  ]);
+  assert.ok(bundle.includes('/* file: js/vendor/cytoscape-3.34.4.min.js */'));
+  assert.equal(bundle.includes('/* file: js/vendor/3Dmol-2.5.5.min.js */'), false);
   assert.ok(manifest.skipped.some((entry) => entry.src.includes('3Dmol')));
   assert.ok(tree.has('vendor/3Dmol-2.5.5.min.js'));
   const vendorSource = fs.readFileSync(path.join(FRONTEND_ROOT, 'js', 'vendor', '3Dmol-2.5.5.min.js'));

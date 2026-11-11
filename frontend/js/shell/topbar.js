@@ -316,6 +316,8 @@ ACPShell.topbar = (function () {
     if (surface) currentSurface = surface.id;
     var inGuide = !!(nav && typeof nav.isGuide === "function" && nav.isGuide());
     var activeId = inGuide ? null : currentSurface;
+    ["acp-project-btn", "acp-surface-nav", "acp-conn-status"].forEach(function (id) { var node = doc().getElementById(id); if (node) node.hidden = inGuide; });
+    ["acp-surface-select-btn", "acp-view-menu-btn"].forEach(function (id) { var node = doc().getElementById(id); if (node) node.hidden = true; });
     surfaceItems.forEach(function (item) {
       var on = item.id === activeId;
       if (on) item.el.classList.add("is-active"); else item.el.classList.remove("is-active");
@@ -340,6 +342,11 @@ ACPShell.topbar = (function () {
     // ACP3 UI-01: the three-surface strip + compact selector are rendered from
     // the recipes surface table; they exist independently of the legacy menus.
     renderSurfaces();
+    var home = doc().getElementById("acp-home");
+    if (home) home.addEventListener("click", function () {
+      var cmd = commands();
+      if (cmd && cmd.goHome) { var moved = cmd.goHome(); if ((!moved || moved.ok !== false) && ACPShell.projectSwitcher && ACPShell.projectSwitcher.closePage) ACPShell.projectSwitcher.closePage(); }
+    });
     viewButton = doc().getElementById("acp-view-menu-btn");
     viewMenu = doc().getElementById("acp-view-menu");
     settingsButton = doc().getElementById("acp-settings-btn");

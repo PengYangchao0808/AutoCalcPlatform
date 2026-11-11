@@ -6,6 +6,8 @@
 
 本节是开发目标边界，不声明新增能力已交付；现行依赖/执行/安全护栏继续约束实现。
 
+CN-02 DRAFT：`network.py` 定义纯科学的结构归属、步骤与证据引用；复用既有 ReactionIR、ComparisonConditions、Unknown 和 claim 状态，禁止加入平台 task/attempt、项目或显示代理。`contracts/network-science.candidate.schema.json` 由 `scripts/generate_network_candidate_contracts.py` 生成并同步文档，已纳入独立安装语料。候选只保留声明及证据引用，不建立物种等价或验真，不开放执行路径；跨线接口待双评。
+
 
 ## OVERVIEW
 The Chemical IR family: an import-time **research object** layer, not an execution layer. Four rules define it: a value the importer could not derive stays **explicitly unknown** (never `null`, never `0` charge, never a singlet multiplicity); an `atom_uid` is a **stable opaque import-time id** and never a software atom index; a reaction keeps its **open system** open (external participants are not reactants); and research IR **reuses** the ACP2 science question contracts instead of redeclaring them.

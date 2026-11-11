@@ -228,13 +228,19 @@ def _ensure_ports(
     request: Request,
 ) -> tuple[StructureSourceStore, StructureSourceIndexer, _SourceOrganizationPort]:
     """Lazy-init the singleton store/indexer/port triple keyed by run_root."""
-    run_root = getattr(request.app.state, "run_root", "")
+    return _ensure_app_ports(request.app, _manager(request))
+
+
+def _ensure_app_ports(
+    app: Any, manager: Any
+) -> tuple[StructureSourceStore, StructureSourceIndexer, _SourceOrganizationPort]:
+    """One indexer per application data root; also used by startup."""
+    run_root = getattr(app.state, "run_root", "")
     with _cache_lock:
         if run_root in _singletons:
             return _singletons[run_root]
-        db_path = getattr(request.app.state, "db_path", "")
+        db_path = getattr(app.state, "db_path", "")
         source_store = StructureSourceStore(db_path)
-        manager = _manager(request)
         from acp.services_data_bootstrap import build_data_resource_port
 
         data_port = build_data_resource_port(
@@ -257,6 +263,19 @@ def _ensure_ports(
             _SourceOrganizationPort(data_port, source_store),
         )
         return _singletons[run_root]
+
+
+def start_structure_sources(app: Any) -> None:
+    """Start discovery before serving Network, independent of opening a picker."""
+    _ensure_app_ports(app, app.state.job_manager)
+
+
+def stop_structure_sources(app: Any) -> None:
+    """Release the singleton so a later lifespan cannot reuse a stopped worker."""
+    with _cache_lock:
+        ports = _singletons.pop(str(app.state.run_root), None)
+    if ports is not None:
+        ports[1].stop()
 
 
 def _get_stores(request: Request) -> tuple[StructureSourceStore, StructureSourceIndexer]:

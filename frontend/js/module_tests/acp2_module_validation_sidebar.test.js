@@ -100,7 +100,9 @@ module.exports.register = async function (h) {
     const t = setup();
     await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
     assertEq(t.calls.mount, 1, "the task list mounted once");
-    assertEq(t.regions.lifecycle().subscribed, true, "it subscribes while visible");
+    assertEq(t.regions.lifecycle().subscribed, false, "initial dock is collapsed");
+    t.regions.setTasks(true);
+    assertEq(t.context.count(), 1, "explicit open subscribes");
 
     const applied = t.regions.setSurface("validation");
     assertEq(applied.changed, true);
@@ -116,7 +118,7 @@ module.exports.register = async function (h) {
     // The lifecycle followed the policy: subscription dropped, poll suspended.
     assertEq(t.context.count(), 0, "hiding cancels the task subscription");
     assertEq(t.regions.lifecycle().subscribed, false);
-    assertEq(t.calls.suspend, 1, "hiding suspends the task module (its poll stops)");
+    assertEq(t.calls.suspend, 2, "hiding suspends the task module (its poll stops)");
     assertEq(t.calls.mount, 1, "hiding never remounts anything");
     t.regions.dispose();
   });
@@ -127,8 +129,11 @@ module.exports.register = async function (h) {
     t.regions.setSurface("validation");
     assertEq(t.context.count(), 0);
     t.regions.setSurface("chemical-network");
+    assertEq(t.regions.isVisible(), false, "network starts collapsed too");
+    assertEq(t.context.count(), 0);
+    t.regions.setTasks(true);
     assertEq(t.regions.isVisible(), true);
-    assertEq(t.nodes["acp-shell"].getAttribute("data-task-policy"), "auto");
+    assertEq(t.nodes["acp-shell"].getAttribute("data-task-policy"), "hidden");
     assertEq(t.nodes["acp-next-task-rail"].getAttribute("aria-hidden"), null);
     assertEq(t.calls.mount, 1, "still ONE task-list instance");
     assertEq(t.context.count(), 1, "exactly one subscription again");
@@ -156,7 +161,8 @@ module.exports.register = async function (h) {
     assertEq(t.regions.policy().override, false);
     t.regions.setTasks(true);
     t.regions.setSurface("research-canvas");
-    assertEq(t.regions.policy().rail, "auto");
+    assertEq(t.regions.policy().rail, "hidden");
+    assertEq(t.regions.isVisible(), false);
     t.regions.setSurface("validation");
     assertEq(t.regions.policy().override, false, "a surface change clears the override");
     t.regions.dispose();

@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "scope": "standalone CCCP wheel offline target install; candidate science only",
+  "platform_imports_blocked": true,
+  "wheel": "cccp-0.3.0-py3-none-any.whl",
+  "wheel_sha256": "65b69933d242453558848c0c2da7625d9699e4473afda5c10886dc93301f2c0c",
+  "schema_sha256": "21101207d3816309addad7bced8624d88d45b331aa4cd11e154806ee274c4947",
+  "shared_science_cases": 26
+}

@@ -901,6 +901,14 @@ ACPShell.layout = (function () {
    * opts.focus = "tab" | "none" is forwarded to showWorkspace (A-63).
    */
   function applyRecipe(recipeId, opts) {
+    if (recipeId === "execution" || recipeId === "molecular") {
+      var selected = deps.context && deps.context.getSnapshot ? deps.context.getSnapshot() : {};
+      var hasTask = selected.taskRef && selected.taskRef.jobId;
+      if (!hasTask && !selected.structureRef) recipeId = "research";
+      else if (recipeId === "molecular" && !selected.structureRef) recipeId = "execution";
+      else if (recipeId === "execution" && !hasTask) recipeId = "molecular";
+    }
+
     var recipe = window.ACPShell.recipes.get(recipeId);
     if (!recipe) return { ok: false, error: "unknown recipe: " + recipeId };
     var wanted = recipe.panels.map(function (p) { return p.instanceId; });

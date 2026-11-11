@@ -1,0 +1,26 @@
+{
+  "project": "01e651bf-fe90-4fd1-9435-5050b85107fc",
+  "job": "cn14-conformer-report-fixture",
+  "currentAttempt": 2,
+  "restoredAttempt": 1,
+  "versions": [
+    {
+      "digest": "sha256:138d0643669397e5a569f8767e2f27be06480e5a1ab53e036122ad6390dcbd8f",
+      "threshold": 0.1,
+      "sources": 3
+    },
+    {
+      "digest": "sha256:5b7f756c6917c4f54857fc8c551d1884c3665beb1b7ccb832ef35591465044d9",
+      "threshold": 0.5,
+      "sources": 3
+    }
+  ],
+  "invalidDigestRefused": true,
+  "foreignProjectStatus": 404,
+  "layout": {
+    "rows": 9,
+    "overlapCount": 0,
+    "horizontalOverflow": 0,
+    "widestControl": 316
+  }
+}

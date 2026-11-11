@@ -47,23 +47,13 @@ module.exports.register = async function (h) {
     const molecular = recipes.RECIPES.molecular;
     const execViewers = execution.panels.filter((p) => p.moduleId === "molecule-viewer");
     const molViewers = molecular.panels.filter((p) => p.moduleId === "molecule-viewer");
-    assertEq(execViewers.length, 1, "execution hosts exactly one viewer panel");
-    assertEq(molViewers.length, 1, "molecular hosts exactly one viewer panel");
-    assertEq(execViewers[0].instanceId, "shared-viewer");
-    assertEq(molViewers[0].instanceId, "shared-viewer", "same instance id → the same instance");
-    // §13.16.7 (V3.1, supersedes §13.13): the viewer is the LEFT column.
-    assertEq(execViewers[0].slot, "main", "the ONE viewer is the main column");
-    assertEq(molecular.panels.filter((p) => p.slot === "side").length, 0, "molecular has no side viewer");
-    // The validation composition owns the surface header and the science
-    // column; the viewer is its sibling, never inside it.
-    assertEq(execution.panels[0].moduleId, "molecule-viewer", "main is the viewer");
-    assertEq(execution.panels.filter((p) => p.slot === "side")[0].moduleId, "results-workspace",
-      "the science rail is the side column");
-    assertEq(execution.panels.filter((p) => p.slot === "side").length, 1, "one side panel only");
-    assertEq(execution.panels.length, 2, "one viewer + one science rail, nothing else");
-    assertEq(recipes.surfaceForRoute("molecular").id, "validation", "molecular maps to Validation");
-    assertEq(recipes.surfaceForRoute("execution").id, "validation");
-
+    assertEq(execViewers.length, 0, "energy analysis has no empty viewer canvas");
+    assertEq(molViewers.length, 1, "structure has exactly one full-width viewer");
+    assertEq(molViewers[0].instanceId, "shared-viewer");
+    assertEq(molecular.panels.length, 1);
+    assertEq(execution.panels.length, 1);
+    assertEq(execution.panels[0].moduleId, "energy-profile");
+    assertEq(execution.panels[0].slot, "main");
     // The flip must not weaken single ownership: no recipe gained a second
     // viewer, and no other panel claims the viewer module or instance id.
     ["research", "drawing", "molecular", "config", "execution", "files"].forEach(function (id) {
@@ -73,12 +63,7 @@ module.exports.register = async function (h) {
       assert(panels.filter((p) => p.instanceId === "shared-viewer").length <= 1,
         id + " hosts at most one shared-viewer instance");
     });
-    // Nor did the science rail become an `<aside>`-hosted second viewer: it is
-    // the results-workspace module, on the side column.
-    const rail = execution.panels.filter((p) => p.slot === "side")[0];
-    assertEq(rail.moduleId, "results-workspace");
-    assertEq(rail.instanceId, "exec-results");
-    assert(rail.provides !== "viewer", "the science rail is not a viewer provider");
+
   });
 
   await test("UI-04 loader: one instance for one instance id, so a switch cannot build a second viewer", async function () {

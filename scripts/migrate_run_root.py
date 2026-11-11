@@ -21,6 +21,8 @@ new root before restarting the server.
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import shutil
 import sqlite3
 import sys
@@ -43,6 +45,14 @@ def _validate(old: Path, new: Path) -> None:
         raise ValueError(f"old and new roots must be disjoint: {old} vs {new}")
 
 
+def _filesystem_path(path: Path) -> Path:
+    """Use Windows extended paths when archived calculations exceed MAX_PATH."""
+    if os.name == "nt" and not str(path).startswith("\\\\?\\"):
+        text = str(path.resolve())
+        return Path("\\\\?\\UNC\\" + text[2:] if text.startswith("\\\\") else "\\\\?\\" + text)
+    return path
+
+
 def _count_jobs(db_path: Path) -> int:
     conn = sqlite3.connect(str(db_path))
     try:
@@ -53,7 +63,27 @@ def _count_jobs(db_path: Path) -> int:
         conn.close()
 
 
-def _rewrite_db_prefixes(db_path: Path, old: Path, new: Path) -> tuple[int, int]:
+def _rewrite_value(value: object, old: str, new: str) -> object:
+    """Relocate local paths, including paths nested in serialized specs."""
+    if isinstance(value, str):
+        if value == old or value.startswith(old + "/") or value.startswith(old + "\\"):
+            suffix = value[len(old) :].lstrip("/\\")
+            return str(Path(new).joinpath(*suffix.replace("\\", "/").split("/"))) if suffix else new
+        if value.lstrip().startswith(("{", "[")):
+            try:
+                parsed = json.loads(value)
+            except ValueError:
+                return value
+            rewritten = _rewrite_value(parsed, old, new)
+            return json.dumps(rewritten, ensure_ascii=False) if rewritten != parsed else value
+    elif isinstance(value, list):
+        return [_rewrite_value(item, old, new) for item in value]
+    elif isinstance(value, dict):
+        return {key: _rewrite_value(item, old, new) for key, item in value.items()}
+    return value
+
+
+def _rewrite_db_prefixes(db_path: Path, old: Path | str, new: Path) -> tuple[int, int]:
     """Rewrite `old`-prefixed TEXT values row-by-row; return (rows, columns) touched."""
     conn = sqlite3.connect(str(db_path))
     rows_touched = 0
@@ -77,9 +107,9 @@ def _rewrite_db_prefixes(db_path: Path, old: Path, new: Path) -> tuple[int, int]
                 except sqlite3.OperationalError:
                     continue  # rowid-less or expression-indexed table; skip
                 updates = [
-                    (new_text + value[len(old_text) :], rowid)
+                    (_rewrite_value(value, old_text, new_text), rowid)
                     for rowid, value in rows
-                    if isinstance(value, str) and value.startswith(old_text)
+                    if isinstance(value, str) and _rewrite_value(value, old_text, new_text) != value
                 ]
                 if not updates:
                     continue
@@ -95,15 +125,16 @@ def _rewrite_db_prefixes(db_path: Path, old: Path, new: Path) -> tuple[int, int]
     return rows_touched, columns_touched
 
 
-def _rewrite_json_files(tree: Path, old: Path, new: Path) -> int:
+def _rewrite_json_files(tree: Path, old: Path | str, new: Path) -> int:
     old_text = str(old)
     new_text = str(new)
     rewritten = 0
     for name in JSON_FILE_NAMES:
-        for json_file in tree.rglob(name):
+        for json_file in _filesystem_path(tree).rglob(name):
             text = json_file.read_text(encoding="utf-8")
-            if old_text in text:
-                json_file.write_text(text.replace(old_text, new_text), encoding="utf-8")
+            updated = _rewrite_value(text, old_text, new_text)
+            if updated != text:
+                json_file.write_text(str(updated), encoding="utf-8")
                 rewritten += 1
     return rewritten
 
@@ -130,6 +161,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--dry-run", action="store_true", help="Validate and report only; copy nothing"
     )
+    parser.add_argument(
+        "--source-prefix",
+        help="Stored absolute root from another OS (e.g. /mnt/e/.../ACP_runs)",
+    )
     args = parser.parse_args(argv)
 
     old = args.old_root.expanduser().resolve()
@@ -148,19 +183,33 @@ def main(argv: list[str] | None = None) -> int:
     if new.exists() and any(new.iterdir()):
         return _fail(f"new root already exists and is not empty: {new}")
 
+    prefix = args.source_prefix or str(old)
+    if not prefix.startswith("/") and not Path(prefix).is_absolute():
+        return _fail("source-prefix must be absolute")
+    prefix = prefix.rstrip("/\\")
     print("Copying tree ...")
-    shutil.copytree(old, new, dirs_exist_ok=True, symlinks=True)
-
+    shutil.copytree(
+        _filesystem_path(old),
+        _filesystem_path(new),
+        dirs_exist_ok=True,
+        symlinks=True,
+        ignore=shutil.ignore_patterns(DB_NAME, DB_NAME + "-wal", DB_NAME + "-shm"),
+    )
     db_path = new / DB_NAME
+    # SQLite backup includes committed WAL records without copying live WAL
+    # files or changing the original database.
+    with sqlite3.connect((old / DB_NAME).as_uri() + "?mode=ro", uri=True) as source:
+        with sqlite3.connect(str(db_path)) as target:
+            source.backup(target)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     backup = new / f"{DB_NAME}.bak-{stamp}"
     shutil.copy2(db_path, backup)
     print(f"DB backup    : {backup}")
 
-    rows, columns = _rewrite_db_prefixes(db_path, old, new)
+    rows, columns = _rewrite_db_prefixes(db_path, prefix, new)
     print(f"DB rewrite   : {rows} value(s) across {columns} column(s)")
 
-    json_count = _rewrite_json_files(new, old, new)
+    json_count = _rewrite_json_files(new, prefix, new)
     print(f"JSON rewrite : {json_count} job.json/task.json file(s)")
 
     problems = _verify(new)

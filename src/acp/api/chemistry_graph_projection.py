@@ -156,7 +156,14 @@ def _species_nodes(base: dict[str, Any]) -> list[dict[str, Any]]:
                 "revision": 0,
                 "claim_status": None,
                 "task_ref": None,
-                "metadata": {},
+                "metadata": {
+                    "canonical_smiles": _text(node.get("canonical_smiles")),
+                    "formula": _text(node.get("formula")),
+                    "charge": node.get("charge"),
+                    "multiplicity": node.get("multiplicity"),
+                    "task_ids": list(node.get("task_ids") or []),
+                    "identity_scheme": _text(node.get("scheme")),
+                },
             }
         )
     return nodes

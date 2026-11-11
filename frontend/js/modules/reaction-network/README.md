@@ -1,5 +1,7 @@
 # reaction-network — 化学网络（ACP3 A-PR8 / UI-03 + 迷你网络缓存，plan §13.16.6 / §13.16.7）
 
+2026-11-06开发切片：默认客户端显式尝试graph-v2，旧服务不存在该路径才回退。v2增加独立ReactionStep、历史task_record与未解析reference；不伪造attempt或化学身份。用户可在同画布声明反应假设（角色/计量），编辑期间使用宿主dirty-provider。图例默认收起；显式构象展开与默认expert层分开，结构记录仍不等于构象聚类。浏览器隔离fixture通过不代表BCB真科学/DSH安装态通过。
+
 - 文件：`frontend/js/modules/reaction-network/module.js`（classic script，无构建、无 ESM）
 - 样式：`frontend/css/modules/reaction-network.css`（模块内作用域，只消费 shell 角色变量）
 - 测试：`frontend/js/module_tests/acp2_module_reaction_network.test.js` +

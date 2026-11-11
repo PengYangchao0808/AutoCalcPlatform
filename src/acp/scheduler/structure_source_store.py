@@ -423,13 +423,18 @@ class StructureSourceStore:
     Schema is self-managed (``CREATE TABLE IF NOT EXISTS``).
     """
 
-    def __init__(self, db_path: str | Any) -> None:
+    def __init__(self, db_path: str | Any, *, readonly: bool = False) -> None:
         self._db_path = str(db_path)
         self._lock = threading.Lock()
-        self._init_schema()
+        self._readonly = readonly
+        if not readonly:
+            self._init_schema()
 
     def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self._db_path)
+        if self._readonly:
+            conn = sqlite3.connect(Path(self._db_path).resolve().as_uri() + "?mode=ro", uri=True)
+        else:
+            conn = sqlite3.connect(self._db_path)
         conn.row_factory = sqlite3.Row
         return conn
 

@@ -1,0 +1,1494 @@
+{
+  "root": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\ACP_runs",
+  "database_task_count": 11,
+  "database_job_count": 4,
+  "excluded_task_count": 1,
+  "project_index_counts": {
+    "structure_source_index": null,
+    "structure_identities": null,
+    "chemistry_claims": null
+  },
+  "tasks": [
+    {
+      "task_id": "20260822_232631_001_SUB__energy__mt4j6rrg__1",
+      "job_id": "20260822_232631_001_SUB__energy__mt4j6rrg__1",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "energy",
+      "status": "failed",
+      "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/20260822_232631_001_SUB__energy__mt4j6rrg__1",
+      "updated_at": "2026-08-22T15:57:39.967588+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/20260822_232631_001_SUB__energy__mt4j6rrg__1",
+      "disposition": "missing_directory",
+      "job_status": null,
+      "attempt": null
+    },
+    {
+      "task_id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+      "job_id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "energy",
+      "status": "completed",
+      "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST",
+      "updated_at": "2026-08-23T07:59:23.483937+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST",
+      "disposition": "local_material",
+      "job_status": "completed",
+      "attempt": null,
+      "materials": {
+        "manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/result_manifest.json",
+          "availability": "present",
+          "size": 769,
+          "sha256": "2b80eb89f115f06191b55b1830a38ae2aefcd44b3f1afaa91fc1a786b3ced0e9"
+        },
+        "products": [
+          {
+            "id": "all_conformers",
+            "kind": "structure",
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/structures/all_conformers.xyz",
+              "availability": "present",
+              "size": 3064,
+              "sha256": "920c8667d5d5f9cf8d6d0e4fb8c35a5ec411b3d89db2dc689b8fc014f785e113"
+            },
+            "members": [
+              {
+                "source": {
+                  "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/structures/all_conformers.xyz",
+                  "availability": "present",
+                  "size": 3064,
+                  "sha256": "920c8667d5d5f9cf8d6d0e4fb8c35a5ec411b3d89db2dc689b8fc014f785e113"
+                },
+                "frame_index": 0,
+                "line_start": 1,
+                "geometry": {
+                  "atom_count": 29,
+                  "symbols": [
+                    "O",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "N",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H"
+                  ],
+                  "content_checksum": "sha256:45bb7638fa6a24d1acb575b61daa8a177f851bbeb6ad24eeac49d979353b9a85"
+                },
+                "browse_eligible": true,
+                "calculation_reuse": "requires_existing_admission"
+              },
+              {
+                "source": {
+                  "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/structures/all_conformers.xyz",
+                  "availability": "present",
+                  "size": 3064,
+                  "sha256": "920c8667d5d5f9cf8d6d0e4fb8c35a5ec411b3d89db2dc689b8fc014f785e113"
+                },
+                "frame_index": 1,
+                "line_start": 32,
+                "geometry": {
+                  "atom_count": 29,
+                  "symbols": [
+                    "O",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "N",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H"
+                  ],
+                  "content_checksum": "sha256:441f58bbfce54f1488a9276d13eb23066d90da1b91052418b65d26238c54e27a"
+                },
+                "browse_eligible": true,
+                "calculation_reuse": "requires_existing_admission"
+              }
+            ]
+          },
+          {
+            "id": "ensemble_thermo",
+            "kind": "energy_report",
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/energies/ensemble_thermo.json",
+              "availability": "present",
+              "size": 808,
+              "sha256": "27e74e7ced17c81fe5554b98c2b1e92f2e39f3fc6bfa1d6003baaab2c7c49711"
+            }
+          },
+          {
+            "id": "conformer_thermo_csv",
+            "kind": "file",
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/energies/conformer_thermo.csv",
+              "availability": "present",
+              "size": 417,
+              "sha256": "cfca71a0527074e4367add00d17138553e4db21702c5d59994d4c6af83ec0cfd"
+            }
+          },
+          {
+            "id": "global_min",
+            "kind": "structure",
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/structures/INT_S__energy__mt5g72i5__1_global_min.xyz",
+              "availability": "present",
+              "size": 1578,
+              "sha256": "0dcd6859f5bff5ce727f4b92f9a2dde5d399d9d50394f816e757f77db73b7a5f"
+            }
+          }
+        ],
+        "scan_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/mechanism/s2_path_manifest.json",
+          "availability": "missing"
+        },
+        "legacy_profile": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/pes_search/pes_profile.json",
+          "availability": "missing"
+        },
+        "frames": [],
+        "requested_points": null,
+        "scan_input": null,
+        "candidate_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/mechanism/s2_candidate_manifest.json",
+          "availability": "missing"
+        },
+        "candidates": [],
+        "review": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/RESULT/mechanism/s2_review.json",
+            "availability": "missing"
+          },
+          "status": null,
+          "selected_ts": null,
+          "selected_intermediates": null
+        },
+        "checkpoint": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/WORK/00_RUNTIME/checkpoint.json",
+            "availability": "missing"
+          },
+          "items": []
+        },
+        "job_file": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST/job.json",
+            "availability": "present",
+            "size": 8858,
+            "sha256": "ce5cf0ffa155325183fcbd084c9924958802d2eea61751ffccae1b17dab1eb84"
+          },
+          "status": "completed"
+        },
+        "calculation_reuse": "requires_existing_admission"
+      },
+      "status_conflicts": []
+    },
+    {
+      "task_id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+      "job_id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "energy",
+      "status": "completed",
+      "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST",
+      "updated_at": "2026-08-23T08:19:29.328426+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST",
+      "disposition": "local_material",
+      "job_status": "completed",
+      "attempt": null,
+      "materials": {
+        "manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/result_manifest.json",
+          "availability": "present",
+          "size": 769,
+          "sha256": "7bf920918963e4eb2d0e9cc4e616a228a945986f5778b4b1716e05f0e5baf780"
+        },
+        "products": [
+          {
+            "id": "all_conformers",
+            "kind": "structure",
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/structures/all_conformers.xyz",
+              "availability": "present",
+              "size": 1532,
+              "sha256": "247f9b19033c3d31ffae5c287e2984e982fd7afd307ed5590f90bc04b3185c13"
+            },
+            "members": [
+              {
+                "source": {
+                  "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/structures/all_conformers.xyz",
+                  "availability": "present",
+                  "size": 1532,
+                  "sha256": "247f9b19033c3d31ffae5c287e2984e982fd7afd307ed5590f90bc04b3185c13"
+                },
+                "frame_index": 0,
+                "line_start": 1,
+                "geometry": {
+                  "atom_count": 29,
+                  "symbols": [
+                    "O",
+                    "C",
+                    "N",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "C",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H",
+                    "H"
+                  ],
+                  "content_checksum": "sha256:a63b4cf0b560099ff0a6db8eb77bc7eef0c08148b8b8b25b1640f631304dbcfa"
+                },
+                "browse_eligible": true,
+                "calculation_reuse": "requires_existing_admission"
+              }
+            ]
+          },
+          {
+            "id": "ensemble_thermo",
+            "kind": "energy_report",
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/energies/ensemble_thermo.json",
+              "availability": "present",
+              "size": 588,
+              "sha256": "fa076783a9ef0fd30ed8146b01d4464ea88cc700e5b93c9b999b362cbda887ef"
+            }
+          },
+          {
+            "id": "conformer_thermo_csv",
+            "kind": "file",
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/energies/conformer_thermo.csv",
+              "availability": "present",
+              "size": 287,
+              "sha256": "68b60a3f364034ac1736e33a26c0dbb5209684e0f1259acc1d5a2a8bbe623e2a"
+            }
+          },
+          {
+            "id": "global_min",
+            "kind": "structure",
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/structures/INT_P__energy__mt5g72i5__2_global_min.xyz",
+              "availability": "present",
+              "size": 1578,
+              "sha256": "6ae6f6d2f5047dc8538f8a1f3825319a83b629435908cd7c93d02c743c533cd7"
+            }
+          }
+        ],
+        "scan_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/mechanism/s2_path_manifest.json",
+          "availability": "missing"
+        },
+        "legacy_profile": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/pes_search/pes_profile.json",
+          "availability": "missing"
+        },
+        "frames": [],
+        "requested_points": null,
+        "scan_input": null,
+        "candidate_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/mechanism/s2_candidate_manifest.json",
+          "availability": "missing"
+        },
+        "candidates": [],
+        "review": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/mechanism/s2_review.json",
+            "availability": "missing"
+          },
+          "status": null,
+          "selected_ts": null,
+          "selected_intermediates": null
+        },
+        "checkpoint": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/WORK/00_RUNTIME/checkpoint.json",
+            "availability": "missing"
+          },
+          "items": []
+        },
+        "job_file": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/job.json",
+            "availability": "present",
+            "size": 8862,
+            "sha256": "8d94a2bff3db9464291165c02da3d92f36031962f9c218e83ccf86cabcccf828"
+          },
+          "status": "completed"
+        },
+        "calculation_reuse": "requires_existing_admission"
+      },
+      "status_conflicts": []
+    },
+    {
+      "task_id": "20260824_194151_001_PESsearch",
+      "job_id": "20260824_194151_001_PESsearch",
+      "project_id": "uncategorized",
+      "workflow": "PESsearch",
+      "status": "failed",
+      "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+      "updated_at": "2026-08-24T11:41:55.909554+00:00",
+      "directory": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+      "disposition": "shared_directory_without_job_binding",
+      "job_status": null,
+      "attempt": null
+    },
+    {
+      "task_id": "20260824_194807_002_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "job_id": "20260824_194807_002_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "project_id": "uncategorized",
+      "workflow": "PESsearch",
+      "status": "failed",
+      "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__02",
+      "updated_at": "2026-08-24T11:48:26.406636+00:00",
+      "directory": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__02",
+      "disposition": "missing_directory",
+      "job_status": null,
+      "attempt": null
+    },
+    {
+      "task_id": "20260824_201546_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "job_id": "20260824_201546_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "project_id": "uncategorized",
+      "workflow": "PESsearch",
+      "status": "failed",
+      "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__03",
+      "updated_at": "2026-08-24T12:16:08.311326+00:00",
+      "directory": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__03",
+      "disposition": "missing_directory",
+      "job_status": null,
+      "attempt": null
+    },
+    {
+      "task_id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "job_id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "project_id": "uncategorized",
+      "workflow": "PESsearch",
+      "status": "completed",
+      "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+      "updated_at": "2026-08-25T05:40:06.215104+00:00",
+      "directory": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+      "disposition": "local_material",
+      "job_status": "completed",
+      "attempt": null,
+      "materials": {
+        "manifest": {
+          "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/RESULT/result_manifest.json",
+          "availability": "present",
+          "size": 661,
+          "sha256": "cf25d1efaa2d96daf71f411d19573bd44d8c1c7f64cb0bb865111db840dc1fd7"
+        },
+        "products": [
+          {
+            "id": "s2_candidate_ts_guess_017",
+            "kind": "structure",
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/RESULT/structures/s2_candidates/ts_guess_017.xyz",
+              "availability": "present",
+              "size": 1549,
+              "sha256": "95923bfd759c2e3a8d89114c7e3991d2cff27587b6e4237e157d4cee94dfd24e"
+            }
+          },
+          {
+            "id": "s2_candidate_int_guess_018",
+            "kind": "structure",
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/RESULT/structures/s2_candidates/int_guess_018.xyz",
+              "availability": "present",
+              "size": 1551,
+              "sha256": "df292babf93d9ea134afeca6a63bdf9fc5fa870a1f42cc4881e484081ebdfc16"
+            }
+          },
+          {
+            "id": "s2_candidate_manifest",
+            "kind": "file",
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/RESULT/mechanism/s2_candidate_manifest.json",
+              "availability": "present",
+              "size": 1127,
+              "sha256": "a55300e716de119c381f241b3f1db86e4235ab76e176797b2bcd10a2c384b164"
+            }
+          }
+        ],
+        "scan_manifest": {
+          "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/RESULT/mechanism/s2_path_manifest.json",
+          "availability": "present",
+          "size": 14580,
+          "sha256": "10d6e31959f91272995b76508e779b558d309d65cee69abe1e64fa426c8e6eb5"
+        },
+        "legacy_profile": {
+          "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/RESULT/pes_search/pes_profile.json",
+          "availability": "missing"
+        },
+        "frames": [
+          {
+            "index": 0,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_000.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "8b7723ffc50384851fe1194a318261d30d58426522e8b08a9a037d9c2c9927b4"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 1,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_001.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "ab0a0dac58021129b0cc540ea15dc6949418e4b1c5acb58a8e98a5a43cbd3089"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 2,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_002.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "59e4b10a0eca9de92a90b0de3cc773b9a8af584f6bf79212d190dc7a80bef966"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 3,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_003.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "104b494d406b45c85c1e396c3e2404fa821b35b6227d0eea2ef9d75e690cee46"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 4,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_004.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "26443f954c1b7074a6603aed6e6fe0a74e4d1fbf82faed38d2f7f30bbe82f9aa"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 5,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_005.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "116faf8b18052d9ba58a4e134a563ab49acb8bd2d3fd756fc2a9a42a3e1ddcce"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 6,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_006.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "2b8bcc80401466ced845303e55e3b347a96e7ddb55f7e5369bd89b27328e0786"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 7,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_007.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "4773ef3d6c3610204616735cab79c24d58a3ab6278efd8fab3fec4c70a104ab9"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 8,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_008.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "0e05c1438d22e0313e9b9c5495a9199df7fd9c30d643193659f662d4b556c14c"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 9,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_009.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "2855d7e290872c131db4daeba37a72a34510c66cd2b1f1cd94ddc23f6a2d03a8"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 10,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_010.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "d0787c5714a6f48f69a2b9c38f15641415e466a56e9a52a471251cfbfb9b17b7"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 11,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_011.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "e8611d500662f5673c372446ece9746c06f15ba3dec513de51a376d1ca80a858"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 12,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_012.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "928615b4a91905d145747172d7d7f7b6a02ff4a3f4d1f41fc3aa4ee062198246"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 13,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_013.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "ef382a575ea5316666489dd53df2b7425917033c7a4084f2bcb560fce2cc99e6"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 14,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_014.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "5fe1ef8645beef1862f4105ceb13fb69ccf8a99dbe4ffa4821fc4bd07d3832e7"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 15,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_015.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "7df127d27f838108d7883f2476604d8d6c094fe2b84ac9d04845ea12a1ebcbeb"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 16,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_016.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "83fd266ffb2e6ee136443900a3b66b5acc40a34f9e50e524fbfac608b55e1857"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 17,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_017.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "d5ae26a6803d47e9a00cbe70fc32ded65cdfe433c33d240304df5ac8e6aaa323"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 18,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_018.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "97771e94bf7493fda7eb5c1c9e925774e70772ec136e2dbfb6fa2dde45133c28"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 19,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_019.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "e65da559af6b4f57d7f458c283d66883cbc336038506ece45e7eff4fbba3c20a"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          },
+          {
+            "index": 20,
+            "source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_020.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "616434ac36266de71a3fed2a5d65154991ead93915e9f9e544ecaca2adc27dd1"
+            },
+            "optimization_converged": true,
+            "single_point_status": "completed"
+          }
+        ],
+        "requested_points": 21,
+        "scan_input": {
+          "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/input.xyz",
+          "availability": "present",
+          "size": 1507,
+          "sha256": "f46a8b4e59bef1171115506a730766762227e77bdebfa50199309e929441bff5"
+        },
+        "candidate_manifest": {
+          "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/RESULT/mechanism/s2_candidate_manifest.json",
+          "availability": "present",
+          "size": 1127,
+          "sha256": "a55300e716de119c381f241b3f1db86e4235ab76e176797b2bcd10a2c384b164"
+        },
+        "candidates": [
+          {
+            "active": true,
+            "candidate_id": "ts_guess_017",
+            "confidence": "medium",
+            "frame_index": 16,
+            "geometry": "structures/s2_candidates/ts_guess_017.xyz",
+            "reason": "\u80fd\u91cf\u66f2\u7ebf\u4e0a\u5347\u6bb5\u819d\u70b9\u9644\u8fd1\u5e27\uff0c\u5efa\u8bae\u8fdb\u5165 S3 TS \u4f18\u5316",
+            "recommended_role": "ts",
+            "role": "ts",
+            "selection_source": "algorithm",
+            "geometry_source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/RESULT/structures/s2_candidates/ts_guess_017.xyz",
+              "availability": "present",
+              "size": 1549,
+              "sha256": "95923bfd759c2e3a8d89114c7e3991d2cff27587b6e4237e157d4cee94dfd24e"
+            },
+            "scan_frame_source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_016.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "83fd266ffb2e6ee136443900a3b66b5acc40a34f9e50e524fbfac608b55e1857"
+            },
+            "calculation_reuse": "requires_existing_admission"
+          },
+          {
+            "active": true,
+            "candidate_id": "int_guess_018",
+            "confidence": "medium",
+            "frame_index": 17,
+            "geometry": "structures/s2_candidates/int_guess_018.xyz",
+            "reason": "\u80fd\u91cf\u5e73\u53f0/TS-\u7aef\u70b9\u4e2d\u6bb5\u5b58\u5728\u7a33\u5b9a\u7ed3\u6784\uff0c\u5efa\u8bae\u8fdb\u5165 S3 \u6700\u5c0f\u70b9\u4f18\u5316",
+            "recommended_role": "intermediate",
+            "role": "intermediate",
+            "selection_source": "algorithm",
+            "geometry_source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/RESULT/structures/s2_candidates/int_guess_018.xyz",
+              "availability": "present",
+              "size": 1551,
+              "sha256": "df292babf93d9ea134afeca6a63bdf9fc5fa870a1f42cc4881e484081ebdfc16"
+            },
+            "scan_frame_source": {
+              "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/scan_frames/frame_017.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "d5ae26a6803d47e9a00cbe70fc32ded65cdfe433c33d240304df5ac8e6aaa323"
+            },
+            "calculation_reuse": "requires_existing_admission"
+          }
+        ],
+        "review": {
+          "source": {
+            "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/RESULT/mechanism/s2_review.json",
+            "availability": "present",
+            "size": 443,
+            "sha256": "15a25246f229742443a0e133b3b276ca9626bbd5845eb599fca45fff1e27e04a"
+          },
+          "status": "confirmed",
+          "selected_ts": [
+            "ts_guess_017"
+          ],
+          "selected_intermediates": [
+            "int_guess_018"
+          ]
+        },
+        "checkpoint": {
+          "source": {
+            "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/00_RUNTIME/checkpoint.json",
+            "availability": "missing"
+          },
+          "items": []
+        },
+        "job_file": {
+          "source": {
+            "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/job.json",
+            "availability": "present",
+            "size": 14267,
+            "sha256": "1659ac3b723dc507efcb5ed4206a90f554b0a77b222c491b2ebc8c4654046403"
+          },
+          "status": "completed"
+        },
+        "calculation_reuse": "requires_existing_admission"
+      },
+      "status_conflicts": []
+    },
+    {
+      "task_id": "20260829_182412_001_BatchOptimize",
+      "job_id": "20260829_182412_001_BatchOptimize",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "BatchOptimize",
+      "status": "running",
+      "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize",
+      "updated_at": "2026-08-29T12:28:40.492995+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize",
+      "disposition": "local_material",
+      "job_status": null,
+      "attempt": null,
+      "materials": {
+        "manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/RESULT/result_manifest.json",
+          "availability": "missing"
+        },
+        "products": [],
+        "scan_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/RESULT/mechanism/s2_path_manifest.json",
+          "availability": "missing"
+        },
+        "legacy_profile": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/RESULT/pes_search/pes_profile.json",
+          "availability": "missing"
+        },
+        "frames": [],
+        "requested_points": null,
+        "scan_input": null,
+        "candidate_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/RESULT/mechanism/s2_candidate_manifest.json",
+          "availability": "missing"
+        },
+        "candidates": [],
+        "review": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/RESULT/mechanism/s2_review.json",
+            "availability": "missing"
+          },
+          "status": null,
+          "selected_ts": null,
+          "selected_intermediates": null
+        },
+        "checkpoint": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/WORK/00_RUNTIME/checkpoint.json",
+            "availability": "present",
+            "size": 1370,
+            "sha256": "f7c88045bdb073bc139a95fdaeca08cbe3122298eb1cd8addd052471e78fea30"
+          },
+          "items": [
+            {
+              "item_id": "item_001",
+              "candidate_id": "ts_guess_017",
+              "status": "failed",
+              "error": "optimization failed for item_001: transition_state_opt: ORCA transition-state optimization failed; fresh_hessian_restart: ORCA transition-state optimization failed; ts_mode_directed: ORCA transition-state optimization failed; calcall_opt: ORCA transition-state optimization failed"
+            }
+          ]
+        },
+        "job_file": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/job.json",
+            "availability": "missing"
+          },
+          "status": null
+        },
+        "calculation_reuse": "requires_existing_admission"
+      },
+      "status_conflicts": [
+        "orphan_running_task_vs_failed_checkpoint_item"
+      ]
+    },
+    {
+      "task_id": "20260829_182412_002_BatchOptimize",
+      "job_id": "20260829_182412_002_BatchOptimize",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "BatchOptimize",
+      "status": "running",
+      "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT1_BatchOptimize",
+      "updated_at": "2026-08-29T16:10:46.459973+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT1_BatchOptimize",
+      "disposition": "missing_directory",
+      "job_status": null,
+      "attempt": null
+    },
+    {
+      "task_id": "20260830_125119_001_PESsearch",
+      "job_id": "20260830_125119_001_PESsearch",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "PESsearch",
+      "status": "failed",
+      "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS",
+      "updated_at": "2026-08-30T11:33:42.650286+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS",
+      "disposition": "local_material",
+      "job_status": "failed",
+      "attempt": null,
+      "materials": {
+        "manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/result_manifest.json",
+          "availability": "missing"
+        },
+        "products": [],
+        "scan_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/mechanism/s2_path_manifest.json",
+          "availability": "missing"
+        },
+        "legacy_profile": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/pes_search/pes_profile.json",
+          "availability": "present",
+          "size": 3658,
+          "sha256": "ed8ec748445002eb2ea7919797b0347e16426cdf6bce71506d7ffd8a01e93375"
+        },
+        "frames": [
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_000.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "8b7723ffc50384851fe1194a318261d30d58426522e8b08a9a037d9c2c9927b4"
+            },
+            "index": 0,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_001.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "0d5df2953d38344f169107905c43e8bbc177ccb588dac7a79898d00fbf263980"
+            },
+            "index": 1,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_002.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "21c77e83459db908299a75fdc410b6cf3abdfcfba4d2135601630c2d0b26b83c"
+            },
+            "index": 2,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_003.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "a643fbfc2bda2bd799e0e93728bd574cd7bce342b3279f9c7c494b3ee679c4fa"
+            },
+            "index": 3,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_004.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "da42adb67fcfbb172468dfaaf409118b7df3f21143b486d0b897bb9f3054f95f"
+            },
+            "index": 4,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_005.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "786ce92a4a5ceb40817a195613b87eba362073fe928e28ee43666b678e7b7749"
+            },
+            "index": 5,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_006.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "8f0bd67e349d5f2bf019986f325b39f0e1f2ee236aade4646aa59b4a63d33aa1"
+            },
+            "index": 6,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_007.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "6afeb6b013d3710c8fa1716060b1f95a03d17b53f2657a824fbe19767ece6360"
+            },
+            "index": 7,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_008.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "ca9923d0357d16d180480aa2a73751b5278a7224127e54301c154e7ff420cf45"
+            },
+            "index": 8,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_009.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "8f6a24090fb1e3a026054c1511bbba6bb1e8f3800f81166107638bc6e6a9cac4"
+            },
+            "index": 9,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_010.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "63639abb4448d818dd4efb425fa0f7f82cfb12b6b3ed5e4fa9dd54ff34b87ea6"
+            },
+            "index": 10,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_011.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "108ec370257817788dc64878266b3caf7371d5ca08de27e94cada2fc2cab2cd2"
+            },
+            "index": 11,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_012.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "baa4d6e08bebac5bfce8dbb40a2aef4c2dc715b85106666d9bc08292e8be59f3"
+            },
+            "index": 12,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_013.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "0730f882e250da6db27a08d26ffe3e69aa6eb0727a3c15674f891ee152374f92"
+            },
+            "index": 13,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_014.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "a459d0174440a668c6fc0d709a8a318888bd6017e506ce662251acbf8a1078a2"
+            },
+            "index": 14,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_015.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "82dbb5bdc3610840b2fa0278727c780e6504e49649087e0a57251d36879113a4"
+            },
+            "index": 15,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_016.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "476d5d1f5e90eb2b3d853dc78fc966a9e231b5e3173f25f6a1397d2e88e838f6"
+            },
+            "index": 16,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_017.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "8bd4fedff48103d656e09b74fefb185912c9bad3950f8cb82620e246f76cfa19"
+            },
+            "index": 17,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_018.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "556872935f315fb14dcb0eb9158c9c8e5a9185667e461b84d3ec7a724abcc08f"
+            },
+            "index": 18,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_019.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "0672df32a817ca29c41462b6e04ff0dfd54e13a7516d7e91e788181deaca3fc7"
+            },
+            "index": 19,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_020.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "2becf1714cb22d037baed7f63cecfc7cc656c1a0d9a8dfaccbefe85d181f4906"
+            },
+            "index": 20,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_021.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "127f5c59ed210194302e3af1e3513fca6bff4eaca3b995f001ac491a9b01eb4b"
+            },
+            "index": 21,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_022.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "7dce02234c2b1d70da218fcaf14267027b6d52de4e20846104c5c2838bd273d7"
+            },
+            "index": 22,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_023.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "971e22d1327a7d7946dbc246b3374abf8dd97400ec1f1f6c4e03c2f7b4d27c43"
+            },
+            "index": 23,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_024.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "a397d768bc8e8db410dbff1b4ff49b6d8a98d9c26d78fb96d098b88852a10f3e"
+            },
+            "index": 24,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_025.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "68ef673eafaff3b0b4fd157a137a12143402f671d74049879a35cf390ab4f004"
+            },
+            "index": 25,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_026.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "099af3e75407c1812263ffeaae2deb4820fc3bdf6a663142007e2e2c4afc7fdb"
+            },
+            "index": 26,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_027.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "a864e9d0b81fdb65f2b96fbb25ede17e7e036170b515723dbcebac917926d552"
+            },
+            "index": 27,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_028.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "c42c92b54e67710a7b303ea74885a541f2a833b92dc07ed04a05885c461c86ad"
+            },
+            "index": 28,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_029.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "b8449657968024995751afac20a00682420eecef02efa500b5f782731875142d"
+            },
+            "index": 29,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_030.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "d8a09fc4ab100701d9fcaaf9868adacc6b4b50b10f53cd773b9dd29a7c901fc1"
+            },
+            "index": 30,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_031.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "69d04335004a6cbf607ce22be7c1841cd2999cce487a9b11d5531490e5748038"
+            },
+            "index": 31,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_032.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "14ce65ad3272fa67d9e2ee616602fff084e6cea6c66d40530c4e02c93dd81aa9"
+            },
+            "index": 32,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_033.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "147066a3ecd20690def9c60b4f2dcfb263c281579f152ea9b41ae107b1af4a3f"
+            },
+            "index": 33,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_034.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "63514be2ebbce8ac8860b188717d52c85dfbf649ebed6fc0e7e1590235363f68"
+            },
+            "index": 34,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_035.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "042145377cc5116421d955337375a75f2d9cd8c5ce236cb9e0b68cb6f8198690"
+            },
+            "index": 35,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_036.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "74b392f32f54483329fe1918fe9e00c7137f7ee27fe9784e228cadf44db37357"
+            },
+            "index": 36,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_037.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "4887bab287a9790d01fb059caccca7eb8fd619243f2a0202297b6857d94deaf0"
+            },
+            "index": 37,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_038.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "cec49e2068879835cdc3bd4135665656ff6d0b1b4d3a83ff0d6109ff4a0c40cd"
+            },
+            "index": 38,
+            "provenance": "observed_legacy_scan_file"
+          },
+          {
+            "source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_039.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "bce638a15fbd9a3e28b9696e645a084cc6a1b69695c5e4ec611df1a592d2b4ba"
+            },
+            "index": 39,
+            "provenance": "observed_legacy_scan_file"
+          }
+        ],
+        "requested_points": 40,
+        "scan_input": null,
+        "candidate_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/mechanism/s2_candidate_manifest.json",
+          "availability": "missing"
+        },
+        "candidates": [
+          {
+            "candidate_id": "ts_guess_040",
+            "confidence": "low",
+            "evidence": {
+              "peak_energy_hartree": -670.815894629593,
+              "peak_index": 39,
+              "total_frames": 40
+            },
+            "frame_index": 39,
+            "geometry_path": "scan_frames/frame_039.xyz",
+            "kind": "ts",
+            "reason": "Highest energy frame on scan profile \u2014 suggest coarse TS optimization",
+            "score": 0.4,
+            "geometry_source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/structures/ts_guess_040.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "bce638a15fbd9a3e28b9696e645a084cc6a1b69695c5e4ec611df1a592d2b4ba"
+            },
+            "provenance": "legacy_profile_candidate",
+            "scan_frame_source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_039.xyz",
+              "availability": "present",
+              "size": 1510,
+              "sha256": "bce638a15fbd9a3e28b9696e645a084cc6a1b69695c5e4ec611df1a592d2b4ba"
+            },
+            "calculation_reuse": "requires_existing_admission"
+          },
+          {
+            "candidate_id": "int_guess_002",
+            "confidence": "medium",
+            "evidence": {
+              "depth_hartree": 0.09971174483200684,
+              "side": "left",
+              "ts_index": 39
+            },
+            "frame_index": 1,
+            "geometry_path": "scan_frames/frame_001.xyz",
+            "kind": "intermediate",
+            "reason": "Energy minimum on left side of TS \u2014 suggest coarse minimum optimization",
+            "score": 0.65,
+            "geometry_source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/structures/int_guess_002.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "0d5df2953d38344f169107905c43e8bbc177ccb588dac7a79898d00fbf263980"
+            },
+            "provenance": "legacy_profile_candidate",
+            "scan_frame_source": {
+              "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/02_SEARCH/pes_scan_001/scan_frames/frame_001.xyz",
+              "availability": "present",
+              "size": 1509,
+              "sha256": "0d5df2953d38344f169107905c43e8bbc177ccb588dac7a79898d00fbf263980"
+            },
+            "calculation_reuse": "requires_existing_admission"
+          }
+        ],
+        "review": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/mechanism/s2_review.json",
+            "availability": "missing"
+          },
+          "status": null,
+          "selected_ts": null,
+          "selected_intermediates": null
+        },
+        "checkpoint": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/00_RUNTIME/checkpoint.json",
+            "availability": "missing"
+          },
+          "items": []
+        },
+        "job_file": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/job.json",
+            "availability": "present",
+            "size": 6926,
+            "sha256": "eaf8cd5eb2ca75881efe0b6b75f9b20dcf9ecc0885e72ea3eb1cf99e87f62f9f"
+          },
+          "status": "running"
+        },
+        "calculation_reuse": "requires_existing_admission"
+      },
+      "status_conflicts": [
+        "job_database_vs_job_file"
+      ]
+    }
+  ],
+  "association_preview": [
+    {
+      "task_id": "20260824_194151_001_PESsearch",
+      "from_project": "uncategorized",
+      "proposed_project": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "status": "review_required",
+      "disposition": "shared_directory_without_job_binding",
+      "scan_input": null,
+      "exact_ordered_coordinate_matches": [],
+      "impact": [
+        "task project",
+        "linked job and indexed references if present"
+      ],
+      "rollback": "restore captured project bindings from a pre-change snapshot"
+    },
+    {
+      "task_id": "20260824_194807_002_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "from_project": "uncategorized",
+      "proposed_project": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "status": "review_required",
+      "disposition": "missing_directory",
+      "scan_input": null,
+      "exact_ordered_coordinate_matches": [],
+      "impact": [
+        "task project",
+        "linked job and indexed references if present"
+      ],
+      "rollback": "restore captured project bindings from a pre-change snapshot"
+    },
+    {
+      "task_id": "20260824_201546_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "from_project": "uncategorized",
+      "proposed_project": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "status": "review_required",
+      "disposition": "missing_directory",
+      "scan_input": null,
+      "exact_ordered_coordinate_matches": [],
+      "impact": [
+        "task project",
+        "linked job and indexed references if present"
+      ],
+      "rollback": "restore captured project bindings from a pre-change snapshot"
+    },
+    {
+      "task_id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "from_project": "uncategorized",
+      "proposed_project": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "status": "review_required",
+      "disposition": "local_material",
+      "scan_input": {
+        "path": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST/WORK/02_SEARCH/s2_bond_scan_001/input.xyz",
+        "availability": "present",
+        "size": 1507,
+        "sha256": "f46a8b4e59bef1171115506a730766762227e77bdebfa50199309e929441bff5"
+      },
+      "exact_ordered_coordinate_matches": [
+        {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST/RESULT/structures/INT_P__energy__mt5g72i5__2_global_min.xyz",
+          "availability": "present",
+          "size": 1578,
+          "sha256": "6ae6f6d2f5047dc8538f8a1f3825319a83b629435908cd7c93d02c743c533cd7"
+        }
+      ],
+      "impact": [
+        "task project",
+        "linked job and indexed references if present"
+      ],
+      "rollback": "restore captured project bindings from a pre-change snapshot"
+    }
+  ]
+}

@@ -55,7 +55,7 @@ module.exports.register = async function (h) {
     const shim = fs.readFileSync(path.join(root, "js/shell/tool-drawer.js"), "utf8");
     const listed = Array.from(shim.matchAll(/\{ id: "([^"]+)", titleKey:/g)).map((m) => m[1]);
     assertEq(listed, [], "no module is advertised from the retired drawer");
-    ["config-workspace", "results-workspace", "task-wizard", "nmr-report", "path-view", "pes-handoff", "research-record"].forEach(function (id) {
+    ["config-workspace", "energy-profile", "task-wizard", "nmr-report", "path-view", "pes-handoff", "research-record"].forEach(function (id) {
       assert(sandbox.ACPNextModules[id], "owning module remains registered: " + id);
     });
     assertEq(sandbox.ACPNextModules["config-workspace"].descriptor.version, "0.1.0");

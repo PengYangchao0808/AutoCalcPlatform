@@ -257,13 +257,17 @@ LOCK_RELATIVE_PATH = "RESULT/pes_search/publication.lock"
 
 
 def acquire_publication_lock(task_root: Path | str, *, timeout: float = 30.0) -> Any:
-    """Take the exclusive per-task publication lock (fcntl flock, non-blocking).
+    """Take the exclusive per-task publication lock (native cross-platform lock).
 
-    Raises PublicationInProgressError when another process holds it past the
-    timeout; a waiting request then reports a typed 409 instead of racing.
+    Uses :func:`acp_services.runtime.file_lock.lock_exclusive` (POSIX ``flock`` /
+    Windows byte-range lock) in non-blocking mode and keeps the original 30s
+    retry loop: contention surfaces as ``BlockingIOError`` and raises
+    PublicationInProgressError once the deadline passes, so a waiting request
+    reports a typed 409 instead of racing.
     """
-    import fcntl
     import time as _time
+
+    from acp_services.runtime.file_lock import lock_exclusive
 
     path = Path(task_root) / LOCK_RELATIVE_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -271,7 +275,7 @@ def acquire_publication_lock(task_root: Path | str, *, timeout: float = 30.0) ->
     deadline = _time.monotonic() + timeout
     while True:
         try:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            lock_exclusive(handle.fileno(), blocking=False)
             return handle
         except BlockingIOError:
             if _time.monotonic() > deadline:
@@ -283,9 +287,9 @@ def acquire_publication_lock(task_root: Path | str, *, timeout: float = 30.0) ->
 
 
 def release_publication_lock(handle: Any) -> None:
-    import fcntl
+    from acp_services.runtime.file_lock import unlock_exclusive
 
     try:
-        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+        unlock_exclusive(handle.fileno())
     finally:
         handle.close()

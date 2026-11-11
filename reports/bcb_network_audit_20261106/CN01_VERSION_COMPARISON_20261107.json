@@ -1,0 +1,40 @@
+{
+  "scope": "CN-01 working tree candidate; not deployed",
+  "source_sha256": {
+    "src/acp/api/chemistry_discovery.py": "ef1b720824550b5a98f0fae418e6fc99f09d26704ecdee22fb6ea8dba78e9579",
+    "frontend/js/client/chemistry-graph-query.js": "b281afaab55c381e0470a77dcac21fbe424270ab847d336ebc25292041764210",
+    "frontend/js/modules/reaction-network/module.js": "b62c4a20e094bb9212677514a6702eed0fbd3e41a9b74ae15579008aa50507ad",
+    "frontend/js/adapters/dsh/restricted-client.js": "94a206ec609a8ce56427e23244443ee4f46f69925d3a6786cab1169b23872108",
+    "frontend/js/shell/bootstrap.js": "fda52f23d56c465fe7c555068b6165323da1f6083aae0786f4cd160b4f208ba1"
+  },
+  "static_manifest_digest": "2aa283cc637b7c538d90f49674beb23f036be5309a2958314142df43a5631ec6",
+  "runtime": {
+    "health": {
+      "status": 200,
+      "body": {
+        "schema_version": 1,
+        "status": "ok",
+        "candidate_revision": "bb309134c7b2bb21d8a8bfcb5589516a5b0cf798",
+        "contract_version": "1.7.0",
+        "contract_digest": "f69292b7ff96f7dc8dee2bc5938380429587e2b856f0f4f4858f78d118ec3ad5",
+        "contract_digest_scope": "delivered-contract-set",
+        "read_only": true,
+        "started_at": "2026-11-06T05:39:03.391256Z"
+      }
+    },
+    "discovery": {
+      "status": 404
+    },
+    "openapi": {
+      "status": 200,
+      "body": {
+        "version": "0.3.0",
+        "network_paths": {
+          "/api/v2/projects/{project_id}/chemistry/graph": [
+            "get"
+          ]
+        }
+      }
+    }
+  }
+}

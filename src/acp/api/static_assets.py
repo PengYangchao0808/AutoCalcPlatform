@@ -146,7 +146,12 @@ def write_manifest(directory: Path, manifest: dict[str, Any]) -> Path:
     target = Path(directory) / MANIFEST_NAME
     text = manifest_text(manifest)
     with tempfile.NamedTemporaryFile(
-        "w", encoding="utf-8", dir=target.parent, prefix=".static-assets-", delete=False
+        "w",
+        encoding="utf-8",
+        newline="\n",
+        dir=target.parent,
+        prefix=".static-assets-",
+        delete=False,
     ) as handle:
         handle.write(text)
         temporary = Path(handle.name)

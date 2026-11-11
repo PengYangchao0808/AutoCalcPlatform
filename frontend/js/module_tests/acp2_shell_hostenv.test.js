@@ -575,6 +575,7 @@ module.exports.register = async function (h) {
     assertEq(doc.documentElement.lang, "zh-CN", "documentElement.lang is never written");
 
     // Workspace switches also leave the title alone and still work.
+    A.context.setFocus({structureRef:{name:"selected"}},"test");
     A.layout.switchWorkspace("molecular");
     await flush(2);
     assertEq(A.layout.getCurrentWorkspace(), "molecular");

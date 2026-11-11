@@ -741,7 +741,7 @@ module.exports.register = async function (h) {
     // truth rather than the flattened text.
     const notice = walk(root).find((n) => String(n.className).indexOf("acp-import-notice") !== -1);
     assert(!!notice, "the notice element is still there");
-    assert(String(notice.innerHTML).indexOf("二维绘制器尚未集成") !== -1, "the honest notice is preserved");
+    assert(text(notice).includes("分子绘制、ChemDraw 与截图识别暂不可用"), "unsupported import methods remain explicit");
     const next = walk(root).find((n) => String(n.className).indexOf("acp-import-next") !== -1);
     assert(!!next, "the next-actions section exists");
     assertEq(next.hidden, true, "it is hidden before a successful parse");

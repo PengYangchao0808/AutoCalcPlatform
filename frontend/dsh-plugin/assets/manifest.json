@@ -22,8 +22,8 @@
     },
     {
       "path": "adapters/restricted-client.js",
-      "sha256": "ba9d82372b04eca9689a5b632fcb101736c613bbc78812848b120bdaf80cf2c5",
-      "size_bytes": 4428,
+      "sha256": "d2f4c408a9a2d5a1b7c3dea9bc02262ec1f421a0ea910657926f539683d5903c",
+      "size_bytes": 5188,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "core.bundle.js",
-      "sha256": "fdbe057593b3765e4b42d454db334aa3956bf83a110ee83aed09b15a97d334ae",
-      "size_bytes": 3740233,
+      "sha256": "f7d4a7be8a02fc10683ee649100b5e4426b62053389f96706dcdcc94ac1b6422",
+      "size_bytes": 4320293,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -64,14 +64,14 @@
     },
     {
       "path": "modules/config-workspace.js",
-      "sha256": "34c7f716e5208529564ea969a8ac26b8e3e1e150b70683c472c6e7b15561d1a4",
-      "size_bytes": 92587,
+      "sha256": "d2b9f05f27de483031fb2d82d0a809fb973e7423e49489447537adb2d52d90f4",
+      "size_bytes": 93716,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
       "path": "modules/energy-profile.js",
-      "sha256": "64e3e6f3ba1829ed10b62621f7be9e8cc2cbadf328d1ee84ca15e569a0d32c01",
-      "size_bytes": 47916,
+      "sha256": "a8e16e3d398a527318c3180b4a919c3d65f2f3bc9555accb525383364b470a86",
+      "size_bytes": 52935,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -100,8 +100,8 @@
     },
     {
       "path": "modules/molecule-viewer.js",
-      "sha256": "2370c084874353da3768bee4000c29655b5f8ad74ceb6e00c8b8569ba8d62622",
-      "size_bytes": 187248,
+      "sha256": "c7467c14f761b444a089026eaa4de6d4a3ae72f312c3f0333e7ea9f76204a5dc",
+      "size_bytes": 189309,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -136,32 +136,26 @@
     },
     {
       "path": "modules/reaction-network.js",
-      "sha256": "3e47917fb6f3ace44fd3832c1cdddb7f8bb8d6d36070ad656a9f02240b99f860",
-      "size_bytes": 228688,
+      "sha256": "b1e09876bdd0aa2ce96a971d973f9bdf9086889faccec4619c3a40e75f2eedb0",
+      "size_bytes": 341682,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
       "path": "modules/research-canvas.js",
-      "sha256": "c706be389b073ef790332e673fb42ba1f04f51d6abb7255895079ba67e2eeb6b",
-      "size_bytes": 61405,
+      "sha256": "dfcf917e0be882a7c0775090ddd2209980dea866cba3498f314a4a5b5f6c530d",
+      "size_bytes": 65479,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
       "path": "modules/research-guide.js",
-      "sha256": "1eeabad39338191c4022a3b5d1247c626fe100562ad0c0c1d37b22f551155500",
-      "size_bytes": 14571,
+      "sha256": "c9f124015f9a61be16600e18d13f3d7c88f56fc01c09934acb1cde61920ef299",
+      "size_bytes": 16752,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
       "path": "modules/research-record.js",
       "sha256": "c4f9949b78de05ae1c26fa69b3b8f67f2c7a156dcee38f54be61a7bcff9addca",
       "size_bytes": 99775,
-      "media_type": "text/javascript; charset=utf-8"
-    },
-    {
-      "path": "modules/results-workspace.js",
-      "sha256": "a28e9fc41d29bdfac57bbf156a0195b7915b5f6a19969152b341f412ace83393",
-      "size_bytes": 59042,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -172,8 +166,8 @@
     },
     {
       "path": "modules/structure-import.js",
-      "sha256": "7b67f91975ea66f74c74b624c854dd91354f87602878ea8f40578a08c80edc75",
-      "size_bytes": 34724,
+      "sha256": "ab962e8a25ee126a932966ce218d18fafb36a862faa04a576bb5f1ca29de21e8",
+      "size_bytes": 35756,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -208,8 +202,8 @@
     },
     {
       "path": "panels.css",
-      "sha256": "3e262811d85940ece5950d86c12909fa76ca0006f45c06912dda4f5557036292",
-      "size_bytes": 469733,
+      "sha256": "248e1f8d087be06103e65e9e0deb48fd8f9369e0230c677d1e2ed681cbd2526f",
+      "size_bytes": 475890,
       "media_type": "text/css; charset=utf-8"
     },
     {
@@ -220,8 +214,8 @@
     },
     {
       "path": "skel.js",
-      "sha256": "3d52427d4230371a068aac7aaa80bbc9fc8cbe72275d57c00799bb8d0482a8b6",
-      "size_bytes": 26388,
+      "sha256": "09eca9193770486d4905efa18c55a2157f5e2547b0e22828676fcafbaca66956",
+      "size_bytes": 24870,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -231,7 +225,7 @@
       "media_type": "text/javascript; charset=utf-8"
     }
   ],
-  "digest": "6c19ca3eb7dfae880cdcb2d8a4630b352c193e6227f6b3aaf3797e57755e92b9",
+  "digest": "e7d4d125eaa9a0aa7bc65e1782369e4fc4b0b77295b00b20c0806a39e0e85912",
   "core": [
     "js/shell/host-env.js",
     "js/client/transport.js",
@@ -282,7 +276,9 @@
     "js/workbench/controllers/job_detail_controller.js",
     "js/workbench/controllers/task_session_controller.js",
     "js/workbench/controllers/task_list_controller.js",
-    "js/workbench/contracts/ui_subset.js"
+    "js/workbench/contracts/ui_subset.js",
+    "js/shell/result-tools.js",
+    "js/vendor/cytoscape-3.34.4.min.js"
   ],
   "modules": {
     "agent-workspace": [
@@ -345,9 +341,6 @@
     "research-record": [
       "js/modules/research-record/module.js"
     ],
-    "results-workspace": [
-      "js/modules/results-workspace/module.js"
-    ],
     "s2-scan": [
       "js/modules/s2-scan/module.js"
     ],
@@ -394,14 +387,14 @@
     "css/modules/path-view.css",
     "css/modules/pes-handoff.css",
     "css/modules/files-workspace.css",
-    "css/modules/results-workspace.css",
     "css/modules/structure-import.css",
     "css/modules/chemistry-diagnostics.css",
     "css/modules/plan-preview.css",
     "css/modules/config-workspace.css",
     "css/modules/research-guide.css",
     "css/modules/research-canvas.css",
-    "css/shell/next-layout.css"
+    "css/shell/next-layout.css",
+    "css/shell/studio-entry.css"
   ],
   "mount": "present",
   "vendor": [
@@ -420,19 +413,15 @@
   "skipped": [
     {
       "src": "/js/vendor/3Dmol-2.5.5.min.js",
-      "reason": "loaded by its own injection row (see manifest.vendor)"
-    },
-    {
-      "src": "/js/vendor/cytoscape-3.34.4.min.js",
-      "reason": "loaded by its own injection row (see manifest.vendor)"
+      "reason": "loaded by its own injection row"
     },
     {
       "src": "/js/vendor/elk-0.12.1.bundled.js",
-      "reason": "loaded by its own injection row (see manifest.vendor)"
+      "reason": "not used by the DSH renderer"
     },
     {
       "src": "/js/vendor/cytoscape-elk-2.3.0.js",
-      "reason": "loaded by its own injection row (see manifest.vendor)"
+      "reason": "not used by the DSH renderer"
     },
     {
       "src": "/js/shell/mock/mock-alpha.js",

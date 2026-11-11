@@ -77,7 +77,7 @@ ACPShell.bootstrap = (function () {
     if (C.jobCommands) C.jobCommands.init({ v1: api, v2: apiV2 });
     if (C.frameCandidates) C.frameCandidates.init({ v1: api });
     if (C.science) C.science.init({ v1: api, v2: apiV2 });
-    if (C.chemistryGraph) C.chemistryGraph.init({ v1: api, v2: apiV2 });
+    if (C.chemistryGraph) C.chemistryGraph.init({ v1: api, v2: apiV2, getControllerKey: apiV2Base });
     if (C.chemistryPreview) C.chemistryPreview.init({ v1: api, v2: apiV2 });
     if (C.wizardEndpoints) {
       // wizardEndpoints takes { v1, direct, baseUrl } — direct = full-URL
@@ -271,11 +271,34 @@ ACPShell.bootstrap = (function () {
     }
     // Landing view (deep link > Guide > project Network), one dispatcher.
     startupPlan = applyStartupNavigation();
+    bindStatusbar();
     watchProjectHome();
     var shellRoot = doc().getElementById("acp-shell");
     if (shellRoot) shellRoot.setAttribute("data-acp-ready", "true");
     started = true;
     return applied;
+  }
+
+  /**
+   * The footer statusbar is shell chrome. It must track the focused task on every
+   * surface — the network and validation surfaces hide the task rail by policy,
+   * and the rail drops its own context subscription while hidden, so the footer
+   * cannot ride on the rail's lifecycle.
+   */
+  function bindStatusbar() {
+    var status = doc().getElementById("acp-next-status");
+    var edit = doc().getElementById("acp-next-job-edit");
+    if (!status || !ACPShell.context || typeof ACPShell.context.subscribe !== "function") return null;
+    function apply(snapshot) {
+      var ref = snapshot && snapshot.taskRef;
+      status.textContent = ref && ref.jobId
+        ? ref.jobId + (ref.attempt != null ? " · attempt " + ref.attempt : "")
+        : "未选择任务";
+      if (edit) edit.hidden = !(ref && ref.jobId);
+    }
+    var unsubscribe = ACPShell.context.subscribe(apply);
+    apply(ACPShell.context.getSnapshot());
+    return unsubscribe;
   }
 
   /** Entry: wrap start in the whole-page fatal boundary. */

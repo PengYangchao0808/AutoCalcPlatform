@@ -1,0 +1,15 @@
+{
+  "action": "would_write",
+  "counts": {
+    "tasks": 6
+  },
+  "digest": "sha256:c751544a1cae6e273eab0666b36c0e6f6ede216632fab1ed946a2c69a732dde8",
+  "existing_digest": null,
+  "file": "network-browse-index.v1.json",
+  "index_schema": "acp3.chemistry.browse-index.v1",
+  "kind": "browse",
+  "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+  "schema": "acp3.chemistry.network-index-publish.v1",
+  "size_bytes": 16233,
+  "target": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\network-browse-index.v1.json"
+}

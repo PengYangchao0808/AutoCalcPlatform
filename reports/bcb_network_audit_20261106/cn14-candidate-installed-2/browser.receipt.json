@@ -1,0 +1,64 @@
+{
+  "next": {
+    "project": "d0f11335-321e-44e2-b7f8-153cf43ab870",
+    "job": "cn14-conformer-report-fixture",
+    "currentAttempt": 2,
+    "restoredAttempt": 1,
+    "versions": [
+      {
+        "digest": "sha256:a7d54240c44be70ada546a66ecb734122f1f08a484618f308c1ec1bc7387d380",
+        "threshold": 0.5,
+        "sources": 3
+      },
+      {
+        "digest": "sha256:c4887fb8dac3126932044c3d354757623bcd37a76dcfddbfe98cd4f785219628",
+        "threshold": 0.1,
+        "sources": 3
+      }
+    ],
+    "invalidDigestRefused": true,
+    "foreignProjectStatus": 404,
+    "bottomBarTask": "cn14-conformer-report-fixture",
+    "frequencyState": "unavailable",
+    "frequencyReason": "task_directory_missing",
+    "energyState": "unavailable",
+    "energyReason": "task_directory_missing",
+    "layout": {
+      "rows": 12,
+      "overlapCount": 0,
+      "horizontalOverflow": 0,
+      "widestControl": 316
+    }
+  },
+  "dsh": {
+    "project": "d0f11335-321e-44e2-b7f8-153cf43ab870",
+    "job": "cn14-conformer-report-fixture",
+    "currentAttempt": 2,
+    "restoredAttempt": 1,
+    "versions": [
+      {
+        "digest": "sha256:a7d54240c44be70ada546a66ecb734122f1f08a484618f308c1ec1bc7387d380",
+        "threshold": 0.5,
+        "sources": 3
+      },
+      {
+        "digest": "sha256:c4887fb8dac3126932044c3d354757623bcd37a76dcfddbfe98cd4f785219628",
+        "threshold": 0.1,
+        "sources": 3
+      }
+    ],
+    "invalidDigestRefused": true,
+    "foreignProjectStatus": 404,
+    "bottomBarTask": "cn14-conformer-report-fixture",
+    "frequencyState": "unavailable",
+    "frequencyReason": "task_directory_missing",
+    "energyState": "unavailable",
+    "energyReason": "task_directory_missing",
+    "layout": {
+      "rows": 12,
+      "overlapCount": 0,
+      "horizontalOverflow": 0,
+      "widestControl": 316
+    }
+  }
+}

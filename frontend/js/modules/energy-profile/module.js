@@ -150,6 +150,8 @@
     deps = deps || {};
     var context = deps.context || null;
     var source = null;
+    var resultScope = {};
+    var specialistButtons = [];
     var renderer = null;
 
     var alive = false;
@@ -287,6 +289,39 @@
       if (!doc || typeof doc.createElement !== "function") throw new Error("energy-profile: document 不可用");
       root = doc.createElement("div");
       root.className = "acp-mod-energy";
+      var actions = doc.createElement("div"); actions.className = "acp-result-actions";
+      function action(label, run) {
+        var button = doc.createElement("button"); button.type = "button"; button.textContent = label;
+        button.addEventListener("click", run); actions.appendChild(button); return button;
+      }
+      action("返回网络", function () { window.ACPShell.commands.returnToNetwork(); });
+      action("在经典能量分析中打开", function () {
+        var task = currentTaskRef(); if (!task || !task.jobId) return;
+        var snap = context.getSnapshot();
+        window.open(window.ACPResultTools.classicUrl(task, snap.projectId), "_blank", "noopener");
+      });
+      [["path-view", "路径与结构分析", ["pessearch", "scan", "irc", "xtbpathsearch"]],
+       ["pes-handoff", "候选与 Batch", ["pessearch"]],
+       ["nmr-report", "NMR 分析", ["nmr"]],
+       ["mechanism-plan", "历史机理记录", ["mechanism"]]].forEach(function (spec) {
+        var button = action(spec[1], function () { window.ACPResultTools.openModule(spec[0], spec[1], deps, resultScope); });
+        button.hidden = true; specialistButtons.push({ button: button, workflows: spec[2] });
+      });
+      action("原始输出与已有产物", function () {
+        if (!resultScope.taskRef) return;
+        window.ACPResultTools.openModule("exec-detail", "计算文件与产物", deps, resultScope);
+      });
+      action("导出曲线与来源数据", function () {
+        if (!lastView || !chartEl.querySelector("svg")) return;
+        var task = currentTaskRef();
+        if (!window.confirm("范围：当前计算的能量曲线。文件：energy.svg、energy-source.json、energy.csv。JSON 保留原有数值、单位和来源；未提供的方法信息保持缺失。")) return;
+        window.ACPResultTools.download("energy.svg", chartEl.querySelector("svg").outerHTML, "image/svg+xml");
+        window.ACPResultTools.download("energy-source.json", JSON.stringify({ task: task, view: lastView }, null, 2));
+        window.ACPResultTools.download("energy.csv", window.ACPResultTools.energyCsv(lastView, task), "text/csv;charset=utf-8");
+
+      });
+      root.appendChild(actions);
+
       root.setAttribute("data-acp-module-state", "empty");
       root.setAttribute("data-acp-fixture", "false");
 
@@ -883,7 +918,7 @@
           jobId: String(jobId),
           path: frame.geometryRef,
           frameIndex: index,
-          preview: true,
+          preview: false,
           attempt: lastView.provenance.attempt != null ? Number(lastView.provenance.attempt) : null,
           view: "energy"
         });
@@ -967,24 +1002,56 @@
       graphState.layout = null;
       graphState.frameCandidates = { revision: 0, list: [] };
       lastRendererData = null;
+      lastView = null;
+      if (chartEl) chartEl.innerHTML = "";
       selectedFrameIndex = null;
       selectedRole = "ts";
       candidateState = "idle";
       candidateRevision = 0;
       selectedCandidateId = null;
       if (candidateDrawer) candidateDrawer.hidden = true;
+      specialistButtons.forEach(function (item) { item.button.hidden = true; });
       setState("loading");
       try {
         var adapter = ensureSource();
         var jobId = task && task.jobId ? String(task.jobId) : "";
         if (jobId) {
-          loadCandidates(jobId);
+          // Candidate reads follow the same validated result identity below.
         } else {
           candidateGeneration += 1;
         }
         var promise;
         if (jobId) {
-          promise = adapter.load("energy:" + jobId, { family: "energy", jobId: jobId });
+          var fetcher = deps.request || deps.fetch || window.fetch;
+          var snapshot = resultScope;
+          var scoped = task.attempt != null || snapshot.projectId;
+          var verifiedAttempt = null;
+          var check = adapter.mode === "fixture" || !scoped ? null : Promise.resolve(fetcher("/api/v1/jobs/" + encodeURIComponent(jobId))).then(function (response) {
+            if (response.ok === false) throw new Error("任务不可读取");
+            return typeof response.json === "function" ? response.json() : response;
+          }).then(function (job) {
+            if (!job) return;
+            if (snapshot.projectId && String(job.project_id) !== String(snapshot.projectId)) throw new Error("任务不属于当前项目");
+            if (task.attempt != null && Number(job.attempt) !== Number(task.attempt)) throw new Error("所选历史 attempt 未提供曲线接口；请读取归档文件，未显示当前 attempt");
+            verifiedAttempt = job.attempt;
+            if (!alive || gen !== generation) return;
+            var workflow = String(job.workflow || job.workflow_name || "").toLowerCase();
+            specialistButtons.forEach(function (item) { item.button.hidden = item.workflows.indexOf(workflow) === -1; });
+
+          });
+          promise = check ? check.then(function () { return adapter.load("energy:" + jobId, { family: "energy", jobId: jobId }); }) : adapter.load("energy:" + jobId, { family: "energy", jobId: jobId });
+          if (check) promise = promise.then(function (view) {
+            if (!alive || gen !== generation) return view;
+            return Promise.resolve(fetcher("/api/v1/jobs/" + encodeURIComponent(jobId))).then(function (response) {
+              if (response.ok === false) throw new Error("任务来源复核失败，请刷新");
+              return typeof response.json === "function" ? response.json() : response;
+            }).then(function (job) {
+              if (Number(job.attempt) !== Number(verifiedAttempt) || (snapshot.projectId && String(job.project_id) !== String(snapshot.projectId))) throw new Error("读取期间任务来源或 attempt 已变化，请刷新；未显示本次曲线");
+              view.provenance = Object.assign({}, view.provenance || {}, { attempt: verifiedAttempt, projectId: snapshot.projectId || job.project_id });
+              return view;
+            });
+          });
+          if (!scoped) loadCandidates(jobId);
         } else if (adapter.mode === "fixture") {
           promise = adapter.load("energy:fixture", { family: "energy" });
         } else {
@@ -994,6 +1061,7 @@
         promise.then(function (view) {
           if (!alive || gen !== generation) return;
           renderView(view);
+          if (jobId && (task.attempt != null || (context && context.getSnapshot().projectId))) loadCandidates(jobId);
         }).catch(function (error) {
           if (!alive || gen !== generation) return;
           setState("error", error && error.message ? error.message : String(error));
@@ -1021,9 +1089,10 @@
       if (!task && snap && snap.structureRef && snap.structureRef.jobId) {
         task = { jobId: snap.structureRef.jobId };
       }
-      var key = task && task.jobId ? String(task.jobId) : (task ? "?" : null);
+      var key = task && task.jobId ? String(task.jobId) + ":" + String(task.attempt) + ":" + String(snap.projectId) : (task ? "?" : null);
       if (key === currentTaskKey) return;
       currentTaskKey = key;
+      resultScope = snap || {};
       loadTask(task);
     }
 

@@ -7,6 +7,11 @@ ACPShell.projectSwitcher = (function () {
   var initialized = false, context = null, request = null, i18n = null;
   var button = null, popover = null, nameEl = null, search = null, statusEl = null, listEl = null, retry = null, refreshBtn = null;
   var projects = [], state = "idle", error = null, loading = null, opener = null, filter = "";
+  var projectListeners = [];
+  function subscribeProjects(callback) {
+    projectListeners.push(callback);
+    return function() { projectListeners = projectListeners.filter(function(fn) { return fn !== callback; }); };
+  }
   function doc() { return ACPShell.env ? ACPShell.env.doc() : document; }
   function t(key) { try { return i18n ? i18n.t(key) : key; } catch (e) { return key; } }
   function tx(key, fallback, vars) { var v = t(key); if (!v || v === key) v = fallback; if (vars) Object.keys(vars).forEach(function (k) { v = v.split("{" + k + "}").join(String(vars[k])); }); return v; }
@@ -83,7 +88,7 @@ ACPShell.projectSwitcher = (function () {
     loading = Promise.resolve(request("/projects", { method: "GET" })).then(function (body) {
       if (!body || !Array.isArray(body.projects)) throw new Error("项目列表响应缺少 projects[]");
       projects = body.projects.filter(function (p) { return p && p.project_id != null && String(p.project_id); });
-      state = "ready"; loading = null; render(); return projects;
+      state = "ready"; loading = null; render(); projectListeners.slice().forEach(function(fn) { fn(); }); return projects;
     }).catch(function (e) {
       loading = null; state = "error"; error = e || new Error("项目列表读取失败"); render(); return projects;
     });
@@ -107,7 +112,15 @@ ACPShell.projectSwitcher = (function () {
   function select(id) {
     var next = id ? String(id) : null;
     if (next !== (currentId() || null)) {
-      context.setFocus({ projectId: next }, "project-switcher");
+      var nav = ACPShell.researchNavigation;
+      if (nav && nav.requestProjectSwitch) {
+        var result = nav.requestProjectSwitch(next, { source: "project-switcher" });
+        if (!result.ok) return;
+      } else context.setFocus({ projectId: next }, "project-switcher");
+    }
+    var navigation = ACPShell.researchNavigation;
+    if (next && navigation && navigation.isGuide() && ACPShell.commands) {
+      ACPShell.commands.switchSurface("chemical-network");
     }
     close(true);
   }
@@ -140,6 +153,7 @@ ACPShell.projectSwitcher = (function () {
     if (!button || !popover || !listEl || !context) return;
     button.addEventListener("click", function (e) {
       e.stopPropagation();
+      if (doc().getElementById("acp-guide")) { managementPage(); return; }
       if (!popover.hidden) close(); else {
         if (ACPShell.topbar && ACPShell.topbar.closeMenus) ACPShell.topbar.closeMenus(false);
         open(button);
@@ -168,7 +182,124 @@ ACPShell.projectSwitcher = (function () {
     syncButton();
     try { context.subscribe(onContext); } catch (e) { /* host context is mandatory; callback unavailable is non-fatal */ }
     doc().addEventListener("acp:langchange", function () { syncButton(); render(); });
+    doc().addEventListener("keydown", function(e) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === "n") {
+        e.preventDefault(); if (!e.repeat) createPage();
+      }
+    });
     refresh();
   }
-  return { init: init, refresh: refresh, open: open, close: close, _projects: function () { return projects.slice(); }, _state: function () { return state; } };
+  var pageCleanup = null, visits = Object.create(null);
+  function readVisits() {
+    try { visits = JSON.parse(window.localStorage.getItem("acp-project-visits") || "{}") || {}; } catch (err) { visits = {}; }
+  }
+  function recentProjects() {
+    readVisits();
+    return projects.filter(function(p) { return !(p.settings || {}).archived; }).sort(function(a,b) {
+      return (visits[b.project_id] || 0) - (visits[a.project_id] || 0) || String(b.updated_at || "").localeCompare(String(a.updated_at || ""));
+    }).slice(0, 3);
+  }
+  function formatProjectTime(value) {
+    var date = new Date(value);
+    if (!value || !Number.isFinite(date.getTime())) return "暂无访问记录";
+    var elapsed = Date.now() - date.getTime();
+    if (elapsed >= 0 && elapsed < 60000) return "刚刚";
+    if (elapsed >= 60000 && elapsed < 3600000) return Math.floor(elapsed / 60000) + " 分钟前";
+    function pad(n) { return String(n).padStart(2, "0"); }
+    return pad(date.getMonth() + 1) + "-" + pad(date.getDate()) + " " + pad(date.getHours()) + ":" + pad(date.getMinutes());
+  }
+  function writeProject(path, method, body) {
+    return request(path, {method: method, headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  }
+  function attachPage(page) {
+    var moved = ACPShell.commands.goHome();
+    if (moved && moved.ok === false) return false;
+    if (pageCleanup) pageCleanup();
+    var host = doc().getElementById("acp-guide"), children = Array.prototype.slice.call(host.children), hidden = children.map(function(n) { return n.hidden; });
+    children.forEach(function(n) { n.hidden = true; }); host.appendChild(page);
+    pageCleanup = function() { host.removeAttribute("data-project-page"); if (page.parentNode) page.parentNode.removeChild(page); children.forEach(function(n,i) { n.hidden = hidden[i]; }); pageCleanup = null; };
+    return true;
+  }
+  function openProject(id, drawing) {
+    var nav = ACPShell.researchNavigation;
+    var result = nav.requestProjectSwitch(id, {source: "project-page"});
+    if (result && !result.ok) return;
+    readVisits(); visits[id] = Date.now();
+    try { window.localStorage.setItem("acp-project-visits", JSON.stringify(visits)); } catch (err) { /* optional ordering */ }
+    projectListeners.slice().forEach(function(fn) { fn(); });
+    if (pageCleanup) pageCleanup();
+    ACPShell.commands.switchSurface(drawing ? "research-canvas" : "chemical-network");
+  }
+  function managementPage() {
+    var page = el("section", "acp-project-page"), heading = el("h1", "", "项目管理"), tools = el("div", "acp-project-page-tools"), query = el("input"), add = el("button", "acp-primary", "+ 新建项目"), home = el("button", "acp-ghost", "← 返回首页"), filters = el("div", "acp-segmented"), status = el("p"), list = el("div", "acp-project-page-list"), showArchived = false;
+    query.type = "search"; query.placeholder = "搜索项目名称或备注"; query.setAttribute("aria-label", "搜索项目"); status.setAttribute("role", "status");
+    filters.setAttribute("role", "group"); filters.setAttribute("aria-label", "项目状态");
+    var active = el("button", "", "活跃项目"), archived = el("button", "", "已归档");
+    [active, archived].forEach(function(b, i) { b.type = "button"; filters.appendChild(b); b.addEventListener("click", function() { showArchived = !!i; draw(); }); });
+    page.appendChild(home); page.appendChild(heading); page.appendChild(tools); [query, filters, add].forEach(function(n) { tools.appendChild(n); }); page.appendChild(status); page.appendChild(list);
+    if (!attachPage(page)) return;
+    page.parentNode.setAttribute("data-project-page", "true");
+    home.addEventListener("click", function() { if (pageCleanup) pageCleanup(); }); add.addEventListener("click", createPage);
+    readVisits();
+    function reload() { status.textContent = "正在读取项目…"; return refresh().then(function() { if (state === "error") status.textContent = error.message; else draw(); }); }
+    function edit(project) {
+      var form = el("form", "acp-project-create"), fields = {};
+      [["name", "项目名称", project.name], ["description", "简短备注", project.description]].forEach(function(spec) { var label = el("label", "", spec[1]), input = el("input"); input.value = spec[2] || ""; label.appendChild(input); form.appendChild(label); fields[spec[0]] = input; });
+      fields.name.required = true;
+      var actions = el("div", "acp-dialog-actions"), save = el("button", "acp-primary", "保存修改"), cancel = el("button", "acp-ghost", "取消"); save.type = "submit"; cancel.type = "button"; actions.appendChild(cancel); actions.appendChild(save); form.appendChild(actions); list.replaceChildren(form); cancel.addEventListener("click", draw);
+      form.addEventListener("submit", function(e) { e.preventDefault(); if (!fields.name.value.trim()) return; save.disabled = true; writeProject("/projects/" + encodeURIComponent(project.project_id), "PATCH", {name: fields.name.value.trim(), description: fields.description.value}).then(reload).catch(function(err) { status.textContent = err.message; save.disabled = false; }); }); fields.name.focus();
+    }
+    function draw() {
+      if (!page.parentNode) return; list.replaceChildren(); var q = query.value.trim().toLowerCase();
+      active.setAttribute("aria-pressed", String(!showArchived)); archived.setAttribute("aria-pressed", String(showArchived));
+      var matches = projects.filter(function(p) { return !!(p.settings || {}).archived === showArchived && (!q || [p.name, p.description].join(" ").toLowerCase().indexOf(q) >= 0); });
+      matches.sort(function(a,b) { return (visits[b.project_id] || 0) - (visits[a.project_id] || 0) || String(b.updated_at || "").localeCompare(String(a.updated_at || "")); });
+      matches.forEach(function(p) {
+        var row = el("div", "acp-project-page-row"), open = el("button", "acp-project-open", p.name), copy = el("div", "acp-project-copy"), summary = el("span", "acp-badge", showArchived ? "已归档" : "项目工作区"), updated = el("time", "", formatProjectTime(visits[p.project_id] || p.updated_at)), editButton = el("button", "acp-icon-button", "✎"), archive = el("button", "acp-icon-button", showArchived ? "↶" : "▣");
+        updated.setAttribute("datetime", new Date(visits[p.project_id] || p.updated_at).toJSON() || "");
+        editButton.setAttribute("aria-label", "重命名或编辑备注：" + p.name); archive.setAttribute("aria-label", (showArchived ? "取消归档：" : "归档：") + p.name); editButton.title = "重命名 / 编辑备注"; archive.title = showArchived ? "取消归档" : "归档";
+        copy.appendChild(open); copy.appendChild(summary); if (p.description) copy.appendChild(el("small", "", p.description));
+        [copy, updated, editButton, archive].forEach(function(n) { row.appendChild(n); }); list.appendChild(row);
+        row.addEventListener("click", function() { openProject(p.project_id, false); });
+        editButton.addEventListener("click", function(e) { e.stopPropagation(); edit(p); });
+        archive.addEventListener("click", function(e) { e.stopPropagation(); archive.disabled = true; writeProject("/projects/" + encodeURIComponent(p.project_id), "PATCH", {settings: {archived: !showArchived}}).then(reload).catch(function(err) { status.textContent = err.message; archive.disabled = false; }); });
+      }); status.textContent = matches.length ? matches.length + " 个项目 · 最近访问优先" : "没有匹配的项目";
+    }
+    query.addEventListener("input", draw); reload(); query.focus();
+  }
+  var modalClose = null;
+  function createPage() {
+    if (!request || modalClose) return;
+    var opener = doc().activeElement, overlay = el("div", "acp-project-modal"), page = el("form", "acp-project-create"), title = el("h2", "", "新建项目"), busy = false;
+    page.setAttribute("role", "dialog"); page.setAttribute("aria-modal", "true"); page.setAttribute("aria-labelledby", "acp-create-title"); title.id = "acp-create-title";
+    page.appendChild(title); page.appendChild(el("p", "acp-dialog-hint", "为分子、计算与反应网络创建一个工作区。"));
+    var fields = {};
+    [["name", "项目名称", true], ["description", "简短备注（可选）", false]].forEach(function(spec) {
+      var label = el("label", "", spec[1]), input = el("input"); input.required = spec[2]; input.name = spec[0]; input.maxLength = spec[0] === "name" ? 200 : 500; label.appendChild(input); page.appendChild(label); fields[spec[0]] = input;
+    });
+    var actions = el("div", "acp-dialog-actions"), submit = el("button", "acp-primary", "创建并进入 →"), back = el("button", "acp-ghost", "取消"), status = el("p");
+    submit.type = "submit"; back.type = "button"; status.setAttribute("role", "status");
+    actions.appendChild(back); actions.appendChild(submit); page.appendChild(status); page.appendChild(actions); overlay.appendChild(page);
+    // Keep the modal inside ACP's token scope in both standalone and DSH hosts.
+    var container = doc().getElementById("acp-shell") || doc().body;
+    var siblings = Array.prototype.slice.call(container.children), inertBefore = siblings.map(function(n) { return !!n.inert; });
+    siblings.forEach(function(n) { n.inert = true; }); container.appendChild(overlay);
+    function restore() { if (busy) return; if (overlay.parentNode) overlay.parentNode.removeChild(overlay); siblings.forEach(function(n,i) { n.inert = inertBefore[i]; }); modalClose = null; if (opener && opener.focus) opener.focus(); }
+    modalClose = restore; back.addEventListener("click", restore);
+    overlay.addEventListener("click", function(e) { if (e.target === overlay) restore(); });
+    page.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") { e.preventDefault(); restore(); }
+      if (e.key === "Tab") { var first = fields.name, last = submit.disabled ? back : submit; if (e.shiftKey && doc().activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && doc().activeElement === last) { e.preventDefault(); first.focus(); } }
+    });
+    page.addEventListener("submit", function(event) {
+      event.preventDefault(); var name = fields.name.value.trim(); if (!name || busy) return;
+      busy = true; submit.disabled = true; back.disabled = true; status.textContent = "正在创建项目…";
+      writeProject("/projects", "POST", {name: name, description: fields.description.value}).then(function(project) {
+        if (!project || !project.project_id) throw new Error("创建响应缺少项目标识");
+        busy = false; restore(); refresh(); openProject(project.project_id, true);
+      }).catch(function(err) { busy = false; status.textContent = err.message; submit.disabled = false; back.disabled = false; });
+    });
+    fields.name.focus();
+  }
+  return { managementPage: managementPage, closePage: function() { if (pageCleanup) pageCleanup(); }, createPage: createPage, openProject: openProject, recentProjects: recentProjects, subscribeProjects: subscribeProjects, formatProjectTime: formatProjectTime, init: init, refresh: refresh, open: open, close: close, _projects: function() { return projects.slice(); }, _state: function() { return state; } };
 })();

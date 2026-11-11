@@ -262,7 +262,7 @@ function buildShellDom(doc) {
   guide.hidden = true;
   const guideCard = el(doc, "div", { class: "acp-guide-card" });
   const guideLead = el(doc, "p", { class: "acp-guide-lead", "data-i18n": "shell.guide.lead" });
-  guideLead.textContent = "先记录结构与假设，再选择需要的计算证据";
+  guideLead.textContent = "从空白计算工作区开始，或载入已有的分子反应网络";
   guideCard.appendChild(guideLead);
   const drawBtn = el(doc, "button", { class: "acp-guide-entry", id: "acp-guide-draw", type: "button", disabled: "disabled" });
   const drawNote = el(doc, "small", { id: "acp-guide-draw-note" });
@@ -347,6 +347,8 @@ module.exports.register = async function (h) {
     const dom = buildShellDom(doc);
     const storage = {};
     const sandbox = makeSandbox({
+      history: options.history,
+      addEventListener: options.addEventListener,
       document: doc,
       localStorage: {
         getItem(k) { return Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null; },
@@ -395,7 +397,7 @@ module.exports.register = async function (h) {
   function recordCore(A, log) {
     registerStub(A, "reaction-network", log, { provides: ["network.read"], binds: ["networkNodeId"] });
     registerStub(A, "molecule-viewer", log, { provides: ["viewer"], binds: ["structureRef"] });
-    registerStub(A, "results-workspace", log, { provides: ["energy.profile"], binds: ["taskRef"] });
+    registerStub(A, "energy-profile", log, { provides: ["energy.profile"], binds: ["taskRef"] });
     registerStub(A, "config-workspace", log, { provides: ["task.wizard"] });
     registerStub(A, "files-workspace", log, { provides: ["project.files"], binds: ["projectId"] });
   }
@@ -414,7 +416,7 @@ module.exports.register = async function (h) {
     // No route id was deleted: the six recipes still exist, in order.
     assertEq(recipes.list(), ["research", "drawing", "molecular", "config", "execution", "files"]);
     // Exactly three primary surfaces, in navigation order.
-    assertEq(recipes.surfaces().map((s) => s.id), ["research-canvas", "chemical-network", "validation"]);
+    assertEq(recipes.surfaces().map((s) => s.id), ["research-canvas", "chemical-network"]);
 
     const map = {};
     recipes.routes().forEach((route) => {
@@ -452,8 +454,8 @@ module.exports.register = async function (h) {
     // The same mapping drives the live commands (one dispatcher).
     const ctx = setup({ projectId: "p-map", register: (A) => recordCore(A, []) });
     const A = ctx.A;
-    assertEq(A.commands.switchSurface("molecular").surface, "validation");
-    assertEq(A.layout.getCurrentWorkspace(), "execution", "molecular opens Validation");
+    assertEq(A.commands.switchSurface("molecular").surface, "chemical-network");
+    assertEq(A.layout.getCurrentWorkspace(), "research", "unbound legacy viewer returns to network");
     assertEq(A.commands.switchSurface("drawing").surface, "research-canvas");
     assertEq(A.layout.getCurrentWorkspace(), "drawing");
     assertEq(A.commands.switchSurface("research").surface, "chemical-network");
@@ -487,7 +489,7 @@ module.exports.register = async function (h) {
     assertEq(guideRun.dom.guide.hidden, false, "the Guide is a real visible shell state");
     assertEq(G.layout.getCurrentWorkspace(), "research", "no forced route switch — the workspaces stay mounted");
     // Honest copy + real entry points, no fake canvas.
-    assert(guideRun.dom.guideLead.textContent.includes("先记录结构与假设"), "guide lead copy");
+    assert(guideRun.dom.guideLead.textContent.includes("从空白计算工作区开始"), "guide lead copy");
     assertEq(guideRun.dom.drawBtn.getAttribute("disabled"), "disabled", "the draw entry is disabled while the editor is absent");
     assert(guideRun.dom.drawBtn.children[0].textContent.includes("绘图器尚未接入"), "the unavailable reason is stated");
     assertEq(guideRun.dom.importBtn.getAttribute("disabled"), null, "import is a real, usable entry");
@@ -735,7 +737,7 @@ module.exports.register = async function (h) {
     const A = run.A;
     assertEq(A.layout.getCurrentWorkspace(), "research");
 
-    A.commands.openValidation({ jobId: "job-mode" });
+    A.commands.openStructure({ structureId: "s-mode" });
     await flush();
     const viewer = A.layout.getPanel("shared-viewer");
     assert(viewer && viewer.instance, "the single viewer is mounted in Validation");
@@ -835,15 +837,15 @@ module.exports.register = async function (h) {
     const A = run.A;
     const navEl = run.dom.surfaceNav;
 
-    assertEq(A.topbar._surfaces(), ["research-canvas", "chemical-network", "validation"]);
-    assertEq(navEl.children.length, 3, "three surface buttons, no fourth tab");
+    assertEq(A.topbar._surfaces(), ["research-canvas", "chemical-network"]);
+    assertEq(navEl.children.length, 2, "three surface buttons, no fourth tab");
     navEl.children.forEach((button) => {
       assertEq(button.tagName, "BUTTON", "a real <button>, never a clickable div");
       assertEq(button.getAttribute("type"), "button");
       assert(button.getAttribute("data-surface-id"), "each button carries its surface id");
       assert(String(button.children[1].textContent).length > 0, "each button has a visible label");
     });
-    assertEq(navEl.children.map((b) => b.getAttribute("data-surface-id")), ["research-canvas", "chemical-network", "validation"]);
+    assertEq(navEl.children.map((b) => b.getAttribute("data-surface-id")), ["research-canvas", "chemical-network"]);
     assertEq(navEl.children[1].getAttribute("aria-current"), "page", "the project's Network home is current");
     assertEq(navEl.children[0].getAttribute("aria-current"), "false");
     assertEq(navEl.children[1].getAttribute("aria-pressed"), "true");
@@ -854,23 +856,18 @@ module.exports.register = async function (h) {
     const right = keyEvent("ArrowRight");
     navEl.dispatch("keydown", right);
     assertEq(right.defaultPrevented, true);
-    assert(run.doc.activeElement === navEl.children[2], "ArrowRight moves focus to the next surface");
+    assert(run.doc.activeElement === navEl.children[0], "ArrowRight moves focus to the next surface");
     assertEq(A.layout.getCurrentWorkspace(), "research", "arrow traversal does not navigate by itself");
     const home = keyEvent("Home");
     navEl.dispatch("keydown", home);
     assert(run.doc.activeElement === navEl.children[0], "Home moves focus to the first surface");
 
     // Clicking a surface goes through the one dispatcher.
-    navEl.children[2].click();
-    await flush();
-    assertEq(A.layout.getCurrentWorkspace(), "execution", "clicking 验证工作台 opens Validation");
-    assertEq(navEl.children[2].getAttribute("aria-current"), "page");
-    assertEq(navEl.children[1].getAttribute("aria-current"), "false");
-
-    // A MODE keeps the primary surface highlighted (config opens OVER network).
-    A.commands.openQuestionConfig({});
-    await flush();
-    assertEq(navEl.children[2].getAttribute("aria-current"), "page", "a mode does not silently change the primary surface");
+    navEl.children[0].click(); await flush();
+    assertEq(A.layout.getCurrentWorkspace(), "drawing");
+    assertEq(navEl.children[0].getAttribute("aria-current"), "page");
+    A.commands.openQuestionConfig({}); await flush();
+    assertEq(navEl.children[0].getAttribute("aria-current"), "page");
 
     // Compact selector <850px: same three surfaces, keyboard reachable.
     const compact = run.dom;
@@ -879,7 +876,7 @@ module.exports.register = async function (h) {
     assertEq(compact.surfaceMenu.hidden, false);
     assertEq(compact.selectBtn.getAttribute("aria-expanded"), "true");
     const items = compact.surfaceMenu.children;
-    assertEq(items.length, 3, "the compact selector offers the same three surfaces");
+    assertEq(items.length, 2, "the compact selector offers the same three surfaces");
     items.forEach((item) => {
       assertEq(item.getAttribute("role"), "menuitemradio");
       assert(item.getAttribute("aria-checked") === "true" || item.getAttribute("aria-checked") === "false");
@@ -900,15 +897,15 @@ module.exports.register = async function (h) {
     await flush();
     assertEq(guideRun.dom.surfaceNav.children[0].getAttribute("aria-current"), "false");
     assertEq(guideRun.dom.surfaceNav.children[1].getAttribute("aria-current"), "false");
-    assertEq(guideRun.dom.surfaceNav.children[2].getAttribute("aria-current"), "false");
+    assertEq(guideRun.dom.surfaceNav.children.length, 2);
   });
 
   await test("acp2_shell_navigation: shipped markup + CSS carry the three-surface contract", async () => {
     const html = fs.readFileSync(NEXT_HTML, "utf8");
     assert(html.includes('id="acp-surface-nav"'), "the surface strip container ships");
     assert(html.includes('id="acp-surface-select-btn"') && html.includes('id="acp-surface-menu"'), "the compact selector ships");
-    assert(html.includes('id="acp-guide"') && html.includes('id="acp-guide-import"') && html.includes('id="acp-guide-draw"'));
-    assert(html.includes('id="acp-guide-draw" type="button" disabled'), "the drawing entry ships disabled (no fake canvas)");
+    assert(html.includes('id="acp-guide"') && html.includes('id="acp-guide-new"') && html.includes('id="acp-guide-continue"'));
+    assert(!html.includes('id="acp-guide-draw"'), "drawing belongs inside the project");
     assert(html.includes('id="acp-context-strip"'), "the context strip ships");
     // Script order: the navigation model loads after the surface table and before
     // the chrome/bootstrap that consume it.
@@ -923,7 +920,7 @@ module.exports.register = async function (h) {
     ["shell.guide.lead", "shell.guide.draw_unavailable", "shell.network.first_object", "shell.validation.unlinked_object", "shell.nav.back_to_network"].forEach((key) => {
       assertEq(i18n.split('"' + key + '"').length - 1, 2, key + " must be defined once per language");
     });
-    assert(i18n.includes("先记录结构与假设，再选择需要的计算证据"), "the required Guide sentence exists");
+    assert(i18n.includes("从空白计算工作区开始，或载入已有的分子反应网络"), "the required Guide sentence exists");
 
     // Responsive contract: labels ≥1024, truncation 1024–1199, compact <850.
     const css = fs.readFileSync(NEXT_CSS, "utf8");
@@ -949,4 +946,63 @@ module.exports.register = async function (h) {
     assertEq(unknown, [], "every colour literal in the UI-01 block already exists in next-layout.css");
     assertEq(literals.size, 0, "UI-01 adds no colour literal at all — the roles carry them");
   });
+  await test("home: explicit return keeps the project, obeys dirty cancellation and closes config", async () => {
+    const run = setup({ projectId: "BCB" });
+    await flush();
+    run.A.commands.openQuestionConfig({});
+    assertEq(run.A.researchNavigation.getState().mode, "config");
+    const release = run.A.researchNavigation.registerDirtyProvider({
+      id: "home-test", dirty: () => true, decide: () => "cancel"
+    });
+    assertEq(run.A.commands.goHome().cancelled, true);
+    assertEq(run.A.researchNavigation.getState().mode, "config");
+    release();
+    assertEq(run.A.commands.goHome().ok, true);
+    assertEq(run.A.researchNavigation.isGuide(), true);
+    assertEq(run.A.context.getSnapshot().projectId, "BCB", "home does not clear project data");
+    assertEq(run.A.researchNavigation.getState().mode, "normal");
+    run.A.commands.switchSurface("chemical-network");
+    assertEq(run.A.researchNavigation.isGuide(), false);
+  });
+
+  await test("history: back and forward restore views and a dirty cancellation restores the cursor", async () => {
+    const entries = [], listeners = {}; let cursor = -1;
+    const history = {
+      state: null,
+      replaceState(value) { if (cursor < 0) cursor = 0; entries[cursor] = value; this.state = value; },
+      pushState(value) { entries.splice(++cursor); entries[cursor] = value; this.state = value; },
+      go(delta) { cursor += delta; this.state = entries[cursor]; listeners.popstate({state: this.state}); }
+    };
+    const run = setup({projectId: "BCB", history, addEventListener: (type, fn) => { listeners[type] = fn; }});
+    await flush();
+    run.A.commands.openQuestionConfig({});
+    run.A.commands.goHome();
+    assertEq(entries.length, 3);
+    history.go(-1);
+    assertEq(run.A.researchNavigation.getState().mode, "config");
+    const release = run.A.researchNavigation.registerDirtyProvider({id:"history-test", dirty:()=>true, decide:()=>"cancel"});
+    history.go(-1);
+    assertEq(cursor, 1, "cancel returns browser cursor to config");
+    assertEq(run.A.researchNavigation.getState().mode, "config");
+    release();
+    history.go(1);
+    assertEq(run.A.researchNavigation.isGuide(), true);
+    assertEq(entries.length, 3, "replaying history never pushes another entry");
+  });
+
+  await test("network result frame opens the structure viewer and returns to its task", async () => {
+    const run=setup({projectId:"p-frame",register:(A)=>recordCore(A,[])}); await flush();
+    const A=run.A;
+    A.commands.openTask({jobId:"j-frame",attempt:1}); await flush();
+    assertEq(A.layout.getCurrentWorkspace(),"execution");
+    A.commands.openStructure({kind:"job-file",jobId:"j-frame",attempt:1,path:"RESULT/f1.xyz",frameIndex:1,view:"energy",preview:false});
+    await flush();
+    assertEq(A.layout.getCurrentWorkspace(),"molecular");
+    assertEq(A.context.getSnapshot().structureRef.path,"RESULT/f1.xyz");
+    A.commands.openTask({jobId:"j-frame",attempt:1}); await flush();
+    assertEq(A.layout.getCurrentWorkspace(),"execution");
+    A.commands.returnToNetwork(); await flush();
+    assertEq(A.layout.getCurrentWorkspace(),"research");
+  });
+
 };

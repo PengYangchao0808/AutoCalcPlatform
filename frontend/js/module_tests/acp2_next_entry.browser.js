@@ -76,6 +76,39 @@ async function main() {
       assert(await page.locator("#acp-next-root").count() === 1, "server guard anchor #acp-next-root present");
     });
 
+    await test("Guide renders once, survives returning home and aligns at desktop/mobile widths", async page => {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await waitForShell(page);
+      await page.locator("#acp-home").click();
+      for (const width of [1280, 390]) {
+        await page.setViewportSize({width, height: 900});
+        const view = await page.evaluate(() => {
+          const guide = document.getElementById("acp-guide");
+          const boxes = Array.from(guide.querySelectorAll(".acp-guide-entry"))
+            .map(el => { const r = el.getBoundingClientRect(); return {x:r.x, y:r.y, w:r.width, h:r.height}; });
+          return { cards: guide.querySelectorAll(".acp-guide-card").length,
+            titles: guide.querySelectorAll("h2").length,
+            labelledby: guide.getAttribute("aria-labelledby"), boxes,
+            overflow: document.documentElement.scrollWidth > window.innerWidth };
+        });
+        assert.equal(view.cards, 1, "fallback must not remain beside the module");
+        assert.equal(view.titles, 1);
+        assert.equal(view.labelledby, "acp-guide-mod-title");
+        assert.equal(view.boxes.length, 4);
+        assert.equal(view.overflow, false);
+        for (const box of view.boxes) {
+          assert(Math.abs(box.w - view.boxes[0].w) < 1, "equal entry widths");
+          assert(Math.abs(box.h - view.boxes[0].h) < 1, "equal entry heights");
+        }
+        if (width === 1280) assert.equal(view.boxes[0].y, view.boxes[1].y);
+        else assert(view.boxes.every(box => box.x === view.boxes[0].x));
+      }
+      await page.setViewportSize({width:1280, height:900});
+      await page.locator("#acp-surface-validation").click();
+      await page.locator("#acp-home").click();
+      assert.equal(await page.locator("#acp-guide h2:visible").count(), 1);
+    });
+
     await test("all static script/link assets answer 2xx", async page => {
       const responses = new Map();
       page.on("response", response => responses.set(response.url(), response.status()));

@@ -540,7 +540,7 @@ module.exports.register = async function (h) {
     const emptyRoot = emptyHost.children[0];
     assertEq(emptyRoot.getAttribute("data-acp-module-state"), "empty");
     assertEq(emptyRoot.getAttribute("data-acp-net-state"), "empty");
-    assert(text(emptyRoot).indexOf("该项目暂无结构") !== -1, "empty-project copy");
+    assert(text(emptyRoot).indexOf("尚无可展示的网络节点") !== -1, "empty-project copy");
     assertEq(banner(emptyRoot).hidden, false, "identity banner survives an empty project");
     emptyInstance.dispose();
 
@@ -1230,6 +1230,7 @@ module.exports.register = async function (h) {
       clearTimeout: options.timers ? (id) => { id && (id.cleared = true); } : () => {},
     };
     if (options.ResizeObserver) overrides.ResizeObserver = options.ResizeObserver;
+    if (options.storage) overrides.localStorage = options.storage;
     const sandbox = makeSandbox(overrides);
     if (options.i18n) {
       loadScript("js/shell/i18n.js", sandbox);
@@ -1238,6 +1239,12 @@ module.exports.register = async function (h) {
     loadScript(MODULE_PATH, sandbox);
     const calls = [];
     const graphSource = {
+      discover: options.discover || (async () => ({
+        backend_version: "test-backend",
+        capabilities: {
+          reaction_declaration: { available: true }, similarity_preview: { available: true }
+        }
+      })),
       fetchGraph(params) {
         calls.push(params);
         if (options.handler) return options.handler(params, calls.length);
@@ -1249,6 +1256,14 @@ module.exports.register = async function (h) {
     };
     const commands = makeCommands();
     const context = makeContext(options.projectId === null ? null : "proj-a", "P");
+    if (options.analyze) graphSource.analyze = options.analyze;
+    if (options.saveSpaceAnalysis) graphSource.saveSpaceAnalysis = options.saveSpaceAnalysis;
+    if (options.readSpaceAnalysis) graphSource.readSpaceAnalysis = options.readSpaceAnalysis;
+    if (options.readConformerAnalysis) graphSource.readConformerAnalysis = options.readConformerAnalysis;
+    if (options.listConformerAnalysis) graphSource.listConformerAnalysis = options.listConformerAnalysis;
+    if (options.readFrequencyEvidence) graphSource.readFrequencyEvidence = options.readFrequencyEvidence;
+    if (options.readEnergyEvidence) graphSource.readEnergyEvidence = options.readEnergyEvidence;
+    if (options.declareReaction) graphSource.declareReaction = options.declareReaction;
     const cytoscape = options.cytoscape === null ? null : (options.cytoscape || makeCytoscapeV2());
     const deps = {
       doc: dom.document,
@@ -1256,6 +1271,8 @@ module.exports.register = async function (h) {
       context,
       commands,
       graphSource,
+      projectFiles: options.projectFiles,
+      artifactReader: options.artifactReader,
       cytoscape,
       cytoscapeElk: function extension() {},
     };
@@ -1273,14 +1290,794 @@ module.exports.register = async function (h) {
     };
   }
 
+  function headlessCytoscape() {
+    const realCytoscape = require("../vendor/cytoscape-3.34.4.min.js");
+    function cytoscape(options) {
+      // Exercise the production factory configuration with the actual layout
+      // engine; only the browser drawing surface is replaced with headless.
+      const cy = realCytoscape(Object.assign({}, options, {
+        container: undefined, headless: true, styleEnabled: true,
+        // The module runs in a VM realm; Cytoscape's plain-object checks expect
+        // objects in its own realm (as they are in the actual browser).
+        elements: JSON.parse(JSON.stringify(options.elements)),
+        style: JSON.parse(JSON.stringify(options.style)),
+        layout: options.layout && JSON.parse(JSON.stringify(options.layout)),
+      }));
+      cytoscape.instances.push(cy);
+      return cy;
+    }
+    cytoscape.instances = [];
+    cytoscape.use = () => {};
+    return cytoscape;
+  }
+
+  await test("graph.v1 real Cytoscape preserves separate species positions on mount and relayout", async () => {
+    const cytoscape = headlessCytoscape();
+    const payload = {
+      schema: "acp3.chemistry.graph.v1", project_id: "proj-a", identity_kind: "molecule_v1",
+      nodes: ["mol_a", "mol_b"].map(id => ({
+        node_id: id, layer: "species", label: id, identity_kind: "molecule_v1",
+        molecule_identity_key: id, metadata: {},
+      })), edges: [], truncated: false,
+    };
+    const mounted = await mountGraph({ cytoscape, payload });
+    try {
+      function verify(cy) {
+        const nodes = cy.nodes().filter(n => n.data("layer") === "species");
+        assert(nodes.length >= 2, "fixture must exercise multiple species");
+        const positions = nodes.map(n => JSON.stringify(n.position()));
+        assertEq(new Set(positions).size, nodes.length, "species must not overlap at the origin");
+      }
+      verify(cytoscape.instances[0]);
+      action(mounted.root, "relayout").listeners.get("click").forEach(fn => fn({}));
+      verify(cytoscape.instances[cytoscape.instances.length - 1]);
+    } finally {
+      mounted.instance.dispose();
+    }
+  });
+
+  await test("real Cytoscape routes parallel participants through separate ports without replacing endpoints", async () => {
+    const fixture = require("../../../tests/fixtures/acp3/network/unified-network.json").graph;
+    const original = fixture.edges[0];
+    const payload = { ...fixture, edges: fixture.edges.concat({ ...original, edge_id: "parallel-participant" }) };
+    const mounted = await mountGraph({ cytoscape: headlessCytoscape(), payload });
+    try {
+      const a = mounted.cy.getElementById(original.edge_id);
+      const b = mounted.cy.getElementById("parallel-participant");
+      assertEq(a.source().id(), original.from);
+      assertEq(b.target().id(), original.to);
+      for (const end of ["source", "target"]) {
+        assert(a.data(end + "Port") !== b.data(end + "Port"), "shared " + end + " ports must diverge");
+        assertEq(parseFloat(a.style(end + "-endpoint")), parseFloat(a.data(end + "Port")));
+        assertEq(parseFloat(b.style(end + "-endpoint")), parseFloat(b.data(end + "Port")));
+      }
+    } finally { mounted.instance.dispose(); }
+  });
+
   function byClass(root, className) {
     return walk(root).find((n) => String(n.className || "").split(/\s+/).indexOf(className) !== -1) || null;
   }
+
+  await test("unified v2: four participant junction and history remain in one canvas; v1 rejects v2 enums", async () => {
+    const fixture = require("../../../tests/fixtures/acp3/network/unified-network.json");
+    const mounted = await mountGraph({ payload: fixture.graph });
+    try {
+      const mapped = mounted.lib.mapGraphPayload(fixture.graph);
+      assertEq(mapped.edges.length, 4);
+      assertEq(mapped.nodes.length, 6);
+      const card = mounted.cy.getElementById("mol_a");
+      const art = decodeURIComponent(card.data("cardImage").split(",")[1]);
+      assert(art.includes('width="' + card.data("w") + '" height="' + card.data("h") + '"'),
+        "SVG intrinsic dimensions must match its node");
+      assert(mapped.nodes.find(n => n.id === "historical_task").task === null, "no invented attempt");
+      assert(!!mounted.cy.getElementById("reaction_one"), "step rendered independently of TS");
+      assert(!mounted.cy.getElementById("bandbox:reactions"), "resolved junction positioned with participants");
+      const old = mounted.lib.mapGraphPayload(Object.assign({}, fixture.graph, { schema: "acp3.chemistry.graph.v1" }));
+      assertEq(old.edges.length, 0, "old wire must not silently accept new relations");
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("joint layout separates colliding anchors and competing steps while keeping a lane rigid", () => {
+    const { sandbox } = load();
+    const lib = sandbox.ACPNextReactionNetwork;
+    const fixture = require("../../../tests/fixtures/acp3/network/unified-network.json").graph;
+    const wire = {
+      ...fixture,
+      nodes: fixture.nodes.concat([
+        { node_id: "conf_a", layer: "conformer", molecule_identity_key: "mol_a" },
+        { node_id: "reaction_two", layer: "reaction_step" },
+      ]),
+      edges: fixture.edges.concat(fixture.edges.map(edge => ({
+        ...edge, edge_id: edge.edge_id + "-parallel",
+        from: edge.from === "reaction_one" ? "reaction_two" : edge.from,
+        to: edge.to === "reaction_one" ? "reaction_two" : edge.to,
+      }))),
+    };
+    const grouped = lib.groupGraph(lib.mapGraphPayload(wire));
+    const base = lib.layoutLayered(grouped);
+    const reference = { mol_a: [0, 0], mol_b: [0, 0], mol_c: [1, 0.2], mol_d: [1, 0.2] };
+    const layout = lib.layoutLayered(grouped, { reference });
+    const p = layout.positions;
+    const offset = (position, from) => [position.x - from.x, position.y - from.y];
+    const overlaps = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 &&
+      Math.abs(a.y - b.y) < (a.h + b.h) / 2;
+    const reservations = ["lane:mol_a", "lane:mol_b", "lane:mol_c", "lane:mol_d", "reaction_one", "reaction_two"];
+    reservations.forEach((id, i) => reservations.slice(i + 1).forEach(other => {
+      assert(!overlaps(p[id], p[other]), id + " overlaps " + other);
+    }));
+    assertEq(layout.embedding, reference);
+    assertEq(layout.displacements.mol_b, { x: p.mol_b.x, y: p.mol_b.y });
+    assertEq(offset(p.conf_a, p.mol_a), offset(base.positions.conf_a, base.positions.mol_a));
+    assert(offset(p.reaction_one, base.positions.reaction_one).some(value => value !== 0), "step follows participant anchors");
+    assertEq(lib.layoutLayered(grouped, { reference }), layout);
+    const fixed = lib.layoutLayered(grouped, { reference, fixed: { "lane:mol_b": p["lane:mol_b"], reaction_one: p.reaction_one } });
+    assertEq(fixed.positions.mol_b, p.mol_b);
+    assertEq(fixed.positions.reaction_one, p.reaction_one);
+  });
+
+  await test("reaction editor submits explicit roles and preserves manual provenance without QC", async () => {
+    const bodies = [];
+    const mounted = await mountGraph({ declareReaction: async body => { bodies.push(body); return { revision: 1 }; } });
+    try {
+      walk(mounted.root).find(n => n.textContent === "声明反应假设").fire("click");
+      const editor = byClass(mounted.root, "acp-net-reaction-editor");
+      walk(editor).find(n => n.tagName === "INPUT" && n.type === "text").value = "Hypothesis";
+      walk(editor).find(n => n.tagName === "SELECT").value = "reactant";
+      walk(editor).find(n => n.textContent === "检查并保存假设").fire("click");
+      await flush();
+      assertEq(bodies.length, 1);
+      assertEq(bodies[0].source, "manual");
+      assertEq(bodies[0].reaction_ir.participants[0].stoichiometry, 1);
+      assertEq(bodies[0].reaction_ir.participants[0].species_ref, "mol_caffeine");
+      assert(!("conclusion" in bodies[0]), "user declaration never asserts supported");
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("reaction validation failure retains draft and a corrected retry gets a fresh key", async () => {
+    const bodies = [];
+    const mounted = await mountGraph({ declareReaction: async body => {
+      bodies.push(body);
+      if (bodies.length === 1) throw Object.assign(new Error("invalid coefficient"), { status: 422 });
+      return { revision: 1 };
+    } });
+    try {
+      walk(mounted.root).find(n => n.textContent === "声明反应假设").fire("click");
+      const editor = byClass(mounted.root, "acp-net-reaction-editor");
+      const name = walk(editor).find(n => n.tagName === "INPUT" && n.type === "text");
+      const role = walk(editor).find(n => n.tagName === "SELECT");
+      const amount = walk(editor).find(n => n.tagName === "INPUT" && n.type === "number");
+      const save = walk(editor).find(n => n.textContent === "检查并保存假设");
+      name.value = "Retained"; role.value = "reactant"; amount.value = "0";
+      save.fire("click");
+      await flush();
+      assertEq(name.value, "Retained");
+      assertEq(role.value, "reactant");
+      assert(walk(editor).some(n => n.textContent.includes("invalid coefficient")));
+      amount.value = "2";
+      save.fire("click");
+      await flush();
+      assertEq(bodies[1].reaction_ir.participants[0].stoichiometry, 2);
+      assert(bodies[0].idempotency_key !== bodies[1].idempotency_key);
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("indexed 21-point scan and two candidates resolve exact frame files within the project", async () => {
+    const schema = "acp3.chemistry.graph.v2";
+    const sha256 = "a".repeat(64);
+    const scans = Array.from({ length: 21 }, (_, frame_index) => ({
+      role: "scan_frame", frame_index, path: "scan/frame-" + frame_index + ".xyz", availability: "present", sha256,
+    }));
+    const candidates = [5, 17].map(frame_index => ({
+      role: "candidate", frame_index, label: "guess-" + frame_index,
+      path: "scan/guess-" + frame_index + ".xyz", availability: "present", sha256,
+    }));
+    const calls = [];
+    const mounted = await mountGraph({
+      payload: { schema, project_id: "proj-a", nodes: [{
+        node_id: "scan", layer: "task_record", metadata: { research_materials: {
+          disposition: "local_material", requested_points: 21, materials: scans.concat(candidates),
+        } },
+      }], edges: [] },
+      projectFiles: { read: async (project_id, path) => {
+        calls.push([project_id, path]);
+        return { project_id: path.includes("17") ? "foreign" : project_id, path, sha256, truncated: false, content: "geometry content" };
+      } },
+    });
+    try {
+      mounted.cy.fire("tap", "node", mounted.cy.getElementById("scan"));
+      const rows = walk(mounted.root);
+      assert(rows.some(n => n.textContent === "21 / 21"));
+      const buttons = index => rows.filter(n => n.tagName === "BUTTON" && n.textContent.startsWith("scan/frame-" + index + ".xyz"));
+      assertEq(buttons(5).length, 2, "frame listed in scan and linked from first candidate");
+      assertEq(buttons(17).length, 2, "frame listed in scan and linked from second candidate");
+      buttons(5)[1].fire("click");
+      buttons(17)[1].fire("click");
+      await flush();
+      assertEq(calls, [["proj-a", "scan/frame-5.xyz"], ["proj-a", "scan/frame-17.xyz"]]);
+      assertEq(walk(mounted.root).filter(n => n.tagName === "PRE" && n.textContent === "geometry content").length, 1);
+      assert(walk(mounted.root).some(n => n.textContent === "工件当前不可读或与索引版本不符"));
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("keyboard relation list opens the same step and reads the exact IRC endpoint artifact", async () => {
+    const fixture = require("../../../tests/fixtures/acp3/network/unified-network.json").graph;
+    const digest = "sha256:" + "a".repeat(64);
+    const calls = [];
+    const mounted = await mountGraph({
+      payload: { ...fixture, nodes: fixture.nodes.map(node => node.node_id !== "reaction_one" ? node : {
+        ...node, metadata: { ...node.metadata, direction: "reversible", conditions: { method: "test-method" },
+          irc_observations: [{ observation_id: "obs", applicability: "current", job_id: "irc", attempt: 2,
+            endpoints: { forward: { state: "observed", artifact_id: "irc_forward_endpoint", generation: 1, digest } },
+          }],
+        },
+      }) },
+      artifactReader: { readArtifact: async req => {
+        calls.push(req);
+        return { digest, generation: 1, encoding: "identity", truncated: false, body: "verified endpoint",
+          artifact_ref: { job_id: "irc", attempt: 2, resource_id: "irc_forward_endpoint",
+            authorization: { project_id: "proj-a" } },
+        };
+      } },
+    });
+    try {
+      action(mounted.root, "view").fire("click");
+      const list = walk(mounted.root).find(n => n.getAttribute("data-net-relation-list") === "1");
+      list.open = true;
+      list.fire("toggle");
+      const edgeButton = walk(list).find(n => n.tagName === "BUTTON" && n.textContent.includes("reactant x2"));
+      assert(edgeButton, walk(list).map(n => n.textContent).join(" | "));
+      edgeButton.fire("click");
+      const rows = walk(mounted.root);
+      assert(rows.some(n => n.textContent === "可逆"));
+      assert(rows.some(n => n.textContent.includes("test-method")));
+      rows.find(n => n.tagName === "BUTTON" && n.textContent.includes("irc_forward_endpoint")).fire("click");
+      await flush();
+      assertEq(calls[0].scope.projectId, "proj-a");
+      assertEq(calls[0].taskRef.attempt, 2);
+      assertEq(calls[0].artifact.sha256, digest);
+      assert(walk(mounted.root).some(n => n.tagName === "PRE" && n.textContent === "verified endpoint"));
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("species inspector keeps conflicting claims separate and uses report distances for neighbors", async () => {
+    const fixture = require("../../../tests/fixtures/acp3/network/unified-network.json").graph;
+    const claim_records = ["supported", "refuted"].map(conclusion => ({
+      claim_id: conclusion, conclusion, applicability: "current", revision: 1, statement: "Endpoint linkage",
+      structure_refs: ["missing-exact-structure"], evidence_refs: [{ evidence_id: conclusion + "-evidence", kind: "irc" }],
+    }));
+    const mounted = await mountGraph({
+      payload: { ...fixture, claim_records, nodes: fixture.nodes.map(node => node.node_id !== "mol_a" ? node : {
+        ...node, metadata: { claim_summary: { state: "mixed", current_refs: ["supported", "refuted"] } },
+      }) },
+      analyze: async () => ({
+        schema: "acp3.chemistry.space.v1", project_id: "proj-a", method: "morgan_tanimoto_butina",
+        config: { distance_threshold: 0.4 }, object_ids: ["mol_a", "mol_b", "mol_c"],
+        distance_matrix: [[0, 0.31, 0.6], [0.31, 0, 0.6], [0.6, 0.6, 0]],
+        reference_positions: {}, clusters: [], excluded: [],
+      }),
+    });
+    try {
+      walk(mounted.root).find(n => n.textContent === "分析结构相似性").fire("click");
+      await flush();
+      const cy = mounted.cytoscape.instances.at(-1);
+      cy.fire("tap", "node", cy.getElementById("mol_a"));
+      const rows = walk(mounted.root);
+      for (const label of ["当前科学结论存在冲突", "supported-evidence", "refuted-evidence", "missing-exact-structure"]) {
+        assert(rows.some(n => n.textContent.includes(label)), label);
+      }
+      const neighbors = rows.find(n => n.tagName === "DETAILS" && n.children[0].textContent.startsWith("相似邻居"));
+      neighbors.open = true;
+      neighbors.fire("toggle");
+      assert(walk(neighbors).some(n => n.textContent === "0.3100"));
+      assertEq(walk(neighbors).filter(n => n.tagName === "BUTTON").map(n => n.textContent), ["mol_b"]);
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("network discovery gates writes and analysis with visible reasons, while the graph remains readable", async () => {
+    for (const caps of [{}, { reaction_declaration: { available: false }, similarity_preview: { available: false } }]) {
+      let calls = 0;
+      const mounted = await mountGraph({
+        discover: async () => ({ capabilities: caps }),
+        declareReaction: async () => { calls++; }, analyze: async () => { calls++; }
+      });
+      try {
+        for (const label of ["声明反应假设", "分析结构相似性"]) {
+          const button = walk(mounted.root).find(n => n.textContent === label);
+          assertEq(button.disabled, true);
+          assert(!!button.title, "restriction has an explanation");
+          button.fire("click");
+        }
+        assertEq(calls, 0);
+        assertEq(mounted.root.getAttribute("data-acp-net-state"), "ready");
+        assert(byClass(mounted.root, "acp-net-discovery").textContent.includes("未确认"));
+        assert(walk(mounted.root).some(n => n.className === "acp-net-capability-reason" && !n.hidden && n.textContent.includes("后端")));
+      } finally { mounted.instance.dispose(); }
+    }
+  });
+
+  await test("network discovery failures remain errors, never an empty graph", async () => {
+    const mounted = await mountGraph({ discover: async () => {
+      const error = new Error("discovery server failure"); error.status = 500; throw error;
+    } });
+    try {
+      assertEq(mounted.root.getAttribute("data-acp-net-state"), "error");
+      assertEq(mounted.calls.length, 0, "failed discovery is not an empty graph");
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("network selects snapshot pages when advertised and treats invalid snapshots as errors", async () => {
+    const mounted = await mountGraph({
+      discover: async () => ({ capabilities: { graph_pages: { available: true } } }),
+      handler: async () => {
+        const error = new Error("Invalid snapshot continuation");
+        error.acpShell = { code: "E_SNAPSHOT" };
+        throw error;
+      },
+    });
+    try {
+      assertEq(mounted.calls[0].snapshotPages, true);
+      assertEq(mounted.root.getAttribute("data-acp-net-state"), "error");
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("network schema failure without an HTTP status is an error, not disconnected", async () => {
+    const mounted = await mountGraph({ discover: async () => {
+      const error = new Error("Invalid network capability schema");
+      error.acpShell = { code: "E_SCHEMA" }; throw error;
+    } });
+    try { assertEq(mounted.root.getAttribute("data-acp-net-state"), "error"); }
+    finally { mounted.instance.dispose(); }
+  });
+
+  await test("single canvas: explicit expansion reveals local structures in main presentation", async () => {
+    const mounted = await mountGraph();
+    try {
+      action(mounted.root, "expand-all").fire("click");
+      const child = mounted.cy.getElementById("sha256:str1");
+      assert(child.hasClass("is-local-expanded"), "structure revealed without changing workspace");
+      action(mounted.root, "collapse-all").fire("click");
+      assert(!child.hasClass("is-local-expanded"), "collapse removes local expansion");
+      assertEq(mounted.cytoscape.instances.length, 1, "same canvas is retained");
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("dragging a species retains the relative positions of its container and structures", async () => {
+    const mounted = await mountGraph();
+    try {
+      const { cy } = mounted;
+      const species = cy.getElementById("mol_caffeine");
+      const children = ["lane:mol_caffeine", "sha256:str1", "sha256:str2"].map(id => cy.getElementById(id));
+      const before = children.map(element => element.position());
+      const point = species.position();
+      species.position({ x: point.x + 40, y: point.y - 30 });
+      cy.fire("dragfree", "node", species);
+      assertEq(children.map(element => element.position()), before.map(p => ({ x: p.x + 40, y: p.y - 30 })));
+      action(mounted.root, "expand-all").fire("click");
+      assertEq(children.map(element => element.position()), before.map(p => ({ x: p.x + 40, y: p.y - 30 })));
+      assertEq(mounted.cytoscape.instances.length, 1);
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("saved similarity restores raw distances without applying an out-of-date layout", async () => {
+    const digest = "sha256:" + "a".repeat(64);
+    const analysis = {
+      schema: "acp3.chemistry.space.v1", object_ids: ["mol_a", "mol_b"],
+      distance_matrix: [[0, 0.4], [0.4, 0]], reference_positions: {}, clusters: [], excluded: [],
+    };
+    const saved = { artifact_ref: { digest }, report: { analysis } };
+    let writes = 0, reads = 0;
+    const mounted = await mountGraph({
+      discover: async () => ({ capabilities: { space_analysis_publish: { available: true }, space_analysis_read: { available: true } } }),
+      saveSpaceAnalysis: async () => { writes++; return saved; },
+      readSpaceAnalysis: async req => {
+        assertEq(req.digest, digest);
+        reads++;
+        return { ...saved, state: "stale", reasons: ["input_snapshot_changed"] };
+      },
+    });
+    try {
+      const { root, cytoscape } = mounted;
+      walk(root).find(n => n.textContent === "分析结构相似性").fire("click");
+      await flush();
+      assertEq(writes, 1);
+      assert(walk(root).some(n => n.textContent === "相似性报告已保存"));
+      assert(walk(root).some(n => n.textContent === "原始 Tanimoto 距离 · 0.4000"));
+      const canvasCount = cytoscape.instances.length;
+      walk(root).find(n => n.textContent === "恢复相似性报告").fire("click");
+      await flush();
+      assertEq(reads, 1);
+      assertEq(writes, 1);
+      assertEq(cytoscape.instances.length, canvasCount);
+      assert(walk(root).some(n => n.textContent === "input_snapshot_changed"));
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("partial snapshot separates loaded, displayed and excluded counts and retains missing edge references", async () => {
+    const schema = "acp3.chemistry.graph.v2";
+    const payload = {
+      schema, project_id: "proj-a", truncated: true, snapshot_id: "partial",
+      snapshot: {
+        revision: 1, complete: false, project_node_count: null, project_edge_count: null,
+        loaded_node_count: 1, loaded_edge_count: 1, excluded_node_count: 1, exclusions: { "excluded-id": "unsupported_kind" },
+        incomplete_reasons: ["unresolved_edge_endpoint"],
+        unresolved_references: [{ ref_id: "missing-target", reason: "unresolved_endpoint" }],
+        recovery: "snapshot_expired",
+      },
+      diagnostics: [{ code: "depiction_index_unavailable" }],
+      nodes: [{ node_id: "present", layer: "species", label: "Present" }],
+      edges: [{ edge_id: "boundary-edge", relation: "hypothesis", from: "present", to: "missing-target" }],
+    };
+    const mounted = await mountGraph({ payload });
+    try {
+      const label = value => walk(mounted.root).some(n => n.textContent.includes(value));
+      for (const value of ["项目总量未核验", "已读取 1 节点 / 1 关系", "当前显示 1 节点 / 0 关系",
+        "投影排除 1 节点", "游标已过期", "boundary-edge", "missing-target", "depiction_index_unavailable"]) {
+        assert(label(value), value);
+      }
+      walk(mounted.root).find(n => n.tagName === "BUTTON" && n.getAttribute("data-net-layer") === "species").fire("click");
+      assert(label("当前显示 0 节点 / 0 关系"));
+      assert(label("已读取 1 节点 / 1 关系"));
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("the network retry button passes the interrupted snapshot token back to the reader", async () => {
+    const schema = "acp3.chemistry.graph.v2";
+    const snapshotResume = {};
+    const mounted = await mountGraph({
+      discover: async () => ({ capabilities: { graph_pages: { available: true } } }),
+      handler: async (query, count) => {
+        if (count === 1) throw Object.assign(new Error("offline"), { snapshotResume, snapshotPagesRead: 2 });
+        assert(query.snapshotResume === snapshotResume, "retry preserves the opaque continuation");
+        return { schema, payload: { schema, project_id: "proj-a", snapshot_id: "snapshot",
+          snapshot: { complete: true, revision: 1, project_node_count: 1, project_edge_count: 0, recovery: "continued" },
+          nodes: [{ node_id: "a", layer: "species", label: "A" }], edges: [],
+        } };
+      },
+    });
+    try {
+      assertEq(mounted.root.getAttribute("data-acp-net-state"), "disconnected");
+      assert(walk(mounted.root).some(n => n.textContent.includes("已核对 2 页")));
+      walk(mounted.root).find(n => n.tagName === "BUTTON" && n.textContent === "继续读取快照").fire("click");
+      await flush();
+      assertEq(mounted.root.getAttribute("data-acp-net-state"), "ready");
+      assert(walk(mounted.root).some(n => n.textContent === "已继续读取并核对同一快照。"));
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("saved analysis digest is rechecked on mount and a missing report can be retried", async () => {
+    const schema = "acp3.chemistry.graph.v2";
+    const scope = "https://controller.example/api/v2", digest = "sha256:" + "a".repeat(64);
+    const store = new Map([["acp.network.space:" + JSON.stringify([scope, "proj-a"]), digest]]);
+    const calls = [];
+    const mounted = await mountGraph({
+      storage: { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) },
+      discover: async () => ({ capabilities: { space_analysis_read: { available: true } } }),
+      handler: () => ({ schema, viewScope: scope, payload: {
+        schema, project_id: "proj-a", snapshot_id: "snapshot",
+        snapshot: { complete: true, revision: 1, project_node_count: 1, project_edge_count: 0 },
+        nodes: [{ node_id: "a", layer: "species", label: "A" }], edges: [],
+      } }),
+      readSpaceAnalysis: async req => {
+        calls.push(req);
+        if (calls.length === 1) throw Object.assign(new Error("missing"), { status: 404 });
+        return { state: "unverified", reasons: ["registry_unavailable"], artifact_ref: { digest },
+          report: { analysis: { object_ids: ["a"] } },
+        };
+      },
+    });
+    try {
+      assertEq(calls.length, 1);
+      assertEq(calls[0], { projectId: "proj-a", digest });
+      assert(walk(mounted.root).some(n => n.textContent === "该摘要的报告不可访问或已不存在。"));
+      walk(mounted.root).find(n => n.textContent === "恢复相似性报告").fire("click");
+      await flush();
+      assertEq(calls.length, 2);
+      assert(walk(mounted.root).some(n => n.textContent === "registry_unavailable"));
+      assertEq(mounted.cytoscape.instances.length, 1);
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("the current analysis restores cluster folding with the saved snapshot camera", async () => {
+    const schema = "acp3.chemistry.graph.v2";
+    const digest = "sha256:" + "b".repeat(64), store = new Map();
+    const analysis = { schema: "acp3.chemistry.space.v1", object_ids: ["a", "b"],
+      distance_matrix: [[0, 0.2], [0.2, 0]], excluded: [],
+      reference_positions: { a: [0, 0], b: [1, 0] }, clusters: [{ representative: "a", members: ["a", "b"] }],
+    };
+    const report = { state: "current", artifact_ref: { digest }, report: { analysis } };
+    const options = {
+      storage: { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) },
+      discover: async () => ({ capabilities: { space_analysis_publish: { available: true }, space_analysis_read: { available: true } } }),
+      handler: () => ({ schema, viewScope: "https://controller.example", payload: {
+        schema, project_id: "proj-a", snapshot_id: "snapshot",
+        snapshot: { complete: true, revision: 1, project_node_count: 2, project_edge_count: 0 },
+        nodes: ["a", "b"].map(node_id => ({ node_id, layer: "species", label: node_id })), edges: [],
+      } }),
+      saveSpaceAnalysis: async () => report, readSpaceAnalysis: async () => report,
+    };
+    const first = await mountGraph(options);
+    function cluster(mounted) {
+      return walk(mounted.root).find(n => n.getAttribute("data-net-cluster") === "similarity-region:a");
+    }
+    let point;
+    try {
+      walk(first.root).find(n => n.textContent === "分析结构相似性").fire("click");
+      await flush();
+      cluster(first).fire("click");
+      const cy = first.cytoscape.instances.at(-1);
+      cy.zoom(0.9);
+      cy.pan({ x: 30, y: -10 });
+      point = cy.getElementById("b").position();
+    } finally { first.instance.dispose(); }
+    const second = await mountGraph(options);
+    try {
+      assertEq(cluster(second).getAttribute("aria-expanded"), "false");
+      assertEq(second.cy.zoom(), 0.9);
+      assertEq(second.cy.pan(), { x: 30, y: -10 });
+      assertEq(second.cy.getElementById("b").position(), point);
+      assertEq(second.cytoscape.instances.length, 1);
+    } finally { second.instance.dispose(); }
+  });
+
+  await test("single canvas: similarity analysis is explicit and consumed without new identities", async () => {
+    let calls = 0;
+    const mounted = await mountGraph({ analyze: async () => {
+      calls++;
+      return { schema: "acp3.chemistry.space.v1", project_id: "proj-a",
+        clusters: [{ members: ["mol_caffeine"], representative: "mol_caffeine" }],
+        excluded: [], reference_positions: { mol_caffeine: [0, 0] } };
+    } });
+    try {
+      assertEq(calls, 0, "opening a graph never trains an embedding");
+      const button = walk(mounted.root).find(n => n.textContent === "分析结构相似性");
+      assert(!!button, "explicit analysis action");
+      button.fire("click");
+      await flush();
+      assertEq(calls, 1);
+      assert(!!mounted.cytoscape.instances.at(-1).getElementById("mol_caffeine"));
+      assert(button.textContent.includes("1 组"), "group and exclusion counts are visible");
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("similarity overview preserves original reaction participants, parallel steps and camera", async () => {
+    const schema = "acp3.chemistry.graph.v2";
+    const regionId = "similarity-region:a";
+    const nodes = ["a", "b", "c"].map(id => ({
+      node_id: id, layer: "species", label: id, molecule_identity_key: id, metadata: {},
+    })).concat(["step-1", "step-2"].map(id => ({
+      node_id: id, layer: "reaction_step", label: id, metadata: {},
+    })));
+    const edges = [
+      { edge_id: "a-in", from: "a", to: "step-1", label: "2 × a" },
+      { edge_id: "b-in", from: "b", to: "step-1", label: "1 × b" },
+      { edge_id: "b-out", from: "step-1", to: "b", label: "1 × b" },
+      { edge_id: "b-parallel", from: "b", to: "step-2", label: "3 × b" },
+    ].map(edge => ({ ...edge, relation: "reaction_participant",
+      metadata: { direction: "forward", direction_known: true },
+    })).concat([
+      { edge_id: "internal", from: "a", to: "b", relation: "hypothesis" },
+    ]);
+    const mounted = await mountGraph({
+      handler: async () => ({ schema, payload: { schema, project_id: "proj-a", nodes, edges } }),
+      analyze: async () => ({
+        schema: "acp3.chemistry.space.v1",
+        project_id: "proj-a",
+        clusters: [{ members: ["a", "b"], representative: "a" }],
+        excluded: [],
+        reference_positions: { a: [0, 0], b: [0.5, 0], c: [1, 0] },
+      }),
+    });
+    try {
+      walk(mounted.root).find(n => n.textContent === "分析结构相似性").fire("click");
+      await flush();
+      const cy = mounted.cytoscape.instances.at(-1);
+      const button = walk(mounted.root).find(n => n.getAttribute("data-net-cluster") === regionId);
+      const proxies = () => cy.edges().filter(e => e.hasClass("is-cluster-proxy"));
+      assert(button.textContent.includes("组内 1 条关系"));
+      assert(walk(mounted.root).some(n => n.textContent === "未分组 1 个"));
+      assertEq(button.getAttribute("aria-expanded"), "true");
+      cy.pan({ x: 13, y: 27 });
+      const memberPosition = cy.getElementById("b").position();
+      cy.zoom(0.45);
+      cy.fire("zoom", null, cy);
+      assertEq(button.getAttribute("aria-expanded"), "false");
+      assert(!cy.getElementById("a").hasClass("is-hidden"));
+      assert(cy.getElementById("b").hasClass("is-hidden"));
+      assert(!cy.getElementById("c").hasClass("is-hidden"));
+      assert(cy.getElementById("internal").hasClass("is-hidden"));
+      assertEq(proxies().map(e => [e.data("edgeId"), e.data("originalSource"), e.data("originalTarget"),
+        e.data("source"), e.data("target"), e.data("label")]), [
+        ["a-in", "a", "step-1", regionId, "step-1", "2 × a"],
+        ["b-in", "b", "step-1", regionId, "step-1", "1 × b"],
+        ["b-out", "step-1", "b", "step-1", regionId, "1 × b"],
+        ["b-parallel", "b", "step-2", regionId, "step-2", "3 × b"],
+      ]);
+      assert(proxies().items.every(e => !e.hasClass("is-hidden")), "external routes are visible");
+      assert(proxies().items.every(e => e.data("direction") === "forward"), "declared direction survives folding");
+      cy.fire("tap", "edge", proxies().items[1]);
+      assert(proxies().items[1].selected(), "proxy opens the original edge selection");
+      cy.zoom(0.7);
+      cy.fire("zoom", null, cy);
+      assertEq(button.getAttribute("aria-expanded"), "true");
+      assertEq(proxies().length, 0);
+      button.fire("click");
+      assertEq(proxies().length, 4);
+      button.fire("click");
+      assertEq(proxies().length, 0);
+      assert(!cy.getElementById("internal").hasClass("is-hidden"));
+      assertEq(cy.getElementById("b").position(), memberPosition);
+      assertEq(cy.pan(), { x: 13, y: 27 });
+      assertEq(cy.zoom(), 0.7);
+      assert(mounted.cytoscape.instances.at(-1) === cy, "same canvas retained");
+    } finally { mounted.instance.dispose(); }
+  });
 
   function action(root, name) {
     return walk(root).find((n) => n.getAttribute && n.getAttribute("data-net-action") === name) || null;
   }
 
+  await test("task inspector restores an explicitly selected historical conformer report", async () => {
+    const schema = "acp3.chemistry.graph.v2";
+    const digest = "sha256:" + "b".repeat(64), requests = [], lists = [];
+    const mounted = await mountGraph({
+      payload: { schema, project_id: "proj-a", nodes: [{ node_id: "task", layer: "task_attempt",
+        task_ref: { job_id: "job", attempt: 3, task_id: "task" } }], edges: [] },
+      discover: async () => ({ capabilities: {
+        conformer_analysis_read: { available: true }, conformer_analysis_list: { available: true },
+      } }),
+      listConformerAnalysis: async query => {
+        lists.push(query);
+        return query.attempt === 1 ? [{ resource_id: "report-resource", generation: 1, digest }] : [];
+      },
+      readConformerAnalysis: async request => {
+        requests.push(request);
+        if (requests.length > 1) throw new Error("artifact not available");
+        return { artifact_ref: { digest }, sources: [{ resource_id: "frame-source" }],
+          report: { state: "computed", analysis: { clusters: [{ representative: "a", members: ["a", "b"] }] },
+            excluded: [{ id: "c", reason: "explicit_atom_mapping_required" }] } };
+      },
+    });
+    try {
+      mounted.cy.fire("tap", "node", mounted.cy.getElementById("task"));
+      const form = walk(mounted.root).find(node => node.tagName === "FORM");
+      // The report form is an INSPECTOR form, not the canvas filter row: a
+      // `acp-net-filters` row wraps and overflows the 300–360 px panel.
+      assertEq(form.className, "acp-net-report-form",
+        "the report form has its own inspector layout class");
+      assertEq(form.getAttribute("data-net-report-form"), "",
+        "the acceptance script finds the form by its own hook");
+      const labels = walk(form).filter(node => node.tagName === "LABEL");
+      assertEq(labels.length, 4, "attempt, generation, resource and digest each own a label");
+      assert(labels.every(label => label.children.filter(child => child.tagName === "INPUT").length === 1),
+        "each field wraps exactly one input, so the label is its accessible name");
+      assert(labels.every(label => label.className === ""), "fields carry no toolbar class");
+      const inputs = walk(form).filter(node => node.tagName === "INPUT");
+      assertEq(Number(inputs[0].value), 3);
+      form.parentNode.open = true;
+      form.parentNode.fire("toggle");
+      await flush();
+      assertEq(lists[0].attempt, 3);
+      inputs[0].value = "1";
+      inputs[0].fire("change");
+      await flush();
+      assertEq(lists[1].attempt, 1);
+      const select = walk(form).find(node => node.tagName === "SELECT");
+      assert(!select.hidden);
+      assertEq(select.children.length, 2, "one prompt option plus the listed version");
+      assertEq(select.children[1].title, digest, "the option keeps the full digest in its title");
+      assert(select.children[1].textContent.length < digest.length,
+        "the option label is compact enough for a 300–360 px panel");
+      select.value = "0";
+      select.fire("change");
+      form.fire("submit", { preventDefault() {} });
+      await flush();
+      assertEq(requests[0], { projectId: "proj-a", jobId: "job", attempt: 1,
+        generation: 1, artifactId: "report-resource", digest });
+      assert(walk(mounted.root).some(node => node.textContent === "a · b"));
+      assert(walk(mounted.root).some(node => node.textContent === "explicit_atom_mapping_required"));
+      assert(walk(mounted.root).some(node => node.tagName === "PRE" && node.textContent.includes("frame-source")));
+      form.fire("submit", { preventDefault() {} });
+      await flush();
+      assert(!walk(mounted.root).some(node => node.textContent === "a · b"));
+      assertEq(inputs[3].value, digest);
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("task inspector reads prepared frequency evidence only on expand, never as a verdict", async () => {
+    const schema = "acp3.chemistry.graph.v2";
+    const requests = [];
+    const mounted = await mountGraph({
+      payload: { schema, project_id: "proj-a", nodes: [{ node_id: "task", layer: "task_attempt",
+        task_ref: { job_id: "job", attempt: 2, task_id: "task" } }], edges: [] },
+      discover: async () => ({ capabilities: { frequency_evidence_read: { available: true } } }),
+      readFrequencyEvidence: async request => {
+        requests.push(request);
+        return {
+          schema: "acp3.chemistry.frequency-evidence.v1", project_id: "proj-a", job_id: "job", attempt: 2,
+          state: "read",
+          sources: [{ product_id: "modes", label: "freq", path: "modes.json", kind: "frequency_modes",
+            mode_count: 51, imaginary_count: 1, imaginary: [-512.25], imaginary_truncated: false,
+            lowest_mode_cm1: -512.25, has_imaginary: true, normal_modes_available: true }],
+          truncated: false, reasons: [],
+        };
+      },
+    });
+    try {
+      mounted.cy.fire("tap", "node", mounted.cy.getElementById("task"));
+      const section = walk(mounted.root).find(node => node.getAttribute &&
+        node.getAttribute("data-net-frequency-evidence") === "job");
+      assert(!!section, "the task inspector offers frequency evidence");
+      assertEq(requests.length, 0, "selecting a task does not read frequency products");
+      section.open = true;
+      section.fire("toggle");
+      await flush();
+      assertEq(requests[0], { projectId: "proj-a", jobId: "job", attempt: 2 });
+      const body = text(section);
+      assert(body.indexOf("51 个模式") >= 0, "mode count is the producer's");
+      assert(body.indexOf("虚频 1 个") >= 0);
+      assert(body.indexOf("-512.25") >= 0, "the raw imaginary value is shown, not rounded away");
+      assert(body.indexOf("不是 TS / 极小值判定") >= 0, "the panel says it is evidence, not a verdict");
+    } finally { mounted.instance.dispose(); }
+
+    const absent = await mountGraph({
+      payload: { schema, project_id: "proj-a", nodes: [{ node_id: "task", layer: "task_attempt",
+        task_ref: { job_id: "job", attempt: 2, task_id: "task" } }], edges: [] },
+      discover: async () => ({ capabilities: { frequency_evidence_read: { available: true } } }),
+      readFrequencyEvidence: async () => ({
+        schema: "acp3.chemistry.frequency-evidence.v1", project_id: "proj-a", job_id: "job", attempt: 2,
+        state: "absent", sources: [], truncated: false, reasons: ["no_frequency_product"],
+      }),
+    });
+    try {
+      absent.cy.fire("tap", "node", absent.cy.getElementById("task"));
+      const panel = walk(absent.root).find(node => node.getAttribute &&
+        node.getAttribute("data-net-frequency-evidence") === "job");
+      panel.open = true;
+      panel.fire("toggle");
+      await flush();
+      const body = text(panel);
+      assert(body.indexOf("此尝试没有已登记的频率产物") >= 0,
+        "an absent product says so instead of showing zero modes");
+    } finally { absent.instance.dispose(); }
+  });
+
+  await test("task inspector shows prepared energy evidence and refuses to subtract", async () => {
+    const schema = "acp3.chemistry.graph.v2";
+    const requests = [];
+    const mounted = await mountGraph({
+      payload: { schema, project_id: "proj-a", nodes: [{ node_id: "task", layer: "task_attempt",
+        task_ref: { job_id: "job", attempt: 4, task_id: "task" } }], edges: [] },
+      discover: async () => ({ capabilities: { energy_evidence_read: { available: true } } }),
+      readEnergyEvidence: async request => {
+        requests.push(request);
+        return {
+          schema: "acp3.chemistry.energy-evidence.v1", project_id: "proj-a", job_id: "job", attempt: 4,
+          state: "read", truncated: false, reasons: [],
+          sources: [{
+            product_id: "e1", label: "opt", path: "energy/opt.json", step_id: "opt", step_kind: "opt",
+            energy_hartree: -154.12345679, unit: "hartree", method: "r2SCAN-3c",
+            source: "scientific_result.json", condition_digest: "sha256:" + "b".repeat(64),
+            conditions: { method: "r2SCAN-3c", basis: null, solvent: null, charge: null, multiplicity: null },
+          }],
+        };
+      },
+    });
+    try {
+      mounted.cy.fire("tap", "node", mounted.cy.getElementById("task"));
+      const section = walk(mounted.root).find(node => node.getAttribute &&
+        node.getAttribute("data-net-energy-evidence") === "job");
+      assert(!!section, "the task inspector offers energy evidence");
+      assertEq(requests.length, 0, "selecting a task does not read energy products");
+      section.open = true;
+      section.fire("toggle");
+      await flush();
+      assertEq(requests[0], { projectId: "proj-a", jobId: "job", attempt: 4 });
+      const body = text(section);
+      assert(body.indexOf("-154.12345679 hartree") >= 0, "the registered value is shown");
+      assert(body.indexOf("r2SCAN-3c") >= 0);
+      assert(body.indexOf("本面板不做减法") >= 0, "the panel refuses to compare");
+    } finally { mounted.instance.dispose(); }
+  });
   await test("reaction-network: graph.v1 mapping keeps only the closed enums and counts what it drops", () => {
     const { sandbox } = load();
     const lib = sandbox.ACPNextReactionNetwork;
@@ -1472,7 +2269,7 @@ module.exports.register = async function (h) {
     assert(body.indexOf("3") !== -1, "revision shown");
     assert(body.indexOf("已支持") !== -1, "claim status shown as text");
     assert(body.indexOf("job-s1") !== -1, "associated task shown");
-    assert(body.indexOf("无证据记录") !== -1, "a missing evidence reference is stated, not invented");
+    assert(body.indexOf("无证据记录") === -1, "absent evidence does not create an empty section");
     assert(body.indexOf("2 个结构归属该物种") !== -1, "cluster size shown");
 
     // UI-03: selecting ONLY sets the focus — nothing navigates, nothing touches
@@ -1623,7 +2420,10 @@ module.exports.register = async function (h) {
 
     const legendToggle = action(root, "legend");
     const legend = byClass(root, "acp-net-legend");
-    assertEq(legend.getAttribute("data-net-legend"), "open");
+    assertEq(legend.getAttribute("data-net-legend"), "collapsed", "legend starts folded to reserve canvas space");
+    legendToggle.fire("click", {});
+    await flush();
+    assertEq(legend.getAttribute("data-net-legend"), "open", "legend remains available explicitly");
     legendToggle.fire("click", {});
     await flush();
     assertEq(legend.getAttribute("data-net-legend"), "collapsed", "the legend can be folded away");
@@ -1762,9 +2562,9 @@ module.exports.register = async function (h) {
     };
     const emptyMount = await mountGraph({ payload: empty });
     assertEq(emptyMount.root.getAttribute("data-acp-module-state"), "empty");
-    assert(text(emptyMount.root).indexOf("该项目暂无结构") !== -1, "empty-project copy");
+    assert(text(emptyMount.root).indexOf("尚无可展示的网络节点") !== -1, "empty-project copy");
     assert(!!action(emptyMount.root, "refresh"), "empty state offers a real next action");
-    assert(text(emptyMount.root).indexOf("提交一次结构任务") !== -1, "and states the pre-condition");
+    assert(text(emptyMount.root).indexOf("无需重新计算") !== -1, "historical data does not require resubmission");
     emptyMount.instance.dispose();
 
     let release = null;

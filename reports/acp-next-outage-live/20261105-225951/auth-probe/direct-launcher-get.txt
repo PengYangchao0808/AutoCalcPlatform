@@ -1,0 +1,12 @@
+﻿GET http://127.0.0.1:62745/acp-api/launcher
+HTTP/1.1 503 Service Unavailable
+content-type: application/json; charset=utf-8
+content-length: 169
+cache-control: no-cache
+Vary: Accept-Encoding
+Date: Thu, 05 Nov 2026 15:09:24 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"ok":false,"error":{"code":"launcher_unconfigured","message":"the launcher is not configured: set the ACP_LAUNCHER environment variable on the host","retryable":false}}
+

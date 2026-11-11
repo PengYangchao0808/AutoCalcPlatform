@@ -20,20 +20,20 @@ window.ACPShell = window.ACPShell || {};
 ACPShell.globalRegions = (function () {
   "use strict";
   var deps = {}, records = {}, initialized = false, unsubscribe = null, current = {};
-  var dock = { mode: "right", width: 320, height: 280, collapsed: false, drawerOpen: false };
+  var dock = { mode: "right", width: 320, height: 280, collapsed: true, drawerOpen: false };
   var filesActive = false, listeners = [], resizeObserver = null;
   /* Surface → default dock visibility. `auto` keeps the historical behaviour;
    * `hidden` folds the region away by policy because that surface already owns
-   * the current-task facts. An unknown/absent surface is `auto`. */
+   * the current-task facts. Unknown/absent surfaces also start folded. */
   var SURFACE_POLICY = {
     validation: { rail: "hidden", reason: "validation-owns-current-task" },
-    "chemical-network": { rail: "auto", reason: "network-needs-task-list" },
-    "research-canvas": { rail: "auto", reason: "canvas-needs-task-list" }
+    "chemical-network": { rail: "hidden", reason: "network-owns-task-navigation" },
+    "research-canvas": { rail: "hidden", reason: "canvas-focus" }
   };
-  var DEFAULT_POLICY = { rail: "auto", reason: "default" };
+  var DEFAULT_POLICY = { rail: "hidden", reason: "workbench-focus" };
   var surfaceId = null, surfacePolicy = DEFAULT_POLICY, userOverride = false;
   var lifecycle = { subscribed: false, suspended: false, hiddenByPolicy: false }; 
-  var navUnsubscribe = null;
+  var navUnsubscribe = null, navScope = null;
   function doc() { return ACPShell.env ? ACPShell.env.doc() : document; }
   function el(tag, cls, text) { var n = doc().createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function shellEl() { return doc().getElementById("acp-shell"); }
@@ -55,6 +55,7 @@ ACPShell.globalRegions = (function () {
       return Promise.resolve(rec.instance.mount(host, hostDeps(host))).then(function () {
         if (rec.instance.updateContext) rec.instance.updateContext(deps.context.getSnapshot());
         host.setAttribute("data-acp-state", "ready");
+        if (!visible() && rec.instance.suspend) rec.instance.suspend();
       });
     }).catch(function (e) { if (!rec.disposed) panelApi(host).reportError(e); });
   }
@@ -81,7 +82,7 @@ ACPShell.globalRegions = (function () {
   function clampHeight(value) { return Math.max(180, Math.min(480, Math.round(Number(value) || 280))); }
   function visible() {
     if (filesActive) return false;
-    if (!userOverride && surfacePolicy.rail === "hidden" && effectiveMode() !== "drawer") return false;
+    if (!userOverride && surfacePolicy.rail === "hidden") return false;
     return effectiveMode() === "drawer" ? dock.drawerOpen : !dock.collapsed;
   }
   /** The policy decision (not its rendering) — used by applyDock + syncLifecycle. */
@@ -327,9 +328,17 @@ ACPShell.globalRegions = (function () {
     if (!nav || typeof nav.subscribe !== "function" || typeof nav.getState !== "function") return null;
     var state = null;
     try { state = nav.getState(); } catch (e) { state = null; }
-    setSurface(state && state.primaryView);
+    function applyNavigation(next) {
+      var scope = next ? [next.primaryView, next.mode, !!next.guide].join("|") : "";
+      if (scope !== navScope) userOverride = false;
+      navScope = scope;
+      setSurface(next && next.primaryView);
+      applyDock();
+      syncLifecycle();
+    }
+    applyNavigation(state);
     try {
-      navUnsubscribe = nav.subscribe(function (next) { setSurface(next && next.primaryView); });
+      navUnsubscribe = nav.subscribe(applyNavigation);
     } catch (e) { navUnsubscribe = null; }
     return navUnsubscribe;
   }

@@ -12,8 +12,8 @@
   height: 100%;
   box-sizing: border-box;
   overflow: auto;
-  background: var(--bg-base, #0b0f14);
-  color: var(--text-primary, #e5edf5);
+  background: var(--bg-base, #090b10);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-capf-body {
@@ -39,7 +39,7 @@
 
 .acp-capf-state-title {
   font-weight: 600;
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-capf-state-msg {
@@ -85,7 +85,7 @@
   border: 1px solid var(--border-default, #24303b);
   border-radius: var(--radius-sm, 6px);
   background: var(--bg-elevated, #131a23);
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
   font: inherit;
   font-size: 12px;
 }
@@ -127,7 +127,7 @@
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-capf-form-desc {
@@ -155,7 +155,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-capf-required {
@@ -226,7 +226,7 @@
   border: 1px solid var(--border-default, #24303b);
   border-radius: var(--radius-sm, 6px);
   background: var(--bg-elevated, #131a23);
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
@@ -303,7 +303,7 @@
   margin: 0;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-capf-result-error,

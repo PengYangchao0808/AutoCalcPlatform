@@ -1,0 +1,30 @@
+# acp2_shell_navigation
+  FAIL - acp2_shell_navigation: every legacy recipe id still resolves onto a surface
+    Error: molecular opens Validation: expected "execution" got "research"
+        at assertEq (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\run_all.js:55:22)
+        at E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\acp2_shell_navigation.test.js:458:5
+        at async module.exports.register (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\acp2_shell_navigation.test.js:411:3)
+  ok - acp2_shell_navigation: deep link beats project beats Guide; empty project stays in Network
+  ok - acp2_shell_navigation: a task deep link without a chemical object says 未关联研究对象
+  ok - acp2_shell_navigation: project switch asks dirty modules first and a cancel keeps the page
+  ok - acp2_shell_navigation: returnToNetwork restores the recorded UI snapshot only
+  ok - acp2_shell_navigation: objectFocus and questionRef publish alongside the legacy fields
+  ok - acp2_shell_navigation: config and tools modes suspend, never dispose, the network and viewer
+  ok - acp2_shell_navigation: a stale reply (generation / project / source / controller) is dropped
+  FAIL - acp2_shell_navigation: surface nav is real buttons with aria state and keyboard traversal
+    TypeError: Cannot read properties of undefined (reading 'getAttribute')
+        at E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\acp2_shell_navigation.test.js:900:50
+        at async module.exports.register (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\acp2_shell_navigation.test.js:834:3)
+        at async runFile (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\run_all.js:63:3)
+  FAIL - acp2_shell_navigation: shipped markup + CSS carry the three-surface contract
+    Error: every colour literal in the UI-01 block already exists in next-layout.css: expected [] got ["#0008"]
+        at assertEq (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\run_all.js:55:22)
+        at E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\acp2_shell_navigation.test.js:946:5
+        at async module.exports.register (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\acp2_shell_navigation.test.js:903:3)
+  ok - home: explicit return keeps the project, obeys dirty cancellation and closes config
+  ok - history: back and forward restore views and a dirty cancellation restores the cursor
+
+9 passed, 3 failed
+FAILED: acp2_shell_navigation: every legacy recipe id still resolves onto a surface
+FAILED: acp2_shell_navigation: surface nav is real buttons with aria state and keyboard traversal
+FAILED: acp2_shell_navigation: shipped markup + CSS carry the three-surface contract

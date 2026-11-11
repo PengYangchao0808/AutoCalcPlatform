@@ -1,0 +1,523 @@
+{
+  "scope": "Local ACP source and restored databases, their research files, current loopback graph. No claim of remote/lab/cloud completeness.",
+  "databases": [
+    {
+      "path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\ACP_runs",
+      "tables": {
+        "projects": {
+          "count": 2,
+          "rows": [
+            {
+              "project_id": "uncategorized",
+              "name": "Uncategorized"
+            },
+            {
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "name": "BCB_Allene"
+            }
+          ]
+        },
+        "jobs": {
+          "count": 4,
+          "rows": [
+            {
+              "id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+              "workflow": "energy",
+              "status": "completed",
+              "work_dir": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "error": null
+            },
+            {
+              "id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+              "workflow": "energy",
+              "status": "completed",
+              "work_dir": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "error": null
+            },
+            {
+              "id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "workflow": "PESsearch",
+              "status": "completed",
+              "work_dir": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+              "project_id": "uncategorized",
+              "error": null
+            },
+            {
+              "id": "20260830_125119_001_PESsearch",
+              "workflow": "PESsearch",
+              "status": "failed",
+              "work_dir": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "error": "[RESTART_FAILED] interrupted by server restart — 请使用重算 (rerun)"
+            }
+          ]
+        },
+        "tasks": {
+          "count": 11,
+          "rows": [
+            {
+              "task_id": "20260822_232631_001_SUB__energy__mt4j6rrg__1",
+              "job_id": "20260822_232631_001_SUB__energy__mt4j6rrg__1",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "SUB",
+              "status": "failed",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/20260822_232631_001_SUB__energy__mt4j6rrg__1"
+            },
+            {
+              "task_id": "20260823_144620_001_smoke_opt",
+              "job_id": "20260823_144620_001_smoke_opt",
+              "project_id": "0e2570d4-9e71-426b-83da-bcc50bde8324",
+              "molecule_name": "smoke",
+              "status": "completed",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/Smoke_Test/smoke_opt_live"
+            },
+            {
+              "task_id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+              "job_id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "INT_S",
+              "status": "completed",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST"
+            },
+            {
+              "task_id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+              "job_id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "INT_P",
+              "status": "completed",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST"
+            },
+            {
+              "task_id": "20260824_194151_001_PESsearch",
+              "job_id": "20260824_194151_001_PESsearch",
+              "project_id": "uncategorized",
+              "molecule_name": "INT_P__energy__mt5g72i5__2_global_min.xyz",
+              "status": "failed",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST"
+            },
+            {
+              "task_id": "20260824_194807_002_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "job_id": "20260824_194807_002_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "project_id": "uncategorized",
+              "molecule_name": "INT_P__energy__mt5g72i5__2_global_min.xyz",
+              "status": "failed",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__02"
+            },
+            {
+              "task_id": "20260824_201546_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "job_id": "20260824_201546_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "project_id": "uncategorized",
+              "molecule_name": "INT_P__energy__mt5g72i5__2_global_min.xyz",
+              "status": "failed",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__03"
+            },
+            {
+              "task_id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "job_id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "project_id": "uncategorized",
+              "molecule_name": "INT_P__energy__mt5g72i5__2_global_min.xyz",
+              "status": "completed",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST"
+            },
+            {
+              "task_id": "20260829_182412_001_BatchOptimize",
+              "job_id": "20260829_182412_001_BatchOptimize",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "TS1",
+              "status": "running",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize"
+            },
+            {
+              "task_id": "20260829_182412_002_BatchOptimize",
+              "job_id": "20260829_182412_002_BatchOptimize",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "INT1",
+              "status": "running",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT1_BatchOptimize"
+            },
+            {
+              "task_id": "20260830_125119_001_PESsearch",
+              "job_id": "20260830_125119_001_PESsearch",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "INT_P",
+              "status": "failed",
+              "node_path": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS"
+            }
+          ]
+        },
+        "structure_source_index": {
+          "exists": false
+        },
+        "structure_identities": {
+          "exists": false
+        },
+        "chemistry_claims": {
+          "exists": false
+        }
+      }
+    },
+    {
+      "path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs",
+      "tables": {
+        "projects": {
+          "count": 2,
+          "rows": [
+            {
+              "project_id": "uncategorized",
+              "name": "Uncategorized"
+            },
+            {
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "name": "BCB_Allene"
+            }
+          ]
+        },
+        "jobs": {
+          "count": 4,
+          "rows": [
+            {
+              "id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+              "workflow": "energy",
+              "status": "completed",
+              "work_dir": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_S_Confsearch_TEST",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "error": null
+            },
+            {
+              "id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+              "workflow": "energy",
+              "status": "completed",
+              "work_dir": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_P_Confsearch_TEST",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "error": null
+            },
+            {
+              "id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "workflow": "PESsearch",
+              "status": "completed",
+              "work_dir": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\uncategorized\\INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+              "project_id": "uncategorized",
+              "error": null
+            },
+            {
+              "id": "20260830_125119_001_PESsearch",
+              "workflow": "PESsearch",
+              "status": "failed",
+              "work_dir": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_P_PESsearch_StepwiseTS",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "error": "[RESTART_FAILED] interrupted by server restart — 请使用重算 (rerun)"
+            }
+          ]
+        },
+        "tasks": {
+          "count": 11,
+          "rows": [
+            {
+              "task_id": "20260822_232631_001_SUB__energy__mt4j6rrg__1",
+              "job_id": "20260822_232631_001_SUB__energy__mt4j6rrg__1",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "SUB",
+              "status": "failed",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\20260822_232631_001_SUB__energy__mt4j6rrg__1"
+            },
+            {
+              "task_id": "20260823_144620_001_smoke_opt",
+              "job_id": "20260823_144620_001_smoke_opt",
+              "project_id": "0e2570d4-9e71-426b-83da-bcc50bde8324",
+              "molecule_name": "smoke",
+              "status": "completed",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\Smoke_Test\\smoke_opt_live"
+            },
+            {
+              "task_id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+              "job_id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "INT_S",
+              "status": "completed",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_S_Confsearch_TEST"
+            },
+            {
+              "task_id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+              "job_id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "INT_P",
+              "status": "completed",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_P_Confsearch_TEST"
+            },
+            {
+              "task_id": "20260824_194151_001_PESsearch",
+              "job_id": "20260824_194151_001_PESsearch",
+              "project_id": "uncategorized",
+              "molecule_name": "INT_P__energy__mt5g72i5__2_global_min.xyz",
+              "status": "failed",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\uncategorized\\INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST"
+            },
+            {
+              "task_id": "20260824_194807_002_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "job_id": "20260824_194807_002_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "project_id": "uncategorized",
+              "molecule_name": "INT_P__energy__mt5g72i5__2_global_min.xyz",
+              "status": "failed",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\uncategorized\\INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__02"
+            },
+            {
+              "task_id": "20260824_201546_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "job_id": "20260824_201546_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "project_id": "uncategorized",
+              "molecule_name": "INT_P__energy__mt5g72i5__2_global_min.xyz",
+              "status": "failed",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\uncategorized\\INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__03"
+            },
+            {
+              "task_id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "job_id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+              "project_id": "uncategorized",
+              "molecule_name": "INT_P__energy__mt5g72i5__2_global_min.xyz",
+              "status": "completed",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\uncategorized\\INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST"
+            },
+            {
+              "task_id": "20260829_182412_001_BatchOptimize",
+              "job_id": "20260829_182412_001_BatchOptimize",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "TS1",
+              "status": "running",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\TS1_BatchOptimize"
+            },
+            {
+              "task_id": "20260829_182412_002_BatchOptimize",
+              "job_id": "20260829_182412_002_BatchOptimize",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "INT1",
+              "status": "running",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT1_BatchOptimize"
+            },
+            {
+              "task_id": "20260830_125119_001_PESsearch",
+              "job_id": "20260830_125119_001_PESsearch",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "molecule_name": "INT_P",
+              "status": "failed",
+              "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_P_PESsearch_StepwiseTS"
+            }
+          ]
+        },
+        "structure_source_index": {
+          "count": 2,
+          "rows": [
+            {
+              "source_uid": "ss_e766623018d1d5757d9f810e",
+              "job_id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+              "relative_path": "RESULT/structures/INT_P__energy__mt5g72i5__2_global_min.xyz",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "candidate_id": "",
+              "role": "",
+              "content_checksum": "sha256:6ae6f6d2f5047dc8538f8a1f3825319a83b629435908cd7c93d02c743c533cd7",
+              "molecule_identity_key": "mol_e7de5d7aed3d019df9101cc2"
+            },
+            {
+              "source_uid": "ss_21f4c557152ccb240815b8b6",
+              "job_id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+              "relative_path": "RESULT/structures/INT_S__energy__mt5g72i5__1_global_min.xyz",
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "candidate_id": "",
+              "role": "",
+              "content_checksum": "sha256:0dcd6859f5bff5ce727f4b92f9a2dde5d399d9d50394f816e757f77db73b7a5f",
+              "molecule_identity_key": "mol_4316dea7663a47e90bee3efd"
+            }
+          ]
+        },
+        "structure_identities": {
+          "count": 2,
+          "rows": [
+            {
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "identity_key": "mol_e7de5d7aed3d019df9101cc2",
+              "scheme": "mol_identity_v1",
+              "canonical_smiles": "O=C1N(c2ccccc2)C=C2C[C@H]3C[C@@]12C3",
+              "charge": 0,
+              "multiplicity": 1,
+              "formula": "C14H13NO",
+              "inchikey": "JRJJZASQMZBUMR-YPFXGUDJSA-N",
+              "first_seen_at": "2026-11-06T04:07:30.849843+00:00",
+              "updated_at": "2026-11-06T05:39:04.442740+00:00"
+            },
+            {
+              "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+              "identity_key": "mol_4316dea7663a47e90bee3efd",
+              "scheme": "mol_identity_v1",
+              "canonical_smiles": "C=C=CN(c1ccccc1)C(=O)[C@]12C[C@H]1C2",
+              "charge": 0,
+              "multiplicity": 1,
+              "formula": "C14H13NO",
+              "inchikey": "UJHQEWRZPHCGEU-YEORSEQZSA-N",
+              "first_seen_at": "2026-11-06T04:07:30.889858+00:00",
+              "updated_at": "2026-11-06T05:39:04.474744+00:00"
+            }
+          ]
+        },
+        "chemistry_claims": {
+          "count": 0,
+          "rows": []
+        }
+      }
+    }
+  ],
+  "directories": [
+    {
+      "path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\ACP_runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_P_Confsearch_TEST",
+      "file_count": 101,
+      "xyz_files": 15,
+      "result_files": [
+        "RESULT\\result_manifest.json",
+        "RESULT\\energies\\conformer_thermo.csv",
+        "RESULT\\energies\\ensemble_thermo.json",
+        "RESULT\\reports\\screening_ranking.csv",
+        "RESULT\\structures\\all_conformers.xyz",
+        "RESULT\\structures\\INT_P__energy__mt5g72i5__2_global_min.xyz"
+      ],
+      "snapshots": {}
+    },
+    {
+      "path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\ACP_runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_P_PESsearch_StepwiseTS",
+      "file_count": 467,
+      "xyz_files": 87,
+      "result_files": [
+        "RESULT\\pes_search\\pes_profile.json",
+        "RESULT\\structures\\int_guess_002.xyz",
+        "RESULT\\structures\\ts_guess_040.xyz"
+      ],
+      "snapshots": {}
+    },
+    {
+      "path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\ACP_runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_S_Confsearch_TEST",
+      "file_count": 430,
+      "xyz_files": 17,
+      "result_files": [
+        "RESULT\\result_manifest.json",
+        "RESULT\\energies\\conformer_thermo.csv",
+        "RESULT\\energies\\ensemble_thermo.json",
+        "RESULT\\reports\\screening_ranking.csv",
+        "RESULT\\structures\\all_conformers.xyz",
+        "RESULT\\structures\\INT_S__energy__mt5g72i5__1_global_min.xyz"
+      ],
+      "snapshots": {}
+    },
+    {
+      "path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\ACP_runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\TS1_BatchOptimize",
+      "file_count": 1,
+      "xyz_files": 0,
+      "result_files": [],
+      "snapshots": {
+        "WORK/00_RUNTIME/checkpoint.json": {
+          "attempts": 0,
+          "items_state": {
+            "__batch__": {
+              "last_item_id": "item_001",
+              "next_item_id": "",
+              "next_item_index": 1,
+              "profile": "opt_freq_sp_thermo"
+            },
+            "item_001": {
+              "cache_key": "sha256:3d4e8b7f7ff1d2813945ce1b37bbf0e7cccbe673e21f6f425fd53b23dabdcae4",
+              "candidate_id": "ts_guess_017",
+              "charge": 0,
+              "error": "optimization failed for item_001: transition_state_opt: ORCA transition-state optimization failed; fresh_hessian_restart: ORCA transition-state optimization failed; ts_mode_directed: ORCA transition-state optimization failed; calcall_opt: ORCA transition-state optimization failed",
+              "frequency": {},
+              "input_xyz": "WORK/03_OPT/batch/item_001/input.xyz",
+              "item_id": "item_001",
+              "kind": "ts",
+              "multiplicity": 1,
+              "name": "input",
+              "optimized_xyz": "",
+              "role": "transition_state",
+              "single_point": {},
+              "source_ref": "/mnt/e/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/ACP_runs/f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/input.xyz",
+              "source_type": "upload",
+              "status": "failed",
+              "tag": "TS",
+              "thermochemistry": {},
+              "work_dir": "WORK/03_OPT/batch/item_001"
+            }
+          },
+          "plan_fingerprint": "0548f9698a6eac6f",
+          "step_states": [],
+          "task_id": "batch",
+          "workflow": "BatchOptimize"
+        }
+      }
+    },
+    {
+      "path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\ACP_runs\\uncategorized\\INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+      "file_count": 201,
+      "xyz_files": 49,
+      "result_files": [
+        "RESULT\\result_manifest.json",
+        "RESULT\\mechanism\\s2_candidate_manifest.json",
+        "RESULT\\mechanism\\s2_path_manifest.json",
+        "RESULT\\mechanism\\s2_review.json",
+        "RESULT\\structures\\s2_candidates\\int_guess_018.xyz",
+        "RESULT\\structures\\s2_candidates\\ts_guess_017.xyz"
+      ],
+      "snapshots": {
+        "RESULT/mechanism/s2_candidate_manifest.json": {
+          "candidates": [
+            {
+              "active": true,
+              "candidate_id": "ts_guess_017",
+              "confidence": "medium",
+              "frame_index": 16,
+              "geometry": "structures/s2_candidates/ts_guess_017.xyz",
+              "reason": "能量曲线上升段膝点附近帧，建议进入 S3 TS 优化",
+              "recommended_role": "ts",
+              "role": "ts",
+              "selection_source": "algorithm"
+            },
+            {
+              "active": true,
+              "candidate_id": "int_guess_018",
+              "confidence": "medium",
+              "frame_index": 17,
+              "geometry": "structures/s2_candidates/int_guess_018.xyz",
+              "reason": "能量平台/TS-端点中段存在稳定结构，建议进入 S3 最小点优化",
+              "recommended_role": "intermediate",
+              "role": "intermediate",
+              "selection_source": "algorithm"
+            }
+          ],
+          "created_at": "2026-08-26T11:07:46.264574+00:00",
+          "schema_version": "s2_candidate_v1",
+          "source_manifest": "RESULT/mechanism/s2_path_manifest.json",
+          "updated_at": "2026-08-26T11:07:46.264574+00:00"
+        },
+        "RESULT/mechanism/s2_review.json": {
+          "candidates": [
+            {
+              "candidate_id": "ts_guess_017",
+              "frame_index": 16,
+              "role": "ts"
+            },
+            {
+              "candidate_id": "int_guess_018",
+              "frame_index": 17,
+              "role": "intermediate"
+            }
+          ],
+          "decided_at": "2026-08-26T11:07:46.264574+00:00",
+          "note": "Stepwise1",
+          "required": true,
+          "selected_intermediates": [
+            "int_guess_018"
+          ],
+          "selected_ts": [
+            "ts_guess_017"
+          ],
+          "status": "confirmed"
+        }
+      }
+    }
+  ],
+  "captured_at_utc": "2026-11-06T06:13:08.772651+00:00"
+}

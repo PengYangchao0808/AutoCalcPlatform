@@ -1,0 +1,20 @@
+# acp2_module_research_canvas
+  ok - research-canvas: descriptor provides the canvas and the hosted import seam
+  ok - research-canvas: hosts the real structure-import panel and keeps only a local draft
+  ok - research-canvas: disabled-by-protocol actions say so and never write or navigate
+  ok - research-canvas: no project → the draft stays local and NOTHING is sent
+  ok - research-canvas: parse → delegated kind mapping → import facade → authoritative result
+  ok - research-canvas: the semantic panel shows digest, index map, diagnostics and provenance
+  ok - research-canvas: the two bond sentences are the panels' own dictionary copy
+  ok - research-canvas: closing the confirmation keeps the draft and its dirty flag
+  ok - research-canvas: 422 shows the field locator from params.where
+  ok - research-canvas: 409 keeps the local edits and asks for a re-read
+  ok - research-canvas: unknown values may be kept as hypotheses, competitors coexist
+  ok - research-canvas: mapping and IR scalar reading are delegated, not duplicated
+  ok - research-canvas: declares no chemistry, no toolkit and no job submission
+  ok - research-canvas: a project switch drops the old answer instead of showing stale science
+  ok - research-canvas: the seeded Guide question is displayed as a question only
+  ok - research-canvas: css — 540px panel, 80% height, scrollable body, ≥60px actions
+  ok - research-canvas: the entry loads the module after its hosted panel
+
+17 passed, 0 failed

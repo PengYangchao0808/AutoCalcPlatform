@@ -40,6 +40,7 @@ import logging
 from types import ModuleType
 from typing import TYPE_CHECKING, Any, Final
 
+from cccp.chemistry.foundation.depiction import MolecularDepiction, passive_svg
 from cccp.chemistry.foundation.errors import FoundationUnavailable, FoundationUnsupported
 from cccp.chemistry.foundation.types import (
     FOUNDATION_FORMATS,
@@ -239,6 +240,38 @@ class RDKitFoundation:
     """
 
     # ── parsing ────────────────────────────────────────────────────────────
+
+    def depict_smiles(self, canonical_smiles: str, *, charge: int) -> MolecularDepiction:
+        """Draw passive paths for a registered isomeric SMILES."""
+        toolkit = _backend()
+        try:
+            from rdkit import rdBase
+            from rdkit.Chem import rdDepictor
+            from rdkit.Chem.Draw import rdMolDraw2D
+        except (ImportError, OSError) as exc:
+            raise FoundationUnavailable(
+                "backend_not_importable", "2D drawing is unavailable"
+            ) from exc
+        text = _require_source(canonical_smiles)
+        if len(text) > 4096 or any(char.isspace() for char in text):
+            raise FoundationUnsupported("format_not_supported", "expected bounded canonical SMILES")
+        mol = self._mol_from_smiles(toolkit, text)
+        if toolkit.GetFormalCharge(mol) != charge:
+            raise FoundationUnsupported(
+                "charge_undetermined", "registered charge differs from SMILES"
+            )
+        if mol.GetNumAtoms() > 128:
+            raise FoundationUnsupported("format_not_supported", "depiction atom budget exceeded")
+        try:
+            rdDepictor.Compute2DCoords(mol, canonOrient=True, clearConfs=True)
+            drawer = rdMolDraw2D.MolDraw2DSVG(216, 136)
+            drawer.drawOptions().clearBackground = False
+            drawer.DrawMolecule(mol)
+            drawer.FinishDrawing()
+            svg = passive_svg(drawer.GetDrawingText())
+        except _backend_errors(toolkit) as exc:
+            raise FoundationUnsupported("structure_not_perceivable", "2D drawing failed") from exc
+        return MolecularDepiction(svg, rdBase.rdkitVersion)
 
     def parse_structure(self, source: str, *, format_hint: str | None = None) -> ParsedStructure:
         """Parse SMILES or an MDL molfile into a neutral source-order record."""

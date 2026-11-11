@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-__all__ = ["SingleFrameXyzError", "read_single_frame_xyz"]
+__all__ = ["SingleFrameXyzError", "parse_single_frame_xyz", "read_single_frame_xyz"]
 
 
 class SingleFrameXyzError(ValueError):
@@ -31,7 +31,11 @@ def read_single_frame_xyz(path: str | Path) -> tuple[list[list[float]], list[str
             content (multi-frame), malformed atom line, or non-finite coordinate.
         OSError: the file cannot be read.
     """
-    text = Path(path).read_text(encoding="utf-8", errors="replace")
+    return parse_single_frame_xyz(Path(path).read_text(encoding="utf-8", errors="replace"))
+
+
+def parse_single_frame_xyz(text: str) -> tuple[list[list[float]], list[str]]:
+    """Validate the exact single-frame XYZ text from an already-read source."""
     lines = text.splitlines()
     while lines and not lines[0].strip():
         lines.pop(0)

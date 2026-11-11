@@ -512,7 +512,7 @@
   display: none; flex-direction: column; align-items: stretch; gap: 2px;
   min-width: 148px; padding: 4px;
   border: 1px solid var(--border-default); border-radius: 6px;
-  background: #111821; box-shadow: var(--shadow-panel);
+  background: var(--bg-panel); box-shadow: var(--shadow-panel);
 }
 .acp-mod-tasks-more[open] > .acp-mod-tasks-row-actions { display: flex; }
 

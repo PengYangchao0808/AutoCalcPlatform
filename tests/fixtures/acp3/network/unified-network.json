@@ -1,0 +1,149 @@
+{
+  "reaction_ir": {
+    "schema_version": 1,
+    "participants": [
+      {
+        "species_ref": "mol_a",
+        "role": "reactant",
+        "stoichiometry": 2
+      },
+      {
+        "species_ref": "mol_b",
+        "role": "reactant",
+        "stoichiometry": 1
+      },
+      {
+        "species_ref": "mol_c",
+        "role": "product",
+        "stoichiometry": 1
+      },
+      {
+        "species_ref": "mol_d",
+        "role": "product",
+        "stoichiometry": 2
+      }
+    ]
+  },
+  "graph": {
+    "schema": "acp3.chemistry.graph.v2",
+    "project_id": "proj-a",
+    "identity_kind": "molecule_v1",
+    "nodes": [
+      {
+        "node_id": "mol_a",
+        "layer": "species",
+        "label": "mol_a",
+        "identity_kind": "molecule_v1",
+        "molecule_identity_key": "mol_a",
+        "metadata": {}
+      },
+      {
+        "node_id": "mol_b",
+        "layer": "species",
+        "label": "mol_b",
+        "identity_kind": "molecule_v1",
+        "molecule_identity_key": "mol_b",
+        "metadata": {}
+      },
+      {
+        "node_id": "mol_c",
+        "layer": "species",
+        "label": "mol_c",
+        "identity_kind": "molecule_v1",
+        "molecule_identity_key": "mol_c",
+        "metadata": {}
+      },
+      {
+        "node_id": "mol_d",
+        "layer": "species",
+        "label": "mol_d",
+        "identity_kind": "molecule_v1",
+        "molecule_identity_key": "mol_d",
+        "metadata": {}
+      },
+      {
+        "node_id": "reaction_one",
+        "layer": "reaction_step",
+        "label": "Fixture reaction",
+        "identity_kind": "unidentified",
+        "claim_status": "not_evaluated",
+        "metadata": {
+          "participants": [
+            {
+              "species_ref": "mol_a",
+              "role": "reactant",
+              "stoichiometry": 2
+            },
+            {
+              "species_ref": "mol_b",
+              "role": "reactant",
+              "stoichiometry": 1
+            },
+            {
+              "species_ref": "mol_c",
+              "role": "product",
+              "stoichiometry": 1
+            },
+            {
+              "species_ref": "mol_d",
+              "role": "product",
+              "stoichiometry": 2
+            }
+          ],
+          "direction": "unspecified"
+        }
+      },
+      {
+        "node_id": "historical_task",
+        "layer": "task_record",
+        "label": "Historical calculation",
+        "identity_kind": "unidentified",
+        "metadata": {
+          "attempt_known": false,
+          "recorded_status": "running"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "edge_id": "p0",
+        "relation": "reaction_participant",
+        "from": "mol_a",
+        "to": "reaction_one",
+        "label": "reactant x2"
+      },
+      {
+        "edge_id": "p1",
+        "relation": "reaction_participant",
+        "from": "mol_b",
+        "to": "reaction_one",
+        "label": "reactant x1"
+      },
+      {
+        "edge_id": "p2",
+        "relation": "reaction_participant",
+        "from": "reaction_one",
+        "to": "mol_c",
+        "label": "product x1"
+      },
+      {
+        "edge_id": "p3",
+        "relation": "reaction_participant",
+        "from": "reaction_one",
+        "to": "mol_d",
+        "label": "product x2"
+      }
+    ],
+    "counts": {
+      "species": 4,
+      "structures": 0,
+      "transition_states": 0,
+      "task_attempts": 0,
+      "edges": 4,
+      "reaction_steps": 1,
+      "historical_records": 1
+    },
+    "truncated": false,
+    "next_cursor": null
+  }
+}

@@ -906,6 +906,8 @@
     var host = null;
     var root = null;
     var canvasEl = null;
+    var resultSource = null;
+    var energyReturn = null;
     var overlayEl = null;
     var msgEl = null;
     var detailEl = null;
@@ -3246,7 +3248,7 @@
       msgEl.className = "acp-mod-viewer-message";
       msgEl.setAttribute("data-i18n", "next.viewer.empty");
       msgEl.setAttribute("aria-live", "polite");
-      msgEl.textContent = "等待结构加载";
+      msgEl.textContent = "请选择网络中的结构";
       detailEl = doc.createElement("p");
       detailEl.className = "acp-mod-viewer-detail";
       detailEl.hidden = true;
@@ -3697,12 +3699,37 @@
       root.setAttribute("data-acp-asset-error", "false");
       root.setAttribute("data-acp-asset-id", "");
       root.setAttribute("data-acp-asset-path", "");
+      var back = doc.createElement("button");
+      back.type = "button"; back.className = "acp-result-back"; back.textContent = "返回网络";
+      back.addEventListener("click", function () { window.ACPShell.commands.returnToNetwork(); });
+      root.appendChild(back);
+      var download = doc.createElement("button");
+      download.type = "button"; download.className = "acp-result-back acp-result-structure-export";
+      download.textContent = "下载当前结构";
+      download.addEventListener("click", function () {
+        var xyz = buildAssetXyz(currentAtomsForMeasurement(), JSON.stringify(currentRef || {}));
+        if (!xyz || !window.ACPResultTools) return;
+        if (window.confirm("范围：当前显示的结构，文件：structure.xyz。XYZ 注释保留结构引用；不包含未加载的构象。")) window.ACPResultTools.download("structure.xyz", xyz, "chemical/x-xyz");
+      });
+      root.appendChild(download);
+      resultSource = doc.createElement("p"); resultSource.className = "acp-result-source";
+      root.appendChild(resultSource);
+      energyReturn = doc.createElement("button"); energyReturn.type = "button";
+      energyReturn.className = "acp-result-back acp-result-energy-return";
+      energyReturn.textContent = "返回能量分析"; energyReturn.hidden = true;
+      energyReturn.addEventListener("click", function () {
+        if (currentRef && currentRef.jobId) window.ACPShell.commands.openTask({ jobId: currentRef.jobId, attempt: currentRef.attempt });
+      }); root.appendChild(energyReturn);
+
+
+
+
       host.appendChild(root);
       renderMeasurementPanel();
     }
 
     var COPY = {
-      empty: { text: "等待结构加载", i18n: "next.viewer.empty" },
+      empty: { text: "请选择网络中的结构", i18n: "next.viewer.empty" },
       loading: { text: "结构加载中…", i18n: "next.viewer.loading" },
       ready: { text: "", i18n: "next.viewer.ready" },
       error: { text: "结构加载失败", i18n: "next.viewer.errorTitle" },
@@ -3711,6 +3738,12 @@
     function setState(name, detail) {
       if (!root) return;
       ready = name === "ready";
+      if (energyReturn) energyReturn.hidden = !(currentRef && currentRef.view === "energy" && currentRef.jobId);
+      if (resultSource) {
+        resultSource.textContent = currentRef ? String(currentRef.name || currentRef.label || currentRef.entryId || currentRef.structureId || "结构") + (currentRef.jobId ? " · 来源 " + currentRef.jobId : "") : "";
+        resultSource.title = JSON.stringify(currentRef || {});
+      }
+
       root.setAttribute("data-acp-module-state", name);
       var copy = COPY[name] || COPY.empty;
       msgEl.textContent = copy.text;

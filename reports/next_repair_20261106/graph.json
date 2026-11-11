@@ -1,0 +1,69 @@
+{
+  "schema": "acp3.chemistry.graph.v1",
+  "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+  "identity_kind": "molecule_v1",
+  "nodes": [
+    {
+      "node_id": "mol_4316dea7663a47e90bee3efd",
+      "layer": "species",
+      "label": "INT_S",
+      "identity_kind": "molecule_v1",
+      "molecule_identity_key": "mol_4316dea7663a47e90bee3efd",
+      "structure_checksum": null,
+      "revision": 0,
+      "claim_status": null,
+      "task_ref": null,
+      "metadata": {}
+    },
+    {
+      "node_id": "mol_e7de5d7aed3d019df9101cc2",
+      "layer": "species",
+      "label": "INT_P",
+      "identity_kind": "molecule_v1",
+      "molecule_identity_key": "mol_e7de5d7aed3d019df9101cc2",
+      "structure_checksum": null,
+      "revision": 0,
+      "claim_status": null,
+      "task_ref": null,
+      "metadata": {}
+    },
+    {
+      "node_id": "sha256:0dcd6859f5bff5ce727f4b92f9a2dde5d399d9d50394f816e757f77db73b7a5f",
+      "layer": "structure",
+      "label": "C14H13NO",
+      "identity_kind": "structure_content_v1",
+      "molecule_identity_key": "mol_4316dea7663a47e90bee3efd",
+      "structure_checksum": "sha256:0dcd6859f5bff5ce727f4b92f9a2dde5d399d9d50394f816e757f77db73b7a5f",
+      "revision": 0,
+      "claim_status": null,
+      "task_ref": null,
+      "metadata": {
+        "supports_transition_state": false
+      }
+    },
+    {
+      "node_id": "sha256:6ae6f6d2f5047dc8538f8a1f3825319a83b629435908cd7c93d02c743c533cd7",
+      "layer": "structure",
+      "label": "C14H13NO",
+      "identity_kind": "structure_content_v1",
+      "molecule_identity_key": "mol_e7de5d7aed3d019df9101cc2",
+      "structure_checksum": "sha256:6ae6f6d2f5047dc8538f8a1f3825319a83b629435908cd7c93d02c743c533cd7",
+      "revision": 0,
+      "claim_status": null,
+      "task_ref": null,
+      "metadata": {
+        "supports_transition_state": false
+      }
+    }
+  ],
+  "edges": [],
+  "counts": {
+    "species": 2,
+    "structures": 2,
+    "transition_states": 0,
+    "task_attempts": 0,
+    "edges": 0
+  },
+  "truncated": false,
+  "next_cursor": null
+}

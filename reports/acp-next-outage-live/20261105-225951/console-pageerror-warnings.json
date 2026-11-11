@@ -1,0 +1,32 @@
+[
+  {
+    "at": "2026-11-05T15:01:53.078Z",
+    "phase": "initial-load",
+    "method": "Log.entryAdded",
+    "params": {
+      "entry": {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "timestamp": 1793890913078.294,
+        "url": "http://127.0.0.1:62745/",
+        "networkRequestId": "FF0F5BD853D9A31E67E9D0C2417E56F4"
+      }
+    }
+  },
+  {
+    "at": "2026-11-05T15:01:53.103Z",
+    "phase": "initial-load",
+    "method": "Log.entryAdded",
+    "params": {
+      "entry": {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "timestamp": 1793890913099.243,
+        "url": "http://127.0.0.1:62745/favicon.ico",
+        "networkRequestId": "66440.2"
+      }
+    }
+  }
+]

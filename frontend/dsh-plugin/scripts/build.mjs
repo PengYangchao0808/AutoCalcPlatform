@@ -39,14 +39,9 @@ const GENERATED_BY = 'frontend/dsh-plugin/scripts/build.mjs';
 const VENDOR_SOURCE = 'js/vendor/3Dmol-2.5.5.min.js';
 const VENDOR_TARGET = 'vendor/3Dmol-2.5.5.min.js';
 
-/**
- * `/js/vendor/**` is deliberately NOT concatenated into core.bundle.js.
- * The vendor library is loaded by its own injection row
- * (`<uiBase>/vendor/3Dmol-2.5.5.min.js`), so bundling it as well would execute
- * it twice and redefine window.$3Dmol under the shell. Flip this to false to
- * get the literal "everything under /js/" reading of the spec.
- */
-const VENDOR_IN_CORE_BUNDLE = false;
+// The network renderer needs Cytoscape in each private mount scope. Keep the
+// separately injected 3Dmol out of core and omit the unused ELK engine here.
+const SCOPED_NETWORK_VENDOR = '/js/vendor/cytoscape-3.34.4.min.js';
 
 // ── small helpers ──────────────────────────────────────────────────────────
 
@@ -127,8 +122,8 @@ function classifyScripts(srcs) {
       skipped.push({ src, reason: 'demo mock, not shipped' });
       continue;
     }
-    if (/^\/js\/vendor\//.test(src) && !VENDOR_IN_CORE_BUNDLE) {
-      skipped.push({ src, reason: 'loaded by its own injection row (see manifest.vendor)' });
+    if (/^\/js\/vendor\//.test(src) && src !== SCOPED_NETWORK_VENDOR) {
+      skipped.push({ src, reason: src === '/' + VENDOR_SOURCE ? 'loaded by its own injection row' : 'not used by the DSH renderer' });
       continue;
     }
     const moduleMatch = MODULE_RE.exec(src);

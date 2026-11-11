@@ -1,0 +1,27 @@
+# acp2_module_chemistry_diagnostics
+  ok - chemistry-diagnostics: descriptor provides chemistry.diagnostics and binds structureRef
+  ok - chemistry-diagnostics: findings are grouped by severity and an unknown severity is dropped, never guessed
+  ok - chemistry-diagnostics: detail pairs keep only scalars, and the source change tag is stable per input
+  ok - chemistry-diagnostics: 未检查 and 检查通过 are different states, and the preview badge is always visible
+  ok - chemistry-diagnostics: a report renders counts, code, locator, cause and action per finding
+  ok - chemistry-diagnostics: an absent route degrades honestly — no fake report, no enabled run control
+  ok - chemistry-diagnostics: a schema-mismatched 2xx body is treated as unavailable
+  ok - chemistry-diagnostics: a real failure is 诊断失败 + retry, and is never shown as an empty pass
+  ok - chemistry-diagnostics: a changed input keeps the report but marks it stale with the reason
+  ok - chemistry-diagnostics: 「用该结构做化学诊断」 runs exactly once per input
+  ok - chemistry-diagnostics: without a Chemical IR the panel is 未就绪 and sends nothing
+  ok - chemistry-diagnostics: 未就绪 repeats the import step's own reason
+  ok - chemistry-diagnostics: import warnings are their own block and an empty bond list is worded honestly
+  ok - chemistry-diagnostics: the panel never computes the import facts it prints
+  ok - chemistry-diagnostics: a 422 input_invalid shows the IR rule and field path
+  ok - chemistry-diagnostics: dispose unsubscribes, clears listeners and drops a late response
+  ok - structure-import: a successful parse offers the two next actions and hands off without submitting
+  ok - structure-import: an XYZ parse imports the IR server-side and carries it on the same reference
+  ok - structure-import: the import kind follows the parsed document (molfile / smiles), never a guess
+  ok - structure-import: no project, an absent route and a 422 all stay honest
+  ok - structure-import: charge/multiplicity are read from the server IR with provenance
+  ok - structure-import: the source receipt exposes the digest, short by default and full on demand
+  ok - chemistry-preview: the A-PR5 body carries the IR envelope, and a 422 stays actionable
+  ok - chemistry-preview: the import body never launders an unknown charge, and absence still resolves
+
+24 passed, 0 failed

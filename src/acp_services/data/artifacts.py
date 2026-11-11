@@ -74,6 +74,7 @@ __all__ = [
     "ArtifactError",
     "ArtifactNotPreparedError",
     "ArtifactBodyRefusedError",
+    "ArtifactScanBudgetExceededError",
     "ArtifactDigestMismatchError",
     "ArtifactGenerationMismatchError",
     "ArtifactAttemptMismatchError",
@@ -81,6 +82,7 @@ __all__ = [
     "ArtifactAuthorizationError",
     "ArtifactRemoteCacheMissingError",
     "ArtifactRef",
+    "ProjectArtifactRef",
     "ArtifactRead",
     "ArtifactSourcePort",
     "ArtifactSourceRead",
@@ -145,6 +147,13 @@ class ArtifactBodyRefusedError(ArtifactError):
 
     code = "artifact_body_refused"
     http_status = 422
+
+
+class ArtifactScanBudgetExceededError(ArtifactError):
+    """An artifact listing could not be completed within its scan budget."""
+
+    code = "artifact_scan_budget_exceeded"
+    http_status = 413
 
 
 class ArtifactDigestMismatchError(ArtifactError):
@@ -310,6 +319,25 @@ class ArtifactRef:
         if include_body_ref:
             payload["body_ref"] = None
         return payload
+
+
+@dataclass(frozen=True)
+class ProjectArtifactRef:
+    """Immutable Data artifact owned by a project rather than a job attempt."""
+
+    project_id: str
+    resource_id: str
+    digest: str
+    size_bytes: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema": "acp3.data.project-artifact-ref.v1",
+            "project_id": self.project_id,
+            "resource_id": self.resource_id,
+            "digest": self.digest,
+            "size_bytes": self.size_bytes,
+        }
 
 
 def validation_errors_for_artifact(ref: ArtifactRef) -> list[str]:
@@ -484,7 +512,39 @@ class ArtifactStore:
             size_bytes=size,
             availability=Availability.READY,
         )
-        body_path = self._body_path(committed)
+        self._publish_at(self._body_path(committed), body, committed.to_dict())
+        return committed
+
+    def _project_body_path(self, project_id: str, resource_id: str, digest: str) -> Path:
+        from acp_services.data.project_files import ProjectFileError
+        from acp_services.data.project_files import (
+            normalize_relative_path as normalize_project_path,
+        )
+
+        if not is_safe_artifact_token(project_id) or not is_safe_artifact_token(resource_id):
+            raise ArtifactPathRefusedError("unsafe project artifact token")
+        try:
+            normalize_project_path(project_id)
+            normalize_project_path(resource_id)
+        except ProjectFileError as exc:
+            raise ArtifactPathRefusedError("unsafe project artifact token") from exc
+        hex_digest = normalize_artifact_digest(digest).removeprefix("sha256:")
+        if not hex_digest:
+            raise ArtifactDigestMismatchError("project artifact requires a digest")
+        return self.root / "_projects" / project_id / resource_id / f"{hex_digest}.body"
+
+    def publish_project(
+        self, *, project_id: str, resource_id: str, body: bytes
+    ) -> ProjectArtifactRef:
+        """Publish an immutable, already-authorized project artifact."""
+        if not 0 < len(body) <= MAX_ARTIFACT_BYTES:
+            raise ArtifactError("project artifact body exceeds its size budget or is empty")
+        ref = ProjectArtifactRef(project_id, resource_id, "sha256:" + sha256_bytes(body), len(body))
+        path = self._project_body_path(project_id, resource_id, ref.digest)
+        self._publish_at(path, body, ref.to_dict())
+        return ref
+
+    def _publish_at(self, body_path: Path, body: bytes, meta: dict[str, Any]) -> None:
         body_path.parent.mkdir(parents=True, exist_ok=True)
         descriptor, tmp_name = tempfile.mkstemp(
             prefix=".artifact-", suffix=".tmp", dir=str(body_path.parent)
@@ -501,7 +561,6 @@ class ArtifactStore:
             except OSError:
                 pass
             raise
-        meta = committed.to_dict()
         meta["published_at"] = _utc_now_iso()
         meta_path = self._meta_path(body_path)
         descriptor, tmp_meta = tempfile.mkstemp(
@@ -519,7 +578,6 @@ class ArtifactStore:
             except OSError:
                 pass
             raise
-        return committed
 
     # -- query ----------------------------------------------------------
 
@@ -542,10 +600,11 @@ class ArtifactStore:
         if not directory.is_dir():
             return None
         requested = normalize_artifact_digest(digest)
-        candidates = sorted(directory.glob("*.meta.json"))
         if requested:
             wanted = directory / f"{requested.removeprefix('sha256:')}.meta.json"
             candidates = [wanted] if wanted.is_file() else []
+        else:
+            candidates = sorted(directory.glob("*.meta.json"))
         for meta_path in candidates:
             try:
                 payload = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -562,6 +621,75 @@ class ArtifactStore:
             if self._body_path(ref).is_file():
                 return ref
         return None
+
+    def list_generation_refs(
+        self,
+        *,
+        job_id: str,
+        attempt: int,
+        resource_prefix: str,
+        generation: int,
+        scan_limit: int,
+    ) -> list[ArtifactRef]:
+        """Find published refs within a bounded, read-only attempt directory scan."""
+        attempt_dir = self._generation_dir(
+            job_id=job_id, attempt=attempt, resource_id=resource_prefix, generation=generation
+        ).parents[1]
+        if not attempt_dir.is_dir():
+            return []
+        if attempt_dir.resolve() != self.root.resolve() / job_id / str(attempt):
+            raise ArtifactPathRefusedError("artifact attempt directory escapes its owner")
+
+        examined = 0
+
+        def entries(path: Path):
+            nonlocal examined
+            with os.scandir(path) as directory:
+                for entry in directory:
+                    examined += 1
+                    if examined > scan_limit:
+                        raise ArtifactScanBudgetExceededError()
+                    yield entry
+
+        refs = []
+        for resource in entries(attempt_dir):
+            if (
+                not resource.name.startswith(resource_prefix)
+                or not is_safe_artifact_token(resource.name)
+                or not resource.is_dir(follow_symlinks=False)
+            ):
+                continue
+            directory = Path(resource.path) / str(generation)
+            if (
+                not directory.is_dir()
+                or directory.resolve() != attempt_dir.resolve() / resource.name / str(generation)
+            ):
+                continue
+            for metadata in entries(directory):
+                suffix = ".meta.json"
+                if not metadata.name.endswith(suffix) or not metadata.is_file(
+                    follow_symlinks=False
+                ):
+                    continue
+                digest = normalize_artifact_digest(metadata.name.removesuffix(suffix))
+                if not digest:
+                    continue
+                ref = self.lookup(
+                    job_id=job_id,
+                    attempt=attempt,
+                    resource_id=resource.name,
+                    generation=generation,
+                    digest=digest,
+                )
+                if ref and (
+                    ref.job_id,
+                    ref.attempt,
+                    ref.resource_id,
+                    ref.generation,
+                    ref.digest,
+                ) == (job_id, attempt, resource.name, generation, digest):
+                    refs.append(ref)
+        return sorted(refs, key=lambda ref: (ref.resource_id, ref.digest))
 
     def has_newer_generation(
         self,
@@ -587,53 +715,79 @@ class ArtifactStore:
                 return True
         return False
 
-    def read(self, ref: ArtifactRef) -> bytes:
+    def read(self, ref: ArtifactRef, *, max_bytes: int | None = None) -> bytes:
         """Open and verify one published body; no fetch, no parse.
 
         Raises:
             ArtifactNotPreparedError: The body or metadata sidecar is missing.
             ArtifactDigestMismatchError: The stored bytes do not match the ref.
         """
-        body_path = self._body_path(ref)
+        body, _ = self._read_at(
+            self._body_path(ref), ref.resource_id, ref.digest, max_bytes=max_bytes
+        )
+        return body
+
+    def read_project(
+        self, *, project_id: str, resource_id: str, digest: str
+    ) -> tuple[ProjectArtifactRef, bytes]:
+        """Recover the exact project artifact; access is checked by the caller."""
+        digest = normalize_artifact_digest(digest)
+        body, metadata = self._read_at(
+            self._project_body_path(project_id, resource_id, digest), resource_id, digest
+        )
+        ref = ProjectArtifactRef(project_id, resource_id, digest, len(body))
+        if any(metadata.get(key) != value for key, value in ref.to_dict().items()):
+            raise ArtifactDigestMismatchError("project artifact metadata identity mismatch")
+        return ref, body
+
+    def _read_at(
+        self, body_path: Path, resource_id: str, digest: str, *, max_bytes: int | None = None
+    ) -> tuple[bytes, dict[str, Any]]:
         meta_path = self._meta_path(body_path)
         try:
             meta_payload = json.loads(meta_path.read_text(encoding="utf-8"))
         except OSError as exc:
             raise ArtifactNotPreparedError(
-                f"artifact body not prepared: {ref.resource_id}",
+                f"artifact body not prepared: {resource_id}",
                 params={"reason": "artifact_body_missing"},
             ) from exc
         except ValueError as exc:
             raise ArtifactDigestMismatchError(
-                f"artifact metadata is corrupt: {ref.resource_id}",
+                f"artifact metadata is corrupt: {resource_id}",
                 params={"reason": "artifact_metadata_corrupt"},
             ) from exc
         if not isinstance(meta_payload, dict):
             raise ArtifactDigestMismatchError(
-                f"artifact metadata is corrupt: {ref.resource_id}",
+                f"artifact metadata is corrupt: {resource_id}",
                 params={"reason": "artifact_metadata_corrupt"},
             )
         try:
             with body_path.open("rb") as handle:
-                body = handle.read()
+                body = handle.read() if max_bytes is None else handle.read(max_bytes + 1)
         except OSError as exc:
             raise ArtifactNotPreparedError(
-                f"artifact body not prepared: {ref.resource_id}",
+                f"artifact body not prepared: {resource_id}",
                 params={"reason": "artifact_body_missing"},
             ) from exc
+        if max_bytes is not None and len(body) > max_bytes:
+            raise ArtifactDigestMismatchError("stored artifact body exceeds its expected size")
         observed = "sha256:" + sha256_bytes(body)
         recorded = normalize_artifact_digest(str(meta_payload.get("digest") or ""))
-        if observed != recorded or observed != normalize_artifact_digest(ref.digest):
+        if observed != recorded or observed != normalize_artifact_digest(digest):
             raise ArtifactDigestMismatchError(
                 "stored artifact bytes do not match the committed digest",
-                params={"expected": ref.digest, "observed": observed},
+                params={"expected": digest, "observed": observed},
             )
-        if int(meta_payload.get("size_bytes") or -1) != len(body):
+        try:
+            recorded_size = int(meta_payload.get("size_bytes") or -1)
+        except (TypeError, ValueError) as exc:
+            raise ArtifactDigestMismatchError("stored artifact size metadata is invalid") from exc
+        if recorded_size != len(body):
             raise ArtifactDigestMismatchError(
                 "stored artifact size does not match its metadata",
                 params={"field": "size_bytes"},
             )
-        return body
+        return body, meta_payload
 
     def evict(
         self,

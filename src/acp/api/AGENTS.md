@@ -1,5 +1,13 @@
 # acp/api/ — FastAPI Web API, research commands and science projections
 
+2026-11-07 CN-01：`chemistry_discovery.py` 提供只读 `GET /api/v2/chemistry/network-capabilities`，由实际挂载 OpenAPI path/method 投影接口支持，复用既有 health 回执。不调用项目库、科学操作或依赖探测；接口存在不等于授权/科学适用。冻结契约 candidate_revision 不等于运行源码 revision。详见网络契约及 CN01_CAPABILITY_RECEIPT_20261107.md，未部署/未双评。
+
+2026-11-07 CN-02 DRAFT：`chemistry_network_contracts.py` 是候选的无副作用快照页校验器，复用 graph.v2 形状和 CCCP 科学引用 codec，检查项目、快照、真实 attempt、引用版本和计数。它不是挂载路由，不改旧枚举或授权模型，不建第二套 Artifact/任务/证据事实。schema 通过 `scripts/generate_network_candidate_contracts.py` 生成；共享 fixture 和限制见 CN02_CONTRACT_RECEIPT_20261107.md。
+
+2026-11-07 CN-06：`chemistry_reaction_routes.py` 提供 `GET .../chemistry/collection-frame`。通过当前 TaskIndex 绑定和浏览索引选择集合成员，分别授权索引和来源，复用 Data 的有界本地读取并校验完整摘要。`acp.results.structure_policy` 核对帧序号与起始行，与 `services_conformer_analysis.py` 的集合 Artifact 准备共用。GET 返回历史单帧 XYZ，科学映射与分析另有适用性门。
+
+2026-11-06开发切片：`chemistry_reaction_routes.py`挂载显式`graph-v2`与反应声明POST/PATCH；`chemistry_network_v2.py`是纯投影。ReactionIR检查在CCCP；声明复用Services CAS，旧claim不能覆盖新kind。新增历史记录/反应步骤不扩旧wire枚举。参考网络契约§11；接口双评/生产安装与完整构象链未验收。
+
 ## ACP3 双人协作（2026-11-04）
 
 读[架构总纲 §10](../../../docs/reference/next-change/ACP_3.0_Architecture_20261031.md)。A 主写化学/网络 API，B 提供科学目录/编译结果与验证端口；版本化 schema、fixture、错误/权限/恢复由对端评审。现行 chemistry-network 是 cache-only B0/B1，不把拟议 Chemical IR/claim API 当已存在。

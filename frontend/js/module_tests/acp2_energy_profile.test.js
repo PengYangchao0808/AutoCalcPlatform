@@ -855,4 +855,35 @@ module.exports.register = async function (h) {
     await flush();
     assertEq(root.getAttribute("data-acp-module-state"), "loading", "late response must not settle the disposed panel");
   });
+  await test("scoped task refuses foreign project and historical attempt without fetching a current curve", async () => {
+    for (const job of [{ project_id: "other", attempt: 1 }, { project_id: "p", attempt: 2 }]) {
+      const t = makeInstance();
+      await t.instance.mount(t.host, { projectId: "p", taskRef: { jobId: "job-1", attempt: 1 } });
+      await flush();
+      assertEq(t.fetchMock.calls[0].url, "/api/v1/jobs/job-1");
+      t.fetchMock.respond(0, { ok: true, json: () => Promise.resolve(job) });
+      await flush();
+      assertEq(t.host.children[0].getAttribute("data-acp-module-state"), "error");
+      assertEq(t.fetchMock.calls.length, 1, "no current attempt data was read");
+      t.instance.dispose();
+    }
+  });
+
+  await test("attempt rollover during a curve read discards the result", async () => {
+    const t = makeInstance();
+    await t.instance.mount(t.host, {projectId:"p",taskRef:{jobId:"job-1",attempt:1}});
+    await flush();
+    t.fetchMock.respond(0,{ok:true,json:()=>Promise.resolve({project_id:"p",attempt:1})});
+    await flush();
+    assertEq(t.fetchMock.calls[1].url,"/api/v1/jobs/job-1/energy-graph");
+    t.fetchMock.respond(1,{ok:true,json:()=>Promise.resolve(energyPayload())});
+    await flush();
+    assertEq(t.fetchMock.calls[2].url,"/api/v1/jobs/job-1");
+    t.fetchMock.respond(2,{ok:true,json:()=>Promise.resolve({project_id:"p",attempt:2})});
+    await flush();
+    assertEq(t.host.children[0].getAttribute("data-acp-module-state"),"error");
+    assertEq(find(t.host.children[0],"acp-mod-energy-chart").innerHTML,"");
+    t.instance.dispose();
+  });
+
 };

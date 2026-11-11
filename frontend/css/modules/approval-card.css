@@ -13,8 +13,8 @@
   min-height: 0;
   box-sizing: border-box;
   overflow: auto;
-  background: var(--bg-base, #0b0f14);
-  color: var(--text-primary, #e5edf5);
+  background: var(--bg-base, #090b10);
+  color: var(--text-primary, #f0f6fc);
   font-size: 12px;
 }
 
@@ -71,7 +71,7 @@
 .acp-ac-badge[data-status="expired"],
 .acp-ac-badge[data-status="draft"],
 .acp-ac-badge[data-status="unknown"] {
-  color: var(--text-secondary, #b0bec8);
+  color: var(--text-secondary, #8b949e);
 }
 
 .acp-ac-sub {
@@ -92,7 +92,7 @@
 
 .acp-ac-state {
   margin: 0;
-  color: var(--text-secondary, #b0bec8);
+  color: var(--text-secondary, #8b949e);
   font-size: 12px;
   line-height: 1.55;
   overflow-wrap: anywhere;
@@ -135,7 +135,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-secondary, #b0bec8);
+  color: var(--text-secondary, #8b949e);
 }
 
 .acp-ac-grid {
@@ -169,7 +169,7 @@
 .acp-ac-reason-label {
   display: block;
   margin: 0;
-  color: var(--text-secondary, #b0bec8);
+  color: var(--text-secondary, #8b949e);
   font-size: 11px;
 }
 
@@ -180,8 +180,8 @@
   padding: 0 8px;
   border: 1px solid var(--border-default, #24303b);
   border-radius: var(--radius-sm, 6px);
-  background: var(--bg-elevated, #1a2332);
-  color: var(--text-primary, #e5edf5);
+  background: var(--bg-elevated, #161b24);
+  color: var(--text-primary, #f0f6fc);
   font-size: 12px;
 }
 
@@ -278,7 +278,7 @@
 
 .acp-ac-pending-item[data-active="true"] {
   border-color: var(--accent, #4ea1ff);
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
   background: var(--accent-soft, rgba(78, 161, 255, 0.14));
 }
 

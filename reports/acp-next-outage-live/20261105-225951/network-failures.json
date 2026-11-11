@@ -1,0 +1,76 @@
+[
+  {
+    "requestId": "FF0F5BD853D9A31E67E9D0C2417E56F4",
+    "firstSeenAt": "2026-11-05T15:01:53.069Z",
+    "firstSeenPhase": "initial-load",
+    "url": "http://127.0.0.1:62745/",
+    "method": "GET",
+    "documentURL": "http://127.0.0.1:62745/",
+    "type": "Document",
+    "initiator": {
+      "type": "other"
+    },
+    "requestSentAt": "2026-11-05T15:01:53.069Z",
+    "requestSentPhase": "initial-load",
+    "responseStatus": 401,
+    "responseStatusText": "Unauthorized",
+    "mimeType": "text/plain",
+    "protocol": "http/1.1",
+    "remoteIPAddress": "127.0.0.1",
+    "remotePort": 62745,
+    "fromDiskCache": false,
+    "fromServiceWorker": false,
+    "responseHeaders": {
+      "Connection": "keep-alive",
+      "Content-Encoding": "gzip",
+      "Date": "Thu, 05 Nov 2026 15:01:53 GMT",
+      "Keep-Alive": "timeout=5",
+      "Transfer-Encoding": "chunked",
+      "Vary": "Accept-Encoding",
+      "cache-control": "no-store",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "responseAt": "2026-11-05T15:01:53.075Z",
+    "responsePhase": "initial-load",
+    "loadingFinished": true,
+    "encodedDataLength": 354,
+    "finishedAt": "2026-11-05T15:01:53.090Z",
+    "finishedPhase": "initial-load",
+    "pending": false
+  },
+  {
+    "requestId": "66440.2",
+    "firstSeenAt": "2026-11-05T15:01:53.097Z",
+    "firstSeenPhase": "initial-load",
+    "url": "http://127.0.0.1:62745/favicon.ico",
+    "method": "GET",
+    "documentURL": "http://127.0.0.1:62745/",
+    "type": "Other",
+    "initiator": {
+      "type": "other"
+    },
+    "requestSentAt": "2026-11-05T15:01:53.097Z",
+    "requestSentPhase": "initial-load",
+    "responseStatus": 404,
+    "responseStatusText": "Not Found",
+    "mimeType": "text/plain",
+    "protocol": "http/1.1",
+    "remoteIPAddress": "127.0.0.1",
+    "remotePort": 62745,
+    "fromDiskCache": false,
+    "fromServiceWorker": false,
+    "responseHeaders": {
+      "Transfer-Encoding": "chunked",
+      "Keep-Alive": "timeout=5",
+      "Date": "Thu, 05 Nov 2026 15:01:53 GMT",
+      "Connection": "keep-alive"
+    },
+    "responseAt": "2026-11-05T15:01:53.103Z",
+    "responsePhase": "initial-load",
+    "loadingFinished": true,
+    "encodedDataLength": 143,
+    "finishedAt": "2026-11-05T15:01:53.104Z",
+    "finishedPhase": "initial-load",
+    "pending": false
+  }
+]

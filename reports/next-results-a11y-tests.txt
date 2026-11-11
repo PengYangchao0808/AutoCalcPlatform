@@ -1,0 +1,13 @@
+# acp2_shell_a11y
+  ok - A-63: index.html ships the skip link, workspace landmarks and view-menu ARIA
+  ok - A-63: shell.css provides one visible focus ring for shell chrome and the dialog
+  ok - A-63: a11y code lives in shell JS only; no new global is introduced
+  ok - A-63: skip link lands on the active workspace landmark and retargets on switch
+  ok - A-63: view menu exposes menuitemradio state and Arrow/Home/End/Enter/Space activation
+  ok - A-63: layout-editor dialog is a labelled modal with a Tab trap and focus restore
+  ok - A-63: apply keeps the modal focus contract (persisted closes, session-only stays inside)
+  ok - A-63: every shell panel is a named region and its title/body carry focus metadata
+  ok - A-63: focus order metadata walks view menu → panel titles → panel content
+  ok - A-63: keyboard walk reaches a real module control and Escape climbs back out
+
+10 passed, 0 failed

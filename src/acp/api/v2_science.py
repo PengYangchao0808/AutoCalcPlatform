@@ -38,12 +38,14 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from fastapi import APIRouter, Body, HTTPException, Query, Request
+from fastapi import APIRouter, Body, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
 
 from acp.api import capability_forms, science_catalog, science_projection
 from acp.api.v1_routes import (
     _artifact_authorization_projection,
+    _artifact_error,
     _command_error,
     _manager,
     _preflight_projection,
@@ -56,7 +58,17 @@ from acp.api.v1_routes import (
 from acp.api.v1_schemas import V1PreflightRequest
 from acp.services_data_bootstrap import build_read_root_resolver
 from acp_services.contracts.access import AccessAction as _AccessAction
-from acp_services.data.artifacts import ArtifactStore
+from acp_services.data.artifacts import (
+    ArtifactAuthorization,
+    ArtifactAuthorizationError,
+    ArtifactDigestMismatchError,
+    ArtifactError,
+    ArtifactNotPreparedError,
+    ArtifactRef,
+    ArtifactStore,
+    normalize_artifact_digest,
+)
+from acp_services.data.project_files import MAX_MAX_LINES
 from acp_services.entrypoints.application_params import MAX_READ_BYTES as _MAX_READ_BYTES
 from acp_services.workspace.entry_authz import EntryClass as _EntryClass
 
@@ -113,6 +125,216 @@ def _prepare_operations(request: Request) -> Any:
 
 def _artifact_store(request: Request) -> ArtifactStore:
     return ArtifactStore(_manager(request).run_root / "artifact-store")
+
+
+class CollectionFramePrepare(BaseModel):
+    """Exact prepared collection identity and member locator."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    job_id: str = Field(min_length=1, max_length=128)
+    attempt: int = Field(ge=1)
+    artifact_id: str = Field(min_length=1, max_length=128)
+    generation: int = Field(ge=1)
+    digest: str = Field(pattern=r"^(?:sha256:)?[0-9a-f]{64}$")
+    frame_index: int = Field(ge=0, lt=MAX_MAX_LINES)
+    line_start: int = Field(ge=1, le=MAX_MAX_LINES)
+
+
+@router.post("/projects/{project_id}/chemistry/prepare-collection-frame")
+def post_prepare_collection_frame(
+    project_id: str, body: CollectionFramePrepare, request: Request
+) -> dict[str, Any]:
+    """Publish one frame of a currently prepared collection without starting a task."""
+    from acp.services_conformer_analysis import prepare_frame_from_operation
+
+    record = _require_job_scope_access(
+        request, body.job_id, action=_AccessAction.WRITE, resource_id=body.artifact_id
+    )
+    if record is None:
+        raise HTTPException(404, "Collection job not found")
+    _resolve_read_project(request, record, project_id)
+    for entry, action in (
+        (_EntryClass.RANGE, _AccessAction.READ),
+        (_EntryClass.CACHE_READ, _AccessAction.WRITE),
+    ):
+        _require_entry_access(
+            request,
+            entry,
+            job_id=body.job_id,
+            project_id=project_id,
+            action=action,
+            resource_id=body.artifact_id,
+        )
+    authorization = _artifact_authorization_projection(
+        request, record, action=_AccessAction.WRITE, resource_id=body.artifact_id
+    )
+    try:
+        xyz, artifact = prepare_frame_from_operation(
+            _prepare_operations(request),
+            _artifact_store(request),
+            **body.model_dump(),
+            authorization=authorization,
+        )
+    except ArtifactAuthorizationError as exc:
+        raise _command_error(403, "access_denied", str(exc)) from exc
+    except ArtifactError as exc:
+        raise _artifact_error(exc) from exc
+    except ValueError as exc:
+        raise _command_error(422, "input_invalid", str(exc)) from exc
+    return {
+        "schema": "acp3.chemistry.prepared-collection-frame.v1",
+        "artifact_ref": artifact.to_dict(),
+        "xyz": xyz,
+    }
+
+
+def _require_project_artifact_read(
+    request: Request, project_id: str, job_id: str, artifact_id: str
+) -> ArtifactAuthorization:
+    record = _require_job_scope_access(
+        request, job_id, action=_AccessAction.READ, resource_id=artifact_id
+    )
+    if record is None:
+        raise HTTPException(404, "Artifact job not found")
+    _resolve_read_project(request, record, project_id)
+    _require_entry_access(
+        request,
+        _EntryClass.RANGE,
+        job_id=job_id,
+        project_id=project_id,
+        action=_AccessAction.READ,
+        resource_id=artifact_id,
+    )
+    authorization = _artifact_authorization_projection(
+        request, record, action=_AccessAction.READ, resource_id=artifact_id
+    )
+    if not authorization.allowed or authorization.project_id != project_id:
+        raise _command_error(403, "access_denied", "artifact read authorization denied")
+    return authorization
+
+
+def _read_conformer_report(
+    request: Request,
+    project_id: str,
+    store: ArtifactStore,
+    ref: ArtifactRef,
+    authorization: ArtifactAuthorization,
+) -> dict[str, Any]:
+    from acp.services_conformer_analysis import read_conformer_analysis
+
+    def require_source_read(source: Mapping[str, Any]) -> None:
+        source_access = _require_project_artifact_read(
+            request, project_id, source["job_id"], source["resource_id"]
+        )
+        if source_access.scope != authorization.scope:
+            raise ArtifactAuthorizationError("conformer analysis source scope changed")
+
+    return read_conformer_analysis(
+        store, ref, authorization=authorization, require_source_read=require_source_read
+    )
+
+
+@router.get("/projects/{project_id}/chemistry/conformer-analysis/{job_id}/{attempt}")
+def list_conformer_analysis(
+    project_id: str, job_id: str, attempt: int, request: Request, response: Response
+) -> dict[str, Any]:
+    """Discover published versions for one authorized attempt."""
+    from acp.services_conformer_analysis import list_conformer_analysis_refs
+
+    if attempt < 1:
+        raise _invalid_attempt_error()
+    record = _require_job_scope_access(request, job_id, action=_AccessAction.READ)
+    if record is None:
+        raise HTTPException(404, "Artifact job not found")
+    _resolve_read_project(request, record, project_id)
+    store = _artifact_store(request)
+    refs = []
+    remaining_bytes = 8 * 1024 * 1024
+    try:
+        for ref in list_conformer_analysis_refs(store, job_id, attempt):
+            try:
+                authorization = _require_project_artifact_read(
+                    request, project_id, job_id, ref.resource_id
+                )
+                remaining_bytes -= max(0, ref.size_bytes)
+                if remaining_bytes < 0:
+                    raise HTTPException(413, "conformer_analysis_read_budget_exceeded")
+                _read_conformer_report(request, project_id, store, ref, authorization)
+            except HTTPException as exc:
+                if exc.status_code not in {403, 404}:
+                    raise
+                continue
+            except ArtifactError:
+                # Unreadable and unauthorized references cannot be advertised.
+                continue
+            refs.append(
+                {"resource_id": ref.resource_id, "generation": ref.generation, "digest": ref.digest}
+            )
+    except ArtifactError as exc:
+        raise _artifact_error(exc) from exc
+    except OSError as exc:
+        raise HTTPException(503, "conformer_analysis_store_unavailable") from exc
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "schema": "acp3.chemistry.conformer-analysis-list.v1",
+        "project_id": project_id,
+        "job_id": job_id,
+        "attempt": attempt,
+        "items": refs,
+    }
+
+
+@router.get("/projects/{project_id}/chemistry/conformer-analysis/{job_id}/{attempt}/{artifact_id}")
+def get_conformer_analysis(
+    project_id: str,
+    job_id: str,
+    attempt: int,
+    artifact_id: str,
+    request: Request,
+    response: Response,
+    generation: int = Query(ge=1),
+    digest: str = Query(pattern=_DIGEST_RE.pattern),
+) -> dict[str, Any]:
+    """Read one immutable report after authorizing its owner and source chain."""
+    if attempt < 1:
+        raise _invalid_attempt_error()
+    authorization = _require_project_artifact_read(request, project_id, job_id, artifact_id)
+
+    store = _artifact_store(request)
+    try:
+        expected_digest = normalize_artifact_digest(digest)
+        ref = store.lookup(
+            job_id=job_id,
+            attempt=attempt,
+            resource_id=artifact_id,
+            generation=generation,
+            digest=expected_digest,
+        )
+        if ref is None:
+            raise ArtifactNotPreparedError("conformer analysis artifact is not published")
+        if (ref.job_id, ref.attempt, ref.resource_id, ref.generation, ref.digest) != (
+            job_id,
+            attempt,
+            artifact_id,
+            generation,
+            expected_digest,
+        ):
+            raise ArtifactDigestMismatchError(
+                "conformer analysis reference does not match the lookup"
+            )
+        payload = _read_conformer_report(request, project_id, store, ref, authorization)
+    except ArtifactAuthorizationError as exc:
+        raise _command_error(403, "access_denied", str(exc)) from exc
+    except ArtifactError as exc:
+        raise _artifact_error(exc) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "schema": "acp3.chemistry.conformer-analysis-read.v1",
+        "artifact_ref": ref.to_dict(),
+        "sources": payload["sources"],
+        "report": payload["report"],
+    }
 
 
 def _capability_descriptors(request: Request) -> tuple[Mapping[str, Any], Mapping[str, Any]]:

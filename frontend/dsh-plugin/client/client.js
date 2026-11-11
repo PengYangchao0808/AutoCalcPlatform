@@ -1133,22 +1133,16 @@ window.__ModuleLoader__.load({
         function apply(ctx) {
             ensureInit();
             owner.ctx = ctx;
-            /* The left entry and its root-scoped main body share one identity
-             * and one effect lifetime. Neither registration implies launcher
-             * activity; only AcpMain's explicit selection effect calls ensure. */
-            ctx.effect(function () {
-                var listed = ctx.slots.inject(SLOT_PANEL_LIST, function () {
-                    return ctx.slots.register({
-                        name: SLOT_PANEL_LIST, id: MAIN_PANEL_ID, order: 20, label: MAIN_TITLE
-                    }, AcpPanelIcon);
-                });
-                var main = ctx.slots.inject(SLOT_MAIN, function () {
-                    return ctx.slots.register({ name: SLOT_MAIN, key: MAIN_PANEL_ID }, AcpMain);
-                });
-                return function () {
-                    if (typeof main === "function") main();
-                    if (typeof listed === "function") listed();
-                };
+            /* Each official top-level inject owns an independent declaration
+             * effect and epoch. A delayed/failing main registration must not
+             * withdraw the panel-list entry (or vice versa). */
+            ctx.slots.inject(SLOT_PANEL_LIST, function () {
+                return ctx.slots.register({
+                    name: SLOT_PANEL_LIST, id: MAIN_PANEL_ID, order: 20, label: MAIN_TITLE
+                }, AcpPanelIcon);
+            });
+            ctx.slots.inject(SLOT_MAIN, function () {
+                return ctx.slots.register({ name: SLOT_MAIN, key: MAIN_PANEL_ID }, AcpMain);
             });
             ctx.effect(function () {
                 return ctx.sidebarRightTabs.register({

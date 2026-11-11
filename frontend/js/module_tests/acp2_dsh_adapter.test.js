@@ -304,6 +304,34 @@ module.exports.register = async function (h) {
     assertEq(rc.describe(source).readOnly, false);
   });
 
+  await test("dsh_adapter: network discovery and graph reads survive read-only restriction without POST actions", () => {
+    const sb = sandbox();
+    loadScript("js/adapters/dsh/restricted-client.js", sb);
+    const rc = sb.ACPAdapters.dsh.restrictedClient;
+    const graph = { init() {}, discover() {}, fetchGraph() {}, fetchUnifiedGraph() {},
+      declareReaction() {}, analyze() {}, saveSpaceAnalysis() {}, readSpaceAnalysis() {}, readCollectionFrame() {},
+      readConformerAnalysis() {}, listConformerAnalysis() {}, readFrequencyEvidence() {}, readEnergyEvidence() {} };
+    const files = { read() {} };
+    const artifacts = { readArtifact() {} };
+    const client = rc.create({ chemistryGraph: graph, projectFiles: files, eventInvalidation: artifacts });
+    assertEq(client.projectFiles.read, files.read);
+    assertEq(client.eventInvalidation.readArtifact, artifacts.readArtifact);
+    assertEq(typeof client.chemistryGraph.discover, "function");
+    assertEq(client.chemistryGraph.fetchUnifiedGraph, graph.fetchUnifiedGraph);
+    assertEq(client.chemistryGraph.readSpaceAnalysis, graph.readSpaceAnalysis);
+    assertEq(client.chemistryGraph.readCollectionFrame, graph.readCollectionFrame);
+    assertEq(client.chemistryGraph.readConformerAnalysis, graph.readConformerAnalysis);
+    assertEq(client.chemistryGraph.listConformerAnalysis, graph.listConformerAnalysis);
+    assertEq(client.chemistryGraph.readFrequencyEvidence, graph.readFrequencyEvidence);
+    assertEq(client.chemistryGraph.readEnergyEvidence, graph.readEnergyEvidence);
+    assertEq(client.chemistryGraph.saveSpaceAnalysis, undefined);
+    assertEq(client.chemistryGraph.declareReaction, undefined);
+    assertEq(client.chemistryGraph.analyze, undefined);
+    assertEq(rc.assertReadOnly(client), true);
+    assertEq(rc.describe({ chemistryGraph: graph }).readOnly, false);
+    assertEq(rc.create({ chemistryGraph: graph }, { allowWrite: true }).chemistryGraph, graph);
+  });
+
   await test("dsh_adapter: allowWrite restores write namespaces, allow narrows further", async () => {
     const sb = sandbox();
     loadScript("js/adapters/dsh/restricted-client.js", sb);

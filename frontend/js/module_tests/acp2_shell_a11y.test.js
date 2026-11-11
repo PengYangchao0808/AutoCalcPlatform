@@ -422,6 +422,11 @@ module.exports.register = async function (h) {
 
     WORKSPACES.forEach((ws, index) => {
       const tab = new RegExp("<button[^>]*id=\"acp-tab-" + ws + "\"[\\s\\S]*?>", "m").exec(html);
+      if (ws === "execution") {
+        assert(!tab, "retired result menu entry is absent");
+        assert(html.includes('aria-label="能量与轨迹分析"'));
+        return;
+      }
       assert(tab, "view menu item exists: " + ws);
       const tag = tab[0];
       assert(tag.indexOf('role="menuitemradio"') !== -1, ws + " menu item role");
@@ -438,7 +443,7 @@ module.exports.register = async function (h) {
     });
 
     // Exactly one current menu item, marked both checked and current.
-    const selected = WORKSPACES.filter((ws) => {
+    const selected = WORKSPACES.filter((ws) => ws !== "execution").filter((ws) => {
       const tag = new RegExp("<button[^>]*id=\"acp-tab-" + ws + "\"[\\s\\S]*?>", "m").exec(html)[0];
       return tag.indexOf('aria-checked="true"') !== -1 && tag.indexOf('aria-current="page"') !== -1;
     });
@@ -514,6 +519,7 @@ module.exports.register = async function (h) {
     assert(doc.activeElement === dom.sections.research, "skip link focuses the research tabpanel");
 
     // Switch workspace via the tab, then the skip link must follow.
+    A.context.setFocus({structureRef:{name:"selected"}},"test");
     dom.tabs.molecular.focus();
     dom.tabs.molecular.dispatch("keydown", evt("Enter"));
     await flush();
@@ -786,16 +792,16 @@ module.exports.register = async function (h) {
     // Execution gets its own sequence after the switch. Slot order is the walk,
     // and since §13.16.7 the ONE viewer is the main (left) column and the
     // science rail is the side column.
+    A.context.setFocus({taskRef:{jobId:"j"}},"test");
     dom.tabs.execution.focus();
     dom.tabs.execution.dispatch("keydown", evt("Enter"));
     await flush();
     assertEq(A.layout.focusOrder("execution").order, [
       "view:research", "view:drawing", "view:molecular", "view:config", "view:execution", "view:files",
-      "panel-title:shared-viewer", "panel-content:shared-viewer",
-      "panel-title:exec-results", "panel-content:exec-results",
+      "panel-title:exec-energy", "panel-content:exec-energy",
     ]);
     assertEq(dom.sections.execution.getAttribute("data-acp-focus-sequence"),
-      "main:shared-viewer,side:exec-results");
+      "main:exec-energy");
   });
 
   await test("A-63: keyboard walk reaches a real module control and Escape climbs back out", async function () {

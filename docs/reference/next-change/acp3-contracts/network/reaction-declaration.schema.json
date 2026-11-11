@@ -1,0 +1,104 @@
+{
+  "additionalProperties": false,
+  "description": "Scientific declaration, not a supported reaction or execution request.",
+  "properties": {
+    "competing_step_refs": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 32,
+      "title": "Competing Step Refs",
+      "type": "array"
+    },
+    "conditions": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Conditions"
+    },
+    "direction": {
+      "default": "unspecified",
+      "enum": [
+        "unspecified",
+        "forward",
+        "reverse",
+        "reversible"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "expected_revision": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Revision"
+    },
+    "idempotency_key": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+    },
+    "project_id": {
+      "title": "Project Id",
+      "type": "string"
+    },
+    "reaction_ir": {
+      "additionalProperties": true,
+      "title": "Reaction Ir",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "source": {
+      "enum": [
+        "manual",
+        "agent",
+        "imported"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "transition_state_refs": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 32,
+      "title": "Transition State Refs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "project_id",
+    "label",
+    "reaction_ir",
+    "source",
+    "idempotency_key"
+  ],
+  "title": "Declaration",
+  "type": "object"
+}

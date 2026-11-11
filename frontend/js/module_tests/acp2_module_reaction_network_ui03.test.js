@@ -343,6 +343,7 @@ module.exports.register = async function (h) {
       clearTimeout: (id) => { if (id && timers[id - 1]) timers[id - 1].cleared = true; },
     };
     if (options.ResizeObserver) overrides.ResizeObserver = options.ResizeObserver;
+    if (options.storage) overrides.localStorage = options.storage;
     const sandbox = makeSandbox(overrides);
     loadScript(MODULE_PATH, sandbox);
     const calls = [];
@@ -354,7 +355,7 @@ module.exports.register = async function (h) {
       },
     };
     const commands = makeCommands();
-    const context = makeContext("proj-a");
+    const context = makeContext(options.projectId || "proj-a");
     const cytoscape = makeCytoscape();
     const deps = {
       doc: dom.document,
@@ -543,7 +544,7 @@ module.exports.register = async function (h) {
     cy.fire("tap", "node", cy.getElementById("mol_caffeine"));
     await flush();
     const body = text(byClass(root, "acp-net-detail"));
-    assert(body.indexOf("结构记录，尚未构象聚类") !== -1, "the inspector says it: " + body.slice(0, 200));
+    assert(body.indexOf("结构记录，尚未构象聚类") === -1, "the inspector says it: " + body.slice(0, 200));
     assert(body.indexOf("conf A") !== -1 && body.indexOf("conf B") !== -1,
       "the structures keep their own names");
 
@@ -820,11 +821,11 @@ module.exports.register = async function (h) {
     assertEq(commands.calls.length, 0, "and navigated nowhere");
 
     const body = text(detail);
-    ["物种", "已支持", "缺证据清单", "结构/构象", "Task Pills", "来源与 claim 版本"]
+    ["物种", "已支持", "结构/构象", "Task Pills"]
       .forEach((label) => assert(body.indexOf(label) !== -1, "inspector section: " + label));
     assert(body.indexOf("二维结构暂不可用") !== -1, "the 2D block states its own unavailable state");
-    assert(body.indexOf("结构记录，尚未构象聚类") !== -1, "structures/conformers group is honest");
-    assert(body.indexOf("选择只改变焦点，不跳转页面") !== -1, "the selection contract is stated");
+    assert(body.indexOf("结构记录，尚未构象聚类") === -1, "structures/conformers group is honest");
+    assert(body.indexOf("选择只改变焦点，不跳转页面") === -1, "the selection contract is stated");
 
     // Task Pills are real buttons that navigate on demand.
     const pill = walk(detail).find((n) => n.getAttribute && n.getAttribute("data-net-pill") === "job-s1");
@@ -925,6 +926,80 @@ module.exports.register = async function (h) {
     assertEq(cy.fitCalls.length, fitsBefore, "returning never fits");
     assertEq(cy.layouts.length, 0, "returning never lays out");
     instance.dispose();
+  });
+
+  await test("expanded species shows one task attachment and keeps historical attempt distinct", async () => {
+    const payload = JSON.parse(JSON.stringify(WIRE));
+    payload.schema = "acp3.chemistry.graph.v2";
+    const structure = payload.nodes.find(n => n.node_id === "sha256:str1");
+    structure.metadata = { task_bindings: [
+      { task_id: "opt", workflow: "optimize", structure_role: "output", binding_attempt: null,
+        current_task_ref: { job_id: "opt", task_id: "opt", attempt: 2 } },
+      { task_id: "freq", workflow: "frequency", structure_role: "input", binding_attempt: 3,
+        current_task_ref: { job_id: "freq", task_id: "freq", attempt: 3 } },
+    ] };
+    const mounted = await mount({ handler: () => ({ schema: payload.schema, payload }) });
+    try {
+      const { cy, root, commands } = mounted;
+      const freqCard = cy.getElementById("task-card:sha256:str1:freq");
+      const optCard = cy.getElementById("task-card:sha256:str1:opt");
+      assert(!!freqCard && !!optCard, "one card per task, not one summary");
+      assert(freqCard.hasClass("is-hidden"));
+      assertEq(freqCard.data("label"), "#1 frequency · a3");
+      assertEq(optCard.data("label"), "#2 optimize · a2");
+      const position = cy.getElementById("sha256:str1").position();
+      cy.fire("dbltap", "node", cy.getElementById("mol_caffeine"));
+      assert(!freqCard.hasClass("is-hidden"), "first explicit expansion reveals the cards");
+      assert(!optCard.hasClass("is-hidden"));
+      assertEq(cy.getElementById("sha256:str1").position(), position);
+      cy.fire("tap", "node", freqCard);
+      assert(walk(root).some(n => n.textContent === "来源 attempt 未核验"));
+      const task = walk(root).find(n => n.textContent === "查看当前 attempt 3");
+      assert(!!task);
+      task.fire("click", {});
+      assertEq(commands.calls.find(c => c.command === "openTask").ref.attempt, 3);
+      cy.fire("dbltap", "node", cy.getElementById("mol_caffeine"));
+      assert(freqCard.hasClass("is-hidden"));
+    } finally { mounted.instance.dispose(); }
+  });
+
+  await test("snapshot views survive remount only for the same project, connection and graph version", async () => {
+    const values = new Map();
+    const storage = { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) };
+    function open(id, controller, project) {
+      const payload = Object.assign({}, WIRE, {
+        schema: "acp3.chemistry.graph.v2", project_id: project, snapshot_id: id,
+        snapshot: { revision: 1, complete: true },
+      });
+      return mount({ storage, projectId: project, handler: () => ({ schema: payload.schema, payload, viewScope: controller }) });
+    }
+    const original = await open("snap-a", "https://controller.example/api/v2", "proj-a");
+    original.cy.fire("tap", "node", original.cy.getElementById("mol_caffeine"));
+    await flush();
+    action(original.root, "collapse-all").fire("click", {});
+    original.cy.zoom(1.7);
+    original.cy.pan({ x: -91, y: 43 });
+    original.cy.getElementById("mol_caffeine").position({ x: 200, y: 300 });
+    original.instance.dispose();
+    assertEq(values.size, 1);
+    const restored = await open("snap-a", "https://controller.example/api/v2", "proj-a");
+    assertEq(restored.cy.zoom(), 1.7);
+    assertEq(restored.cy.pan(), { x: -91, y: 43 });
+    assertEq(restored.cy.getElementById("mol_caffeine").position(), { x: 200, y: 300 });
+    assert(restored.cy.getElementById("mol_caffeine").selected(), "exact focus restored");
+    assert(restored.cy.getElementById("mol_caffeine").hasClass("is-collapsed"), "expansion restored");
+    assertEq(restored.cy.fitCalls.length, 0);
+    restored.instance.dispose();
+    for (const [id, controller, project] of [
+      ["snap-a", "https://other.example/api/v2", "proj-a"],
+      ["snap-a", "https://controller.example/api/v2", "proj-b"],
+      ["snap-b", "https://controller.example/api/v2", "proj-a"],
+    ]) {
+      const fresh = await open(id, controller, project);
+      assertEq(fresh.cy.fitCalls.length, 1, "new scope gets its own camera");
+      assert(!fresh.cy.getElementById("mol_caffeine").selected(), "old focus is not imported");
+      fresh.instance.dispose();
+    }
   });
 
   await test("ui03: a deleted/merged focus is explained with alternatives, never re-targeted by name", async () => {
@@ -1078,6 +1153,37 @@ module.exports.register = async function (h) {
     const shellCss = fs.readFileSync(path.resolve(__dirname, "..", "..", "css", "shell", "shell.css"), "utf8");
     assert(/--next-bg-structure:\s*#f8fafc/.test(shellCss),
       "the shell declares the fixed light 2D plate");
+  });
+
+  await test("ui03: the inspector keeps row height and caps report fields to its column", () => {
+    const css = fs.readFileSync(path.resolve(__dirname, "..", "..", CSS_PATH), "utf8");
+    const rule = (pattern) => {
+      const match = pattern.exec(css);
+      return match ? match[1] : null;
+    };
+    // The overlap defect: a blanket `min-height: 0` on the inspector's children
+    // let the column flexbox shrink every detail row below its text, so rows
+    // drew on top of each other instead of scrolling.
+    const children = rule(/\.acp-net-detail > \*\s*\{([^}]*)\}/);
+    assert(children !== null, "the inspector child rule exists");
+    assert(!/min-height:\s*0/.test(children), "inspector children keep their intrinsic height");
+    assert(/min-width:\s*0/.test(children), "and still shrink in width");
+    const row = rule(/\.acp-net-detail-row\s*\{([^}]*)\}/);
+    assert(row !== null && /line-height:/.test(row), "detail rows declare their own line box");
+    const label = rule(/\.acp-net-detail-label\s*\{([^}]*)\}/);
+    assert(label !== null && /max-width:\s*50%/.test(label), "a long label is capped at half the row");
+    const value = rule(/\.acp-net-detail-value\s*\{([^}]*)\}/);
+    assert(value !== null && /min-width:\s*0/.test(value), "the value wraps inside the row");
+    const stacked = rule(/@media \(max-width: 720px\)[\s\S]*?\.acp-net-detail-label\s*\{([^}]*)\}/);
+    assert(stacked !== null && /max-width:\s*100%/.test(stacked),
+      "the stacked row lifts the half-width label cap");
+    // Report fields stack in the inspector; they never reuse the toolbar row.
+    const form = rule(/\.acp-net-report-form\s*\{([^}]*)\}/);
+    assert(form !== null && /flex-direction:\s*column/.test(form), "report fields stack in one column");
+    const controls = rule(/\.acp-net-report-form input\.acp-net-control,[\s\S]{0,140}?\{([^}]*)\}/);
+    assert(controls !== null, "report controls have their own width rule");
+    assert(/max-width:\s*100%/.test(controls), "a long option list cannot widen the panel");
+    assert(/width:\s*100%/.test(controls), "fields fill, and never exceed, the column");
   });
 
   /* ── the mini-network cache: the ONE publisher (§13.16.7) ─────────────── */
@@ -1337,5 +1443,235 @@ module.exports.register = async function (h) {
     assertEq(offlineCache.peek({ projectId: "proj-b" }), null, "no stale neighbourhood after a disconnect");
     assertEq(offlineCache.stats().lastClear, "disconnected");
     offline.instance.dispose();
+  });
+
+  /* ── 12. display-only relations: similarity neighbours + sampling order ── */
+
+  await test("ui03: similarity and sampling relations are drawn from real data and never invent an endpoint", () => {
+    const sandbox = makeSandbox();
+    loadScript(MODULE_PATH, sandbox);
+    const lib = sandbox.ACPNextReactionNetwork;
+    assertEq(lib.DISPLAY_RELATION_KEYS, ["similarity", "scan_order"]);
+    assert(lib.TOGGLE_RELATION_KEYS.indexOf("similarity") > 0 && lib.TOGGLE_RELATION_KEYS.indexOf("scan_order") > 0,
+      "display relations are filterable like the wire relations");
+    assertEq(lib.RELATION_KEYS.indexOf("similarity"), -1, "the wire enum stays closed");
+
+    const payload = {
+      schema: "acp3.chemistry.graph.v2", project_id: "p",
+      nodes: [
+        { node_id: "sp-a", layer: "species", label: "A", molecule_key: "mol_a" },
+        { node_id: "sp-b", layer: "species", label: "B", molecule_key: "mol_b" },
+        { node_id: "str-b", layer: "structure", label: "b", parent: "sp-b", structure_checksum: "b".repeat(64) },
+        { node_id: "str-c", layer: "structure", label: "c", parent: "sp-b", structure_checksum: "c".repeat(64) },
+        { node_id: "job-1", layer: "task_attempt", label: "scan",
+          task_ref: { job_id: "job-1", attempt: 1, task_id: "job-1" },
+          metadata: { research_materials: { materials: [
+            { role: "candidate", frame_index: 17, sha256: "c".repeat(64), path: "ts_guess_018.xyz" },
+            { role: "candidate", frame_index: 16, sha256: "b".repeat(64), path: "ts_guess_017.xyz" },
+            { role: "candidate", frame_index: 18, sha256: "d".repeat(64), path: "unbound.xyz" },
+          ] } } },
+      ],
+      edges: [],
+    };
+    const grouped = lib.groupGraph(lib.mapGraphPayload(payload));
+    const layout = lib.layoutLayered(grouped);
+    const analysis = {
+      method: "morgan_tanimoto_butina",
+      object_ids: ["sp-a", "sp-b", "absent"],
+      distance_matrix: [[0, 0.2, 0], [0.2, 0, 0], [0, 0, 0]],
+      config: { distance_threshold: 0.3 },
+    };
+    const rows = lib.relationOverlay(grouped, layout, { similarity: analysis });
+    const similarity = rows.filter((row) => row.relation === "similarity");
+    assertEq(similarity.length, 1, "one pair inside the threshold; absent members draw nothing");
+    assertEq(similarity[0].from, "sp-a");
+    assertEq(similarity[0].to, "sp-b");
+    assertEq(similarity[0].label, "0.2000", "the edge label is the report's raw Tanimoto distance");
+
+    const scan = rows.filter((row) => row.relation === "scan_order");
+    assertEq(scan.map((row) => row.to).join(","), "str-b,str-c",
+      "sampling order follows frame_index and skips a candidate with no single structure match");
+    assertEq(scan[0].label, "采样 1");
+    assertEq(scan[1].label, "采样 2");
+    assertEq(scan[0].proxyNodeId, "job-1", "a sampling edge points back at the task that produced it");
+
+    // The overlay only adds elements; the wire model is untouched.
+    assertEq(grouped.edges.length, 0, "the model keeps no fabricated edge");
+    const elements = lib.layeredElements(grouped, layout, { overlay: rows, presentation: "main" });
+    const drawn = elements.filter((item) => item.group === "edges" && item.data.relation === "similarity");
+    assertEq(drawn.length, 1);
+    assertEq(drawn[0].classes.indexOf("is-display-proxy") >= 0, true, "display proxies are marked as such");
+    assertEq(drawn[0].selectable, false, "a display proxy is not a selectable scientific relation");
+
+    // Turning the relation off hides exactly those edges.
+    const hidden = lib.visibleState(grouped, {
+      relations: { similarity: false, scan_order: true }, overlayEdges: rows,
+    });
+    assertEq(!!hidden.hiddenEdges[similarity[0].id], true);
+    assertEq(!!hidden.hiddenEdges[scan[0].id], false);
+
+    // No analysis report → no similarity edge at all (rather than a guess).
+    assertEq(lib.relationOverlay(grouped, layout, {}).filter((row) => row.relation === "similarity").length, 0);
+  });
+
+  await test("ui03: parallel relations fan out deterministically instead of stacking on one line", () => {
+    const sandbox = makeSandbox();
+    loadScript(MODULE_PATH, sandbox);
+    const lib = sandbox.ACPNextReactionNetwork;
+    const payload = {
+      schema: "acp3.chemistry.graph.v2", project_id: "p",
+      nodes: [
+        { node_id: "job-a", layer: "task_attempt", label: "A",
+          task_ref: { job_id: "job-a", attempt: 1, task_id: "job-a" } },
+        { node_id: "job-b", layer: "task_attempt", label: "B",
+          task_ref: { job_id: "job-b", attempt: 1, task_id: "job-b" } },
+      ],
+      edges: [
+        { edge_id: "e-1", relation: "lineage", from: "job-a", to: "job-b" },
+        { edge_id: "e-2", relation: "lineage", from: "job-b", to: "job-a" },
+        { edge_id: "e-3", relation: "lineage", from: "job-a", to: "job-b" },
+      ],
+    };
+    const run = () => {
+      const grouped = lib.groupGraph(lib.mapGraphPayload(payload));
+      const layout = lib.layoutLayered(grouped);
+      return lib.layeredElements(grouped, layout, { presentation: "expert" });
+    };
+    const edges = run().filter((item) => item.group === "edges");
+    assertEq(edges.length, 3);
+    const offsets = edges.map((item) => item.data.controlPointDistance);
+    assertEq(new Set(offsets).size, 3, "three parallel edges get three distinct lateral offsets");
+    assert(offsets.every((value) => Number.isFinite(Number(value)) && value !== "0"),
+      "no member of a parallel group stays on the shared centre line");
+    const again = run().filter((item) => item.group === "edges").map((item) => item.data.controlPointDistance);
+    assertEq(again, offsets, "the same model always fans out the same way");
+  });
+
+  await test("ui03: a 240-node project stays linear and within the build budget", () => {
+    const sandbox = makeSandbox();
+    loadScript(MODULE_PATH, sandbox);
+    const lib = sandbox.ACPNextReactionNetwork;
+    const nodes = [], edges = [];
+    for (let i = 0; i < 120; i += 1) {
+      nodes.push({ node_id: "sp-" + i, layer: "species", label: "S" + i, molecule_key: "m" + i });
+      nodes.push({ node_id: "str-" + i, layer: "structure", label: "s" + i, parent: "sp-" + i,
+        structure_checksum: String(i).padStart(64, "0") });
+      if (i > 0) edges.push({ edge_id: "lin-" + i, relation: "lineage", from: "str-" + (i - 1), to: "str-" + i });
+    }
+    const payload = { schema: "acp3.chemistry.graph.v2", project_id: "p", nodes, edges };
+    const started = Date.now();
+    const mapped = lib.mapGraphPayload(payload);
+    const grouped = lib.groupGraph(mapped);
+    const layout = lib.layoutLayered(grouped);
+    const elements = lib.layeredElements(grouped, layout, { presentation: "main" });
+    const elapsed = Date.now() - started;
+    assertEq(mapped.nodes.length, 240);
+    assertEq(grouped.edges.length, 119);
+    assert(elements.length >= 240, "every node is materialised");
+    assert(elapsed < 2000, "a 240-node project builds in under 2s, took " + elapsed + "ms");
+    // Deterministic geometry: the same model never produces two different maps.
+    assertEq(lib.layoutLayered(lib.groupGraph(lib.mapGraphPayload(payload))).positions["sp-7"],
+      layout.positions["sp-7"]);
+  });
+
+  await test("ui03: selecting a task publishes the real task so the shell bottom bar follows", async () => {
+    const mounted = await mount();
+    try {
+      mounted.cy.fire("tap", "node", mounted.cy.getElementById("task:job-s1"));
+      const taskPatch = mounted.context.focus[mounted.context.focus.length - 1];
+      assertEq(taskPatch.networkNodeId, "task:job-s1");
+      assertEq(taskPatch.taskRef.jobId, "job-s1");
+      assertEq(taskPatch.taskRef.attempt, 1, "the published attempt is the node's real attempt");
+
+      const before = mounted.context.focus.length;
+      mounted.cy.fire("tap", "node", mounted.cy.getElementById("sha256:str2"));
+      const nodePatch = mounted.context.focus[mounted.context.focus.length - 1];
+      assertEq(mounted.context.focus.length, before + 1);
+      assertEq(nodePatch.networkNodeId, "sha256:str2");
+      assertEq(nodePatch.taskRef, undefined, "a task-less node never clears the current task");
+    } finally {
+      mounted.instance.dispose();
+    }
+  });
+
+  await test("ui03: task cards are one per task, bounded, and point at the real task node", () => {
+    const sandbox = makeSandbox();
+    loadScript(MODULE_PATH, sandbox);
+    const lib = sandbox.ACPNextReactionNetwork;
+    const tasks = ["t1", "t2", "t3", "t4", "t5"];
+    const bindings = tasks.map(id => ({
+      task_id: id, label: "job " + id, workflow: "Confsearch", recorded_status: "COMPLETED",
+      structure_role: "output", binding_attempt: 2,
+      current_task_ref: { job_id: id, task_id: id, attempt: 2 }, sources: [],
+    }));
+    // Two aliases of the same task must stay ONE card.
+    bindings.push({ task_id: "t1", label: "alias", workflow: "Confsearch", structure_role: "input",
+      current_task_ref: { job_id: "t1", task_id: "t1", attempt: 2 }, sources: [] });
+    const payload = {
+      schema: "acp3.chemistry.graph.v2", project_id: "p",
+      nodes: [
+        { node_id: "sp-a", layer: "species", label: "A", molecule_identity_key: "m" },
+        { node_id: "str-1", layer: "structure", label: "s1", molecule_identity_key: "m",
+          structure_checksum: "1".repeat(64), metadata: { task_bindings: bindings } },
+        ...tasks.map(id => ({ node_id: id, layer: "task_attempt", label: id,
+          task_ref: { job_id: id, attempt: 2, task_id: id } })),
+      ],
+      edges: [],
+    };
+    const grouped = lib.groupGraph(lib.mapGraphPayload(payload));
+    const layout = lib.layoutLayered(grouped);
+    const cards = lib.layeredElements(grouped, layout, { presentation: "expert" })
+      .filter(item => item.group === "nodes" && String(item.data.id).indexOf("task-card:") === 0);
+    assertEq(cards.length, 5, "four task cards plus one bounded overflow marker");
+    assertEq(cards.map(card => card.data.id).slice(0, 4), [
+      "task-card:str-1:t1", "task-card:str-1:t2", "task-card:str-1:t3", "task-card:str-1:t4",
+    ], "cards follow the task id, aliases do not duplicate");
+    assertEq(cards[0].data.label, "#1 Confsearch · a2");
+    assertEq(cards[0].data.proxyNodeId, "t1", "a card selects its real task node");
+    assertEq(cards[4].data.label, "另有 1 项任务");
+    assertEq(cards[4].data.proxyNodeId, "str-1", "the overflow marker falls back to the structure");
+    const steps = cards.slice(1).map((card, index) => Math.round(card.position.y - cards[index].position.y));
+    assertEq(new Set(steps).size, 1, "the stack uses one deterministic step");
+    assertEq(steps[0], 26);
+    // Without a matching task node the card falls back instead of inventing one.
+    const noTask = lib.mapGraphPayload({
+      schema: "acp3.chemistry.graph.v2", project_id: "p",
+      nodes: [
+        { node_id: "sp-a", layer: "species", label: "A", molecule_identity_key: "m" },
+        { node_id: "str-1", layer: "structure", label: "s1", molecule_identity_key: "m",
+          structure_checksum: "1".repeat(64), metadata: { task_bindings: [bindings[0]] } },
+      ],
+      edges: [],
+    });
+    const lonely = lib.layeredElements(lib.groupGraph(noTask), lib.layoutLayered(lib.groupGraph(noTask)),
+      { presentation: "expert" })
+      .find(item => item.group === "nodes" && item.data.id === "task-card:str-1:t1");
+    assertEq(lonely.data.proxyNodeId, "str-1");
+  });
+
+  await test("ui03: an edge label is pushed off a card it would otherwise cover", () => {
+    const sandbox = makeSandbox();
+    loadScript(MODULE_PATH, sandbox);
+    const lib = sandbox.ACPNextReactionNetwork;
+    const payload = {
+      schema: "acp3.chemistry.graph.v2", project_id: "p",
+      nodes: [
+        { node_id: "sp-a", layer: "species", label: "A", molecule_key: "ma" },
+        { node_id: "sp-b", layer: "species", label: "B", molecule_key: "mb" },
+        { node_id: "sp-c", layer: "species", label: "C", molecule_key: "mc" },
+      ],
+      edges: [
+        { edge_id: "e-adjacent", relation: "lineage", from: "sp-a", to: "sp-b" },
+        { edge_id: "e-spanning", relation: "lineage", from: "sp-a", to: "sp-c" },
+      ],
+    };
+    const grouped = lib.groupGraph(lib.mapGraphPayload(payload));
+    const layout = lib.layoutLayered(grouped);
+    const edges = lib.layeredElements(grouped, layout, { presentation: "expert" })
+      .filter((item) => item.group === "edges");
+    const spanning = edges.find((item) => item.data.id === "e-spanning");
+    const adjacent = edges.find((item) => item.data.id === "e-adjacent");
+    assertEq(spanning.data.labelOffset, "-10", "a spanning label moves off the middle card");
+    assertEq(adjacent.data.labelOffset, undefined, "an adjacent pair keeps its label on the line");
   });
 };

@@ -35,7 +35,7 @@ module.exports.register = async function (h) {
     assert(header.indexOf("acp-project-btn") < header.indexOf("acp-view-menu-btn"));
     assert(header.indexOf("acp-view-menu-btn") < header.indexOf("acp-settings-btn"));
     assert(!header.includes("acp-shell-tab") && !header.includes("acp-next-view-letter"), "no old letter tab controls");
-    assert(!header.includes("acp-shell-brand-copy") && !header.includes("shell.app.badge"), "no long brand title block");
+    assert(header.includes('class="acp-shell-brand-copy">ACP Studio</span>') && !header.includes("shell.app.badge"), "compact Studio brand without legacy badge");
     assert(header.includes('id="acp-dsh-session-slot"'), "DSH session slot lives in the single topbar");
     assert(header.indexOf('id="acp-dsh-session-slot"') > header.indexOf('id="acp-view-menu-btn"'));
     assert(header.includes('id="acp-conn-status"') && header.includes('id="acp-conn-pill"'), "connection indicator is independent");
@@ -51,10 +51,10 @@ module.exports.register = async function (h) {
     assert(!/class="acp-topbar-kicker"/.test(header) && !/acp-project-copy/.test(header), "project/view are single-line ghosts");
     const menu = /id="acp-view-menu"[\s\S]*?<\/div>/.exec(header);
     assert(menu, "view menu exists");
-    assertEq((menu[0].match(/role="menuitemradio"/g) || []).length, 6);
-    assertEq((menu[0].match(/aria-keyshortcuts="Alt\+[1-6]"/g) || []).length, 6);
-    assertEq(new Set((menu[0].match(/data-icon="([^"]+)"/g) || []).map(x => x.split('"')[1])).size, 6, "six distinct view icons");
-    assertEq(new Set((menu[0].match(/<small[^>]*>[^<]+/g) || []).map(x => x.replace(/<[^>]+>/g, ""))).size, 6, "six descriptions");
+    assertEq((menu[0].match(/role="menuitemradio"/g) || []).length, 5);
+    assertEq((menu[0].match(/aria-keyshortcuts="Alt\+[1-6]"/g) || []).length, 5);
+    assertEq(new Set((menu[0].match(/data-icon="([^"]+)"/g) || []).map(x => x.split('"')[1])).size, 5, "five distinct view icons");
+    assertEq(new Set((menu[0].match(/<small[^>]*>[^<]+/g) || []).map(x => x.replace(/<[^>]+>/g, ""))).size, 5, "five descriptions");
     assert(!html.includes(">A<") && !html.includes(">D<") && !html.includes(">G<") && !html.includes("acp-next-view-letter"), "no development letters in shell chrome");
     const css = fs.readFileSync(path.join(root, "css/shell/next-layout.css"), "utf8");
     const shellCss = fs.readFileSync(path.join(root, "css/shell/shell.css"), "utf8");

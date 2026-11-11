@@ -1025,4 +1025,23 @@ module.exports.register = async function (h) {
     assert(text(noneBanner).indexOf("不自行推断化学缺口") !== -1);
     nonePanel.instance.dispose();
   });
+  await test("config-workspace: duplicate and unrelated context updates preserve input nodes", async () => {
+    const { sandbox, dom } = load();
+    const run = await mountConfig(sandbox, dom);
+    const root = run.host;
+    const input = walk(root).find(n => n.tagName === "INPUT");
+    assert(input, "editable field exists");
+    input.value = "-1";
+    run.instance.updateContext(run.ctx.getSnapshot());
+    run.instance.updateContext(Object.assign({}, run.ctx.getSnapshot(), { revision: 99, networkNodeId: "other" }));
+    assert(walk(root).find(n => n.tagName === "INPUT") === input, "same live input after unrelated updates");
+    assertEq(input.value, "-1", "uncommitted typing is retained");
+    run.instance.suspend();
+    run.instance.updateContext(Object.assign({}, run.ctx.getSnapshot(), { objectFocus: { id: "changed", revision: 4 } }));
+    assert(walk(root).find(n => n.tagName === "INPUT") === input, "hidden module defers rendering");
+    run.instance.resume();
+    assert(walk(root).find(n => n.tagName === "INPUT") !== input, "deferred change renders on resume");
+    run.instance.dispose();
+  });
+
 };

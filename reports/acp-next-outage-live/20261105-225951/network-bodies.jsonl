@@ -1,0 +1,2 @@
+{"at":"2026-11-05T15:01:53.129Z","phase":"initial-load","requestId":"FF0F5BD853D9A31E67E9D0C2417E56F4","url":"http://127.0.0.1:62745/","status":401,"base64Encoded":false,"body":"dsh web authentication required; reopen the URL printed by dsh web.\n"}
+{"at":"2026-11-05T15:01:53.140Z","phase":"initial-load","requestId":"66440.2","url":"http://127.0.0.1:62745/favicon.ico","status":404,"base64Encoded":false,"body":""}

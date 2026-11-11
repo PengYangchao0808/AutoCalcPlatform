@@ -348,105 +348,32 @@ module.exports.register = async function (h) {
   // ── 1. recipe rendering, placeholders, lifecycle, keyboard ──
 
   await test("acp2_shell_bootstrap: applyRecipe renders slots, placeholders, lifecycle", async () => {
-    const { doc, dom, A } = setup();
-    const log = [];
-    registerStub(A, "molecule-viewer", log, { provides: ["viewer"], binds: ["structureRef"], stamp: true });
-    registerStub(A, "energy-profile", log, { provides: ["energy.profile"], binds: ["taskRef"] });
+    const {doc, dom, A} = setup(); const log=[];
+    registerStub(A, "molecule-viewer", log, {provides:["structure.render"], binds:["structureRef"]});
     A.bootstrap.boot();
-    const applied = A.layout.applyRecipe("molecular");
-    assertEq(applied.ok, true, JSON.stringify(applied));
-    assertEq(dom.shell.getAttribute("data-acp-ready"), "true");
-    await flush();
-    const viewerEl = doc.getElementById("acp-panel-shared-viewer");
-    const energyEl = doc.getElementById("acp-panel-mol-energy");
-    assert(viewerEl && energyEl, "C view viewer and analysis exist");
-    assert(viewerEl.parentNode === dom.slots.molecular.main, "viewer in main slot");
-    assert(energyEl.parentNode === dom.slots.molecular.bottom, "energy in bottom slot");
-    assertEq(viewerEl.getAttribute("data-instance-id"), "shared-viewer");
-    assertEq(viewerEl.getAttribute("role"), "region");
-    const viewer = log.find((e) => e.module === "molecule-viewer");
-    const energy = log.find((e) => e.module === "energy-profile");
-    assert(viewer.calls.includes("mount") && energy.calls.includes("mount"));
-    const logLenBefore = log.length;
-    A.layout.applyRecipe("molecular"); A.layout.applyRecipe("molecular");
-    await flush();
-    assertEq(log.length, logLenBefore, "no new factory calls on re-apply");
-    assertEq(doc._all.filter((n) => n.getAttribute && n.getAttribute("data-instance-id") === "shared-viewer").length, 1);
-    const snap = A.context.setFocus({ structureRef: { name: "caffeine_conf1" }, taskRef: { jobId: "job-42", attempt: 2 } }, "test");
-    await flush();
-    assert(viewer.calls.includes("updateContext@" + snap.revision));
-    assertEq(dom.chip.getAttribute("data-empty"), "false");
-    A.layout.disposeAll();
-    assertEq(viewer.calls.filter((c) => c === "dispose").length, 1);
-    assertEq(energy.calls.filter((c) => c === "dispose").length, 1);
-    assertEq(A.layout.listPanels().length, 0);
+    A.context.setFocus({structureRef:{name:"caffeine"}}, "test");
+    A.layout.applyRecipe("molecular"); await flush();
+    const viewer=doc.getElementById("acp-panel-shared-viewer");
+    assert(viewer && viewer.parentNode === dom.slots.molecular.main);
+    assertEq(dom.slots.molecular.bottom.children.length, 0);
+    A.layout.applyRecipe("molecular"); await flush();
+    assertEq(log.length,1); A.layout.disposeAll();
+    assertEq(log[0].calls.filter(c=>c==="dispose").length,1);
   });
 
   await test("acp2_shell_bootstrap: Alt+1–6 switches views and preserves one viewer", async () => {
-    const { sandbox, doc, dom, A } = setup();
-    const log = [];
-    // The research main panel is the project network (network contract §6);
-    // agent-workspace is still registered as a module, just not the default.
-    registerStub(A, "reaction-network", log, { provides: ["network.read"], binds: ["networkNodeId"] });
-    registerStub(A, "molecule-viewer", log, { provides: ["viewer"], binds: ["structureRef"] });
-    registerStub(A, "task-explorer", log, { provides: ["task-explorer"], binds: ["taskRef"] });
-    registerStub(A, "files-workspace", log, { provides: ["project.files"], binds: ["projectId"] });
-
-    A.bootstrap.boot();
-    await flush();
-    const network = log.find((e) => e.module === "reaction-network");
-
-    // Alt+3 → molecular
-    doc.dispatchEvent({ type: "keydown", key: "3", altKey: true, ctrlKey: false, metaKey: false, preventDefault() {} });
-    await flush();
-    assertEq(A.layout.getCurrentWorkspace(), "molecular");
-    assertEq(dom.shell.getAttribute("data-workspace"), "molecular");
-    assertEq(doc.getElementById("acp-ws-molecular").hidden, false, "molecular visible");
-    assertEq(doc.getElementById("acp-ws-research").hidden, true, "research hidden");
-    assertEq(doc.getElementById("acp-tab-molecular").getAttribute("aria-checked"), "true");
-    assertEq(doc.getElementById("acp-tab-molecular").getAttribute("aria-current"), "page");
-    assertEq(doc.getElementById("acp-tab-research").getAttribute("aria-checked"), "false");
-    assertEq(doc.getElementById("acp-tab-research").getAttribute("tabindex"), "-1", "roving tabindex");
-
-    // viewer MIGRATED to molecular main — same element, no remount
-    const viewer = log.find((e) => e.module === "molecule-viewer");
-    const viewerEl = doc.getElementById("acp-panel-shared-viewer");
-    assert(viewerEl.parentNode === dom.slots.molecular.main,  "viewer migrated to molecular main");
-    assertEq(viewer.calls.filter((c) => c === "mount").length, 1, "migration did NOT remount");
-    assert(viewer.calls.includes("mount"), "viewer mounted in C");
-    assert(network.calls.includes("suspend"), "hidden-workspace panel suspended");
-
-    // Alt+5 → execution: the same Viewer moves to the Validation MAIN column
-    // (§13.16.7: viewer left / science rail right).
-    doc.dispatchEvent({ type: "keydown", key: "5", altKey: true, ctrlKey: false, metaKey: false, preventDefault() {} });
-    await flush();
-    assertEq(A.layout.getCurrentWorkspace(), "execution");
-    assert(viewerEl.parentNode === dom.slots.execution.main, "viewer moved to F main (viewer left)");
-    assertEq(viewer.calls.filter((c) => c === "mount").length, 1, "still one mount");
-    assert(viewer.calls.includes("suspend"), "viewer suspended while moving C → F");
-    assert(viewer.calls.includes("resume"), "viewer resumed after moving C → F");
-    assert(doc.getElementById("acp-panel-exec-results"), "F results panel rendered");
-    assert(dom.slots.execution.side.children.indexOf(doc.getElementById("acp-panel-exec-results")) !== -1,
-      "the science rail is the side column");
-
-    // Alt+6 → files: its own workspace panel is mounted, no viewer duplicate.
-    doc.dispatchEvent({ type: "keydown", key: "6", altKey: true, ctrlKey: false, metaKey: false, preventDefault() {} });
-    await flush();
-    assertEq(A.layout.getCurrentWorkspace(), "files");
-    assert(doc.getElementById("acp-panel-files-workspace"), "files workspace rendered");
-    assertEq(viewer.calls.filter((c) => c === "mount").length, 1, "files view does not mount a second viewer");
-
-    // Alt+1 → back to research
-    doc.dispatchEvent({ type: "keydown", key: "1", altKey: true, ctrlKey: false, metaKey: false, preventDefault() {} });
-    await flush();
-    assertEq(A.layout.getCurrentWorkspace(), "research");
-    assert(viewerEl.parentNode === dom.slots.execution.main, "hidden F keeps the single viewer instance");
-    assertEq(viewer.calls.filter((c) => c === "mount").length, 1, "single mount across views");
-    assert(network.calls.includes("resume"), "research panel resumed on return");
-
-    // Alt+0 is not a workspace shortcut — no crash, no switch
-    doc.dispatchEvent({ type: "keydown", key: "0", altKey: true, ctrlKey: false, metaKey: false, preventDefault() {} });
-    assertEq(A.layout.getCurrentWorkspace(), "research");
+    const {doc, dom, A} = setup(); const log=[];
+    registerStub(A,"reaction-network",log,{provides:["network.read"],binds:["networkNodeId"]});
+    registerStub(A,"molecule-viewer",log,{provides:["structure.render"],binds:["structureRef"]});
+    registerStub(A,"energy-profile",log,{provides:["energy.profile"],binds:["taskRef"]});
+    A.bootstrap.boot(); A.context.setFocus({structureRef:{name:"selected"},taskRef:{jobId:"j",attempt:1}},"test");
+    for (const key of ["3","5","1"]) { doc.dispatchEvent({type:"keydown",key,altKey:true,ctrlKey:false,metaKey:false,preventDefault(){}}); await flush(); }
+    assertEq(A.layout.getCurrentWorkspace(),"research");
+    const viewer=log.find(e=>e.module==="molecule-viewer");
+    assertEq(viewer.calls.filter(c=>c==="mount").length,1);
+    assert(doc.getElementById("acp-panel-shared-viewer").parentNode === dom.slots.molecular.main);
+    assert(doc.getElementById("acp-panel-exec-energy").parentNode === dom.slots.execution.main);
+    assertEq(dom.slots.execution.side.children.length,0);
   });
 
   // ── 2. panel-local error boundary + retry ──
@@ -455,13 +382,13 @@ module.exports.register = async function (h) {
     const { doc, A } = setup();
     const log = [];
     let failNext = { value: true };
-    assertEq(A.registry.register({ id: "results-workspace", interfaceVersion: 1, version: "0.1.0", provides: ["energy.profile"], binds: ["taskRef"] }, function () {
-      const entry = { module: "results-workspace", calls: [] }; log.push(entry);
+    assertEq(A.registry.register({ id: "energy-profile", interfaceVersion: 1, version: "0.1.0", provides: ["energy.profile"], binds: ["taskRef"] }, function () {
+      const entry = { module: "energy-profile", calls: [] }; log.push(entry);
       return { mount() { entry.calls.push("mount"); if (failNext.value) { failNext.value = false; throw new Error("energy forced mount failure"); } }, updateContext() {}, dispose() { entry.calls.push("dispose"); } };
     }).ok, true);
     registerStub(A, "molecule-viewer", log, { provides: ["viewer"], binds: ["structureRef"] });
-    A.bootstrap.boot(); A.layout.applyRecipe("execution"); await flush();
-    const energyEl = doc.getElementById("acp-panel-exec-results");
+    A.bootstrap.boot(); A.context.setFocus({taskRef:{jobId:"j"}},"test"); A.layout.applyRecipe("molecular"); A.context.setFocus({structureRef:{name:"s"}},"test"); A.layout.applyRecipe("molecular"); A.layout.applyRecipe("execution"); await flush();
+    const energyEl = doc.getElementById("acp-panel-exec-energy");
     const viewerEl = doc.getElementById("acp-panel-shared-viewer");
     assertEq(energyEl.getAttribute("data-acp-state"), "error");
     assert(energyEl.querySelector(".acp-state-msg").textContent.includes("forced mount failure"));
@@ -471,7 +398,7 @@ module.exports.register = async function (h) {
     retryBtn.dispatch("click", {}); await flush();
     assertEq(energyEl.getAttribute("data-acp-state"), "ready");
     assert(Number(energyEl.getAttribute("data-acp-generation")) > Number(gen1));
-    assertEq(log.filter((e) => e.module === "results-workspace").length, 2);
+    assertEq(log.filter((e) => e.module === "energy-profile").length, 2);
   });
 
   // ── 3. demo recipe + commands routing ──
@@ -524,12 +451,12 @@ module.exports.register = async function (h) {
     const { doc, A } = setup(); const log = [];
     registerStub(A, "reaction-network", log, { provides: ["network.read"], binds: ["networkNodeId"] });
     registerStub(A, "molecule-viewer", log, { provides: ["structure.render"], binds: ["structureRef"] });
-    registerStub(A, "results-workspace", log, { provides: ["energy.profile"], binds: ["taskRef"], stamp: true });
+    registerStub(A, "energy-profile", log, { provides: ["energy.profile"], binds: ["taskRef"], stamp: true });
     A.bootstrap.boot(); await flush();
     assertEq(A.layout.getCurrentWorkspace(), "research");
     const res = A.commands.openTask({ jobId: "job-p0-2", attempt: 1, source: "test:agent-card" });
     await flush();
-    const energyEl = doc.getElementById("acp-panel-exec-results");
+    const energyEl = doc.getElementById("acp-panel-exec-energy");
     const viewerEl = doc.getElementById("acp-panel-shared-viewer");
     assertEq(res.ok, true, JSON.stringify(res));
     assertEq(res.targetInstanceId, null, "context is delivered while F mounts");
@@ -538,11 +465,10 @@ module.exports.register = async function (h) {
     // §13.16.7 flipped the columns: the focus walk is slot order, so the new
     // surface's FIRST panel is now the viewer (main/left) and the task lands in
     // the science rail (side/right). The task still arrives in the rail.
-    assert(doc.activeElement === viewerEl.querySelector(".acp-panel-title"),
+    assert(doc.activeElement === energyEl.querySelector(".acp-panel-title"),
       "focus enters the Validation surface at its first panel (viewer, left)");
-    assertEq(A.layout.focusOrder("execution").order.slice(-4), [
-      "panel-title:shared-viewer", "panel-content:shared-viewer",
-      "panel-title:exec-results", "panel-content:exec-results",
+    assertEq(A.layout.focusOrder("execution").order.slice(-2), [
+      "panel-title:exec-energy", "panel-content:exec-energy",
     ], "the science rail is the next stop in the walk");
     assertEq(A.context.getSnapshot().taskRef.jobId, "job-p0-2");
     assertEq(energyEl.getAttribute("data-acp-state"), "ready", "the results rail mounted with the task");
@@ -572,7 +498,7 @@ module.exports.register = async function (h) {
     registerStub(A, "reaction-network", log, { provides: ["network.read"], binds: ["networkNodeId"] });
     registerStub(A, "molecule-viewer", log, { provides: ["structure.render"], binds: ["structureRef"] });
     registerStub(A, "config-workspace", log, { provides: ["task.wizard"], binds: [] });
-    registerStub(A, "results-workspace", log, { provides: ["energy.profile"], binds: ["taskRef"] });
+    registerStub(A, "energy-profile", log, { provides: ["energy.profile"], binds: ["taskRef"] });
     A.bootstrap.boot();
     await flush();
     A.context.setFocus({ taskRef: { jobId: "old-job", attempt: 1 }, structureRef: { kind: "inline-xyz", text: "1\nH\nH 0 0 0" } }, "test");
@@ -583,9 +509,10 @@ module.exports.register = async function (h) {
     assertEq(snap.taskRef, null, "project switch clears the old task");
     assertEq(snap.structureRef, null, "project switch clears the old structure");
     for (const ws of ["molecular", "config", "execution"]) {
+      A.context.setFocus({structureRef:{name:"new-project-structure"},taskRef:{jobId:"new-project-job"}},"test");
       A.layout.switchWorkspace(ws);
       await flush();
-      const moduleId = ws === "molecular" ? "molecule-viewer" : ws === "config" ? "config-workspace" : "results-workspace";
+      const moduleId = ws === "molecular" ? "molecule-viewer" : ws === "config" ? "config-workspace" : "energy-profile";
       const entry = log.find((e) => e.module === moduleId);
       assertEq(entry.snapshots[entry.snapshots.length - 1].projectId, "project-real", moduleId + " received the project scope");
     }

@@ -210,8 +210,8 @@ ACPShell.researchNavigation = (function () {
    * UI-05a: the Guide state renders the REAL `research-guide` module.
    *
    * The static card in next/index.html is the pre-boot / no-module FALLBACK and
-   * stays in the DOM (it carries the same copy and the same disabled drawing
-   * entry). Once the module mounts, the card is hidden and every entry — the
+   * stays available until the module mounts. After a successful mount it is
+   * detached, so CSS cannot expose a second copy. Every entry — the
    * unavailable one included — comes from the module, so there is exactly one
    * live Guide surface. A mount failure keeps the fallback visible instead of
    * drawing an empty state.
@@ -235,6 +235,7 @@ ACPShell.researchNavigation = (function () {
       commands: deps.commands || (window.ACPShell && ACPShell.commands) || null,
       navigation: api
     };
+    var card = guideEl.querySelector ? guideEl.querySelector(".acp-guide-card") : null;
     var instance = null;
     try {
       instance = resolved.factory(moduleDeps);
@@ -257,8 +258,11 @@ ACPShell.researchNavigation = (function () {
     }
     guideModule = instance;
     // The static card is the fallback copy only; the module owns the Guide now.
-    var card = guideEl.querySelector ? guideEl.querySelector(".acp-guide-card") : null;
-    if (card) card.hidden = true;
+    if (card) {
+      card.hidden = true;
+      if (card.parentNode) card.parentNode.removeChild(card);
+    }
+    if (guideEl.setAttribute) guideEl.setAttribute("aria-labelledby", "acp-guide-mod-title");
     if (guideEl.setAttribute) guideEl.setAttribute("data-guide-module", "research-guide");
     updateGuideContext();
     return guideModule;
@@ -684,7 +688,7 @@ ACPShell.researchNavigation = (function () {
         link.objectId = null;
       }
     }
-    if (!link.jobId && !link.structureId && !link.nodeId && !link.objectId) return null;
+    if (!link.projectId && !link.jobId && !link.structureId && !link.nodeId && !link.objectId) return null;
     return link;
   }
 
@@ -718,6 +722,10 @@ ACPShell.researchNavigation = (function () {
     plan.patch = {};
     plan.notice = null;
     if (link.projectId) plan.patch.projectId = link.projectId;
+    if (link.projectId && !link.jobId && !link.structureId && !link.nodeId && !link.objectId) {
+      plan.surface = "chemical-network"; plan.route = "research";
+    }
+
     if (link.jobId) {
       plan.patch.taskRef = { jobId: link.jobId, attempt: link.attempt };
       plan.surface = "validation";
@@ -729,8 +737,9 @@ ACPShell.researchNavigation = (function () {
     if (link.structureId) {
       plan.patch.structureRef = { structureId: link.structureId, source: "deep-link" };
       plan.surface = "validation";
-      plan.route = surfaceRoute("validation");
+      plan.route = "molecular";
       plan.panel = { bindsField: "structureRef", providesTag: "structure.render" };
+    plan.strictCapability = true;
       plan.method = "loadStructure";
       plan.ref = plan.patch.structureRef;
     }
@@ -839,6 +848,15 @@ ACPShell.researchNavigation = (function () {
     // Always the CANONICAL route of the surface: a legacy alias (`molecular`)
     // resolves to Validation, it does not create a fourth destination.
     plan.route = target.surface.route;
+    if (targetId === "molecular") plan.route = "molecular";
+    if (plan.surface === "validation") {
+      var selectedContext = context();
+      var selected = selectedContext && selectedContext.getSnapshot ? selectedContext.getSnapshot() : {};
+      if (!selected.structureRef && !(selected.taskRef && selected.taskRef.jobId)) {
+        plan.surface = "chemical-network"; plan.route = "research";
+      }
+    }
+
     plan.rule = "explicit";
     plan.source = options.source || "shell.research-navigation.switchSurface";
     plan.returnToken = !!options.returnToken && plan.surface !== "chemical-network";
@@ -869,6 +887,16 @@ ACPShell.researchNavigation = (function () {
       };
       plan.panel = { bindsField: "projectId", providesTag: "project.files" };
     }
+    return plan;
+  }
+
+  /** Explicit home keeps the selected project and all module drafts. */
+  function planGoHome() {
+    var plan = basePlan("home");
+    plan.guide = true;
+    plan.rule = "explicit";
+    plan.invalidate = true;
+    plan.source = "shell.home";
     return plan;
   }
 
@@ -914,11 +942,11 @@ ACPShell.researchNavigation = (function () {
     plan.route = surfaceRoute("validation");
     plan.rule = "explicit";
     plan.source = ref.source || "shell.commands.openValidation";
-    plan.returnToken = true;
+    plan.returnToken = state.primaryView !== "validation";
     var taskRef = { jobId: ref.jobId, attempt: typeof ref.attempt === "number" ? ref.attempt : null };
     if (ref.taskId) taskRef.taskId = String(ref.taskId);
     if (ref.workflow) taskRef.workflow = String(ref.workflow);
-    plan.patch = { taskRef: taskRef };
+    plan.patch = { taskRef: taskRef, structureRef: null };
     if (ref.nodeId) plan.patch.networkNodeId = String(ref.nodeId);
     addObjectFocus(plan, ref);
     plan.panel = { bindsField: "taskRef", providesTag: "energy.profile" };
@@ -946,11 +974,12 @@ ACPShell.researchNavigation = (function () {
     plan.source = options.source || "shell.commands.openStructure";
     plan.patch = { structureRef: ref };
     plan.panel = { bindsField: "structureRef", providesTag: "structure.render" };
+    plan.strictCapability = true;
     plan.method = ref.preview ? null : "loadStructure";
     plan.ref = ref;
     plan.skipNavigate = !!ref.preview;
     plan.routeFromPanel = true;
-    plan.fallbackRoute = surfaceRoute("validation");
+    plan.fallbackRoute = "molecular";
     return plan;
   }
 
@@ -1102,23 +1131,9 @@ ACPShell.researchNavigation = (function () {
 
   function bindGuide(d) {
     if (!d || !d.getElementById) return;
-    var importBtn = d.getElementById("acp-guide-import");
-    if (importBtn && importBtn.addEventListener) {
-      importBtn.addEventListener("click", function () {
-        var commands = deps.commands || (window.ACPShell && ACPShell.commands);
-        if (commands && typeof commands.startResearch === "function") commands.startResearch({ source: "shell.guide.import" });
-      });
-    }
-    var continueBtn = d.getElementById("acp-guide-continue");
-    if (continueBtn && continueBtn.addEventListener) {
-      // "Continue a project" opens the REAL project picker; the shell never
-      // invents a project and never fakes a 404-free fallback.
-      continueBtn.addEventListener("click", function () {
-        var projectBtn = d.getElementById("acp-project-btn");
-        if (projectBtn && projectBtn.click) { projectBtn.click(); return; }
-        if (projectBtn && projectBtn.focus) projectBtn.focus();
-      });
-    }
+    var newBtn = d.getElementById("acp-guide-new"), continueBtn = d.getElementById("acp-guide-continue");
+    if (newBtn) newBtn.addEventListener("click", function() { ACPShell.projectSwitcher.createPage(); });
+    if (continueBtn) continueBtn.addEventListener("click", function() { ACPShell.projectSwitcher.managementPage(); });
   }
 
   function reset() {
@@ -1168,6 +1183,7 @@ ACPShell.researchNavigation = (function () {
     // plans
     resolveInitialView: resolveInitialView,
     normalizeDeepLink: normalizeDeepLink,
+    planGoHome: planGoHome,
     planStartResearch: planStartResearch,
     planOpenResearchObject: planOpenResearchObject,
     planOpenValidation: planOpenValidation,

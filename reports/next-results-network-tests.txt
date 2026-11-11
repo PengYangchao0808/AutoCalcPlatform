@@ -1,0 +1,67 @@
+# acp2_module_reaction_network
+  ok - reaction-network: BFS depth layout survives a cycle and drops unknown edges
+  ok - reaction-network: isolated nodes use a deterministic grid and components stay separate
+  ok - reaction-network: index loads pinned local UMD dependencies before the module
+  ok - reaction-network: SVG is deterministic, escaped and selection-aware
+  ok - reaction-network: wire payload maps to the graph — identity_kind, closed enum, no invented identity
+  ok - reaction-network: default source reads the project endpoint; adapter replaces it
+  ok - reaction-network: identity banner is honest about the identity level
+  ok - reaction-network: 空态 vs 未连接 vs 错误+重试 are distinct; retry replays the query
+  ok - reaction-network: node click navigates to the structure; lineage edge click opens the task
+  ok - reaction-network: Cytoscape uses ELK, an isolated grid, controls and real click navigation
+  ok - reaction-network: an all-isolated Cytoscape graph skips ELK and fits a 2x2 grid
+  ok - reaction-network: legacy mechanism fallback only without a projectId, and labelled
+  ok - reaction-network: the module only ever issues GET reads (no write endpoint)
+  ok - reaction-network: mixed identity banner carries the mixed copy AND both counts
+  ok - reaction-network: identity_kind decides the banner — molecule claims, structure never does, unknown stays raw
+  ok - reaction-network: per-node identity survives mapping; node click passes the right identity key
+  ok - reaction-network: canonical_smiles is shown for a molecule node and omitted when empty
+  ok - reaction-network: dispose clears the host, unsubscribes and drops a late response
+  ok - reaction-network: graph.v1 mapping keeps only the closed enums and counts what it drops
+  ok - reaction-network: layered layout nests structures under their species and is deterministic
+  ok - reaction-network: each relation and each claim is encoded by style AND text
+  ok - reaction-network: graph.v1 renders as a layered canvas and never runs a layout
+  ok - reaction-network: selecting inspects in place, without switching workspace
+  ok - reaction-network: the pre-UI-03 click semantics stay behind the compat switch
+  ok - reaction-network: a species lane expands and collapses without re-laying out
+  ok - reaction-network: layer / relation chips and the label filter hide without re-layout
+  ok - reaction-network: focus mode dims the neighbourhood and the legend collapses on demand
+  ok - reaction-network: the accessible tree view carries the same data and is keyboard driven
+  ok - reaction-network: truncated payload offers load-more, keeps the selection, dedupes pages
+  ok - reaction-network: empty project offers a next action; loading is a skeleton
+  ok - reaction-network: mixed identity in graph.v1 still exposes both counts
+  ok - reaction-network: the width bucket comes from the container and the observer is released
+  ok - reaction-network: a lineage edge opens its task, a hypothesis edge never does
+# acp2_module_reaction_network_query
+  ok - chemistry-graph: the new-contract URL is built with a clamped limit and an encoded cursor
+  ok - chemistry-graph: the layered graph is read first and kept when the route exists
+  ok - chemistry-graph: an absent route falls back to the B0/B1 network, once
+  ok - chemistry-graph: 405/501 and a foreign 2xx body are treated as absent, a 5xx is not
+  ok - chemistry-graph: a missing project or adapter is a structured rejection
+  ok - chemistry-graph: a missing project never downgrades another project
+# acp2_module_reaction_network_ui03
+  ok - ui03: the main graph shows a 120—220 × 42 species box with name + marks only
+  ok - ui03: an unnamed species reads 未命名物种 and identity never comes from the name
+  ok - ui03: 更多层级 restores every layer without a request, a layout or a moved node
+  ok - ui03: no conformer nodes → 结构记录，尚未构象聚类, and no structure is renamed
+  ok - ui03: a TS is an independent evidence capsule; a missing barrier is named, never numbered
+  ok - ui03: multiple reactants meet at a reaction junction, not a binary arrow
+  ok - ui03: lineage stays expert task genealogy, relations keep their own glyphs
+  ok - ui03: hover waits 180 ms, then shows a cache-only 2D preview with counts and gaps
+  ok - ui03: a fast pointer move cancels the stale timer and only the last object previews
+  ok - ui03: a prepared depiction is shown from cache; a hostile one is rejected
+  ok - ui03: Esc closes the hover preview and hands focus back to the graph
+  ok - ui03: the fixed inspector carries name/type, 2D, gaps, groups, pills and copyable ids
+  ok - ui03: 重新布局 is the only geometry recompute; 适应视图 fits; nothing else moves the graph
+  ok - ui03: returning to the network restores centre, zoom, filters, expansion and focus
+  ok - ui03: a deleted/merged focus is explained with alternatives, never re-targeted by name
+  ok - ui03: the canvas is arrow-key traversable and announces the selection
+  ok - ui03: the container width decides the layout, and the legend collapses into a menu
+  ok - ui03: the stylesheet aliases the §13.16.4 roles onto the ACP variables
+  ok - mini-cache: peek is cache-only, project-scoped and versioned
+  ok - mini-cache: every successful project render publishes; peek never fetches
+  ok - mini-cache: the legacy B0/B1 fallback publishes under the same project scope
+  ok - mini-cache: a project switch clears it and a foreign payload is never re-keyed
+  ok - mini-cache: a failed read clears the entry (the graph is unknown)
+
+62 passed, 0 failed

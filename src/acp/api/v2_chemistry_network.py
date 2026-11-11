@@ -36,16 +36,18 @@ Design rules:
 
 from __future__ import annotations
 
+import json
 import logging
 import sqlite3
 import threading
 from typing import Any
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Response
+from pydantic import BaseModel, ConfigDict, Field
 
 from acp.api.chemistry_graph_projection import build_chemistry_graph
-from acp.api.v1_routes import _command_error
+from acp.api.v1_routes import _artifact_error, _command_error, _require_entry_access
 from acp.api.v2_routes import (
     _chemistry_source_store,
     _fetch_network_sources,
@@ -60,18 +62,223 @@ from acp.api.v2_schemas import (
     V2ChemistryClaimRecord,
     V2ChemistryGraphResponse,
 )
+from acp_services.contracts.access import AccessAction
+from acp_services.data.artifacts import ArtifactError, ArtifactStore
+from acp_services.data.transfer import sha256_bytes
 from acp_services.store.chemistry_claims import (
     ChemistryClaimIdempotencyConflict,
     ChemistryClaimNotFoundError,
     ChemistryClaimRevisionConflict,
     ChemistryClaimStore,
 )
+from acp_services.workspace.entry_authz import EntryClass
 
 __all__ = ["router"]
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+_SPACE_RESOURCE = "molecular-space"
+_SPACE_REPORT_SCHEMA = "acp3.chemistry.space-analysis.v1"
+_SPACE_INPUT_LIMIT = 500
+
+
+class SpaceAnalysisRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    distance_threshold: float = Field(default=0.4, ge=0, le=1, allow_inf_nan=False)
+
+
+def _space_bytes(payload: Any) -> bytes:
+    return json.dumps(
+        payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+
+
+def _space_input(manager: Any, project: str) -> list[dict[str, Any]]:
+    from cccp.analysis.structure.identity import SCHEME
+
+    identities = _resolve_network_identities(manager, project, limit=_SPACE_INPUT_LIMIT)
+    if identities is None:
+        raise HTTPException(503, "identity_registry_unavailable")
+    if len(identities) >= _SPACE_INPUT_LIMIT:
+        remaining = _resolve_network_identities(
+            manager, project, limit=1, offset=_SPACE_INPUT_LIMIT
+        )
+        if remaining is None:
+            raise HTTPException(503, "identity_registry_unavailable")
+        if remaining or len(identities) > _SPACE_INPUT_LIMIT:
+            raise HTTPException(413, "chemical_space_input_budget_exceeded")
+    try:
+        sources = _chemistry_source_store(manager)
+        ts_keys = set()
+        cursor = None
+        seen = set()
+        for _ in range(5):
+            page = sources.query_sources(project_id=project, role="TS", limit=100, cursor=cursor)
+            ts_keys.update(row.get("molecule_identity_key") for row in page["items"])
+            cursor = page.get("next_cursor")
+            if cursor is None:
+                break
+            if cursor in seen:
+                raise ValueError("repeated TS source cursor")
+            seen.add(cursor)
+        else:
+            raise HTTPException(413, "chemical_space_ts_source_budget_exceeded")
+    except (sqlite3.Error, OSError, ValueError) as exc:
+        raise HTTPException(503, "chemical_space_ts_source_unavailable") from exc
+    return [
+        {
+            "id": row["identity_key"],
+            "smiles": row.get("canonical_smiles"),
+            "charge": row.get("charge"),
+            "multiplicity": row.get("multiplicity"),
+            "scheme": row.get("scheme"),
+            "exclusion": "transition_state_requires_geometry"
+            if row["identity_key"] in ts_keys
+            else "unsupported_identity_scheme"
+            if row.get("scheme") != SCHEME
+            else None,
+        }
+        for row in sorted(identities, key=lambda row: row["identity_key"])
+    ]
+
+
+@router.post("/projects/{project_id}/chemistry/space-analyses", status_code=201)
+def create_space_analysis(
+    project_id: str, body: SpaceAnalysisRequest, request: Request
+) -> dict[str, Any]:
+    """Analyze a complete bounded project cohort and publish it as a Data artifact."""
+    project = _project_or_404(request, project_id)
+    for action in (AccessAction.READ, AccessAction.WRITE):
+        _require_entry_access(
+            request,
+            EntryClass.CACHE_READ,
+            project_id=project,
+            action=action,
+            resource_id=_SPACE_RESOURCE,
+        )
+    manager = _manager(request)
+    records = _space_input(manager, project)
+    try:
+        import numpy as np
+
+        from cccp.analysis.structure.network_space import molecular_space
+
+        result = molecular_space(
+            [row for row in records if row["exclusion"] is None],
+            distance_threshold=body.distance_threshold,
+            min_objects_for_clustering=3,
+        )
+    except ImportError as exc:
+        raise HTTPException(503, "chemical_space_dependency_unavailable") from exc
+    result["excluded"].extend(
+        {"id": row["id"], "reason": row["exclusion"]} for row in records if row["exclusion"]
+    )
+    ids = result["object_ids"]
+    stress = None
+    if len(ids) > 1:
+        distances = np.asarray(result["distance_matrix"])
+        norm = float(np.linalg.norm(distances))
+        if norm > 0:
+            coords = np.asarray([result["reference_positions"][key] for key in ids])
+            display_distances = np.linalg.norm(coords[:, None, :] - coords[None, :, :], axis=2)
+            stress = float(np.linalg.norm(display_distances - distances) / norm)
+    report = {
+        "schema": _SPACE_REPORT_SCHEMA,
+        "project_id": project,
+        "algorithm_version": 1,
+        "numpy_version": np.__version__,
+        "input_digest": "sha256:" + sha256_bytes(_space_bytes(records)),
+        "inputs": records,
+        "analysis": result,
+        "quality": {"normalized_distance_stress": stress, "eligible_objects": len(ids)},
+    }
+    try:
+        ref = ArtifactStore(manager.run_root / "artifact-store").publish_project(
+            project_id=project, resource_id=_SPACE_RESOURCE, body=_space_bytes(report)
+        )
+    except ArtifactError as exc:
+        raise _artifact_error(exc) from exc
+    return {"artifact_ref": ref.to_dict(), "report": report}
+
+
+@router.get("/projects/{project_id}/chemistry/space-analyses")
+def read_space_analysis(
+    project_id: str,
+    request: Request,
+    response: Response,
+    digest: str = Query(pattern=r"^(?:sha256:)?[0-9a-f]{64}$"),
+) -> dict[str, Any]:
+    """Restore the requested report and compare its immutable inputs to the registry."""
+    project = _project_or_404(request, project_id)
+    _require_entry_access(
+        request,
+        EntryClass.CACHE_READ,
+        project_id=project,
+        action=AccessAction.READ,
+        resource_id=_SPACE_RESOURCE,
+    )
+    manager = _manager(request)
+    try:
+        ref, data = ArtifactStore(manager.run_root / "artifact-store").read_project(
+            project_id=project, resource_id=_SPACE_RESOURCE, digest=digest
+        )
+    except ArtifactError as exc:
+        raise _artifact_error(exc) from exc
+    try:
+        report = json.loads(data)
+        if (
+            report["schema"] != _SPACE_REPORT_SCHEMA
+            or report["project_id"] != project
+            or report["input_digest"] != "sha256:" + sha256_bytes(_space_bytes(report["inputs"]))
+        ):
+            raise ValueError("unexpected report identity")
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(409, "chemical_space_report_invalid") from exc
+    try:
+        current_digest = "sha256:" + sha256_bytes(_space_bytes(_space_input(manager, project)))
+    except HTTPException as exc:
+        state = "unverified"
+        reasons = [exc.detail]
+    else:
+        state = "current" if current_digest == report["input_digest"] else "stale"
+        reasons = [] if state == "current" else ["input_snapshot_changed"]
+    response.headers["Cache-Control"] = "no-store"
+    return {"artifact_ref": ref.to_dict(), "report": report, "state": state, "reasons": reasons}
+
+
+@router.post("/projects/{project_id}/chemistry/space-preview")
+def project_space_preview(project_id: str, request: Request) -> dict[str, Any]:
+    """Explicit bounded analysis of registered topologies; no store writes/QC."""
+    from cccp.analysis.structure.network_space import molecular_space
+
+    manager = _manager(request)
+    project_id = _project_or_404(request, project_id)
+    identities = _resolve_network_identities(manager, project_id, limit=500)
+    if identities is None:
+        raise HTTPException(status_code=503, detail="identity_registry_unavailable")
+    truncated = len(identities) > 500
+    identities = identities[:500]
+    records = [
+        {
+            "id": row["identity_key"],
+            "smiles": row.get("canonical_smiles"),
+            "charge": row.get("charge"),
+            "multiplicity": row.get("multiplicity"),
+        }
+        for row in identities
+    ]
+    try:
+        result = molecular_space(records)
+    except ImportError as exc:
+        raise HTTPException(
+            status_code=503, detail="chemical_space_dependency_unavailable"
+        ) from exc
+    result["project_id"] = project_id
+    result["preview_only"] = True
+    result["possibly_truncated"] = truncated or len(records) == 500
+    return result
+
 
 #: Sources scanned per graph request.  The graph must answer from a bounded
 #: cache-only SELECT budget (same 100-row page and page budget as the network
@@ -128,9 +335,7 @@ def _project_claims(manager: Any, project_id: str) -> list[dict[str, Any]]:
             project_id=project_id, limit=GRAPH_CLAIM_LIMIT
         )
     except (sqlite3.Error, OSError) as exc:
-        logger.warning(
-            "chemistry graph: claim read failed for %s: %s", project_id, exc
-        )
+        logger.warning("chemistry graph: claim read failed for %s: %s", project_id, exc)
         return []
     claims: list[dict[str, Any]] = []
     for row in rows:
@@ -273,6 +478,9 @@ def update_chemistry_claim(
     manager = _manager(request)
     project_id = _project_or_404(request, body.project_id)
     claim = body.claim.model_dump(mode="json")
+    previous = _claim_store(manager).get(project_id=project_id, claim_id=claim_id)
+    if previous is not None and previous["claim"].get("kind"):
+        raise HTTPException(409, "versioned_record_requires_its_own_endpoint")
     try:
         row = _claim_store(manager).update_cas(
             project_id=project_id,
@@ -284,9 +492,7 @@ def update_chemistry_claim(
             source=str(claim["source"]),
         )
     except ChemistryClaimNotFoundError as exc:
-        raise HTTPException(
-            status_code=404, detail=f"Claim not found: {claim_id}"
-        ) from exc
+        raise HTTPException(status_code=404, detail=f"Claim not found: {claim_id}") from exc
     except ChemistryClaimRevisionConflict as exc:
         raise _command_error(
             409,

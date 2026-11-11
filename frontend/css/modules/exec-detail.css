@@ -10,8 +10,8 @@
   height: 100%;
   box-sizing: border-box;
   overflow: auto;
-  background: var(--bg-base, #0b0f14);
-  color: var(--text-primary, #e5edf5);
+  background: var(--bg-base, #090b10);
+  color: var(--text-primary, #f0f6fc);
   font-size: 12px;
 }
 
@@ -560,7 +560,7 @@
 }
 
 .acp-ev-tree-item[data-acp-tree-kind="dir"] .acp-ev-tree-name {
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-ev-tree-item[data-acp-tree-kind="file"] .acp-ev-tree-name {

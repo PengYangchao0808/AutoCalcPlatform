@@ -1,0 +1,60 @@
+{
+  "next": {
+    "project": "918a7573-34d6-4aee-9179-b4dd9f1dfbb7",
+    "job": "cn14-conformer-report-fixture",
+    "currentAttempt": 2,
+    "restoredAttempt": 1,
+    "versions": [
+      {
+        "digest": "sha256:34bd1d7ef71508e8a2addcc59565080714e9ff7b9f07df405736fff440396768",
+        "threshold": 0.1,
+        "sources": 3
+      },
+      {
+        "digest": "sha256:4c608b0d15e318e59db844146cd6d01708c1dda922d0f0ee5ee644e118059763",
+        "threshold": 0.5,
+        "sources": 3
+      }
+    ],
+    "invalidDigestRefused": true,
+    "foreignProjectStatus": 404,
+    "bottomBarTask": "cn14-conformer-report-fixture",
+    "frequencyState": "unavailable",
+    "frequencyReason": "task_directory_missing",
+    "layout": {
+      "rows": 10,
+      "overlapCount": 0,
+      "horizontalOverflow": 0,
+      "widestControl": 316
+    }
+  },
+  "dsh": {
+    "project": "918a7573-34d6-4aee-9179-b4dd9f1dfbb7",
+    "job": "cn14-conformer-report-fixture",
+    "currentAttempt": 2,
+    "restoredAttempt": 1,
+    "versions": [
+      {
+        "digest": "sha256:34bd1d7ef71508e8a2addcc59565080714e9ff7b9f07df405736fff440396768",
+        "threshold": 0.1,
+        "sources": 3
+      },
+      {
+        "digest": "sha256:4c608b0d15e318e59db844146cd6d01708c1dda922d0f0ee5ee644e118059763",
+        "threshold": 0.5,
+        "sources": 3
+      }
+    ],
+    "invalidDigestRefused": true,
+    "foreignProjectStatus": 404,
+    "bottomBarTask": "cn14-conformer-report-fixture",
+    "frequencyState": "unavailable",
+    "frequencyReason": "task_directory_missing",
+    "layout": {
+      "rows": 10,
+      "overlapCount": 0,
+      "horizontalOverflow": 0,
+      "widestControl": 316
+    }
+  }
+}

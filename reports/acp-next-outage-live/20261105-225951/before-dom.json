@@ -1,0 +1,36 @@
+{
+  "capturedAt": "2026-11-05T15:02:41.702Z",
+  "title": "",
+  "url": "http://127.0.0.1:62745/",
+  "readyState": "complete",
+  "visibilityState": "visible",
+  "bodyText": "dsh web authentication required; reopen the URL printed by dsh web.\n",
+  "activeElement": {
+    "tag": "BODY",
+    "id": "",
+    "className": "",
+    "role": null,
+    "text": "dsh web authentication required; reopen the URL printed by dsh web.",
+    "rect": {
+      "x": 8,
+      "y": 13,
+      "width": 1424,
+      "height": 15
+    },
+    "visible": true,
+    "outerHTML": "<body><pre style=\"word-wrap: break-word; white-space: pre-wrap;\">dsh web authentication required; reopen the URL printed by dsh web.\n</pre></body>"
+  },
+  "acpTarget": null,
+  "acpTargetAncestors": [],
+  "mains": [],
+  "sidebars": [],
+  "acpNodes": [],
+  "dialogs": [],
+  "counts": {
+    "elements": 5,
+    "mains": 0,
+    "sidebars": 0,
+    "acpNodes": 0,
+    "dialogs": 0
+  }
+}

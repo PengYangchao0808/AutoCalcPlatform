@@ -1,0 +1,54 @@
+# acp2_module_viewer
+  ok - descriptor + instance surface match the module contract
+  ok - mount: attaches to any host div and shows the empty state (no fetch)
+  ok - structureRef update triggers fetch on the legacy v1 endpoint + scene render + geometry store
+  ok - remote structureRef uses the remote-files preview envelope; inline-xyz needs no fetch
+  ok - generation: A→B→A and late responses never cross (no stale DOM/store writes)
+  ok - dispose: idempotent, removes DOM + subscriptions, disposes scene, resets owned store
+  ok - mount failure stays local: broken context → error box in host, no exception escapes
+  ok - mount failure: invalid host rejects; missing visualization scripts degrade locally
+  ok - suspend/resume: hidden tears the framing observer down, resume re-frames; resize guarded
+  ok - fetch seam: no fetch anywhere → local error state, no crash; retry re-loads
+  ok - retry button re-drives the current load after an error
+  ok - molecule-view.js whitelist: pure parsers callable in a shared-state-free sandbox
+  ok - ?view=fixture drives the viewer offline and shows the visible fixture badge
+  ok - structure catalog: lazy load, grouped entries, entry geometry and store identity
+  ok - structure catalog: ?view=fixture renders grouped entries and entry geometry offline
+  ok - structure catalog: pending_fetch is an explicit empty warning and HTTP failure is an error
+  ok - structure catalog: external geometryRef highlights the matching entry (energy → catalog link)
+  ok - A-35: overlay renders second model + RMSD and blocks measurements on unproven mapping
+  ok - A-34: style preset and camera view persist per entry across remount
+  ok - A-36: IRC playback follows catalog frame order and stops at the end
+  ok - A-37: narrow mode is single-column and restores split at width >720
+  ok - A-42: vibration drawer loads modes negatives-first and selects by native mode_index
+  ok - A-42: vibration drawer reports unavailable data without fabricating modes
+  ok - A-43: vibration arrows draw per atom and animation stops without residual frames
+  ok - A-44: thermochemistry summary renders finite ensemble values
+  ok - A-44: missing thermochemistry is a visible warning, never zero-filled
+  ok - A-45 pure math: distance/angle/dihedral match hand-computed IUPAC values
+  ok - A-45 panel: opened with no structure shows an explicit local empty message
+  ok - A-45 distance: 2-atom click sequence shows progress, Å result, lines and label
+  ok - A-45 angle: 3-atom click sequence renders 90° at the centre atom
+  ok - A-45 dihedral: 4-atom picks keep the IUPAC sign (+90 / -90) across two sites
+  ok - A-45 invalid selection, delete and clear all stay local and explicit
+  ok - A-45 task switch and structure switch clear measurements + overlays
+  ok - A-45 overlay blocked: unproven mapping disables measuring with the legacy message
+  ok - A-46 pure: target validation enforces Å/° ranges and rejects NaN/blank
+  ok - A-46 pure: displacement moves only the intended atom and hits the target
+  ok - A-46 transaction: preview → apply → undo restores the exact original frame
+  ok - A-46 validation UI: out-of-range/NaN/blank/same targets never commit
+  ok - A-46 preview gate: one transaction at a time; cancel/abandon restore geometry
+  ok - A-46 switch: structure/task switch and dispose clear the transaction
+  ok - A-46 blocked: unproven overlay mapping disables editing with an explicit message
+  ok - A-46 blocked: IRC playback pauses editing with an explicit message
+  ok - A-46 blocked: vibration animation discards the local edit and pauses editing
+  ok - A-46 busy: a reentrant apply during commit is ignored (one transaction only)
+  ok - A-47 save: committed edit → confirmation → exact structure-assets body + receipt
+  ok - A-47 failure: backend error keeps the whole edit + retry succeeds
+  ok - A-47 no-save gates: original, preview and undo-all never write
+  ok - A-47 busy/dispose/late: one in-flight save, and stale results never write
+  ok - A-47 pure: name sanitation, payload body and response receipt validation
+  ok - A-45/A-46/A-47 source pin: bounded scene, no vendor literal, no store writes, no task commands
+  ok - module parser: multi-frame + frameIndex clamp behave like the frozen contract
+
+51 passed, 0 failed

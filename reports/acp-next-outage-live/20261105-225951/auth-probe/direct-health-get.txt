@@ -1,0 +1,12 @@
+﻿GET http://127.0.0.1:62745/acp-api/health
+HTTP/1.1 200 OK
+content-type: application/json; charset=utf-8
+content-length: 91
+cache-control: no-cache
+Vary: Accept-Encoding
+Date: Thu, 05 Nov 2026 15:09:24 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"ok":true,"controller":"http://127.0.0.1:8765","upstream":{"code":"upstream_unreachable"}}
+

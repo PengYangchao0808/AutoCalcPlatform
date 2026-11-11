@@ -1,0 +1,288 @@
+{
+  "$defs": {
+    "UnifiedEdge": {
+      "description": "Reaction participant connections preserve roles and integer coefficients.",
+      "properties": {
+        "edge_id": {
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "evidence_ref": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Ref"
+        },
+        "from": {
+          "title": "From",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "relation": {
+          "enum": [
+            "lineage",
+            "shared_structure",
+            "verified_relation",
+            "hypothesis",
+            "reaction_participant"
+          ],
+          "title": "Relation",
+          "type": "string"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "edge_id",
+        "relation",
+        "from",
+        "to"
+      ],
+      "title": "UnifiedEdge",
+      "type": "object"
+    },
+    "UnifiedNode": {
+      "description": "Explicit v2 node vocabulary; the legacy model stays closed.",
+      "properties": {
+        "claim_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "supported",
+                "refuted",
+                "inconclusive",
+                "not_evaluated"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Claim Status"
+        },
+        "identity_kind": {
+          "default": "unidentified",
+          "enum": [
+            "molecule_v1",
+            "structure_content_v1",
+            "unidentified"
+          ],
+          "title": "Identity Kind",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        },
+        "layer": {
+          "enum": [
+            "species",
+            "structure",
+            "conformer",
+            "transition_state",
+            "task_attempt",
+            "reaction_step",
+            "task_record",
+            "reference"
+          ],
+          "title": "Layer",
+          "type": "string"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "molecule_identity_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Molecule Identity Key"
+        },
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "revision": {
+          "default": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "structure_checksum": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Structure Checksum"
+        },
+        "task_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/V2ChemistryGraphTaskRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "node_id",
+        "layer"
+      ],
+      "title": "UnifiedNode",
+      "type": "object"
+    },
+    "V2ChemistryGraphTaskRef": {
+      "description": "The task attempt a node or claim refers to (one frozen triple).",
+      "properties": {
+        "attempt": {
+          "default": 1,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "task_id"
+      ],
+      "title": "V2ChemistryGraphTaskRef",
+      "type": "object"
+    }
+  },
+  "description": "Bounded v2 snapshot. Truncated source reads never claim completeness.",
+  "properties": {
+    "claim_records": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Claim Records",
+      "type": "array"
+    },
+    "counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Counts",
+      "type": "object"
+    },
+    "diagnostics": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/UnifiedEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+    },
+    "identity_kind": {
+      "default": "structure_content_v1",
+      "enum": [
+        "structure_content_v1",
+        "molecule_v1",
+        "mixed"
+      ],
+      "title": "Identity Kind",
+      "type": "string"
+    },
+    "next_cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Next Cursor"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/UnifiedNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "project_id": {
+      "title": "Project Id",
+      "type": "string"
+    },
+    "schema": {
+      "const": "acp3.chemistry.graph.v2",
+      "default": "acp3.chemistry.graph.v2",
+      "title": "Schema",
+      "type": "string"
+    },
+    "snapshot_id": {
+      "title": "Snapshot Id",
+      "type": "string"
+    },
+    "truncated": {
+      "default": false,
+      "title": "Truncated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "project_id",
+    "snapshot_id"
+  ],
+  "title": "UnifiedGraph",
+  "type": "object"
+}

@@ -1,0 +1,31 @@
+{
+  "project": "80729fde-21c1-4add-9f01-1824dddadf89",
+  "job": "cn14-conformer-report-fixture",
+  "currentAttempt": 2,
+  "restoredAttempt": 1,
+  "versions": [
+    {
+      "digest": "sha256:48ee3c02273bd285cc7bb3665612b77b6b00950afa6a2198aa6e3832f4477b92",
+      "threshold": 0.5,
+      "sources": 3
+    },
+    {
+      "digest": "sha256:4974f0c21695f21cff5bf145947d768482ba2f2752e9bee49fe26efa83270978",
+      "threshold": 0.1,
+      "sources": 3
+    }
+  ],
+  "invalidDigestRefused": true,
+  "foreignProjectStatus": 404,
+  "bottomBarTask": "cn14-conformer-report-fixture",
+  "frequencyState": "unavailable",
+  "frequencyReason": "task_directory_missing",
+  "energyState": "unavailable",
+  "energyReason": "task_directory_missing",
+  "layout": {
+    "rows": 12,
+    "overlapCount": 0,
+    "horizontalOverflow": 0,
+    "widestControl": 316
+  }
+}

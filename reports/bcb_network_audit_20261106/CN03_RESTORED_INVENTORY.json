@@ -1,0 +1,312 @@
+{
+  "root": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs",
+  "database_task_count": 11,
+  "database_job_count": 4,
+  "excluded_task_count": 1,
+  "project_index_counts": {
+    "structure_source_index": 2,
+    "structure_identities": 2,
+    "chemistry_claims": 0
+  },
+  "tasks": [
+    {
+      "task_id": "20260822_232631_001_SUB__energy__mt4j6rrg__1",
+      "job_id": "20260822_232631_001_SUB__energy__mt4j6rrg__1",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "energy",
+      "status": "failed",
+      "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\20260822_232631_001_SUB__energy__mt4j6rrg__1",
+      "updated_at": "2026-11-06T04:05:45.750550+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/20260822_232631_001_SUB__energy__mt4j6rrg__1",
+      "disposition": "missing_directory",
+      "job_status": null,
+      "attempt": null
+    },
+    {
+      "task_id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+      "job_id": "20260823_145032_002_INT_S__energy__mt5g72i5__1",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "energy",
+      "status": "completed",
+      "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_S_Confsearch_TEST",
+      "updated_at": "2026-11-06T04:06:15.882683+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_S_Confsearch_TEST",
+      "disposition": "missing_directory",
+      "job_status": "completed",
+      "attempt": 1
+    },
+    {
+      "task_id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+      "job_id": "20260823_145032_003_INT_P__energy__mt5g72i5__2",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "energy",
+      "status": "completed",
+      "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_P_Confsearch_TEST",
+      "updated_at": "2026-11-06T04:06:15.882683+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_Confsearch_TEST",
+      "disposition": "missing_directory",
+      "job_status": "completed",
+      "attempt": 1
+    },
+    {
+      "task_id": "20260824_194151_001_PESsearch",
+      "job_id": "20260824_194151_001_PESsearch",
+      "project_id": "uncategorized",
+      "workflow": "PESsearch",
+      "status": "failed",
+      "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\uncategorized\\INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+      "updated_at": "2026-11-06T04:05:45.750550+00:00",
+      "directory": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+      "disposition": "missing_directory",
+      "job_status": null,
+      "attempt": null
+    },
+    {
+      "task_id": "20260824_194807_002_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "job_id": "20260824_194807_002_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "project_id": "uncategorized",
+      "workflow": "PESsearch",
+      "status": "failed",
+      "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\uncategorized\\INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__02",
+      "updated_at": "2026-11-06T04:05:45.750550+00:00",
+      "directory": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__02",
+      "disposition": "missing_directory",
+      "job_status": null,
+      "attempt": null
+    },
+    {
+      "task_id": "20260824_201546_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "job_id": "20260824_201546_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "project_id": "uncategorized",
+      "workflow": "PESsearch",
+      "status": "failed",
+      "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\uncategorized\\INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__03",
+      "updated_at": "2026-11-06T04:05:45.750550+00:00",
+      "directory": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST__03",
+      "disposition": "missing_directory",
+      "job_status": null,
+      "attempt": null
+    },
+    {
+      "task_id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "job_id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "project_id": "uncategorized",
+      "workflow": "PESsearch",
+      "status": "completed",
+      "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\uncategorized\\INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+      "updated_at": "2026-11-06T04:06:15.883683+00:00",
+      "directory": "uncategorized/INT_P_energy_mt5g72i5_2_global_min.xyz_PESsearch_TEST",
+      "disposition": "missing_directory",
+      "job_status": "completed",
+      "attempt": 1
+    },
+    {
+      "task_id": "20260829_182412_001_BatchOptimize",
+      "job_id": "20260829_182412_001_BatchOptimize",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "BatchOptimize",
+      "status": "running",
+      "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\TS1_BatchOptimize",
+      "updated_at": "2026-11-06T04:05:45.750550+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize",
+      "disposition": "local_material",
+      "job_status": null,
+      "attempt": null,
+      "materials": {
+        "manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/RESULT/result_manifest.json",
+          "availability": "missing"
+        },
+        "products": [],
+        "scan_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/RESULT/mechanism/s2_path_manifest.json",
+          "availability": "missing"
+        },
+        "legacy_profile": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/RESULT/pes_search/pes_profile.json",
+          "availability": "missing"
+        },
+        "frames": [],
+        "requested_points": null,
+        "scan_input": null,
+        "candidate_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/RESULT/mechanism/s2_candidate_manifest.json",
+          "availability": "missing"
+        },
+        "candidates": [],
+        "review": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/RESULT/mechanism/s2_review.json",
+            "availability": "missing"
+          },
+          "status": null,
+          "selected_ts": null,
+          "selected_intermediates": null
+        },
+        "checkpoint": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/WORK/00_RUNTIME/checkpoint.json",
+            "availability": "present",
+            "size": 1370,
+            "sha256": "f7c88045bdb073bc139a95fdaeca08cbe3122298eb1cd8addd052471e78fea30"
+          },
+          "items": [
+            {
+              "item_id": "item_001",
+              "candidate_id": "ts_guess_017",
+              "status": "failed",
+              "error": "optimization failed for item_001: transition_state_opt: ORCA transition-state optimization failed; fresh_hessian_restart: ORCA transition-state optimization failed; ts_mode_directed: ORCA transition-state optimization failed; calcall_opt: ORCA transition-state optimization failed"
+            }
+          ]
+        },
+        "job_file": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/TS1_BatchOptimize/job.json",
+            "availability": "missing"
+          },
+          "status": null
+        },
+        "calculation_reuse": "requires_existing_admission"
+      },
+      "status_conflicts": [
+        "orphan_running_task_vs_failed_checkpoint_item"
+      ]
+    },
+    {
+      "task_id": "20260829_182412_002_BatchOptimize",
+      "job_id": "20260829_182412_002_BatchOptimize",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "BatchOptimize",
+      "status": "running",
+      "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT1_BatchOptimize",
+      "updated_at": "2026-11-06T04:05:45.750550+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT1_BatchOptimize",
+      "disposition": "missing_directory",
+      "job_status": null,
+      "attempt": null
+    },
+    {
+      "task_id": "20260830_125119_001_PESsearch",
+      "job_id": "20260830_125119_001_PESsearch",
+      "project_id": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "workflow": "PESsearch",
+      "status": "failed",
+      "node_path": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs\\f8022072-48bf-43c8-83e6-d4daac8106b0\\INT_P_PESsearch_StepwiseTS",
+      "updated_at": "2026-11-06T04:05:45.750550+00:00",
+      "directory": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS",
+      "disposition": "local_material",
+      "job_status": "failed",
+      "attempt": 2,
+      "materials": {
+        "manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/result_manifest.json",
+          "availability": "missing"
+        },
+        "products": [],
+        "scan_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/mechanism/s2_path_manifest.json",
+          "availability": "missing"
+        },
+        "legacy_profile": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/pes_search/pes_profile.json",
+          "availability": "missing"
+        },
+        "frames": [],
+        "requested_points": null,
+        "scan_input": null,
+        "candidate_manifest": {
+          "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/mechanism/s2_candidate_manifest.json",
+          "availability": "missing"
+        },
+        "candidates": [],
+        "review": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/RESULT/mechanism/s2_review.json",
+            "availability": "missing"
+          },
+          "status": null,
+          "selected_ts": null,
+          "selected_intermediates": null
+        },
+        "checkpoint": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/WORK/00_RUNTIME/checkpoint.json",
+            "availability": "missing"
+          },
+          "items": []
+        },
+        "job_file": {
+          "source": {
+            "path": "f8022072-48bf-43c8-83e6-d4daac8106b0/INT_P_PESsearch_StepwiseTS/job.json",
+            "availability": "present",
+            "size": 5519,
+            "sha256": "720fcad9205d6b7c83120957a6e67516fb584479f420fcf2fc9979ce53c7928f"
+          },
+          "status": "running"
+        },
+        "calculation_reuse": "requires_existing_admission"
+      },
+      "status_conflicts": [
+        "job_database_vs_job_file"
+      ]
+    }
+  ],
+  "association_preview": [
+    {
+      "task_id": "20260824_194151_001_PESsearch",
+      "from_project": "uncategorized",
+      "proposed_project": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "status": "review_required",
+      "disposition": "missing_directory",
+      "scan_input": null,
+      "exact_ordered_coordinate_matches": [],
+      "impact": [
+        "task project",
+        "linked job and indexed references if present"
+      ],
+      "rollback": "restore captured project bindings from a pre-change snapshot"
+    },
+    {
+      "task_id": "20260824_194807_002_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "from_project": "uncategorized",
+      "proposed_project": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "status": "review_required",
+      "disposition": "missing_directory",
+      "scan_input": null,
+      "exact_ordered_coordinate_matches": [],
+      "impact": [
+        "task project",
+        "linked job and indexed references if present"
+      ],
+      "rollback": "restore captured project bindings from a pre-change snapshot"
+    },
+    {
+      "task_id": "20260824_201546_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "from_project": "uncategorized",
+      "proposed_project": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "status": "review_required",
+      "disposition": "missing_directory",
+      "scan_input": null,
+      "exact_ordered_coordinate_matches": [],
+      "impact": [
+        "task project",
+        "linked job and indexed references if present"
+      ],
+      "rollback": "restore captured project bindings from a pre-change snapshot"
+    },
+    {
+      "task_id": "20260825_130522_001_INT_P_energy_mt5g72i5_2_global_min_xyz_P",
+      "from_project": "uncategorized",
+      "proposed_project": "f8022072-48bf-43c8-83e6-d4daac8106b0",
+      "status": "review_required",
+      "disposition": "missing_directory",
+      "scan_input": null,
+      "exact_ordered_coordinate_matches": [],
+      "impact": [
+        "task project",
+        "linked job and indexed references if present"
+      ],
+      "rollback": "restore captured project bindings from a pre-change snapshot"
+    }
+  ]
+}

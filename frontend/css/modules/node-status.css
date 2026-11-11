@@ -11,8 +11,8 @@
   min-height: 100%;
   box-sizing: border-box;
   overflow: auto;
-  background: var(--bg-base, #0b0f14);
-  color: var(--text-primary, #e5edf5);
+  background: var(--bg-base, #090b10);
+  color: var(--text-primary, #f0f6fc);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -52,8 +52,8 @@
   appearance: none;
   border: 1px solid var(--border-default, #24303b);
   border-radius: 5px;
-  background: var(--bg-elevated, #1a2332);
-  color: var(--text-secondary, #b0bec8);
+  background: var(--bg-elevated, #161b24);
+  color: var(--text-secondary, #8b949e);
   font: inherit;
   font-size: 11px;
   padding: 4px 10px;
@@ -63,7 +63,7 @@
 
 .acp-nodes-btn:hover:not(:disabled) {
   border-color: var(--accent, #4ea1ff);
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-nodes-btn:focus-visible {
@@ -89,7 +89,7 @@
   gap: 10px;
   margin: 0;
   padding: 10px 14px;
-  color: var(--text-secondary, #b0bec8);
+  color: var(--text-secondary, #8b949e);
   font-size: 11px;
 }
 
@@ -160,7 +160,7 @@
   padding: 8px 10px;
   border: 1px solid var(--border-subtle, #1e2832);
   border-radius: 6px;
-  background: var(--bg-panel, #111821);
+  background: var(--bg-panel, #11151c);
 }
 
 .acp-nodes-software,
@@ -224,7 +224,7 @@
 }
 
 .acp-nodes-meta-value {
-  color: var(--text-secondary, #b0bec8);
+  color: var(--text-secondary, #8b949e);
   overflow-wrap: anywhere;
 }
 
@@ -338,7 +338,7 @@
   border: 1px solid var(--border-subtle, #1e2832);
   border-radius: 5px;
   background: var(--bg-canvas, #0e1419);
-  color: var(--text-secondary, #b0bec8);
+  color: var(--text-secondary, #8b949e);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 10.5px;
   line-height: 1.45;
@@ -360,7 +360,7 @@
 }
 
 .acp-nodes-sub-row[data-candidate-active="true"] {
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 /* ── per-node action status ─────────────────────────────────────────── */
@@ -375,7 +375,7 @@
 .acp-nodes-node-action {
   margin: 0;
   font-size: 11px;
-  color: var(--text-secondary, #b0bec8);
+  color: var(--text-secondary, #8b949e);
   overflow-wrap: anywhere;
 }
 
@@ -412,7 +412,7 @@
   border: 1px solid var(--border-default, #24303b);
   border-radius: 999px;
   font-size: 10px;
-  color: var(--text-secondary, #b0bec8);
+  color: var(--text-secondary, #8b949e);
 }
 
 .acp-nodes-chip.is-on {

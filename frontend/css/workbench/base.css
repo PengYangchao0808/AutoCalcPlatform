@@ -1,12 +1,12 @@
 :root {
-  --bg-base: #0b0f14;
-  --bg-panel: #111821;
-  --bg-elevated: #1a2332;
+  --bg-base: #090b10;
+  --bg-panel: #11151c;
+  --bg-elevated: #161b24;
   --bg-canvas: #0e1419;
   --border-subtle: #1e2832;
   --border-default: #24303b;
-  --text-primary: #e5edf5;
-  --text-secondary: #b0bec8;
+  --text-primary: #f0f6fc;
+  --text-secondary: #8b949e;
   --text-tertiary: #6b7b8a;
   --accent: #4ea1ff;
   --accent-soft: rgba(var(--accent-rgb), 0.14);
@@ -31,9 +31,9 @@
   --green-rgb: 56, 193, 114;
   --amber-rgb: 242, 184, 75;
   --red-rgb: 229, 83, 83;
-  --bg-base-rgb: 11, 15, 20;
-  --bg-panel-rgb: 17, 24, 33;
-  --text-secondary-rgb: 176, 190, 200;
+  --bg-base-rgb: 9, 11, 16;
+  --bg-panel-rgb: 17, 21, 28;
+  --text-secondary-rgb: 139, 148, 158;
   --white-rgb: 255, 255, 255;
   --black-rgb: 0, 0, 0;
   /* A-35: second overlay model keeps the legacy structure-viewer cyan; the

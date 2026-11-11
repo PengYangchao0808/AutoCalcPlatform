@@ -1,0 +1,110 @@
+{
+  "status": "PASS",
+  "evidence": "isolated browser using exported BCB graph",
+  "results": [
+    {
+      "scenario": "dark",
+      "cards": [
+        {
+          "label": "INT_S",
+          "box": {
+            "x1": 40.00000000000002,
+            "x2": 169.69727047146404,
+            "y1": 88.64267990074441,
+            "y2": 189.35732009925556,
+            "w": 129.697270471464,
+            "h": 100.71464019851115
+          },
+          "artwork": true,
+          "taskSummary": true
+        },
+        {
+          "label": "INT_P",
+          "box": {
+            "x1": 202.302729528536,
+            "x2": 332,
+            "y1": 88.64267990074441,
+            "y2": 189.35732009925556,
+            "w": 129.697270471464,
+            "h": 100.71464019851115
+          },
+          "artwork": true,
+          "taskSummary": true
+        }
+      ],
+      "viewport": {
+        "width": 372,
+        "height": 278,
+        "zoom": 0.7245657568238213
+      }
+    },
+    {
+      "scenario": "light",
+      "cards": [
+        {
+          "label": "INT_S",
+          "box": {
+            "x1": 40.00000000000002,
+            "x2": 169.69727047146404,
+            "y1": 88.64267990074441,
+            "y2": 189.35732009925556,
+            "w": 129.697270471464,
+            "h": 100.71464019851115
+          },
+          "artwork": true,
+          "taskSummary": true
+        },
+        {
+          "label": "INT_P",
+          "box": {
+            "x1": 202.302729528536,
+            "x2": 332,
+            "y1": 88.64267990074441,
+            "y2": 189.35732009925556,
+            "w": 129.697270471464,
+            "h": 100.71464019851115
+          },
+          "artwork": true,
+          "taskSummary": true
+        }
+      ],
+      "viewport": {
+        "width": 372,
+        "height": 278,
+        "zoom": 0.7245657568238213
+      }
+    }
+  ],
+  "calls": [
+    {
+      "mode": "new",
+      "method": "GET",
+      "path": "/chemistry/network-capabilities",
+      "query": ""
+    },
+    {
+      "mode": "new",
+      "method": "GET",
+      "path": "/projects/f8022072-48bf-43c8-83e6-d4daac8106b0/chemistry/graph-v2",
+      "query": "?include_depictions=true&include_browse=true"
+    },
+    {
+      "mode": "new",
+      "method": "GET",
+      "path": "/favicon.ico",
+      "query": ""
+    },
+    {
+      "mode": "new",
+      "method": "GET",
+      "path": "/chemistry/network-capabilities",
+      "query": ""
+    },
+    {
+      "mode": "new",
+      "method": "GET",
+      "path": "/projects/f8022072-48bf-43c8-83e6-d4daac8106b0/chemistry/graph-v2",
+      "query": "?include_depictions=true&include_browse=true"
+    }
+  ]
+}

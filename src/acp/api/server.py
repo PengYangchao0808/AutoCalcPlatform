@@ -470,15 +470,27 @@ def create_app(
                 artifact_store_root=run_root_path / "artifact-store",
                 plugin_capabilities=plugin_analysis,
             )
+            # Network GETs remain cache-only. Discovery belongs to the server
+            # lifecycle, so historical projects do not depend on opening the
+            # legacy structure picker before their network can populate.
+            from acp.api.v2_structure_sources import start_structure_sources
+
+            start_structure_sources(app)
             yield
         finally:
-            # A store-close failure must never skip the manager shutdown.
-            research_store = getattr(app.state, "research_resources", None)
+            from acp.api.v2_structure_sources import stop_structure_sources
+
             try:
-                if research_store is not None:
-                    research_store.close()
+                if getattr(app.state, "run_root", None):
+                    stop_structure_sources(app)
             finally:
-                manager.shutdown()
+                # Any indexer/store failure must still release manager ownership.
+                research_store = getattr(app.state, "research_resources", None)
+                try:
+                    if research_store is not None:
+                        research_store.close()
+                finally:
+                    manager.shutdown()
 
     app = FastAPI(
         title="ACP — Auto-Calc Platform",
@@ -574,6 +586,12 @@ def create_app(
     app.include_router(v1_science.router, prefix="/api/v1")
     app.include_router(v2_research.router, prefix="/api/v2")
     app.include_router(v2_chemistry_network.router, prefix="/api/v2")
+    from acp.api.chemistry_reaction_routes import router as chemistry_reactions_router
+
+    app.include_router(chemistry_reactions_router, prefix="/api/v2")
+    from acp.api.chemistry_discovery import router as chemistry_discovery_router
+
+    app.include_router(chemistry_discovery_router, prefix="/api/v2")
     app.include_router(v2_chemistry.router)
     app.include_router(v1_guidance_router)
     app.include_router(api_router, prefix="/api")

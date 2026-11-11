@@ -8,7 +8,7 @@
  *
  * Per-namespace policy:
  *   transport, store, events, eventInvalidation, polling, jobDetail,
- *   taskView, research, systemEndpoints          → whole object (identity)
+ *   taskView, research, systemEndpoints, projectFiles → whole object (identity)
  *   science                                      → read-only COPY without `preflight`
  *   frameCandidates                              → only `list` (write: whole)
  *   jobCommands, researchCommands, wizardEndpoints → only with allowWrite
@@ -26,7 +26,7 @@ ACPAdapters.dsh.restrictedClient = (function () {
   var READ_NAMESPACES = [
     "transport", "store", "events", "eventInvalidation", "polling",
     "jobDetail", "taskView", "research", "systemEndpoints",
-    "science", "frameCandidates"
+    "science", "frameCandidates", "chemistryGraph", "projectFiles"
   ];
   var WRITE_NAMESPACES = ["jobCommands", "researchCommands", "wizardEndpoints"];
 
@@ -62,6 +62,16 @@ ACPAdapters.dsh.restrictedClient = (function () {
     READ_NAMESPACES.forEach(function (name) {
       if (!permitted(name) || !has(fullClient, name)) return;
       var value = fullClient[name];
+      if (name === "chemistryGraph") {
+        if (allowWrite) { out.chemistryGraph = value; return; }
+        var graph = {};
+        ["init", "discover", "fetchGraph", "fetchUnifiedGraph", "readSpaceAnalysis", "readCollectionFrame",
+          "readConformerAnalysis", "listConformerAnalysis", "readFrequencyEvidence", "readEnergyEvidence"].forEach(function (key) {
+          if (typeof value[key] === "function") graph[key] = value[key];
+        });
+        out.chemistryGraph = graph;
+        return;
+      }
       if (name === "science") {
         if (allowWrite) { out.science = value; return; }
         var science = (typeof value === "object") ? copyWithout(value, "preflight") : value;
@@ -92,6 +102,9 @@ ACPAdapters.dsh.restrictedClient = (function () {
     var found = [];
     WRITE_NAMESPACES.forEach(function (name) {
       if (has(client, name)) found.push(name);
+    });
+    ["declareReaction", "analyze"].forEach(function (method) {
+      if (client && client.chemistryGraph && typeof client.chemistryGraph[method] === "function") found.push("chemistryGraph." + method);
     });
     return found.sort();
   }

@@ -1,0 +1,1532 @@
+{
+  "$defs": {
+    "AnalysisReference": {
+      "additionalProperties": false,
+      "description": "An analysis Artifact reference, retaining input identity and invalidation.",
+      "properties": {
+        "project_id": {
+          "minLength": 1,
+          "title": "Project Id",
+          "type": "string"
+        },
+        "artifact_ref": {
+          "minLength": 1,
+          "title": "Artifact Ref",
+          "type": "string"
+        },
+        "input_snapshot_id": {
+          "minLength": 1,
+          "title": "Input Snapshot Id",
+          "type": "string"
+        },
+        "input_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Input Digest",
+          "type": "string"
+        },
+        "algorithm_id": {
+          "minLength": 1,
+          "title": "Algorithm Id",
+          "type": "string"
+        },
+        "algorithm_version": {
+          "minLength": 1,
+          "title": "Algorithm Version",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        },
+        "member_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Member Refs",
+          "type": "array"
+        },
+        "excluded": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Excluded",
+          "type": "object"
+        },
+        "representative_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Representative Refs",
+          "type": "array"
+        },
+        "original_distances_artifact_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Original Distances Artifact Ref"
+        },
+        "state": {
+          "enum": [
+            "current",
+            "stale",
+            "failed"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "artifact_ref",
+        "input_snapshot_id",
+        "input_digest",
+        "algorithm_id",
+        "algorithm_version",
+        "parameters",
+        "member_refs",
+        "excluded",
+        "representative_refs",
+        "original_distances_artifact_ref",
+        "state",
+        "reasons"
+      ],
+      "title": "AnalysisReference",
+      "type": "object"
+    },
+    "DisplayProxy": {
+      "additionalProperties": false,
+      "description": "Rendering only; original edges and their true endpoints remain in graph.",
+      "properties": {
+        "proxy_id": {
+          "minLength": 1,
+          "title": "Proxy Id",
+          "type": "string"
+        },
+        "member_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Member Refs",
+          "type": "array"
+        },
+        "edge_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Edge Refs",
+          "type": "array"
+        },
+        "collapsed": {
+          "title": "Collapsed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "proxy_id",
+        "member_refs",
+        "edge_refs",
+        "collapsed"
+      ],
+      "title": "DisplayProxy",
+      "type": "object"
+    },
+    "ScopedReference": {
+      "additionalProperties": false,
+      "description": "An existing platform/scientific identity, not a new object store.",
+      "properties": {
+        "ref_id": {
+          "minLength": 1,
+          "title": "Ref Id",
+          "type": "string"
+        },
+        "project_id": {
+          "minLength": 1,
+          "title": "Project Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "species",
+            "structure",
+            "conformer",
+            "transition_state",
+            "reaction_step",
+            "task_attempt",
+            "task_record",
+            "reference",
+            "claim",
+            "validation",
+            "artifact"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref_id",
+        "project_id",
+        "kind",
+        "revision",
+        "reason"
+      ],
+      "title": "ScopedReference",
+      "type": "object"
+    },
+    "TaskBinding": {
+      "additionalProperties": false,
+      "description": "A real task/attempt reference; historical unknowns never become attempt 1.",
+      "properties": {
+        "project_id": {
+          "minLength": 1,
+          "title": "Project Id",
+          "type": "string"
+        },
+        "structure_ref": {
+          "minLength": 1,
+          "title": "Structure Ref",
+          "type": "string"
+        },
+        "structure_role": {
+          "enum": [
+            "input",
+            "output",
+            "observed"
+          ],
+          "title": "Structure Role",
+          "type": "string"
+        },
+        "task_id": {
+          "minLength": 1,
+          "title": "Task Id",
+          "type": "string"
+        },
+        "job_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Job Id"
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attempt"
+        },
+        "unknown_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unknown Reason"
+        },
+        "recorded_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recorded Status"
+        }
+      },
+      "required": [
+        "project_id",
+        "structure_ref",
+        "structure_role",
+        "task_id",
+        "job_id",
+        "attempt",
+        "unknown_reason",
+        "recorded_status"
+      ],
+      "title": "TaskBinding",
+      "type": "object"
+    },
+    "UnifiedEdge": {
+      "description": "Reaction participant connections preserve roles and integer coefficients.",
+      "properties": {
+        "edge_id": {
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "lineage",
+            "shared_structure",
+            "verified_relation",
+            "hypothesis",
+            "reaction_participant"
+          ],
+          "title": "Relation",
+          "type": "string"
+        },
+        "from": {
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "evidence_ref": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Ref"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "edge_id",
+        "relation",
+        "from",
+        "to"
+      ],
+      "title": "UnifiedEdge",
+      "type": "object"
+    },
+    "UnifiedGraph": {
+      "description": "Bounded v2 snapshot. Truncated source reads never claim completeness.",
+      "properties": {
+        "schema": {
+          "const": "acp3.chemistry.graph.v2",
+          "default": "acp3.chemistry.graph.v2",
+          "title": "Schema",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "identity_kind": {
+          "default": "structure_content_v1",
+          "enum": [
+            "structure_content_v1",
+            "molecule_v1",
+            "mixed"
+          ],
+          "title": "Identity Kind",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/UnifiedNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/UnifiedEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Counts",
+          "type": "object"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "diagnostics": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Diagnostics",
+          "type": "array"
+        },
+        "claim_records": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Claim Records",
+          "type": "array"
+        },
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "snapshot_id"
+      ],
+      "title": "UnifiedGraph",
+      "type": "object"
+    },
+    "UnifiedNode": {
+      "description": "Explicit v2 node vocabulary; the legacy model stays closed.",
+      "properties": {
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "layer": {
+          "enum": [
+            "species",
+            "structure",
+            "conformer",
+            "transition_state",
+            "task_attempt",
+            "reaction_step",
+            "task_record",
+            "reference"
+          ],
+          "title": "Layer",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        },
+        "identity_kind": {
+          "default": "unidentified",
+          "enum": [
+            "molecule_v1",
+            "structure_content_v1",
+            "unidentified"
+          ],
+          "title": "Identity Kind",
+          "type": "string"
+        },
+        "molecule_identity_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Molecule Identity Key"
+        },
+        "structure_checksum": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Structure Checksum"
+        },
+        "revision": {
+          "default": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "claim_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "supported",
+                "refuted",
+                "inconclusive",
+                "not_evaluated"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Claim Status"
+        },
+        "task_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/V2ChemistryGraphTaskRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "node_id",
+        "layer"
+      ],
+      "title": "UnifiedNode",
+      "type": "object"
+    },
+    "V2ChemistryGraphTaskRef": {
+      "description": "The task attempt a node or claim refers to (one frozen triple).",
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "attempt": {
+          "default": 1,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "task_id"
+      ],
+      "title": "V2ChemistryGraphTaskRef",
+      "type": "object"
+    },
+    "network_science": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "acp3.chemistry.network-science.v1"
+        },
+        "memberships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "membership_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "species_ref": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "unknown_reason"
+                    ],
+                    "properties": {
+                      "unknown_reason": {
+                        "$ref": "#/$defs/unknown_reason"
+                      }
+                    }
+                  }
+                ]
+              },
+              "structure_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "conformer_ref": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "unknown_reason"
+                    ],
+                    "properties": {
+                      "unknown_reason": {
+                        "$ref": "#/$defs/unknown_reason"
+                      }
+                    }
+                  }
+                ]
+              },
+              "identity_scope": {
+                "enum": [
+                  "unassigned",
+                  "connectivity_only",
+                  "stereo_ignored",
+                  "strict_species"
+                ]
+              },
+              "evidence_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "membership_ref",
+              "species_ref",
+              "structure_ref",
+              "conformer_ref",
+              "identity_scope",
+              "evidence_refs"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "identity_scope": {
+                      "const": "strict_species"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "species_ref": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "evidence_refs": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "step_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reaction_ir": {
+                "$ref": "https://acp.local/acp3/chemistry/reaction-ir.schema.json"
+              },
+              "direction": {
+                "enum": [
+                  "unspecified",
+                  "forward",
+                  "reverse",
+                  "reversible"
+                ]
+              },
+              "conditions": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "unknown_reason"
+                    ],
+                    "properties": {
+                      "unknown_reason": {
+                        "$ref": "#/$defs/unknown_reason"
+                      }
+                    }
+                  },
+                  {
+                    "$ref": "https://acp.local/acp2/science/question.schema.json#/$defs/comparison_conditions"
+                  }
+                ]
+              },
+              "transition_state_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "actual_endpoint_refs": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "unknown_reason"
+                      ],
+                      "properties": {
+                        "unknown_reason": {
+                          "$ref": "#/$defs/unknown_reason"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "claims": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "claim_ref": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "conclusion": {
+                      "enum": [
+                        "supported",
+                        "refuted",
+                        "inconclusive",
+                        "not_evaluated"
+                      ]
+                    },
+                    "validation_refs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "claim_ref",
+                    "revision",
+                    "conclusion",
+                    "validation_refs"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "conclusion": {
+                            "enum": [
+                              "supported",
+                              "refuted"
+                            ]
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "validation_refs": {
+                            "minItems": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "step_ref",
+              "revision",
+              "reaction_ir",
+              "direction",
+              "conditions",
+              "transition_state_refs",
+              "actual_endpoint_refs",
+              "claims"
+            ]
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "memberships",
+        "steps"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://acp.local/acp3/chemistry/network-science.candidate.schema.json",
+      "title": "CN-02 scientific network candidate",
+      "x-contract-status": "DRAFT",
+      "$defs": {
+        "reaction_ir": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://acp.local/acp3/chemistry/reaction-ir.schema.json",
+          "schema_version": 1,
+          "title": "ACP3 Reaction Chemical IR",
+          "description": "Frozen reaction research object of the ACP3 Chemical IR family. It connects imported molecular IR artefacts: participants, the reactant -> product atom mapping (whose target may be explicitly unknown), bond changes, open-system external participants (H+, e-, solvent, counter-ions) and unresolved declarations. External participants are never conflated with reactants. Explicitly unknown values use the single convention {\"unknown_reason\": <code>}. The payload carries no job/queue/account/price/model-role/status/timestamp/absolute-path platform state; the only scientific use of the word role is a participant role (reactant/product/catalyst/solvent/spectator).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "participants"
+          ],
+          "propertyNames": {
+            "not": {
+              "enum": [
+                "role",
+                "model_role",
+                "cost",
+                "price",
+                "job_status",
+                "queue",
+                "account"
+              ]
+            }
+          },
+          "properties": {
+            "schema_version": {
+              "type": "integer",
+              "const": 1,
+              "description": "Reaction IR contract major version. Unknown majors are rejected, never coerced."
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "description": "Monotonic revision of this research object. 0 (or lower) is a stale/unset revision and is rejected."
+            },
+            "participants": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/participant"
+              },
+              "description": "Closed-system participants. At least one reactant and one product are required by the codec."
+            },
+            "atom_mapping": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/atom_mapping_entry"
+              }
+            },
+            "bond_changes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/bond_change"
+              }
+            },
+            "external_participants": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/external_participant"
+              },
+              "description": "Open-system partners. A species_ref here must not also appear in participants."
+            },
+            "unresolved": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/unresolved"
+              },
+              "description": "Dotted IR field paths whose value is explicitly unknown."
+            }
+          },
+          "$defs": {
+            "unknown_reason": {
+              "type": "string",
+              "enum": [
+                "not_specified",
+                "not_derived_from_bond_perception",
+                "charge_required",
+                "unresolved_import",
+                "not_applicable"
+              ]
+            },
+            "unknown": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unknown_reason"
+              ],
+              "properties": {
+                "unknown_reason": {
+                  "$ref": "#/$defs/unknown_reason"
+                }
+              }
+            },
+            "int_or_unknown": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "#/$defs/unknown"
+                }
+              ]
+            },
+            "order_or_unknown": {
+              "oneOf": [
+                {
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    "aromatic"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/unknown"
+                }
+              ]
+            },
+            "atom_uid": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^0-9][^ ]*$"
+            },
+            "role": {
+              "enum": [
+                "reactant",
+                "product",
+                "catalyst",
+                "solvent",
+                "spectator"
+              ],
+              "description": "Scientific participant role, not a platform/model role."
+            },
+            "participant": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "species_ref",
+                "role",
+                "stoichiometry",
+                "charge"
+              ],
+              "properties": {
+                "species_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "artifact_id of the participant's molecular IR."
+                },
+                "role": {
+                  "$ref": "#/$defs/role"
+                },
+                "stoichiometry": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "charge": {
+                  "$ref": "#/$defs/int_or_unknown"
+                }
+              }
+            },
+            "external_participant": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "species_ref",
+                "charge",
+                "stoichiometry",
+                "side"
+              ],
+              "properties": {
+                "species_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "charge": {
+                  "$ref": "#/$defs/int_or_unknown"
+                },
+                "stoichiometry": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "side": {
+                  "enum": [
+                    "reactant",
+                    "product",
+                    "neither"
+                  ],
+                  "description": "Stoichiometric side for the charge ledger; 'neither' for solvent/spectator partners."
+                }
+              }
+            },
+            "atom_mapping_entry": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reactant_uid",
+                "product_uid"
+              ],
+              "properties": {
+                "reactant_uid": {
+                  "$ref": "#/$defs/atom_uid"
+                },
+                "product_uid": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/atom_uid"
+                    },
+                    {
+                      "$ref": "#/$defs/unknown"
+                    }
+                  ]
+                }
+              }
+            },
+            "bond_change": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "a_uid",
+                "b_uid",
+                "change",
+                "from_order",
+                "to_order"
+              ],
+              "properties": {
+                "a_uid": {
+                  "$ref": "#/$defs/atom_uid"
+                },
+                "b_uid": {
+                  "$ref": "#/$defs/atom_uid"
+                },
+                "change": {
+                  "enum": [
+                    "formed",
+                    "broken",
+                    "order_change"
+                  ]
+                },
+                "from_order": {
+                  "$ref": "#/$defs/order_or_unknown"
+                },
+                "to_order": {
+                  "$ref": "#/$defs/order_or_unknown"
+                }
+              }
+            },
+            "unresolved": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "where",
+                "reason"
+              ],
+              "properties": {
+                "where": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)*$"
+                },
+                "reason": {
+                  "$ref": "#/$defs/unknown_reason"
+                }
+              }
+            }
+          }
+        },
+        "question": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://acp.local/acp2/science/question.schema.json",
+          "schema_version": 1,
+          "title": "ACP2 Scientific Question",
+          "description": "Frozen scientific question contract for the limited ACP2 research questions. It declares the question type, hypothesis references, required evidence types, the four-valued claim-status vocabulary, and the comparison conditions that must be compatible before any claim is evaluated. It carries no LLM/model role, cost/price, budget, queue/account or platform job status.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "question_id",
+            "question_type",
+            "hypothesis_refs",
+            "required_evidence_types",
+            "claim_status_vocabulary",
+            "comparison_conditions"
+          ],
+          "propertyNames": {
+            "not": {
+              "enum": [
+                "role",
+                "model_role",
+                "cost",
+                "price",
+                "job_status",
+                "queue",
+                "account"
+              ]
+            }
+          },
+          "properties": {
+            "schema_version": {
+              "type": "integer",
+              "const": 1,
+              "description": "Question contract major version. Unknown majors are rejected, never coerced."
+            },
+            "question_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "question_type": {
+              "enum": [
+                "path_connectivity",
+                "activation_energy"
+              ],
+              "description": "Limited initial scope: a connectivity question asks whether a declared path connects the endpoints; an activation-energy question compares energies under frozen compatible conditions. It never implies endo/exo selectivity or a global mechanism."
+            },
+            "hypothesis_refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "References to the hypotheses this question evaluates. A hypothesis is not a model prompt or a role."
+            },
+            "required_evidence_types": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "transition_state_geometry",
+                  "imaginary_frequency",
+                  "irc_forward",
+                  "irc_reverse",
+                  "stationary_point_gradient",
+                  "path_endpoints",
+                  "energy_difference",
+                  "thermochemistry"
+                ]
+              },
+              "description": "Evidence kinds the question needs. Each item is evaluated independently; one imaginary frequency never proves connectivity and one IRC direction never proves a bidirectional path."
+            },
+            "claim_status_vocabulary": {
+              "const": [
+                "supported",
+                "refuted",
+                "inconclusive",
+                "not_evaluated"
+              ],
+              "description": "The frozen four-valued scientific claim vocabulary. Execution terminal state is never mapped onto 'supported'."
+            },
+            "comparison_conditions": {
+              "$ref": "#/$defs/comparison_conditions"
+            }
+          },
+          "$defs": {
+            "electronic_state": {
+              "type": "object",
+              "additionalProperties": false,
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    "role",
+                    "model_role",
+                    "cost",
+                    "price",
+                    "job_status",
+                    "queue",
+                    "account"
+                  ]
+                }
+              },
+              "required": [
+                "charge",
+                "multiplicity"
+              ],
+              "properties": {
+                "charge": {
+                  "type": "integer"
+                },
+                "multiplicity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Spin multiplicity (2S+1). No default is implied."
+                },
+                "state_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Optional reference to an ElectronicStateSpec state_id (cccp/calculation/contracts.py ElectronicStateSpec). Null means unnamed, not a guessed state."
+                }
+              }
+            },
+            "comparison_conditions": {
+              "type": "object",
+              "additionalProperties": false,
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    "role",
+                    "model_role",
+                    "cost",
+                    "price",
+                    "job_status",
+                    "queue",
+                    "account"
+                  ]
+                }
+              },
+              "required": [
+                "method",
+                "electronic_state",
+                "temperature_k",
+                "pressure_pa",
+                "standard_state",
+                "reference_state",
+                "energy_unit",
+                "compatibility_requirements",
+                "unknown_fields"
+              ],
+              "description": "Scientific comparability envelope. Energies or path claims are comparable only when every declared compatibility requirement is satisfied; absence is not a silent match.",
+              "properties": {
+                "method": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Method identity shared by the compared results (for example a composite method or functional/basis label)."
+                },
+                "electronic_state": {
+                  "$ref": "#/$defs/electronic_state"
+                },
+                "temperature_k": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0
+                },
+                "pressure_pa": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0
+                },
+                "standard_state": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "1_bar_ideal_gas",
+                    "1_molar_ideal_solution",
+                    "unknown",
+                    null
+                  ]
+                },
+                "reference_state": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Named reference state used by the comparison (for example separated reactants at infinite distance). Null must be declared in unknown_fields."
+                },
+                "energy_unit": {
+                  "enum": [
+                    "hartree",
+                    "kcal_per_mol",
+                    "kj_per_mol"
+                  ],
+                  "description": "Explicit unit. Values are never compared across different units without conversion provenance."
+                },
+                "compatibility_requirements": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "same_method",
+                      "same_electronic_state",
+                      "same_temperature",
+                      "same_pressure",
+                      "same_standard_state",
+                      "same_reference_state",
+                      "same_energy_unit"
+                    ]
+                  },
+                  "description": "Which conditions must match exactly before a comparison is evaluated. The validator reports the first unsatisfied requirement instead of widening the comparison."
+                },
+                "unknown_fields": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Declared unknown comparison conditions using dotted paths (for example 'temperature_k'). A null condition must be listed here; it is never defaulted to a room-temperature or 1-bar value."
+                }
+              }
+            }
+          }
+        },
+        "unknown_reason": {
+          "type": "string",
+          "enum": [
+            "not_specified",
+            "not_derived_from_bond_perception",
+            "charge_required",
+            "unresolved_import",
+            "not_applicable"
+          ]
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "description": "Candidate coherent page with explicit boundary references and completeness.",
+  "properties": {
+    "schema": {
+      "const": "acp3.chemistry.snapshot-page.v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "project_id": {
+      "minLength": 1,
+      "title": "Project Id",
+      "type": "string"
+    },
+    "snapshot_id": {
+      "minLength": 1,
+      "title": "Snapshot Id",
+      "type": "string"
+    },
+    "snapshot_revision": {
+      "minimum": 1,
+      "title": "Snapshot Revision",
+      "type": "integer"
+    },
+    "page_index": {
+      "minimum": 0,
+      "title": "Page Index",
+      "type": "integer"
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Cursor"
+    },
+    "next_cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Next Cursor"
+    },
+    "expires_at_unix_s": {
+      "minimum": 1,
+      "title": "Expires At Unix S",
+      "type": "integer"
+    },
+    "complete": {
+      "title": "Complete",
+      "type": "boolean"
+    },
+    "incomplete_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Incomplete Reasons",
+      "type": "array"
+    },
+    "project_node_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Node Count"
+    },
+    "project_edge_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Edge Count"
+    },
+    "loaded_node_count": {
+      "minimum": 0,
+      "title": "Loaded Node Count",
+      "type": "integer"
+    },
+    "loaded_edge_count": {
+      "minimum": 0,
+      "title": "Loaded Edge Count",
+      "type": "integer"
+    },
+    "excluded_node_count": {
+      "minimum": 0,
+      "title": "Excluded Node Count",
+      "type": "integer"
+    },
+    "exclusions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Exclusions",
+      "type": "object"
+    },
+    "graph": {
+      "$ref": "#/$defs/UnifiedGraph"
+    },
+    "science": {
+      "$ref": "https://acp.local/acp3/chemistry/network-science.candidate.schema.json"
+    },
+    "references": {
+      "items": {
+        "$ref": "#/$defs/ScopedReference"
+      },
+      "title": "References",
+      "type": "array"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/TaskBinding"
+      },
+      "title": "Tasks",
+      "type": "array"
+    },
+    "analyses": {
+      "items": {
+        "$ref": "#/$defs/AnalysisReference"
+      },
+      "title": "Analyses",
+      "type": "array"
+    },
+    "display_proxies": {
+      "items": {
+        "$ref": "#/$defs/DisplayProxy"
+      },
+      "title": "Display Proxies",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "project_id",
+    "snapshot_id",
+    "snapshot_revision",
+    "page_index",
+    "cursor",
+    "next_cursor",
+    "expires_at_unix_s",
+    "complete",
+    "incomplete_reasons",
+    "project_node_count",
+    "project_edge_count",
+    "loaded_node_count",
+    "loaded_edge_count",
+    "excluded_node_count",
+    "exclusions",
+    "graph",
+    "science",
+    "references",
+    "tasks",
+    "analyses",
+    "display_proxies"
+  ],
+  "title": "NetworkSnapshotPage",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-contract-status": "DRAFT"
+}

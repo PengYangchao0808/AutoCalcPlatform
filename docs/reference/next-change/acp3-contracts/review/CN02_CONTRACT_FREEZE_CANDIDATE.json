@@ -1,0 +1,248 @@
+{
+  "compatibility": [
+    {
+      "change": "none",
+      "contract": "graph_v1",
+      "note": "旧图入口与响应保持原样，前端仍可回退",
+      "old_client": "unchanged"
+    },
+    {
+      "change": "additive",
+      "contract": "graph_v2",
+      "note": "新增 diagnostics / claim_records / snapshot_id，不扩展旧 relation 闭集",
+      "old_client": "unchanged fields only"
+    },
+    {
+      "change": "candidate",
+      "contract": "graph_pages",
+      "note": "快照分页为 DRAFT 候选；旧图无后续页时前端明确提示",
+      "old_client": "not consumed"
+    },
+    {
+      "change": "none",
+      "contract": "claims",
+      "note": "expected_revision CAS 与 idempotency_key 不变；claim 不是执行事实",
+      "old_client": "unchanged"
+    },
+    {
+      "change": "additive",
+      "contract": "reads",
+      "note": "collection-frame / conformer-analysis / frequency-evidence 均为新增只读 GET",
+      "old_client": "unchanged"
+    }
+  ],
+  "contract_status": "CANDIDATE",
+  "contracts": [
+    {
+      "digest": "sha256:21101207d3816309addad7bced8624d88d45b331aa4cd11e154806ee274c4947",
+      "key": "network-science",
+      "mirrored_to_docs": true,
+      "schema_id": "https://acp.local/acp3/chemistry/network-science.candidate.schema.json",
+      "source": "src/cccp/chemistry/contracts/network-science.candidate.schema.json",
+      "status": "CANDIDATE"
+    },
+    {
+      "digest": "sha256:707355fd217729258252f3bd61c051fea09b9abe09a94606a451dcbe7c367eaf",
+      "key": "snapshot-page",
+      "mirrored_to_docs": true,
+      "schema_id": "acp3.chemistry.snapshot-page.v1",
+      "source": "docs/reference/next-change/acp3-contracts/network/snapshot-page.candidate.schema.json",
+      "status": "CANDIDATE"
+    },
+    {
+      "digest": null,
+      "evidence": "tests/test_chemistry_graph_projection.py",
+      "key": "graph_v1",
+      "mirrored_to_docs": null,
+      "schema_id": "acp3.chemistry.graph.v1",
+      "source": "mounted HTTP contract",
+      "status": "FROZEN"
+    },
+    {
+      "digest": null,
+      "evidence": "tests/test_acp_unified_network.py",
+      "key": "graph_v2",
+      "mirrored_to_docs": null,
+      "schema_id": "acp3.chemistry.graph.v2",
+      "source": "mounted HTTP contract",
+      "status": "IN_USE_ADDITIVE"
+    },
+    {
+      "digest": null,
+      "evidence": "tests/test_acp_unified_network.py",
+      "key": "claims",
+      "mirrored_to_docs": null,
+      "schema_id": "acp3.chemistry.claim-cas.v1",
+      "source": "mounted HTTP contract",
+      "status": "IN_USE_CAS"
+    }
+  ],
+  "corpus": {
+    "accepted": {
+      "frontend": 12,
+      "platform": 8,
+      "science": 22
+    },
+    "contract_status": "DRAFT",
+    "path": "tests/fixtures/acp3/network/candidate-corpus.json",
+    "rejected": {
+      "frontend": 14,
+      "platform": 18,
+      "science": 4
+    },
+    "schema": "acp3.network.candidate-fixture-corpus.v1",
+    "sha256": "sha256:4edadef77d66d05ac61993d911033f60c7a5f230bf3e838c26c0cc297a57773e",
+    "total": 26
+  },
+  "documents": [
+    {
+      "path": "src/cccp/chemistry/contracts/network-science.candidate.schema.json",
+      "sha256": "sha256:21101207d3816309addad7bced8624d88d45b331aa4cd11e154806ee274c4947",
+      "size_bytes": 23156
+    },
+    {
+      "path": "docs/reference/next-change/acp3-contracts/chemistry/network-science.candidate.schema.json",
+      "sha256": "sha256:21101207d3816309addad7bced8624d88d45b331aa4cd11e154806ee274c4947",
+      "size_bytes": 23156
+    },
+    {
+      "path": "docs/reference/next-change/acp3-contracts/network/snapshot-page.candidate.schema.json",
+      "sha256": "sha256:707355fd217729258252f3bd61c051fea09b9abe09a94606a451dcbe7c367eaf",
+      "size_bytes": 43377
+    }
+  ],
+  "generated_by": "scripts/acceptance/acp3_network_contract_packet.py",
+  "operations": [
+    {
+      "key": "graph_v2",
+      "method": "GET",
+      "path": "/projects/{project_id}/chemistry/graph-v2",
+      "read_only": true
+    },
+    {
+      "key": "graph_pages",
+      "method": "GET",
+      "path": "/projects/{project_id}/chemistry/graph-pages",
+      "read_only": true
+    },
+    {
+      "key": "graph_v1",
+      "method": "GET",
+      "path": "/projects/{project_id}/chemistry/graph",
+      "read_only": true
+    },
+    {
+      "key": "legacy_graph",
+      "method": "GET",
+      "path": "/projects/{project_id}/chemistry-network",
+      "read_only": true
+    },
+    {
+      "key": "reaction_declaration",
+      "method": "POST",
+      "path": "/chemistry/reactions",
+      "read_only": false
+    },
+    {
+      "key": "irc_observation",
+      "method": "POST",
+      "path": "/chemistry/reactions/{reaction_id}/irc-observations",
+      "read_only": false
+    },
+    {
+      "key": "similarity_preview",
+      "method": "POST",
+      "path": "/projects/{project_id}/chemistry/space-preview",
+      "read_only": false
+    },
+    {
+      "key": "space_analysis_publish",
+      "method": "POST",
+      "path": "/projects/{project_id}/chemistry/space-analyses",
+      "read_only": false
+    },
+    {
+      "key": "space_analysis_read",
+      "method": "GET",
+      "path": "/projects/{project_id}/chemistry/space-analyses",
+      "read_only": true
+    },
+    {
+      "key": "collection_frame",
+      "method": "GET",
+      "path": "/projects/{project_id}/chemistry/collection-frame",
+      "read_only": true
+    },
+    {
+      "key": "prepare_collection_frame",
+      "method": "POST",
+      "path": "/projects/{project_id}/chemistry/prepare-collection-frame",
+      "read_only": false
+    },
+    {
+      "key": "conformer_analysis_read",
+      "method": "GET",
+      "path": "/projects/{project_id}/chemistry/conformer-analysis/{job_id}/{attempt}/{artifact_id}",
+      "read_only": true
+    },
+    {
+      "key": "conformer_analysis_list",
+      "method": "GET",
+      "path": "/projects/{project_id}/chemistry/conformer-analysis/{job_id}/{attempt}",
+      "read_only": true
+    },
+    {
+      "key": "frequency_evidence_read",
+      "method": "GET",
+      "path": "/projects/{project_id}/chemistry/frequency-evidence/{job_id}/{attempt}",
+      "read_only": true
+    },
+    {
+      "key": "energy_evidence_read",
+      "method": "GET",
+      "path": "/projects/{project_id}/chemistry/energy-evidence/{job_id}/{attempt}",
+      "read_only": true
+    }
+  ],
+  "review": {
+    "checklist": [
+      {
+        "id": "A-1",
+        "question": "科学语义：方向/条件/外部参与者与 claim 结论是否用同一组共享样本表达",
+        "status": "open"
+      },
+      {
+        "id": "A-2",
+        "question": "身份边界：弱身份、未知端点与结构版本不被升级成严格物种等价",
+        "status": "open"
+      },
+      {
+        "id": "B-1",
+        "question": "契约解码：CCCP 与平台投影对同一 fixture 给出相同接受/拒绝",
+        "status": "open"
+      },
+      {
+        "id": "B-2",
+        "question": "分页语义：快照变更、过期与预算耗尽都要求显式重置，不静默续读",
+        "status": "open"
+      },
+      {
+        "id": "AB-1",
+        "question": "兼容矩阵：旧 graph v1/v2 消费者不需要改动",
+        "status": "open"
+      },
+      {
+        "id": "AB-2",
+        "question": "负例覆盖：跨项目、旧 attempt、错摘要、双投递在两端都被拒绝",
+        "status": "open"
+      }
+    ],
+    "note": "本文件只准备评审材料；签署前 review_status 不得改为 PASS",
+    "signatures": {
+      "A": null,
+      "B": null
+    }
+  },
+  "review_status": "NOT_VERIFIED",
+  "schema": "acp3.chemistry.contract-freeze-candidate.v1"
+}

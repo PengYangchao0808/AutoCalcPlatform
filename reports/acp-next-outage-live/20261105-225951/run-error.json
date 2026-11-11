@@ -1,0 +1,6 @@
+{
+  "at": "2026-11-05T15:02:41.793Z",
+  "phase": "before-click",
+  "error": "Error: No clickable left-rail ACP target found: {\"found\":false,\"targetStored\":false,\"candidates\":[]}",
+  "stack": "Error: No clickable left-rail ACP target found: {\"found\":false,\"targetStored\":false,\"candidates\":[]}\n    at file:///E:/Calculations/Common_Script/Auto_Calc_Platform/ACP_V1_20260811/reports/acp-next-outage-live/20261105-225951/capture-live.mjs:313:11"
+}

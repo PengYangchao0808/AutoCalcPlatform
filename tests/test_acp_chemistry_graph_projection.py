@@ -91,6 +91,22 @@ def test_species_and_structure_layers_share_one_identity_key() -> None:
     assert species[0]["node_id"] == structures[0]["molecule_identity_key"]
 
 
+def test_species_carries_registered_metadata_without_reidentifying() -> None:
+    graph = _graph(
+        [_source("sha256:aa", identity_key="mol_a")],
+        identities=[{
+            "identity_key": "mol_a", "scheme": "mol_identity_v1",
+            "canonical_smiles": "CCO", "charge": 0, "multiplicity": 1,
+        }],
+    )
+    node = _by_layer(graph, "species")[0]
+    assert node["node_id"] == "mol_a"
+    assert node["metadata"]["canonical_smiles"] == "CCO"
+    assert node["metadata"]["identity_scheme"] == "mol_identity_v1"
+    assert node["metadata"]["task_ids"] == ["job_1"]
+    assert node["claim_status"] is None
+
+
 def test_conflicting_identity_keys_for_one_checksum_are_all_reported() -> None:
     """Never silently pick one key for a checksum seen under two identities."""
     graph = _graph(

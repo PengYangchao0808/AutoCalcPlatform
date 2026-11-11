@@ -54,6 +54,13 @@
 
   var MODULE_ID = "reaction-network";
   var LIMIT = 200;
+  var VIEW_STORAGE_PREFIX = "acp.network.view:";
+  var VIEW_STORAGE_VERSION = 1;
+  var VIEW_LAYOUT_VERSION = 3;
+  var SPACE_LAYOUT_SCALE = 900;
+  var SPACE_LANE_CLEARANCE = 24;
+  var REACTION_STEP_CLEARANCE = 34;
+  var VIEW_STORAGE_MAX_CHARS = 1000000;
   var COL_W = 220;
   var ROW_H = 96;
   var NODE_W = 136;
@@ -70,8 +77,15 @@
   var GRAPH_SCHEMA = "acp3.chemistry.graph.v1";
   // Closed enums of the wire contract. Anything else is DROPPED (never guessed
   // into a layer, an edge or a claim) and reported in `dropped`.
-  var LAYER_KEYS = ["species", "structure", "conformer", "transition_state", "task_attempt"];
+  var LAYER_KEYS = ["species", "structure", "conformer", "transition_state", "task_attempt", "reaction_step", "task_record", "reference"];
   var RELATION_KEYS = ["lineage", "shared_structure", "verified_relation", "hypothesis"];
+  var UNIFIED_RELATION_KEYS = RELATION_KEYS.concat(["reaction_participant"]);
+  // Display-only relations the wire never carries: a similarity neighbour pair
+  // from the current analysis report and the sampling order of a scan task's
+  // candidates. They are reading aids, never chemical or kinetic facts, and are
+  // filtered like any other relation.
+  var DISPLAY_RELATION_KEYS = ["similarity", "scan_order"];
+  var TOGGLE_RELATION_KEYS = UNIFIED_RELATION_KEYS.concat(DISPLAY_RELATION_KEYS);
   var CLAIM_KEYS = ["supported", "refuted", "inconclusive", "not_evaluated"];
   // Deterministic geometry. NOTHING here reads the viewport: a resize re-fits the
   // camera, it never re-computes positions (no layout thrash on select/filter).
@@ -87,6 +101,10 @@
   var SPECIES_W = 220;
   var SPECIES_MIN_W = 120;
   var SPECIES_H = 42;
+  var CARD_W = 176;
+  var CARD_H = 136;
+  var CARD_FIT_MAX = 1.25;
+  var UNIFIED_GRAPH_SCHEMA = "acp3.chemistry.graph.v2";
   var HEADER_H = SPECIES_H;
   // Hover: the pointer must rest 180 ms; the preview is 240 px wide with a
   // 216×136 2D depiction on a light plate.
@@ -98,7 +116,7 @@
   // Presentation transform. Expert-only layers/relations are hidden in the main
   // graph — the model and the accessible tree keep every record regardless.
   var PRESENTATIONS = ["main", "expert"];
-  var EXPERT_ONLY_LAYERS = { structure: true, conformer: true, task_attempt: true };
+  var EXPERT_ONLY_LAYERS = { structure: true, conformer: true, task_attempt: true, task_record: true };
   var EXPERT_ONLY_RELATIONS = { lineage: true, shared_structure: true };
   // Click semantics. "focus_only" is the UI-03 default (selecting only sets the
   // object focus); "legacy" restores the pre-UI-03 publish/navigate behaviour so
@@ -115,6 +133,11 @@
   };
   var CHILD_W = 104;
   var CHILD_H = 42;
+  var TASK_ATTACHMENT_H = 22;
+  var TASK_ATTACHMENT_GAP = 4;
+  // One card per task, not one summary per structure. Bounded so a structure
+  // with many tasks cannot grow its lane without limit.
+  var MAX_TASK_CARDS = 4;
   var CHILD_COLS = 2;
   var CHILD_GAP_X = 8;
   var CHILD_GAP_Y = 8;
@@ -172,10 +195,112 @@
   };
 
   var ZH = {
+    "next.network.count.reaction_steps": "{count} 反应步骤",
+    "next.network.count.historical_records": "{count} 历史任务",
+    "next.network.count.unresolved_references": "{count} 待关联引用",
+    "next.network.declare": "声明反应假设",
+    "next.network.declare_name": "反应名称",
+    "next.network.declare_hint": "选择参与物种、角色与计量。保存为未评估假设，不提交计算。",
+    "next.network.declare_save": "检查并保存假设",
+    "next.network.declare_cancel": "取消",
+    "next.network.declare_error": "无法保存：请检查参与者、计量、守恒和项目版本。草稿已保留。",
+    "next.network.role.reactant": "反应物",
+    "next.network.role.product": "产物",
+    "next.network.role.catalyst": "催化剂",
+    "next.network.role.solvent": "溶剂",
+    "next.network.role.spectator": "旁观物种",
+    "next.network.layer.reaction_step": "反应步骤",
+    "next.network.layer.task_record": "历史任务",
+    "next.network.layer.reference": "待关联引用",
+    "next.network.band.reactions": "反应假设 · 方向与证据待核验",
+    "next.network.band.references": "待关联参与者",
+    "next.network.relation.reaction_participant": "反应参与者",
+    "next.network.relation.reaction_participant.note": "声明记录中的参与角色、计量和方向。科学结论见证据。",
+    "next.network.trace.conditions": "反应条件",
+    "next.network.trace.direction": "声明方向",
+    "next.network.trace.direction.forward": "正向",
+    "next.network.trace.direction.reverse": "反向",
+    "next.network.trace.direction.reversible": "可逆",
+    "next.network.trace.direction.unspecified": "未指定",
+    "next.network.trace.participant": "{role} ×{count}",
+    "next.network.trace.competing": "竞争步骤",
+    "next.network.trace.irc": "IRC 端点观测",
+    "next.network.trace.claim": "科学声明",
+    "next.network.trace.conflict": "当前科学结论存在冲突",
+    "next.network.trace.task": "证据任务",
+    "next.network.trace.artifact": "证据工件",
+    "next.network.trace.materials": "扫描与来源工件",
+    "next.network.trace.scan_order": "扫描采样顺序，仅表示采样编号",
+    "next.network.trace.similarity": "相似邻居 · 原始 Tanimoto 距离",
+    "next.network.trace.frame": "源帧 {index}",
+    "next.network.trace.read_failed": "工件当前不可读或与索引版本不符",
+    "next.network.trace.reading": "正在读取已索引工件",
+    "next.network.conformer_report.title": "恢复构象分析报告",
+    "next.network.conformer_report.resource": "报告资源 ID",
+    "next.network.conformer_report.generation": "工件代次",
+    "next.network.conformer_report.digest": "报告 SHA-256 摘要",
+    "next.network.conformer_report.computed": "已计算",
+    "next.network.conformer_report.no_eligible_members": "无符合比较条件的构象",
+    "next.network.conformer_report.details": "查看完整报告与来源",
+    "next.network.conformer_report.versions": "可读取的报告版本",
+    "next.network.conformer_report.empty": "此尝试没有可读取的报告版本",
+    "next.network.frequency.title": "频率证据",
+    "next.network.frequency.read": "已读取已登记频率产物",
+    "next.network.frequency.absent": "此尝试没有已登记的频率产物",
+    "next.network.frequency.unavailable": "频率产物存在但当前不可读",
+    "next.network.frequency.no_directory": "任务目录不在本机，无法读取已登记频率产物（不会自动取回）",
+    "next.network.frequency.modes": "{count} 个模式",
+    "next.network.frequency.imaginary": "虚频 {count} 个",
+    "next.network.frequency.imaginary_values": "虚频值 (cm⁻¹)",
+    "next.network.frequency.lowest": "最低模式 (cm⁻¹)",
+    "next.network.frequency.source": "产物",
+    "next.network.frequency.reasons": "读取原因",
+    "next.network.frequency.note": "这是已登记产物中的事实，不是 TS / 极小值判定",
+    "next.network.energy.title": "能量证据",
+    "next.network.energy.read": "已读取已登记能量产物",
+    "next.network.energy.absent": "此尝试没有已登记的能量产物",
+    "next.network.energy.unavailable": "能量产物存在但当前不可读",
+    "next.network.energy.no_directory": "任务目录不在本机，无法读取已登记能量产物（不会自动取回）",
+    "next.network.energy.method": "登记方法",
+    "next.network.energy.conditions": "登记条件",
+    "next.network.energy.digest": "条件摘要",
+    "next.network.energy.note": "只有条件摘要与能量种类都一致才可比较；是否可比由验证器判定，本面板不做减法",
+    "next.network.trace.state.current": "当前",
+    "next.network.trace.state.historical": "历史",
+    "next.network.trace.state.unverified": "未核验",
+    "next.network.analyze": "分析结构相似性",
+    "next.network.analysis_done": "相似性分析 · {groups} 组 · {excluded} 未投影",
+    "next.network.analysis_error": "相似性分析不可用 · 点击重试",
+    "next.network.space_restore": "恢复相似性报告",
+    "next.network.space_digest": "报告摘要",
+    "next.network.space_digest_required": "请输入报告摘要，或先在此项目保存一份分析",
+    "next.network.space_loading": "正在读取相似性报告…",
+    "next.network.space_saved": "相似性报告已保存",
+    "next.network.space_current": "已恢复相似性报告",
+    "next.network.space_stale": "报告已过期 · 可查看原始距离，重新分析可更新布局",
+    "next.network.space_unverified": "当前输入无法核验 · 可查看保存的原始距离",
+    "next.network.space_missing": "该摘要的报告不可访问或已不存在。",
+    "next.network.space_read_denied": "当前连接无权读取该报告。",
+    "next.network.space_read_failed": "报告读取暂时失败，可使用同一摘要重试。",
+    "next.network.space_distance": "原始 Tanimoto 距离",
+    "next.network.space_first": "第一个结构",
+    "next.network.space_second": "第二个结构",
+    "next.network.cluster_heading": "相似组 · 边框为显示范围",
+    "next.network.space_layout_note": "画布位置经过避让调整。定量比较请查看报告中的原始距离。",
+    "next.network.cluster_label": "{name} · {count} 个成员",
+    "next.network.cluster_internal": "组内 {count} 条关系",
+    "next.network.cluster_unassigned": "未分组 {count} 个",
+    "next.network.capability.unknown": "能力未确认；请连接支持网络能力发现的后端版本",
+    "next.network.capability.missing": "当前后端未提供此接口；需升级后端并重新连接",
+    "next.network.capability.host": "当前宿主仅提供网络读取；此操作需要可写连接",
+    "next.network.backend": "后端 {version} · 网络 {schema}",
+    "next.network.discovery.unknown": "后端版本与扩展能力未确认 · 保留只读浏览",
+    "next.network.contract.candidate": "冻结契约候选 {revision}",
     "next.network.title": "反应网络",
     "next.network.empty": "选择项目后查看项目化学网络。",
     "next.network.empty_hint": "反应网络来自历史 mechanism 研究；现役工作流不产出该数据。",
-    "next.network.empty.project": "该项目暂无结构",
+    "next.network.empty.import": "绘制 / 导入研究对象",
+    "next.network.empty.project": "尚无可展示的网络节点",
     "next.network.loading": "正在读取反应网络…",
     "next.network.disconnected": "未连接：{message}",
     "next.network.truncated": "已截断",
@@ -227,6 +352,11 @@
     "next.network.relation.shared_structure.note": "两个任务引用同一结构版本",
     "next.network.relation.verified_relation.note": "有证据记录的化学关系",
     "next.network.relation.hypothesis.note": "未验证的研究假设",
+    "next.network.relation.similarity": "相似邻居（显示）",
+    "next.network.relation.similarity.note": "当前分析报告内、阈值内的原始 Tanimoto 距离；不是化学键",
+    "next.network.relation.scan_order": "采样顺序（显示）",
+    "next.network.relation.scan_order.note": "同一扫描任务的候选编号顺序；不是 IRC 或动力学路径",
+    "next.network.scan.step": "采样 {index}",
     "next.network.claim.supported": "已支持",
     "next.network.claim.refuted": "已反驳",
     "next.network.claim.inconclusive": "未定论",
@@ -291,12 +421,12 @@
     "next.network.partial.load_more": "加载更多",
     "next.network.partial.loading": "正在加载更多…",
     "next.network.partial.dismiss": "关闭提示",
-    "next.network.partial.exhausted": "已加载全部",
+    "next.network.partial.exhausted": "当前接口没有提供更多页。",
     "next.network.dropped": "已忽略 {nodes} 个节点、{edges} 条边（未知枚举或缺少标识）",
     "next.network.renderer.list_only": "画布不可用，已切换为列表视图。",
     "next.network.empty.refresh": "重新读取",
     "next.network.empty.task": "打开当前任务",
-    "next.network.empty.next": "在任务配置中提交一次结构任务后，这里会显示该项目的化学网络。",
+    "next.network.empty.next": "可绘制或导入研究对象；已有历史任务时，请检查项目数据源和结构索引，无需重新计算。",
     "next.network.aria.graph": "化学网络画布",
     "next.network.aria.list": "化学网络列表",
     "next.network.aria.selected_node": "已选择{layer}：{label}",
@@ -339,6 +469,13 @@
     "next.network.inspector.no_missing": "后端未登记缺证据项",
     "next.network.inspector.section_structures": "结构/构象",
     "next.network.inspector.section_tasks": "Task Pills",
+    "next.network.task_attachment.count": "计算 {count} 项",
+    "next.network.task_card.more": "另有 {count} 项任务",
+    "next.network.task_attachment.input": "输入",
+    "next.network.task_attachment.output": "输出",
+    "next.network.task_attachment.observed": "观察",
+    "next.network.task_attachment.unknown": "来源 attempt 未核验",
+    "next.network.task_attachment.current": "查看当前 attempt {attempt}",
     "next.network.inspector.no_tasks": "无关联任务",
     "next.network.inspector.section_source": "来源与 claim 版本",
     "next.network.inspector.ids": "标识（可复制）",
@@ -361,6 +498,21 @@
     "next.network.aria.presentation": "已显示{layer}",
     "next.network.aria.selected_node_id": "已选择{layer}：{label}（只读标识 {identity}）",
     "next.network.aria.focus_missing": "原聚焦对象 {label} 已不在图中，未按名称跳转",
+    "next.network.aria.snapshot_view_reset": "网络快照已变化，已按当前图重新定位",
+    "next.network.snapshot.loaded": "已读取 {nodes} 节点 / {edges} 关系",
+    "next.network.snapshot.project": "项目共 {nodes} 节点 / {edges} 关系",
+    "next.network.snapshot.project_unknown": "项目总量未核验",
+    "next.network.snapshot.visible": "当前显示 {nodes} 节点 / {edges} 关系",
+    "next.network.snapshot.excluded": "投影排除 {count} 节点",
+    "next.network.snapshot.details": "快照诊断与未解析引用",
+    "next.network.snapshot.partial": "已读取可用页，项目快照仍不完整。",
+    "next.network.snapshot.resume": "继续读取快照",
+    "next.network.snapshot.interrupted": "已核对 {pages} 页，可继续读取。快照变更或过期时会从首页重新读取。",
+    "next.network.snapshot.continued": "已继续读取并核对同一快照。",
+    "next.network.snapshot.restarted": "已从首页重新读取快照（{reason}）。",
+    "next.network.snapshot.snapshot_changed": "项目数据已变化",
+    "next.network.snapshot.snapshot_expired": "游标已过期",
+    "next.network.snapshot.snapshot_cursor_reset_required": "服务端需要重置游标",
   };
 
   function t(key, vars) {
@@ -829,7 +981,7 @@
     var layers = Object.create(null);
     LAYER_KEYS.forEach(function (key) { layers[key] = true; });
     var relations = Object.create(null);
-    RELATION_KEYS.forEach(function (key) { relations[key] = true; });
+    TOGGLE_RELATION_KEYS.forEach(function (key) { relations[key] = true; });
     return { layers: layers, relations: relations, text: "" };
   }
 
@@ -861,7 +1013,7 @@
 
   function isGraphPayload(payload) {
     return !!payload && typeof payload === "object" && !Array.isArray(payload) &&
-      text(payload.schema) === GRAPH_SCHEMA;
+      (text(payload.schema) === GRAPH_SCHEMA || text(payload.schema) === "acp3.chemistry.graph.v2");
   }
 
   /**
@@ -903,6 +1055,7 @@
   function cornerMark(node) {
     var meta = (node && node.metadata) || {};
     var bits = [];
+    if (meta.similarity_group) bits.push("G" + String(meta.similarity_group));
     if (meta.charge != null && meta.charge !== "") {
       var charge = Number(meta.charge);
       if (isFinite(charge) && charge !== 0) bits.push(charge > 0 ? "+" + charge : String(charge));
@@ -1073,6 +1226,9 @@
       out[field] = n;
       if (n !== null) any = true;
     });
+    ["reaction_steps", "historical_records", "unresolved_references"].forEach(function (key) {
+      if (raw[key] != null) out[key] = countOrNull(raw[key]);
+    });
     return any ? out : null;
   }
 
@@ -1083,6 +1239,9 @@
     COUNT_FIELDS.forEach(function (field) {
       if (counts[field] == null) return;
       parts.push(t(COUNT_LABEL_KEYS[field], { count: counts[field] }));
+    });
+    ["reaction_steps", "historical_records", "unresolved_references"].forEach(function (key) {
+      if (counts[key] != null) parts.push(t("next.network.count." + key, { count: counts[key] }));
     });
     return parts.join(" · ");
   }
@@ -1103,6 +1262,9 @@
     var out = {
       ok: false,
       schema: "",
+      discovery: null,
+      wireSchema: "",
+      capabilityControls: [],
       project_id: "",
       identity_kind: "",
       nodes: [],
@@ -1112,13 +1274,19 @@
       next_cursor: null,
       has_more: false,
       dropped: { nodes: 0, edges: 0 },
+      claimRecords: Object.create(null),
     };
     if (!payload || typeof payload !== "object") return out;
     out.schema = text(payload.schema);
-    if (out.schema !== GRAPH_SCHEMA) return out;
+    if (!isGraphPayload(payload)) return out;
     out.ok = true;
     out.project_id = text(payload.project_id);
     out.identity_kind = text(payload.identity_kind);
+    if (out.schema === UNIFIED_GRAPH_SCHEMA && Array.isArray(payload.claim_records)) {
+      payload.claim_records.forEach(function (record) {
+        if (record && text(record.claim_id)) out.claimRecords[record.claim_id] = record;
+      });
+    }
 
     var seenNodes = Object.create(null);
     (Array.isArray(payload.nodes) ? payload.nodes : []).forEach(function (raw) {
@@ -1126,7 +1294,8 @@
       var nodeId = text(raw.node_id);
       if (!nodeId || seenNodes[nodeId]) { out.dropped.nodes += 1; return; }
       var layer = text(raw.layer);
-      if (LAYER_KEYS.indexOf(layer) === -1) { out.dropped.nodes += 1; return; }
+      if (LAYER_KEYS.indexOf(layer) === -1 || (out.schema === GRAPH_SCHEMA &&
+          ["reaction_step", "task_record", "reference"].indexOf(layer) !== -1)) { out.dropped.nodes += 1; return; }
       seenNodes[nodeId] = true;
       var task = raw.task_ref && typeof raw.task_ref === "object" && !Array.isArray(raw.task_ref) ? raw.task_ref : null;
       var wireLabel = text(raw.label);
@@ -1159,7 +1328,7 @@
     (Array.isArray(payload.edges) ? payload.edges : []).forEach(function (raw) {
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) { out.dropped.edges += 1; return; }
       var relation = text(raw.relation);
-      if (RELATION_KEYS.indexOf(relation) === -1) { out.dropped.edges += 1; return; }
+      if ((out.schema === GRAPH_SCHEMA ? RELATION_KEYS : UNIFIED_RELATION_KEYS).indexOf(relation) === -1) { out.dropped.edges += 1; return; }
       var from = text(raw.from);
       var to = text(raw.to);
       if (!seenNodes[from] || !seenNodes[to] || from === to) { out.dropped.edges += 1; return; }
@@ -1174,6 +1343,9 @@
         to: to,
         label: text(raw.label),
         evidence_ref: text(raw.evidence_ref),
+        claimRef: raw.metadata ? text(raw.metadata.claim_ref) : "",
+        direction: relation === "reaction_participant" && raw.metadata &&
+          raw.metadata.direction_known === true ? text(raw.metadata.direction) : "",
         // A comparable barrier is ONLY the one the backend persisted with every
         // field a reader needs (kind, value, unit, reference state, method
         // entry). Anything less maps to null and the capsule says the evidence
@@ -1233,11 +1405,11 @@
       var key = lane.node.molecule_key;
       if (key && !anchorByKey[key]) anchorByKey[key] = lane;
     });
-    var orphans = { structure: [], conformer: [], transition_state: [] };
+    var orphans = { structure: [], conformer: [], transition_state: [], reaction_step: [], reference: [] };
     var tasks = [];
     nodes.forEach(function (node) {
       if (node.layer === "species") return;
-      if (node.layer === "task_attempt") { tasks.push(node); return; }
+      if (node.layer === "task_attempt" || node.layer === "task_record") { tasks.push(node); return; }
       var anchor = node.molecule_key ? anchorByKey[node.molecule_key] : null;
       if (anchor && anchor.id !== node.id) {
         node.parent = anchor.id;
@@ -1262,14 +1434,69 @@
       truncated: mapped.truncated === true,
       next_cursor: mapped.next_cursor || null,
       dropped: mapped.dropped || { nodes: 0, edges: 0 },
+      claimRecords: mapped.claimRecords || Object.create(null),
     };
   }
 
   /** Height of one species lane: header + a 2-column child grid. */
-  function laneHeight(childCount) {
+  function laneHeight(childCount, headerHeight) {
     var rows = Math.ceil((Number(childCount) || 0) / CHILD_COLS);
-    if (!rows) return LANE_PAD * 2 + HEADER_H;
-    return LANE_PAD * 2 + HEADER_H + CHILD_TOP + rows * CHILD_H + (rows - 1) * CHILD_GAP_Y;
+    if (!rows) return LANE_PAD * 2 + headerHeight;
+    return LANE_PAD * 2 + headerHeight + CHILD_TOP + rows * CHILD_H + (rows - 1) * CHILD_GAP_Y;
+  }
+
+  function structureTaskBindings(node) {
+    var rows = node.metadata && node.metadata.task_bindings;
+    return Array.isArray(rows) ? rows.filter(function (row) {
+      return row && typeof row.task_id === "string" && row.task_id &&
+        ["input", "output", "observed"].indexOf(row.structure_role) >= 0;
+    }) : [];
+  }
+
+  /**
+   * One card per TASK, not per file alias: several files of the same task are
+   * one card, roles are merged, and the order is the task id so the same model
+   * always draws the same stack. Attempts are the binding's real attempt or null
+   * — never guessed from the structure.
+   */
+  function taskCards(node) {
+    var byTask = Object.create(null);
+    structureTaskBindings(node).forEach(function (binding) {
+      var key = String(binding.task_id || "");
+      if (!key) return;
+      var card = byTask[key];
+      if (!card) {
+        card = byTask[key] = { taskId: key, label: "", workflow: "", attempt: null, roles: [] };
+      }
+      if (!card.label && binding.label) card.label = String(binding.label);
+      if (!card.workflow && binding.workflow) card.workflow = String(binding.workflow);
+      var ref = binding.current_task_ref;
+      if (card.attempt == null && ref && Number.isSafeInteger(ref.attempt) && ref.attempt > 0) {
+        card.attempt = ref.attempt;
+      }
+      if (card.roles.indexOf(binding.structure_role) < 0) card.roles.push(binding.structure_role);
+    });
+    return Object.keys(byTask).sort().map(function (key) { return byTask[key]; });
+  }
+
+  /** Slots a structure needs: one per shown card plus one overflow marker. */
+  function taskCardSlots(node) {
+    var count = taskCards(node).length;
+    if (!count) return 0;
+    return Math.min(count, MAX_TASK_CARDS) + (count > MAX_TASK_CARDS ? 1 : 0);
+  }
+
+  function taskCardIds(node) {
+    var ids = taskCards(node).slice(0, MAX_TASK_CARDS).map(function (card) {
+      return "task-card:" + node.id + ":" + card.taskId;
+    });
+    if (taskCards(node).length > MAX_TASK_CARDS) ids.push("task-card:" + node.id + ":more");
+    return ids;
+  }
+
+  function taskCardLabel(card, ordinal) {
+    var name = card.workflow || card.label || card.taskId;
+    return "#" + ordinal + " " + name + (card.attempt == null ? "" : " · a" + card.attempt);
   }
 
   function laneBits(lane) {
@@ -1284,8 +1511,39 @@
     return bits;
   }
 
+  // Find the closest free point on either axis through a desired anchor.
+  // Obstacles are reservations in display coordinates, with padding for labels.
+  function placeNear(point, occupied, gap) {
+    function limits(axis, cross, size, crossSize) {
+      var intervals = [];
+      occupied.forEach(function (box) {
+        if (Math.abs(box[cross] - point[cross]) >= (box[crossSize] + point[crossSize]) / 2 + gap) return;
+        var clearance = (box[size] + point[size]) / 2 + gap;
+        intervals.push([box[axis] - clearance, box[axis] + clearance]);
+      });
+      intervals.sort(function (a, b) { return a[0] - b[0]; });
+      var lo = -Infinity, hi = -Infinity;
+      for (var index = 0; index < intervals.length; index += 1) {
+        var interval = intervals[index];
+        if (interval[0] >= hi) {
+          if (lo < point[axis] && point[axis] < hi) return [lo, hi];
+          lo = interval[0];
+        }
+        hi = Math.max(hi, interval[1]);
+      }
+      return lo < point[axis] && point[axis] < hi ? [lo, hi] : [point[axis], point[axis]];
+    }
+    var x = limits("x", "y", "w", "h"), y = limits("y", "x", "h", "w");
+    var candidates = [[x[0], point.y], [x[1], point.y], [point.x, y[0]], [point.x, y[1]]];
+    var best = candidates.reduce(function (closest, candidate) {
+      var distance = Math.abs(candidate[0] - point.x) + Math.abs(candidate[1] - point.y);
+      return distance < closest.distance ? { coordinates: candidate, distance: distance } : closest;
+    }, { distance: Infinity });
+    return Object.assign({}, point, { x: best.coordinates[0], y: best.coordinates[1] });
+  }
+
   /**
-   * Deterministic geometry for the whole graph: species lanes in a wrapped grid,
+   * Deterministic geometry for the whole graph: species lanes around soft anchors,
    * their members nested inside, then the unassigned structure / conformer /
    * transition-state bands and finally the tertiary task band.
    *
@@ -1293,8 +1551,11 @@
    * expansion state, so selecting, filtering or expanding cannot move a node
    * (that is the whole "no layout thrash" requirement, structurally).
    */
-  function layoutLayered(grouped) {
+  function layoutLayered(grouped, options) {
     grouped = grouped || {};
+    options = options || {};
+    var reference = options.reference || {};
+    var fixed = options.fixed || {};
     var lanes = Array.isArray(grouped.lanes) ? grouped.lanes : [];
     var orphans = grouped.orphans || { structure: [], conformer: [], transition_state: [] };
     var tasks = Array.isArray(grouped.tasks) ? grouped.tasks : [];
@@ -1304,13 +1565,25 @@
     var width = 0;
     var height = 0;
     var laneCols = Math.max(1, Math.min(LANE_COLS_MAX, lanes.length));
+    var cardMode = grouped.schema === UNIFIED_GRAPH_SCHEMA;
+    var headerHeight = cardMode ? CARD_H : HEADER_H;
+    var laneWidth = cardMode && lanes.every(function (lane) { return lane.children.length <= 1; })
+      ? CARD_W + LANE_PAD * 2 : LANE_W;
 
     var cells = lanes.map(function (lane, index) {
+      // Reserve room for the DEEPEST task stack in the lane, so a structure with
+      // several tasks never collides with the next grid row.
+      var slots = 0;
+      lane.children.forEach(function (child) {
+        slots = Math.max(slots, taskCardSlots(child));
+      });
+      var reserve = slots ? slots * (TASK_ATTACHMENT_H + TASK_ATTACHMENT_GAP) : 0;
       return {
         lane: lane,
         col: index % laneCols,
         row: Math.floor(index / laneCols),
-        height: laneHeight(lane.children.length),
+        height: laneHeight(lane.children.length, headerHeight) + Math.ceil(lane.children.length / CHILD_COLS) * reserve,
+        reserve: reserve,
       };
     });
     var rowHeights = [];
@@ -1326,24 +1599,23 @@
 
     cells.forEach(function (cell) {
       var lane = cell.lane;
-      var x = cell.col * (LANE_W + LANE_GAP_X);
+      var x = cell.col * (laneWidth + LANE_GAP_X);
       var top = rowTops[cell.row] || 0;
-      laneBoxes.push({ id: lane.id, x: x, y: top, w: LANE_W, h: cell.height });
-      // The species object box is the main-graph node: 120—220 × 42 px.
+      laneBoxes.push({ id: lane.id, x: x, y: top, w: laneWidth, h: cell.height });
       positions[lane.id] = {
-        x: x + LANE_W / 2,
-        y: top + LANE_PAD + SPECIES_H / 2,
-        w: SPECIES_W,
-        h: SPECIES_H,
+        x: x + laneWidth / 2,
+        y: top + LANE_PAD + headerHeight / 2,
+        w: cardMode ? CARD_W : SPECIES_W,
+        h: headerHeight,
       };
       positions["lane:" + lane.id] = {
-        x: x + LANE_W / 2,
+        x: x + laneWidth / 2,
         y: top + cell.height / 2,
-        w: LANE_W,
+        w: laneWidth,
         h: cell.height,
       };
       var cols = Math.min(CHILD_COLS, Math.max(1, lane.children.length));
-      var innerW = LANE_W - LANE_PAD * 2;
+      var innerW = laneWidth - LANE_PAD * 2;
       var gridW = cols * CHILD_W + (cols - 1) * CHILD_GAP_X;
       var startX = x + LANE_PAD + (innerW - gridW) / 2;
       lane.children.forEach(function (child, index) {
@@ -1351,15 +1623,67 @@
         var childCol = index % CHILD_COLS;
         positions[child.id] = {
           x: startX + childCol * (CHILD_W + CHILD_GAP_X) + CHILD_W / 2,
-          y: top + LANE_PAD + HEADER_H + CHILD_TOP +
-            childRow * (CHILD_H + CHILD_GAP_Y) + CHILD_H / 2,
+          y: top + LANE_PAD + headerHeight + CHILD_TOP +
+            childRow * (CHILD_H + CHILD_GAP_Y + cell.reserve) + CHILD_H / 2,
           w: CHILD_W,
           h: CHILD_H,
         };
       });
-      width = Math.max(width, x + LANE_W);
+      width = Math.max(width, x + laneWidth);
       height = Math.max(height, top + cell.height);
     });
+
+    var occupied = [];
+    var embedding = Object.create(null);
+    var displacements = Object.create(null);
+    if (cardMode) (orphans.reaction_step || []).forEach(function (step) {
+      if (fixed[step.id]) occupied.push(Object.assign({}, fixed[step.id], { w: CHILD_W, h: CHILD_H }));
+    });
+    function moveLane(lane, box, target) {
+      var center = positions["lane:" + lane.id];
+      var dx = target.x - center.x, dy = target.y - center.y;
+      [lane.id, "lane:" + lane.id].concat(lane.children.map(function (child) { return child.id; }))
+        .forEach(function (id) {
+          positions[id].x += dx;
+          positions[id].y += dy;
+        });
+      box.x += dx;
+      box.y += dy;
+      occupied.push(target);
+    }
+    if (cardMode || options.reference) {
+      var movable = [];
+      cells.forEach(function (cell, index) {
+        var lane = cell.lane, box = laneBoxes[index], center = positions["lane:" + lane.id];
+        var anchor = reference[lane.id];
+        if (Array.isArray(anchor) && Number.isFinite(anchor[0]) && Number.isFinite(anchor[1])) {
+          embedding[lane.id] = anchor.slice(0, 2);
+        }
+        if (fixed["lane:" + lane.id]) {
+          moveLane(lane, box, Object.assign({}, center, fixed["lane:" + lane.id], { w: center.w, h: center.h }));
+        } else {
+          movable.push({ lane: lane, box: box, center: center });
+        }
+      });
+      movable.sort(function (a, b) {
+        return Number(!!embedding[b.lane.id]) - Number(!!embedding[a.lane.id]);
+      }).forEach(function (item) {
+        var center = item.center, id = item.lane.id, anchor = embedding[id];
+        var target = anchor ? Object.assign({}, center, {
+          x: anchor[0] * SPACE_LAYOUT_SCALE,
+          y: anchor[1] * SPACE_LAYOUT_SCALE + center.y - positions[id].y,
+        }) : center;
+        moveLane(item.lane, item.box, placeNear(target, occupied, SPACE_LANE_CLEARANCE));
+      });
+      Object.keys(embedding).forEach(function (id) {
+        var point = positions[id], anchor = embedding[id];
+        displacements[id] = { x: point.x - anchor[0] * SPACE_LAYOUT_SCALE, y: point.y - anchor[1] * SPACE_LAYOUT_SCALE };
+      });
+      laneBoxes.forEach(function (box) {
+        width = Math.max(width, box.x + box.w);
+        height = Math.max(height, box.y + box.h);
+      });
+    }
 
     var laneRowWidth = laneCols * LANE_W + Math.max(0, laneCols - 1) * LANE_GAP_X;
     var bandWidth = Math.max(laneRowWidth, 720);
@@ -1371,6 +1695,7 @@
       var rows = Math.ceil(items.length / cols);
       var bandH = BAND_TITLE_H + rows * cellH + (rows - 1) * BAND_CELL_GAP_Y + 8;
       bands.push({ key: key, x: 0, y: bandY, w: bandWidth, h: bandH, count: items.length });
+      occupied.push({ x: bandWidth / 2, y: bandY + bandH / 2, w: bandWidth, h: bandH });
       items.forEach(function (item, index) {
         var itemRow = Math.floor(index / cols);
         var itemCol = index % cols;
@@ -1389,10 +1714,40 @@
     placeBand("structures", orphans.structure || [], CHILD_W, CHILD_H);
     placeBand("conformers", orphans.conformer || [], CHILD_W, CHILD_H);
     placeBand("ts", orphans.transition_state || [], CHILD_W, CHILD_H);
+    var stepEnds = Object.create(null);
+    if (cardMode) grouped.edges.forEach(function (edge) {
+      if (edge.relation !== "reaction_participant") return;
+      var step = grouped.byId[edge.from].layer === "reaction_step" ? edge.from : edge.to;
+      var other = edge.from === step ? edge.to : edge.from;
+      if (grouped.byId[step].layer !== "reaction_step" || !grouped.laneById[other]) return;
+      if (!stepEnds[step]) stepEnds[step] = new Set();
+      stepEnds[step].add(other);
+    });
+    var steps = orphans.reaction_step || [];
+    placeBand("reactions", steps.filter(function (step) { return !stepEnds[step.id]; }), CHILD_W, CHILD_H);
+    placeBand("references", orphans.reference || [], CHILD_W, CHILD_H);
     placeBand("tasks", tasks, TASK_W, TASK_H);
+    var connected = steps.filter(function (step) { return stepEnds[step.id]; }).sort(function (a, b) {
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+    connected.forEach(function (step) {
+      if (!fixed[step.id]) return;
+      positions[step.id] = Object.assign({}, fixed[step.id], { w: CHILD_W, h: CHILD_H });
+    });
+    connected.forEach(function (step) {
+      if (positions[step.id]) return;
+      var points = Array.from(stepEnds[step.id]).sort().map(function (id) { return positions[id]; });
+      var center = points.reduce(function (sum, point) {
+        return { x: sum.x + point.x / points.length, y: sum.y + point.y / points.length };
+      }, { x: 0, y: 0 });
+      positions[step.id] = placeNear(Object.assign(center, { w: CHILD_W, h: CHILD_H }), occupied, REACTION_STEP_CLEARANCE);
+      occupied.push(positions[step.id]);
+    });
 
     return {
       positions: positions,
+      embedding: embedding,
+      displacements: displacements,
       lanes: laneBoxes,
       bands: bands,
       width: Math.max(width, 320),
@@ -1449,6 +1804,40 @@
     return list;
   }
 
+  function cardArtwork(node, lane, theme) {
+    var metadata = node.metadata || {};
+    var depiction = metadata.depiction || {};
+    var svg = depiction.state === "ready" ? safeDepictionSvg(depiction.svg) : null;
+    var light = theme === "light";
+    var ink = light ? "#182734" : "#e5edf5";
+    var muted = light ? "#40586a" : "#afc1d0";
+    var surface = light ? "#edf3f8" : "#16222f";
+    var conformers = lane.children.filter(function (child) { return child.layer === "conformer"; }).length;
+    var jobs = Array.isArray(metadata.task_ids)
+      ? Array.from(new Set(metadata.task_ids.filter(function (id) { return typeof id === "string" && id; })))
+      : taskJobIds(node, lane.children);
+    var left = conformers ? t("next.network.count.conformers", { count: conformers }) : "构象待索引";
+    var right = jobs.length ? jobs.length + " 项任务" : "任务待关联";
+    var reason = {
+      unknown_topology: "拓扑待确认", provider_unavailable: "绘图依赖缺失",
+      source_unavailable: "结构来源缺失", drawing_refused: "结构暂无法绘制"
+    }[depiction.state] || "二维图待准备";
+    var name = displayName(node);
+    if (name.length > 17) name = name.slice(0, 16) + "…";
+    var drawing = svg
+      ? '<image x="8" y="27" width="160" height="82" href="data:image/svg+xml,' + encodeURIComponent(svg) + '"/>'
+      : '<text x="88" y="72" text-anchor="middle" fill="#40586a" font-size="12">' + esc(reason) + '</text>';
+    var size = 'width="' + CARD_W + '" height="' + CARD_H + '"';
+    var artwork = '<svg xmlns="http://www.w3.org/2000/svg" ' + size +
+      ' viewBox="0 0 ' + CARD_W + ' ' + CARD_H + '" font-family="sans-serif">' +
+      '<rect ' + size + ' rx="8" fill="' + surface + '"/>' +
+      '<text x="10" y="18" fill="' + ink + '" font-size="14" font-weight="600">' + esc(name) + '</text>' +
+      '<rect x="8" y="27" width="160" height="82" rx="4" fill="#f8fafc"/>' + drawing +
+      '<text x="10" y="126" fill="' + muted + '" font-size="11">' + esc(left) + '</text>' +
+      '<text x="166" y="126" text-anchor="end" fill="' + muted + '" font-size="11">' + esc(right) + '</text></svg>';
+    return "data:image/svg+xml," + encodeURIComponent(artwork);
+  }
+
   /** Cytoscape projection of the layered graph (preset positions, no layout).
    *
    * `options.presentation` ("main" default | "expert") is a PRESENTATION
@@ -1460,6 +1849,216 @@
    * a Cytoscape label) would put the status into the name, which is exactly
    * what the main graph must not do.
    */
+  function clusterDisplay(grouped, layout, clusters, collapsed, overview) {
+    var regions = [], byMember = Object.create(null), routes = Object.create(null);
+    (clusters || []).forEach(function (cluster) {
+      if (!cluster || !Array.isArray(cluster.members)) return;
+      var representative = grouped.byId[cluster.representative];
+      if (!representative || representative.layer !== "species" || !layout.positions[representative.id]) return;
+      var members = Array.from(new Set(cluster.members)).filter(function (id) {
+        return grouped.byId[id] && grouped.byId[id].layer === "species" && layout.positions[id] && !byMember[id];
+      });
+      if (members.length < 2 || members.indexOf(representative.id) < 0) return;
+      var id = "similarity-region:" + representative.id;
+      if (grouped.byId[id]) return;
+      var region = { id: id, representative: representative, members: members,
+        collapsed: collapsed[id] == null ? overview : collapsed[id], internal: 0 };
+      members.forEach(function (member) { byMember[member] = region; });
+      regions.push(region);
+    });
+    function regionOf(id) {
+      var node = grouped.byId[id];
+      return node && byMember[node.parent || id];
+    }
+    grouped.edges.forEach(function (edge) {
+      var left = regionOf(edge.from), right = regionOf(edge.to);
+      if (left && left === right) left.internal += 1;
+      if (left && left.collapsed || right && right.collapsed) {
+        var source = left && left.collapsed ? left.id : edge.from;
+        var target = right && right.collapsed ? right.id : edge.to;
+        routes[edge.id] = {
+          source: source,
+          target: target,
+          visualId: "cluster-edge:" + JSON.stringify([edge.id, source, target]),
+          internal: !!(left && left === right),
+        };
+      }
+    });
+    return { regions: regions, byMember: byMember, routes: routes };
+  }
+
+  function routeParticipantPorts(edges, points) {
+    var sectors = new Map();
+    edges.forEach(function (edge) {
+      var data = edge.data;
+      [["source", "target"], ["target", "source"]].forEach(function (ends) {
+        var from = points.get(data[ends[0]]), to = points.get(data[ends[1]]);
+        if (!from || !to) return;
+        var angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI + 450) % 360;
+        var sector = Math.round(angle / 30) % 12;
+        var key = JSON.stringify([data[ends[0]], sector]);
+        if (!sectors.has(key)) sectors.set(key, []);
+        sectors.get(key).push({ data: data, port: ends[0] + "Port", angle: (angle - sector * 30 + 540) % 360 - 180 });
+      });
+    });
+    sectors.forEach(function (members, key) {
+      var center = JSON.parse(key)[1] * 30;
+      members.sort(function (a, b) {
+        return a.angle - b.angle || (a.data.id < b.data.id ? -1 : a.data.id > b.data.id ? 1 : 0);
+      });
+      members.forEach(function (member, index) {
+        var spread = members.length > 1 ? Math.min(9, 24 / (members.length - 1)) : 0;
+        var angle = members.length > 1 ? center + (index - (members.length - 1) / 2) * spread : center + member.angle;
+        member.data[member.port] = angle.toFixed(2) + "deg";
+      });
+    });
+  }
+
+  /**
+   * Display-only relations: similarity neighbours from the CURRENT analysis
+   * report and the sampling order of a scan task's own candidates.
+   *
+   * Nothing here is invented. A similarity pair needs both member ids in this
+   * graph, a finite matrix entry and the report's own threshold. A scan edge
+   * needs a candidate whose own content checksum resolves to exactly one
+   * structure node — an ambiguous or missing match draws no edge, because a
+   * wrong endpoint would read as a chemical link.
+   */
+  function relationOverlay(grouped, layout, options) {
+    options = options || {};
+    var rows = [];
+    if (!grouped || !layout) return rows;
+    var positions = layout.positions || Object.create(null);
+    var analysis = options.similarity;
+    if (analysis && typeof analysis === "object" &&
+        analysis.method === "morgan_tanimoto_butina" &&
+        Array.isArray(analysis.object_ids) && Array.isArray(analysis.distance_matrix)) {
+      var threshold = analysis.config && analysis.config.distance_threshold;
+      if (Number.isFinite(threshold)) {
+        var ids = analysis.object_ids;
+        for (var left = 0; left < ids.length; left += 1) {
+          var leftNode = grouped.byId[ids[left]];
+          if (!leftNode || leftNode.layer !== "species" || !positions[leftNode.id]) continue;
+          var row = analysis.distance_matrix[left];
+          if (!Array.isArray(row)) continue;
+          for (var right = left + 1; right < ids.length; right += 1) {
+            var rightNode = grouped.byId[ids[right]];
+            var distance = row[right];
+            if (!rightNode || rightNode.layer !== "species" || !positions[rightNode.id]) continue;
+            if (!Number.isFinite(distance) || distance > threshold) continue;
+            rows.push({
+              id: "similarity:" + leftNode.id + "|" + rightNode.id,
+              relation: "similarity",
+              from: leftNode.id,
+              to: rightNode.id,
+              label: numberText(distance, 4),
+              proxyNodeId: rightNode.id,
+              threshold: threshold,
+            });
+          }
+        }
+      }
+    }
+    var byChecksum = Object.create(null);
+    grouped.nodes.forEach(function (node) {
+      if (!positions[node.id]) return;
+      var checksum = node.structure_checksum || (node.layer === "structure" ? node.id : "");
+      if (!checksum) return;
+      if (!byChecksum[checksum]) byChecksum[checksum] = [];
+      byChecksum[checksum].push(node.id);
+    });
+    grouped.nodes.forEach(function (node) {
+      if (node.layer !== "task_attempt" || !positions[node.id]) return;
+      var materials = node.metadata && node.metadata.research_materials &&
+        node.metadata.research_materials.materials;
+      if (!Array.isArray(materials)) return;
+      var candidates = materials.filter(function (item) {
+        return item && item.role === "candidate" && Number.isSafeInteger(item.frame_index) &&
+          typeof item.sha256 === "string";
+      }).sort(function (a, b) { return a.frame_index - b.frame_index; });
+      candidates.forEach(function (item, index) {
+        var targets = byChecksum[item.sha256] || [];
+        if (targets.length !== 1) return;
+        rows.push({
+          id: "scan:" + node.id + ":" + index,
+          relation: "scan_order",
+          from: node.id,
+          to: targets[0],
+          label: t("next.network.scan.step", { index: index + 1 }),
+          proxyNodeId: node.id,
+          frame_index: item.frame_index,
+        });
+      });
+    });
+    return rows;
+  }
+
+  /**
+   * Parallel edges between the same pair of nodes must not sit on one line:
+   * each member of the group gets a deterministic lateral offset, ordered by id
+   * so the same model always draws the same picture. A single edge keeps the
+   * default curve exactly as before.
+   */
+  function routeParallelEdges(edges) {
+    var groups = new Map();
+    (edges || []).forEach(function (edge) {
+      var data = edge && edge.data;
+      if (!data || data.displayProxy === "true") return;
+      if (!data.source || !data.target) return;
+      var key = [String(data.source), String(data.target)].sort().join("\u0000");
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(edge);
+    });
+    groups.forEach(function (members) {
+      if (members.length < 2) return;
+      members.sort(function (left, right) {
+        return left.data.id < right.data.id ? -1 : left.data.id > right.data.id ? 1 : 0;
+      });
+      var step = Math.min(14, 42 / (members.length - 1));
+      members.forEach(function (member, index) {
+        var offset = (index - (members.length - 1) / 2) * step * 2;
+        if (offset === 0) offset = step;
+        member.data.curveStyle = "bezier";
+        member.data.controlPointDistance = String(Math.round(offset * 100) / 100);
+      });
+    });
+    return edges;
+  }
+
+  /**
+   * Label avoidance: an edge whose midpoint falls inside a THIRD node box has
+   * its label pushed off the box (the line may still cross it). Only real
+   * record nodes count — lanes, bands, regions and marks are containers, and a
+   * label inside its own endpoint's box is already handled by the card layout.
+   */
+  function avoidLabelCollisions(elements) {
+    var boxes = [];
+    elements.forEach(function (item) {
+      var data = item && item.data;
+      if (!item || item.group !== "nodes" || !item.position || !data || !data.layer) return;
+      if (!Number.isFinite(data.w) || !Number.isFinite(data.h)) return;
+      boxes.push({ id: data.id, x: item.position.x, y: item.position.y, w: data.w, h: data.h });
+    });
+    if (!boxes.length) return elements;
+    var points = new Map();
+    elements.forEach(function (item) {
+      if (item.group === "nodes" && item.position && item.data) points.set(item.data.id, item.position);
+    });
+    elements.forEach(function (item) {
+      var data = item && item.data;
+      if (!item || item.group !== "edges" || !data) return;
+      var source = points.get(data.source), target = points.get(data.target);
+      if (!source || !target) return;
+      var midX = (source.x + target.x) / 2, midY = (source.y + target.y) / 2;
+      var blocked = boxes.some(function (box) {
+        if (box.id === data.source || box.id === data.target) return false;
+        return Math.abs(midX - box.x) < box.w / 2 && Math.abs(midY - box.y) < box.h / 2;
+      });
+      if (blocked) data.labelOffset = "-10";
+    });
+    return elements;
+  }
+
   function layeredElements(grouped, layout, options) {
     options = options || {};
     var presentation = options.presentation === "expert" ? "expert" : "main";
@@ -1468,13 +2067,29 @@
     reactions.forEach(function (reaction) { if (reaction.junction) junctionTs[reaction.id] = true; });
     var elements = [];
     layout = layout || { positions: Object.create(null), lanes: [], bands: [] };
+    var clusters = options.clusterDisplay;
+    if (clusters) clusters.regions.forEach(function (region) {
+      var points = (region.collapsed ? [region.representative.id] : region.members).map(function (id) {
+        return region.collapsed ? layout.positions[id] : layout.positions["lane:" + id] || layout.positions[id];
+      });
+      var left = Math.min.apply(null, points.map(function (p) { return p.x - p.w / 2; })) - 10;
+      var right = Math.max.apply(null, points.map(function (p) { return p.x + p.w / 2; })) + 10;
+      var top = Math.min.apply(null, points.map(function (p) { return p.y - p.h / 2; })) - 26;
+      var bottom = Math.max.apply(null, points.map(function (p) { return p.y + p.h / 2; })) + 10;
+      elements.push({ group: "nodes", classes: "is-similarity-region", selectable: false, grabbable: false,
+        data: { id: region.id, kind: "similarity_region", w: right - left, h: bottom - top,
+          label: t("next.network.cluster_label", { name: displayName(region.representative), count: region.members.length }) },
+        position: { x: (left + right) / 2, y: (top + bottom) / 2 },
+      });
+    });
     (layout.lanes || []).forEach(function (box) {
+      var point = layout.positions["lane:" + box.id];
       elements.push({
         group: "nodes",
         data: { id: "lane:" + box.id, kind: "lane", w: box.w, h: box.h, label: "" },
         classes: presentationClasses(["is-lane"], presentation, "expert"),
         selectable: false,
-        position: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
+        position: { x: point.x, y: point.y },
       });
     });
     (layout.bands || []).forEach(function (band) {
@@ -1505,6 +2120,9 @@
       var lane = node.parent ? grouped.laneById[node.parent]
         : (node.layer === "species" ? grouped.laneById[node.id] : null);
       var reaction = node.layer === "transition_state" ? reactionById(reactions, node.id) : null;
+      var card = grouped.schema === UNIFIED_GRAPH_SCHEMA && node.layer === "species" && lane;
+      var classes = ["is-" + node.layer, "is-claim-" + node.claim.key];
+      if (card) classes.push("is-molecule-card");
       elements.push({
         group: "nodes",
         data: {
@@ -1518,6 +2136,7 @@
           label: nodeLabelText(node, lane),
           collapsedLabel: collapsedLabelText(node, lane),
           mainLabel: displayName(node),
+          cardImage: card ? cardArtwork(node, lane, options.theme) : "",
           ariaLabel: accessibleName(node),
           capsuleLabel: node.layer === "transition_state" ? capsuleLabel(reaction) : "",
           junction: reaction && reaction.junction ? "true" : "",
@@ -1525,12 +2144,61 @@
           claim: node.claim.key,
         },
         classes: presentationClasses(
-          ["is-" + node.layer, "is-claim-" + node.claim.key],
+          classes,
           presentation,
           EXPERT_ONLY_LAYERS[node.layer] ? "expert" : null
         ),
         position: { x: point.x, y: point.y },
       });
+
+      // One card per task. A card selects the real task node when this graph has
+      // it; otherwise it falls back to the structure (never a fabricated task).
+      var cards = node.parent ? taskCards(node) : [];
+      cards.slice(0, MAX_TASK_CARDS).forEach(function (card, index) {
+        var proxy = grouped.byId[card.taskId] ? card.taskId : node.id;
+        elements.push({
+          group: "nodes",
+          data: {
+            id: "task-card:" + node.id + ":" + card.taskId,
+            kind: "task_card",
+            proxyNodeId: proxy,
+            taskId: card.taskId,
+            roles: card.roles.join(","),
+            w: point.w,
+            h: TASK_ATTACHMENT_H,
+            label: taskCardLabel(card, index + 1),
+          },
+          classes: "is-task-card is-hidden",
+          position: {
+            x: point.x,
+            y: point.y + point.h / 2 + TASK_ATTACHMENT_GAP +
+              index * (TASK_ATTACHMENT_H + TASK_ATTACHMENT_GAP) + TASK_ATTACHMENT_H / 2,
+          },
+          selectable: false,
+          grabbable: false,
+        });
+      });
+      if (cards.length > MAX_TASK_CARDS) {
+        elements.push({
+          group: "nodes",
+          data: {
+            id: "task-card:" + node.id + ":more",
+            kind: "task_card",
+            proxyNodeId: node.id,
+            w: point.w,
+            h: TASK_ATTACHMENT_H,
+            label: t("next.network.task_card.more", { count: cards.length - MAX_TASK_CARDS }),
+          },
+          classes: "is-task-card is-more is-hidden",
+          position: {
+            x: point.x,
+            y: point.y + point.h / 2 + TASK_ATTACHMENT_GAP +
+              MAX_TASK_CARDS * (TASK_ATTACHMENT_H + TASK_ATTACHMENT_GAP) + TASK_ATTACHMENT_H / 2,
+          },
+          selectable: false,
+          grabbable: false,
+        });
+      }
 
       if (node.layer !== "species") return;
       // Corner mark (type / charge-spin) and status marker: separate, small,
@@ -1586,6 +2254,7 @@
       });
     });
 
+    var routedParticipants = [];
     grouped.edges.forEach(function (edge) {
       var classes = ["is-relation-" + edge.relation];
       // A junction reaction edge carries no binary arrowhead: the stoichometry
@@ -1599,7 +2268,8 @@
           source: edge.from,
           target: edge.to,
           relation: edge.relation,
-          label: t("next.network.relation." + edge.relation),
+          label: edge.relation === "reaction_participant" ? edge.label : t("next.network.relation." + edge.relation),
+          direction: edge.direction,
           junction: junctionTs[edge.from] || junctionTs[edge.to] ? "true" : "",
         },
         classes: presentationClasses(
@@ -1608,7 +2278,51 @@
           EXPERT_ONLY_RELATIONS[edge.relation] ? "expert" : null
         ),
       });
+      var route = clusters && clusters.routes[edge.id];
+      var original = elements[elements.length - 1];
+      if (route && !route.internal) {
+        elements.push({ group: "edges", classes: original.classes + " is-cluster-proxy",
+          data: Object.assign({}, original.data, {
+            id: route.visualId, source: route.source, target: route.target,
+            originalSource: edge.from, originalTarget: edge.to,
+          }),
+        });
+      }
+      if (edge.relation === "reaction_participant" && (!route || !route.internal)) {
+        routedParticipants.push(elements[elements.length - 1]);
+      }
     });
+    if (routedParticipants.length) {
+      var points = new Map();
+      elements.forEach(function (item) {
+        if (item.position) points.set(item.data.id, item.position);
+      });
+      routeParticipantPorts(routedParticipants, points);
+    }
+    // Display-only relations render after the wire edges so they sit on top, and
+    // are explicitly marked: a reader must never mis-take them for chemistry.
+    (options.overlay || []).forEach(function (row) {
+      if (!row || !layout.positions[row.from] || !layout.positions[row.to]) return;
+      elements.push({
+        group: "edges",
+        data: {
+          id: row.id,
+          edgeId: row.id,
+          source: row.from,
+          target: row.to,
+          relation: row.relation,
+          label: row.label,
+          direction: "unspecified",
+          displayProxy: "true",
+          proxyNodeId: row.proxyNodeId || "",
+        },
+        classes: presentationClasses(["is-relation-" + row.relation, "is-display-proxy"], presentation, null),
+        selectable: false,
+        grabbable: false,
+      });
+    });
+    routeParallelEdges(elements.filter(function (item) { return item.group === "edges"; }));
+    avoidLabelCollisions(elements);
     return elements;
   }
 
@@ -1667,6 +2381,11 @@
       if (relations[edge.relation] === false) { hiddenEdges[edge.id] = true; return; }
       if (hiddenNodes[edge.from] || hiddenNodes[edge.to]) hiddenEdges[edge.id] = true;
     });
+    // Display-only relations obey the same filters as the wire edges.
+    (options.overlayEdges || []).forEach(function (edge) {
+      if (relations[edge.relation] === false) { hiddenEdges[edge.id] = true; return; }
+      if (hiddenNodes[edge.from] || hiddenNodes[edge.to]) hiddenEdges[edge.id] = true;
+    });
 
     if (options.focus && options.focusId) {
       var keep = Object.create(null);
@@ -1689,6 +2408,7 @@
       hiddenEdges: hiddenEdges,
       dimNodes: dimNodes,
       dimEdges: dimEdges,
+      overlayEdges: options.overlayEdges || [],
       visibleCount: grouped.nodes.length - Object.keys(hiddenNodes).length,
     };
   }
@@ -1696,6 +2416,7 @@
   /** Transport failure (no HTTP answer) or an explicit 503 → 未连接, not empty. */
   function isDisconnected(error) {
     if (!error) return false;
+    if (error.acpShell && ["E_SCHEMA", "E_SNAPSHOT", "E_CONNECTION_CHANGED"].indexOf(error.acpShell.code) >= 0) return false;
     var status = error.status != null ? Number(error.status)
       : (error.body && error.body.status != null ? Number(error.body.status) : NaN);
     if (status !== status) return true; // NaN: no HTTP response at all
@@ -1925,6 +2646,8 @@
     // picked up from window.ACPClient when no adapter is injected.
     var graphSource = deps.graphSource || null;
     var commandsApi = deps.commands || null;
+    var projectFiles = deps.projectFiles || (window.ACPClient && window.ACPClient.projectFiles);
+    var artifactReader = deps.artifactReader || (window.ACPClient && window.ACPClient.eventInvalidation);
     var cytoscapeFn = deps.cytoscape || (typeof window !== "undefined" ? window.cytoscape : null);
     var cytoscapeElkExtension = deps.cytoscapeElk || (typeof window !== "undefined" ? window.cytoscapeElk : null);
     // Optional read-only depiction cache. `peek({digest, version, theme})` must
@@ -1952,6 +2675,13 @@
       graphWire: null,
       graph: null,
       graphLayout: null,
+      similarityClusters: [],
+      similarityAnalyzed: false,
+      spaceAnalysis: null,
+      spaceLayoutDigest: "",
+      clusterOverview: false,
+      clusterFolded: Object.create(null),
+      clusterDisplay: null,
       // One reaction per transition state (pure projection of the same edges).
       reactions: [],
       expanded: Object.create(null),
@@ -1974,10 +2704,11 @@
       // Depiction cache key part (host theme). The cache is keyed by structure
       // digest + depiction version + theme, so a theme switch cannot reuse a
       // plate rendered for the other background.
-      theme: deps.theme ? String(deps.theme) : "dark",
+      theme: deps.theme || (doc && doc.documentElement && doc.documentElement.getAttribute("data-theme") === "light"
+        ? "light" : "dark"),
       // Explanation shown when the focused object left the graph.
       focusLost: null,
-      legendCollapsed: false,
+      legendCollapsed: true,
       truncationDismissed: false,
       loadingMore: false,
       notice: "",
@@ -2003,6 +2734,15 @@
     // behaviour (that renderer IS the compatibility surface).
     if (deps.clickCompat && CLICK_COMPAT_MODES[deps.clickCompat]) state.clickCompat = deps.clickCompat;
     var cleanup = [];
+    var localExpanded = Object.create(null);
+    var navigation = deps.navigation || (window.ACPShell && window.ACPShell.researchNavigation);
+    if (navigation && typeof navigation.registerDirtyProvider === "function") {
+      cleanup.push(navigation.registerDirtyProvider({
+        id: MODULE_ID + ":reaction-editor",
+        dirty: function () { return !!state.reactionEditor; },
+        decide: function () { return "cancel"; },
+      }));
+    }
 
     function on(node, type, handler) {
       if (!node || typeof node.addEventListener !== "function") return;
@@ -2028,6 +2768,10 @@
       var source = el(doc, "p", "acp-net-source", "");
       source.hidden = true;
       root.appendChild(source);
+      var discoveryStatus = el(doc, "p", "acp-net-source acp-net-discovery", "");
+      discoveryStatus.hidden = true;
+      discoveryStatus.setAttribute("role", "status");
+      root.appendChild(discoveryStatus);
 
       // Partial-result affordance (truncated payload) — dismissible, loadable.
       var partial = el(doc, "div", "acp-net-partial");
@@ -2079,8 +2823,12 @@
       var zoomOut = tool("zoom-out", "next.network.zoom_out", "−", true);
       var zoomIn = tool("zoom-in", "next.network.zoom_in", "+", true);
       var fit = tool("fit", "next.network.fit_view", t("next.network.fit_view"), false);
+      var exportNetwork = tool("export", "next.network.title", "导出网络数据", false);
+      exportNetwork.setAttribute("aria-label", "导出网络数据");
+      exportNetwork.setAttribute("title", "导出当前已加载网络数据");
+      on(exportNetwork, "click", function () { exportSelection(null); });
       var relayout = tool("relayout", "next.network.relayout", t("next.network.relayout"), false);
-      viewport.appendChild(tools);
+      body.appendChild(tools);
 
       var canvas = el(doc, "div", "acp-net-canvas");
       canvas.setAttribute("role", "application");
@@ -2125,11 +2873,11 @@
 
       state.host.replaceChildren(root);
       state.ui = {
-        root: root, head: head, sub: sub, source: source, partial: partial,
+        root: root, head: head, sub: sub, source: source, discovery: discoveryStatus, partial: partial,
         viewport: viewport, tools: tools, canvas: canvas, stateNode: stateNode,
         skeleton: skeleton, emptyActions: emptyActions, controls: controls,
         body: body, list: list, detail: detail, hint: hint, live: live, hover: hover,
-        zoomOut: zoomOut, zoomIn: zoomIn, fit: fit, relayout: relayout,
+        zoomOut: zoomOut, zoomIn: zoomIn, fit: fit, relayout: relayout, exportNetwork: exportNetwork,
       };
       on(canvas, "click", onCanvasClick);
       on(canvas, "keydown", onCanvasKeydown);
@@ -2183,7 +2931,25 @@
      * persistent key, not a hover tooltip: the four relations and the five claim
      * states are named in text, never encoded by colour alone.
      */
+    function updateCapabilities() {
+      state.capabilityControls.forEach(function (control) {
+        var cap = state.discovery && state.discovery.capabilities && state.discovery.capabilities[control.key];
+        var alternative = control.alternative && state.discovery && state.discovery.capabilities &&
+          state.discovery.capabilities[control.alternative.key];
+        var available = !!((control.hostAvailable && cap && cap.available === true) ||
+          (control.alternative && control.alternative.hostAvailable && alternative && alternative.available === true));
+        var hostAvailable = control.hostAvailable || (control.alternative && control.alternative.hostAvailable);
+        var reason = t(!hostAvailable ? "next.network.capability.host" : cap && cap.available === false ? "next.network.capability.missing" : "next.network.capability.unknown");
+        control.button.disabled = !available;
+        control.button.title = available ? "" : reason;
+        control.button.setAttribute("aria-disabled", String(!available));
+        control.reason.hidden = available;
+        control.reason.textContent = available ? "" : control.button.textContent + "：" + reason;
+      });
+    }
+
     function buildControls() {
+      state.capabilityControls = [];
       var ui = state.ui;
       if (!ui.controls) return;
       ui.controls.replaceChildren();
@@ -2195,6 +2961,30 @@
       dropped.hidden = true;
       summary.appendChild(dropped);
       ui.controls.appendChild(summary);
+
+      var toolbar = el(doc, "div", "acp-net-compact-toolbar");
+      var disclosures = [];
+      function disclosure(label, content) {
+        var details = el(doc, "details", "acp-net-disclosure");
+        var trigger = el(doc, "summary", "acp-net-control", label);
+        details.appendChild(trigger);
+        content.className += " acp-net-disclosure-panel";
+        details.appendChild(content);
+        disclosures.push(details);
+        on(details, "toggle", function () {
+          if (details.open) disclosures.forEach(function (other) {
+            if (other !== details) other.open = false;
+          });
+        });
+        on(details, "keydown", function (event) {
+          if (event.key === "Escape" && details.open) {
+            details.open = false;
+            event.stopPropagation();
+            trigger.focus();
+          }
+        });
+        return details;
+      }
 
       var toggles = el(doc, "div", "acp-net-toggles");
       var viewToggle = controlButton("view", "next.network.view.list", t("next.network.view.list"));
@@ -2215,10 +3005,247 @@
       [viewToggle, presentationToggle, focusToggle, expandAll, collapseAll, legendToggle].forEach(function (button) {
         toggles.appendChild(button);
       });
-      ui.controls.appendChild(toggles);
+
+      var analysisSource = graphSourceRef();
+      function gateCapability(button, key, method, alternative) {
+        var reason = el(doc, "span", "acp-net-capability-reason", "");
+        toggles.appendChild(reason);
+        state.capabilityControls.push({ button: button, key: key, reason: reason,
+          hostAvailable: typeof analysisSource[method] === "function", alternative: alternative });
+        updateCapabilities();
+      }
+      if (analysisSource) {
+        var declare = el(doc, "button", "acp-net-control", t("next.network.declare"));
+        declare.type = "button";
+        toggles.appendChild(declare);
+        gateCapability(declare, "reaction_declaration", "declareReaction");
+        on(declare, "click", function () {
+          if (declare.disabled) return;
+          if (!state.graph || state.reactionEditor) return;
+          var project = state.projectId;
+          var editor = el(doc, "section", "acp-net-reaction-editor");
+          state.reactionEditor = editor;
+          editor.appendChild(el(doc, "p", "", t("next.network.declare_hint")));
+          var nameLabel = el(doc, "label", "", t("next.network.declare_name"));
+          var name = el(doc, "input", "acp-net-search");
+          name.type = "text";
+          name.maxLength = 200;
+          nameLabel.appendChild(name);
+          editor.appendChild(nameLabel);
+          var choices = [];
+          state.graph.lanes.forEach(function (lane) {
+            var row = el(doc, "label", "acp-net-reaction-participant", displayName(lane.node));
+            var role = el(doc, "select", "acp-net-control");
+            ["", "reactant", "product", "catalyst", "solvent", "spectator"].forEach(function (value) {
+              var option = el(doc, "option", "", value ? t("next.network.role." + value) : "—");
+              option.value = value;
+              role.appendChild(option);
+            });
+            var amount = el(doc, "input", "acp-net-control");
+            amount.type = "number"; amount.min = "1"; amount.max = "1000"; amount.value = "1";
+            amount.setAttribute("aria-label", displayName(lane.node) + " stoichiometry");
+            row.appendChild(role); row.appendChild(amount); editor.appendChild(row);
+            choices.push({ node: lane.node, role: role, amount: amount });
+          });
+          var save = el(doc, "button", "acp-net-control", t("next.network.declare_save"));
+          var cancel = el(doc, "button", "acp-net-control", t("next.network.declare_cancel"));
+          save.type = cancel.type = "button";
+          var message = el(doc, "p", "acp-net-state");
+          message.setAttribute("role", "status");
+          editor.appendChild(save); editor.appendChild(cancel); editor.appendChild(message);
+          ui.controls.appendChild(editor);
+          var key = "";
+          on(cancel, "click", function () {
+            if (save.disabled) return;
+            editor.parentNode.removeChild(editor); state.reactionEditor = null;
+          });
+          on(save, "click", function () {
+            if (save.disabled || state.projectId !== project) return;
+            if (!String(name.value || "").trim()) { message.textContent = t("next.network.declare_error"); return; }
+            var participants = choices.filter(function (c) { return !!c.role.value; }).map(function (c) {
+              return { species_ref: c.node.id, role: c.role.value, stoichiometry: Number(c.amount.value),
+                charge: c.node.metadata.charge == null ? { unknown_reason: "not_specified" } : c.node.metadata.charge };
+            });
+            save.disabled = true;
+            if (!key) key = "reaction-" + String(Date.now()) + "-" + String(Math.random()).slice(2);
+            Promise.resolve(analysisSource.declareReaction({ project_id: project, label: name.value,
+              source: "manual", idempotency_key: key,
+              reaction_ir: { schema_version: 1, participants: participants } })).then(function () {
+                if (state.disposed || state.projectId !== project) return;
+                state.reactionEditor = null;
+                if (editor.parentNode) editor.parentNode.removeChild(editor);
+                loadProject(project, {});
+              }).catch(function (error) {
+                if (error && error.status === 422) key = "";
+                if (!state.disposed && state.projectId === project) {
+                  message.textContent = t("next.network.declare_error") + (error ? " · " + describeError(error) : "");
+                }
+              }).then(function () { save.disabled = false; });
+          });
+        });
+      }
+      if (analysisSource) {
+        var analyze = el(doc, "button", "acp-net-control", t("next.network.analyze"));
+        analyze.type = "button";
+        toggles.appendChild(analyze);
+        gateCapability(analyze, "similarity_preview", "analyze", {
+          key: "space_analysis_publish", hostAvailable: typeof analysisSource.saveSpaceAnalysis === "function",
+        });
+        function applySpaceLayout(result, digest, savedView) {
+            if (!state.graph || result.schema !== "acp3.chemistry.space.v1") return;
+            var layout = layoutLayered(state.graph, { reference: result.reference_positions || {} });
+            if (savedView) {
+              state.graphLayout.embedding = layout.embedding;
+              Object.keys(layout.embedding).forEach(function (id) {
+                var point = state.positions[id], anchor = layout.embedding[id];
+                state.graphLayout.displacements[id] = {
+                  x: point.x - anchor[0] * SPACE_LAYOUT_SCALE, y: point.y - anchor[1] * SPACE_LAYOUT_SCALE,
+                };
+              });
+            } else {
+              state.graphLayout = layout;
+              state.positions = layout.positions;
+            }
+            state.similarityClusters = result.clusters;
+            state.similarityAnalyzed = true;
+            state.spaceAnalysis = result;
+            state.spaceLayoutDigest = digest || "";
+            state.clusterOverview = !!(savedView && savedView.clusterOverview);
+            state.clusterFolded = savedView ? savedView.clusterFolded : Object.create(null);
+            renderLayeredGraph({ full: !savedView });
+            analyze.textContent = t("next.network.analysis_done", { groups: result.clusters.length, excluded: result.excluded.length });
+        }
+        function capability(key) {
+          return !!(state.discovery && state.discovery.capabilities && state.discovery.capabilities[key] &&
+            state.discovery.capabilities[key].available === true);
+        }
+        var status = el(doc, "p", "acp-net-inspector-note", "");
+        status.setAttribute("role", "status");
+        var reportPanel = el(doc, "div", "acp-net-inspector-note", "");
+        var clusterPanel = el(doc, "div", "acp-net-inspector-note", "");
+        var digestInput = null;
+        var analysisPending = null;
+        function rememberDigest(digest) {
+          if (digestInput) digestInput.value = digest;
+          var key = spaceStorageKey();
+          try { if (key) window.localStorage.setItem(key, digest); } catch (error) { /* optional */ }
+        }
+        function presentReport(saved, label) {
+          var analysis = saved.report.analysis;
+          rememberDigest(saved.artifact_ref.digest);
+          status.textContent = t(label);
+          reportPanel.replaceChildren();
+          detailRow(reportPanel, t("next.network.space_digest"), saved.artifact_ref.digest);
+          if (saved.reasons && saved.reasons.length) {
+            reportPanel.appendChild(el(doc, "p", "acp-net-inspector-note", saved.reasons.join(" · ")));
+          }
+          if (analysis.object_ids.length < 2) return;
+          function selector(label) {
+            var select = el(doc, "select", "acp-net-control");
+            select.setAttribute("aria-label", t(label));
+            analysis.object_ids.forEach(function (id, index) {
+              var node = state.graph && state.graph.byId[id];
+              var option = el(doc, "option", "", node ? displayName(node) : id);
+              option.value = String(index);
+              select.appendChild(option);
+            });
+            reportPanel.appendChild(select);
+            return select;
+          }
+          var left = selector("next.network.space_first"), right = selector("next.network.space_second");
+          left.value = "0";
+          right.value = "1";
+          var value = el(doc, "output", "acp-net-inspector-note", "");
+          value.setAttribute("aria-live", "polite");
+          reportPanel.appendChild(value);
+          function distance() {
+            value.textContent = t("next.network.space_distance") + " · " +
+              numberText(analysis.distance_matrix[Number(left.value)][Number(right.value)], 4);
+          }
+          bindOnce(left, "change", distance);
+          bindOnce(right, "change", distance);
+          distance();
+        }
+        on(analyze, "click", function () {
+          if (analyze.disabled || analysisPending === state.graph || !state.graph) return;
+          var project = state.projectId, originalGraph = state.graph;
+          var save = capability("space_analysis_publish") && typeof analysisSource.saveSpaceAnalysis === "function";
+          analyze.disabled = true;
+          analysisPending = originalGraph;
+          status.textContent = t("next.network.space_loading");
+          Promise.resolve((save ? analysisSource.saveSpaceAnalysis : analysisSource.analyze)({ projectId: project })).then(function (result) {
+            if (state.disposed || state.projectId !== project || state.graph !== originalGraph || !state.graph) return;
+            if (save) {
+              presentReport(result, "next.network.space_saved");
+              applySpaceLayout(result.report.analysis, result.artifact_ref.digest);
+            } else if (result.project_id === project) {
+              status.textContent = "";
+              applySpaceLayout(result);
+            }
+          }).catch(function () {
+            if (!state.disposed && state.projectId === project && state.graph === originalGraph) {
+              analyze.textContent = t("next.network.analysis_error");
+              status.textContent = t("next.network.analysis_error");
+            }
+          }).then(function () { if (analysisPending === originalGraph) analysisPending = null; updateCapabilities(); });
+        });
+        if (typeof analysisSource.readSpaceAnalysis === "function") {
+          digestInput = el(doc, "input", "acp-net-search");
+          digestInput.type = "text";
+          digestInput.setAttribute("aria-label", t("next.network.space_digest"));
+          digestInput.setAttribute("placeholder", t("next.network.space_digest"));
+          digestInput.setAttribute("maxlength", "71");
+          toggles.appendChild(digestInput);
+          var restore = el(doc, "button", "acp-net-control", t("next.network.space_restore"));
+          restore.type = "button";
+          toggles.appendChild(restore);
+          gateCapability(restore, "space_analysis_read", "readSpaceAnalysis");
+          function restoreReport(automatic, savedView) {
+            if (!state.graph || !capability("space_analysis_read") || analysisPending === state.graph) return;
+            var project = state.projectId, originalGraph = state.graph;
+            var digest = automatic ? (savedView && savedView.spaceLayoutDigest || "") : String(digestInput.value || "").trim();
+            var key = spaceStorageKey();
+            try { if (!digest && key) digest = window.localStorage.getItem(key) || ""; } catch (error) { /* optional */ }
+            if (!digest) {
+              if (!automatic) status.textContent = t("next.network.space_digest_required");
+              return;
+            }
+            restore.disabled = true;
+            analysisPending = originalGraph;
+            status.textContent = t("next.network.space_loading");
+            return Promise.resolve().then(function () {
+              return analysisSource.readSpaceAnalysis({ projectId: project, digest: digest });
+            }).then(function (saved) {
+              if (state.disposed || state.projectId !== project || state.graph !== originalGraph) return;
+              presentReport(saved, "next.network.space_" + saved.state);
+              if (saved.state !== "current") return;
+              if (!automatic) applySpaceLayout(saved.report.analysis, saved.artifact_ref.digest);
+              else if (savedView && savedView.spaceLayoutDigest === saved.artifact_ref.digest) {
+                applySpaceLayout(saved.report.analysis, saved.artifact_ref.digest, savedView);
+              }
+            }).catch(function (error) {
+              if (state.disposed || state.projectId !== project || state.graph !== originalGraph) return;
+              reportPanel.replaceChildren();
+              var code = Number(error && error.status);
+              status.textContent = t(code === 404 ? "next.network.space_missing" :
+                code === 401 || code === 403 ? "next.network.space_read_denied" : "next.network.space_read_failed");
+            }).then(function () { if (analysisPending === originalGraph) analysisPending = null; updateCapabilities(); });
+          }
+          on(restore, "click", function () { if (!restore.disabled) restoreReport(false); });
+          state.ui.restoreSpaceReport = function (view) { restoreReport(true, view); };
+        }
+        toggles.appendChild(status);
+        toggles.appendChild(reportPanel);
+        toggles.appendChild(clusterPanel);
+        state.ui.spaceDigest = digestInput;
+        state.ui.spaceStatus = status;
+        state.ui.spaceReport = reportPanel;
+        state.ui.clusterPanel = clusterPanel;
+        renderClusterControls();
+      }
 
       var filters = el(doc, "div", "acp-net-filters");
-      filters.appendChild(el(doc, "span", "acp-net-filter-label", t("next.network.filter.layers")));
+      var relations = el(doc, "div", "acp-net-filters");
       var layerChips = {};
       LAYER_KEYS.forEach(function (key) {
         var chip = el(doc, "button", "acp-net-chip", t("next.network.layer." + key));
@@ -2228,15 +3255,14 @@
         layerChips[key] = chip;
         filters.appendChild(chip);
       });
-      filters.appendChild(el(doc, "span", "acp-net-filter-label", t("next.network.filter.relations")));
       var relationChips = {};
-      RELATION_KEYS.forEach(function (key) {
+      TOGGLE_RELATION_KEYS.forEach(function (key) {
         var chip = el(doc, "button", "acp-net-chip is-relation-" + key, t("next.network.relation." + key));
         chip.type = "button";
         chip.setAttribute("data-net-relation", key);
         chip.setAttribute("aria-pressed", state.filters.relations[key] === false ? "false" : "true");
         relationChips[key] = chip;
-        filters.appendChild(chip);
+        relations.appendChild(chip);
       });
       var search = el(doc, "input", "acp-net-search");
       search.type = "text";
@@ -2244,14 +3270,23 @@
       search.setAttribute("data-net-search", "1");
       search.setAttribute("aria-label", t("next.network.filter.search"));
       search.setAttribute("placeholder", t("next.network.filter.search_placeholder"));
-      filters.appendChild(search);
-      ui.controls.appendChild(filters);
+      toolbar.appendChild(search);
+      toolbar.appendChild(disclosure(t("next.network.filter.layers"), filters));
+      toolbar.appendChild(disclosure(t("next.network.filter.relations"), relations));
+      toolbar.appendChild(ui.fit);
+      [ui.zoomOut, ui.zoomIn, ui.exportNetwork, ui.relayout].forEach(function (button) {
+        toggles.appendChild(button);
+      });
+      toolbar.appendChild(disclosure("更多", toggles));
+      ui.controls.appendChild(toolbar);
+      ui.compactToolbar = toolbar;
+      ui.moreControls = toggles;
 
       var legend = el(doc, "div", "acp-net-legend");
       legend.setAttribute("data-net-legend", state.legendCollapsed ? "collapsed" : "open");
       var relationGroup = el(doc, "div", "acp-net-legend-group");
       relationGroup.appendChild(el(doc, "p", "acp-net-legend-title", t("next.network.legend.edges")));
-      RELATION_KEYS.forEach(function (key) {
+      TOGGLE_RELATION_KEYS.forEach(function (key) {
         var item = el(doc, "div", "acp-net-legend-item");
         var swatch = el(doc, "span", "acp-net-swatch is-relation-" + key);
         swatch.setAttribute("aria-hidden", "true");
@@ -2301,7 +3336,7 @@
       LAYER_KEYS.forEach(function (key) {
         on(layerChips[key], "click", function () { toggleFilter("layers", key); });
       });
-      RELATION_KEYS.forEach(function (key) {
+      TOGGLE_RELATION_KEYS.forEach(function (key) {
         on(relationChips[key], "click", function () { toggleFilter("relations", key); });
       });
       on(search, "input", function () {
@@ -2414,7 +3449,14 @@
       if (!state.cy) return;
       try {
         state.cy.resize();
-        state.cy.fit(state.cy.elements(), FIT_PAD);
+        var cards = state.graph && state.graph.schema === UNIFIED_GRAPH_SCHEMA;
+        state.cy.fit(cards ? state.cy.elements(":visible") : state.cy.elements(), FIT_PAD);
+        if (cards && state.cy.zoom() > CARD_FIT_MAX) {
+          state.cy.zoom({
+            level: CARD_FIT_MAX,
+            renderedPosition: { x: state.cy.width() / 2, y: state.cy.height() / 2 },
+          });
+        }
       } catch (e) { /* viewport may have been detached */ }
     }
 
@@ -2515,6 +3557,8 @@
     }
 
     function renderCytoscape() {
+      [state.ui.zoomOut, state.ui.zoomIn, state.ui.fit, state.ui.exportNetwork, state.ui.relayout]
+        .forEach(function (button) { state.ui.tools.appendChild(button); });
       var cy = cytoscapeFn({
         container: state.ui.canvas,
         elements: cytoscapeElements(state.network),
@@ -2605,6 +3649,26 @@
         { selector: "node.is-task_attempt", style: {
           shape: "round-tag", "background-color": "#101720", "font-size": 9.5,
         } },
+        { selector: "node.is-task_record", style: { shape: "round-tag", "border-style": "dotted" } },
+        { selector: "node.is-task-card.is-more", style: { "border-style": "dashed", "background-color": "#1c2a38" } },
+        { selector: "node.is-task-attachment, node.is-task-card", style: {
+          shape: "round-rectangle", "font-size": 10, "background-color": "#25374a",
+          "border-color": "#66839d", color: "#f0f4f8", label: "data(label)",
+        } },
+        { selector: "node.is-similarity-region", style: {
+          shape: "round-rectangle", "background-color": "#6d9bc3", "background-opacity": 0.13,
+          "border-width": 1, "border-color": "#7091aa", "border-style": "dashed",
+          "text-valign": "top", "font-size": 11, color: "#d3e4f4", events: "no",
+          "z-compound-depth": "bottom", label: "data(label)",
+        } },
+        { selector: "node.is-reaction_step", style: { shape: "diamond", "background-color": "#332b1c", label: "data(mainLabel)" } },
+        { selector: "node.is-reference", style: { shape: "round-rectangle", "border-style": "dashed", opacity: 0.65 } },
+        { selector: "edge.is-relation-reaction_participant", style: {
+          "line-style": "dashed", "line-dash-pattern": [10, 3, 2, 3], "target-arrow-shape": "none", label: "data(label)",
+        } },
+        { selector: "edge.is-relation-reaction_participant[sourcePort][targetPort]", style: {
+          "source-endpoint": "data(sourcePort)", "target-endpoint": "data(targetPort)",
+        } },
         { selector: "node.is-claim-supported", style: { "border-color": "#38c172", "border-width": 2.4 } },
         { selector: "node.is-claim-refuted", style: { "border-color": "#e55353", "border-width": 2.4 } },
         { selector: "node.is-claim-inconclusive", style: { "border-color": "#f2b84b", "border-width": 2.4 } },
@@ -2618,10 +3682,15 @@
         // no request, no re-layout, no moved node.
         { selector: "node.is-main.is-expert-only", style: { display: "none" } },
         { selector: "edge.is-main.is-expert-only", style: { display: "none" } },
+        { selector: "node.is-main.is-local-expanded", style: { display: "element" } },
         { selector: "node.is-expert.is-main-only", style: { display: "none" } },
         // Main graph object: the user name and nothing else. The corner mark and
         // the status marker are separate canvas objects (below), never label text.
         { selector: "node.is-species.is-main", style: { label: "data(mainLabel)" } },
+        { selector: "node.is-molecule-card.is-main", style: {
+          label: "", "background-image": "data(cardImage)", "background-fit": "contain",
+          "background-image-opacity": 1,
+        } },
         // TS keeps its own object; in the main graph it is a capsule that names
         // the evidence state (ΔE/ΔH/ΔG or the explicit missing copy).
         { selector: "node.is-transition_state.is-main", style: {
@@ -2673,10 +3742,36 @@
           "line-color": "#f2b84b", "target-arrow-shape": "vee",
           "target-arrow-color": "#f2b84b", color: "#f2d79a",
         } },
+        // Display-only relations: thinner, muted and arrow-less, so they can
+        // never be read as a bond, a step or a kinetic path.
+        { selector: "edge.is-relation-similarity", style: {
+          width: 1, "line-style": "dotted", "line-color": "#d7b8ff", opacity: 0.75,
+          "target-arrow-shape": "none", color: "#e2ccff", "font-size": 9,
+          "text-background-color": "#11161c", "text-background-opacity": 0.72,
+          "text-background-padding": 1,
+        } },
+        { selector: "edge.is-relation-scan_order", style: {
+          width: 1.2, "line-style": "dashed", "line-dash-pattern": [2, 3],
+          "line-color": "#7fd4e6", opacity: 0.8, "target-arrow-shape": "none",
+          color: "#bfeaf5", "font-size": 9,
+          "text-background-color": "#11161c", "text-background-opacity": 0.72,
+          "text-background-padding": 1,
+        } },
+        // Parallel edges between one pair fan out instead of stacking.
+        { selector: "edge[controlPointDistance]", style: {
+          "curve-style": "bezier",
+          "control-point-distance": "data(controlPointDistance)",
+        } },
+        // A label whose midpoint lands inside a third card moves off that card.
+        { selector: "edge[labelOffset]", style: { "text-margin-y": "data(labelOffset)" } },
         // A multi-participant reaction is drawn through its junction, never as a
         // binary arrow: the arrowhead is removed so the edge cannot assert a
         // stoichiometry the record does not have.
         { selector: "edge.is-junction", style: { "target-arrow-shape": "none", "line-style": "solid" } },
+        { selector: 'edge.is-relation-reaction_participant[direction = "forward"], edge.is-relation-reaction_participant[direction = "reverse"]',
+          style: { "target-arrow-shape": "triangle" } },
+        { selector: 'edge.is-relation-reaction_participant[direction = "reversible"]',
+          style: { "source-arrow-shape": "triangle", "source-arrow-color": "#7890a6", "target-arrow-shape": "triangle" } },
         { selector: "edge:selected", style: {
           width: 2.6, "outline-width": 2, "outline-color": "#e5edf5", "outline-offset": 1,
           color: "#ffffff", "text-background-opacity": 1,
@@ -2748,6 +3843,9 @@
         expanded: resolvedExpanded(),
         focus: state.focusMode,
         focusId: state.selected.kind === "node" ? state.selected.id : "",
+        overlayEdges: relationOverlay(state.graph, state.graphLayout, {
+          similarity: state.spaceAnalysis,
+        }),
       });
     }
 
@@ -2762,16 +3860,44 @@
 
     function applyVisibilityToCy(visibility) {
       if (!state.graph) return;
+      var clusters = state.clusterDisplay;
+      var regionVisible = Object.create(null);
+      if (clusters) clusters.regions.forEach(function (region) {
+        regionVisible[region.id] = region.members.some(function (id) { return !visibility.hiddenNodes[id]; });
+        setClass(region.id, "is-hidden", !regionVisible[region.id]);
+      });
       state.graph.nodes.forEach(function (node) {
-        setClass(node.id, "is-hidden", !!visibility.hiddenNodes[node.id]);
+        var region = clusters && clusters.byMember[node.parent || node.id];
+        var hidden = region && region.collapsed
+          ? node.id !== region.representative.id || !regionVisible[region.id] : !!visibility.hiddenNodes[node.id];
+        setClass(node.id, "is-hidden", hidden);
         setClass(node.id, "is-dimmed", !!visibility.dimNodes[node.id]);
+        if (node.layer === "species") {
+          setClass("mark:corner:" + node.id, "is-hidden", hidden);
+          setClass("mark:status:" + node.id, "is-hidden", hidden);
+        }
+        taskCardIds(node).forEach(function (cardId) {
+          setClass(cardId, "is-hidden", !localExpanded[node.parent] ||
+            hidden || state.filters.layers.task_attempt === false);
+          setClass(cardId, "is-dimmed", !!visibility.dimNodes[node.id]);
+        });
       });
       state.graph.edges.forEach(function (edge) {
+        var route = clusters && clusters.routes[edge.id];
+        setClass(edge.id, "is-hidden", !!route || !!visibility.hiddenEdges[edge.id]);
+        if (route && !route.internal) {
+          setClass(route.visualId, "is-hidden", !!visibility.hiddenEdges[edge.id]);
+          setClass(route.visualId, "is-dimmed", !!visibility.dimEdges[edge.id]);
+        }
+        setClass(edge.id, "is-dimmed", !!visibility.dimEdges[edge.id]);
+      });
+      (visibility.overlayEdges || []).forEach(function (edge) {
         setClass(edge.id, "is-hidden", !!visibility.hiddenEdges[edge.id]);
         setClass(edge.id, "is-dimmed", !!visibility.dimEdges[edge.id]);
       });
       ((state.graphLayout && state.graphLayout.lanes) || []).forEach(function (box) {
-        var hidden = !!visibility.hiddenNodes[box.id] || state.filters.layers.species === false;
+        var region = clusters && clusters.byMember[box.id];
+        var hidden = !!(region && region.collapsed) || !!visibility.hiddenNodes[box.id] || state.filters.layers.species === false;
         setClass("lane:" + box.id, "is-hidden", hidden);
       });
       ((state.graphLayout && state.graphLayout.bands) || []).forEach(function (band) {
@@ -2785,12 +3911,18 @@
       if (!state.graph) return;
       state.graph.lanes.forEach(function (lane) {
         setClass(lane.id, "is-collapsed", !isExpanded(lane.id));
+          var explicit = localExpanded[lane.id] === true && lane.children.length > 0;
+          setClass("lane:" + lane.id, "is-local-expanded", explicit);
+          lane.children.forEach(function (child) {
+            setClass(child.id, "is-local-expanded", explicit);
+          });
       });
     }
 
     function refreshVisibility() {
       if (state.schema !== "graph_v1" || !state.graph) return;
       applyVisibilityToCy(currentVisibility());
+      if (state.view !== "list") updateCountsLine();
     }
 
     function announce(message) {
@@ -2800,6 +3932,24 @@
 
     function bindCyHandlers(cy) {
       if (!cy || typeof cy.on !== "function") return;
+      cy.on("position", "node", function (event) {
+        var node = event && event.target;
+        if (!node || typeof node.data !== "function" || typeof node.position !== "function") return;
+        var id = node.data("nodeId");
+        if (!id || !state.graph || !state.graph.byId[id]) return;
+        var cards = taskCardIds(state.graph.byId[id]);
+        if (!cards.length) return;
+        var point = node.position();
+        var offset = node.data("h") / 2 + TASK_ATTACHMENT_GAP + TASK_ATTACHMENT_H / 2;
+        cards.forEach(function (cardId, index) {
+          var card = cy.getElementById(cardId);
+          if (!card || (typeof card.empty === "function" && card.empty())) return;
+          card.position({
+            x: point.x,
+            y: point.y + offset + index * (TASK_ATTACHMENT_H + TASK_ATTACHMENT_GAP),
+          });
+        });
+      });
       cy.on("tap", "node", function (event) {
         if (state.disposed || !event || !event.target) return;
         var data = typeof event.target.data === "function" ? event.target : null;
@@ -2846,17 +3996,58 @@
         if (state.disposed) return;
         cancelHover();
       });
+      cy.on("dragfree", "node", function (event) {
+        if (state.disposed || !state.graph || !event || !event.target) return;
+        var id = event.target.data("nodeId");
+        var node = state.graph.byId[id], prior = state.positions[id];
+        if (!node || !prior) return;
+        var position = event.target.position();
+        var dx = position.x - prior.x, dy = position.y - prior.y;
+        if (!dx && !dy) return;
+        state.positions[id] = Object.assign({}, prior, position);
+        var lane = state.graph.laneById[id];
+        if (lane) {
+          ["lane:" + id].concat(lane.children.map(function (child) { return child.id; })).forEach(function (member) {
+            var point = state.positions[member];
+            if (!point) return;
+            var moved = Object.assign({}, point, { x: point.x + dx, y: point.y + dy });
+            state.positions[member] = moved;
+            var element = cy.getElementById(member);
+            if (element && typeof element.position === "function") element.position({ x: moved.x, y: moved.y });
+          });
+          ["mark:corner:", "mark:status:"].forEach(function (prefix) {
+            var mark = cy.getElementById(prefix + id);
+            if (!mark || (typeof mark.empty === "function" && mark.empty())) return;
+            var point = mark.position();
+            mark.position({ x: point.x + dx, y: point.y + dy });
+          });
+          var anchor = state.graphLayout.embedding[id];
+          if (anchor) state.graphLayout.displacements[id] = {
+            x: position.x - anchor[0] * SPACE_LAYOUT_SCALE, y: position.y - anchor[1] * SPACE_LAYOUT_SCALE,
+          };
+        }
+        patchCanvas();
+        syncCollapsedClasses();
+        refreshVisibility();
+        syncSelectionV1();
+      });
+      cy.on("zoom", function () {
+        if (state.disposed || !state.similarityAnalyzed || typeof cy.zoom !== "function") return;
+        var zoom = cy.zoom();
+        var overview = state.clusterOverview ? zoom < 0.65 : zoom < 0.5;
+        if (overview === state.clusterOverview) return;
+        state.clusterOverview = overview;
+        updateClusterCanvas();
+      });
     }
 
     /** Geometry frozen for the current payload: existing ids keep their point so
      *  a patched update can never move an object the user is watching. */
     function freezePositions(fresh, keep) {
       var merged = Object.create(null);
-      if (keep) {
-        Object.keys(state.positions).forEach(function (id) { merged[id] = state.positions[id]; });
-      }
       Object.keys(fresh || {}).forEach(function (id) {
-        if (!merged[id]) merged[id] = fresh[id];
+        var prior = keep && state.positions[id];
+        merged[id] = prior ? Object.assign({}, fresh[id], { x: prior.x, y: prior.y }) : fresh[id];
       });
       return merged;
     }
@@ -2872,8 +4063,16 @@
           elements: layeredElements(state.graph, state.graphLayout, {
             presentation: state.presentation,
             reactions: state.reactions,
+            theme: state.theme,
+            clusterDisplay: state.clusterDisplay,
+            overlay: relationOverlay(state.graph, state.graphLayout, {
+              similarity: state.spaceAnalysis,
+            }),
           }),
           style: layeredStyle(),
+          // Keep the scientific presentation coordinates. Cytoscape's default
+          // layout would replace them (hidden expert nodes can all land at 0,0).
+          layout: { name: "preset", fit: false },
           minZoom: 0.1,
           maxZoom: 3,
           wheelSensitivity: 0.2,
@@ -2902,6 +4101,11 @@
       var elements = layeredElements(state.graph, state.graphLayout, {
         presentation: state.presentation,
         reactions: state.reactions,
+        theme: state.theme,
+        clusterDisplay: state.clusterDisplay,
+        overlay: relationOverlay(state.graph, state.graphLayout, {
+          similarity: state.spaceAnalysis,
+        }),
       });
       var seen = Object.create(null);
       elements.forEach(function (raw) {
@@ -2915,6 +4119,7 @@
           return;
         }
         if (typeof element.data === "function") element.data(raw.data);
+        if (raw.data.kind === "similarity_region" && typeof element.position === "function") element.position(raw.position);
         if (typeof element.classes === "function") {
           element.classes(String(raw.classes || "").split(/\s+/).filter(Boolean));
         }
@@ -2947,12 +4152,68 @@
       });
     }
 
+    function updateClusterCanvas() {
+      state.clusterDisplay = clusterDisplay(state.graph, state.graphLayout,
+        state.similarityClusters, state.clusterFolded, state.clusterOverview);
+      state.clusterDisplay.regions.forEach(function (region) {
+        var button = state.ui.clusterButtons[region.id];
+        if (button) button.setAttribute("aria-expanded", String(!region.collapsed));
+      });
+      patchCanvas();
+      syncCollapsedClasses();
+      refreshVisibility();
+      syncSelectionV1();
+    }
+
+    function renderClusterControls() {
+      state.ui.clusterButtons = Object.create(null);
+      var panel = state.ui.clusterPanel;
+      if (!panel) return;
+      panel.replaceChildren();
+      var view = state.clusterDisplay;
+      if (!view || !state.similarityAnalyzed || !state.graph) return;
+      panel.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.cluster_heading")));
+      panel.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.space_layout_note")));
+      view.regions.forEach(function (region) {
+        var button = el(doc, "button", "acp-net-control", t("next.network.cluster_label", {
+          name: displayName(region.representative), count: region.members.length,
+        }) + " · " + t("next.network.cluster_internal", { count: region.internal }));
+        button.type = "button";
+        button.setAttribute("data-net-cluster", region.id);
+        button.setAttribute("aria-expanded", String(!region.collapsed));
+        bindOnce(button, "click", function () {
+          state.clusterFolded[region.id] = button.getAttribute("aria-expanded") === "true";
+          updateClusterCanvas();
+        });
+        state.ui.clusterButtons[region.id] = button;
+        panel.appendChild(button);
+      });
+      var unassigned = state.graph.lanes.filter(function (lane) { return !view.byMember[lane.id]; });
+      if (unassigned.length) {
+        var list = el(doc, "details", "acp-net-inspector-note");
+        list.appendChild(el(doc, "summary", "", t("next.network.cluster_unassigned", { count: unassigned.length })));
+        unassigned.forEach(function (lane) {
+          detailLinkRow(list, "", displayName(lane.node), function () { selectGraphNode(lane.id, { silent: true }); });
+        });
+        panel.appendChild(list);
+      }
+    }
+
     function renderLayeredGraph(options) {
       options = options || {};
       if (!state.graph) return;
+      state.clusterDisplay = clusterDisplay(state.graph, state.graphLayout,
+        state.similarityClusters, state.clusterFolded, state.clusterOverview);
+      renderClusterControls();
       cancelHover();
       state.ui.stateNode.hidden = true;
       state.ui.controls.hidden = false;
+      state.ui.tools.hidden = true;
+      if (state.ui.fit.parentNode !== state.ui.compactToolbar) {
+        state.ui.compactToolbar.insertBefore(state.ui.fit, state.ui.compactToolbar.lastChild);
+        [state.ui.zoomOut, state.ui.zoomIn, state.ui.exportNetwork, state.ui.relayout]
+          .forEach(function (button) { state.ui.moreControls.appendChild(button); });
+      }
       state.ui.partial.hidden = true;
       state.ui.skeleton.hidden = true;
       if (state.ui.viewToggle) {
@@ -2999,7 +4260,7 @@
       renderPartial();
       // Fit runs on the FIRST render and on the explicit 适应视图 control only —
       // never as a side effect of a data update.
-      if (state.cy && !patched) fitGraph();
+      if (state.cy && !patched && !options.restoreCamera) fitGraph();
       state.ui.hint.textContent = state.view === "list"
         ? (state.notice || t("next.network.hint.graph")) : t("next.network.hint.graph");
       state.ui.hint.hidden = false;
@@ -3009,7 +4270,9 @@
     function recomputeLayout() {
       if (!state.graph) return;
       state.positions = Object.create(null);
-      state.graphLayout = layoutLayered(state.graph);
+      state.graphLayout = layoutLayered(state.graph, {
+        reference: state.similarityAnalyzed ? state.graphLayout.embedding : null,
+      });
       state.positions = freezePositions(state.graphLayout.positions, false);
       renderLayeredGraph({ full: true });
     }
@@ -3022,6 +4285,11 @@
       state.selectedNodeId = String(id);
       state.selectedEdgeIndex = null;
       state.focusLost = null;
+      var region = state.clusterDisplay && state.clusterDisplay.byMember[node.parent || node.id];
+      if (region && region.collapsed && node.id !== region.representative.id) {
+        state.clusterFolded[region.id] = false;
+        updateClusterCanvas();
+      }
       syncSelectionV1();
       renderGraphInspector();
       announce(t("next.network.aria.selected_node_id", {
@@ -3030,7 +4298,18 @@
         identity: abbreviated(node.id),
       }));
       if (context && typeof context.setFocus === "function") {
-        try { context.setFocus({ networkNodeId: String(id) }, MODULE_ID); } catch (error) { /* read-only host */ }
+        // The shell bottom bar reads `taskRef`: publish the task this node really
+        // carries so "当前任务" follows the selection. A node without a task never
+        // clears an existing task reference (that would be a silent loss).
+        var patch = { networkNodeId: String(id) };
+        if (node.task && node.task.jobId) {
+          patch.taskRef = {
+            jobId: String(node.task.jobId),
+            attempt: node.task.attempt == null ? null : Number(node.task.attempt),
+          };
+          if (node.task.taskId) patch.taskRef.taskId = String(node.task.taskId);
+        }
+        try { context.setFocus(patch, MODULE_ID); } catch (error) { /* read-only host */ }
       }
       // UI-03: selecting only sets the object focus — the inspector is fixed in
       // place and NOTHING navigates. The explicit 查看 3D / 查看任务 controls do.
@@ -3080,6 +4359,8 @@
         try {
           state.cy.elements().unselect();
           var id = state.selected.kind ? state.selected.id : "";
+          var route = state.selected.kind === "edge" && state.clusterDisplay && state.clusterDisplay.routes[id];
+          if (route && !route.internal) id = route.visualId;
           if (id) {
             var element = state.cy.getElementById(id);
             if (element && typeof element.select === "function") element.select();
@@ -3104,11 +4385,13 @@
     }
 
     function toggleLane(laneId) {
-      setLaneExpanded(laneId, !isExpanded(laneId));
+      var main = state.graph && state.graph.schema === UNIFIED_GRAPH_SCHEMA && state.presentation === "main";
+      setLaneExpanded(laneId, main ? !localExpanded[laneId] : !isExpanded(laneId));
     }
 
     function setLaneExpanded(laneId, expanded) {
       if (!state.graph || !state.graph.laneById[laneId]) return;
+      localExpanded[laneId] = !!expanded;
       state.expanded[laneId] = !!expanded;
       syncCollapsedClasses();
       refreshVisibility();
@@ -3118,7 +4401,7 @@
 
     function setAllExpanded(expanded) {
       if (!state.graph) return;
-      state.graph.lanes.forEach(function (lane) { state.expanded[lane.id] = !!expanded; });
+      state.graph.lanes.forEach(function (lane) { state.expanded[lane.id] = !!expanded; localExpanded[lane.id] = !!expanded; });
       syncCollapsedClasses();
       refreshVisibility();
       buildList();
@@ -3143,6 +4426,7 @@
       state.ui.list.hidden = state.view !== "list";
       if (state.view === "list") buildList();
       else if (state.cy) { try { state.cy.resize(); } catch (error) { /* detached */ } }
+      updateCountsLine();
       state.ui.hint.textContent = state.view === "list"
         ? (state.notice || t("next.network.hint.graph")) : t("next.network.hint.graph");
     }
@@ -3179,6 +4463,18 @@
      */
     function togglePresentation() {
       state.presentation = state.presentation === "expert" ? "main" : "expert";
+      syncPresentationToggle();
+      if (state.cy) applyPresentationToCy();
+      buildList();
+      updateCountsLine();
+      renderGraphInspector();
+      announce(t("next.network.aria.presentation", {
+        layer: state.presentation === "main"
+          ? t("next.network.presentation.main") : t("next.network.presentation.expert"),
+      }));
+    }
+
+    function syncPresentationToggle() {
       var toggle = state.ui.presentationToggle;
       if (toggle) {
         var label = state.presentation === "main"
@@ -3191,13 +4487,6 @@
         toggle.setAttribute("data-net-presentation", state.presentation);
       }
       if (state.ui.root) state.ui.root.setAttribute("data-net-presentation", state.presentation);
-      if (state.cy) applyPresentationToCy();
-      buildList();
-      renderGraphInspector();
-      announce(t("next.network.aria.presentation", {
-        layer: state.presentation === "main"
-          ? t("next.network.presentation.main") : t("next.network.presentation.expert"),
-      }));
     }
 
     /* ── hover preview (read-only, cache-only) ─────────────────────────── */
@@ -3398,6 +4687,7 @@
     }
 
     function canOpenStructure(node) {
+      if (node && ["reaction_step", "task_record", "reference"].indexOf(node.layer) !== -1) return false;
       return !!(node && (node.molecule_key || node.structure_checksum || node.id));
     }
 
@@ -3484,6 +4774,22 @@
 
     function taskPills(container, node, lane) {
       var group = inspectorSection(container, "next.network.inspector.section_tasks");
+      var bindings = structureTaskBindings(node);
+      if (bindings.length) {
+        bindings.forEach(function (binding) {
+          var role = t("next.network.task_attachment." + binding.structure_role);
+          var label = text(binding.workflow || binding.label || binding.task_id);
+          var attempt = binding.binding_attempt;
+          var ref = binding.current_task_ref;
+          detailRow(group, role + " · " + label, Number.isInteger(attempt) && attempt > 0
+            ? "attempt " + attempt : t("next.network.task_attachment.unknown"));
+          if (ref && typeof ref.job_id === "string" && Number.isInteger(ref.attempt) && ref.attempt > 0) {
+            detailLinkRow(group, binding.task_id, t("next.network.task_attachment.current", { attempt: ref.attempt }),
+              function () { openTaskRef({ jobId: ref.job_id, attempt: ref.attempt }); });
+          }
+        });
+        return;
+      }
       var pills = el(doc, "div", "acp-net-pills");
       var jobs = taskJobIds(node, lane ? lane.children : []);
       var attemptOf = Object.create(null);
@@ -3502,7 +4808,7 @@
         });
         pills.appendChild(pill);
       });
-      if (!jobs.length) group.appendChild(el(doc, "p", "acp-net-inspector-empty", t("next.network.inspector.no_tasks")));
+      if (!jobs.length) group.hidden = true;
       else group.appendChild(pills);
     }
 
@@ -3526,10 +4832,10 @@
         });
         group.appendChild(list);
       }
+      if (!children.length) group.hidden = true;
       // No conformer nodes yet → say so. Each structure keeps its own name; it is
       // never renamed into a conformer it was not clustered into.
-      group.appendChild(el(doc, "p", "acp-net-inspector-note",
-        conformers ? t("next.network.count.conformers", { count: conformers }) : t("next.network.conformer.none")));
+
     }
 
     function renderGraphInspector() {
@@ -3597,6 +4903,451 @@
       state.ui.focusLostBox = box;
     }
 
+    function exportSelection(object) {
+      if (!state.ui.root || state.ui.root.getAttribute("data-acp-module-state") !== "ready") return;
+      var payload = object || state.graphWire || state.network;
+      if (!payload || !window.ACPResultTools) return;
+      var scope = object ? "当前选中对象及其已有来源字段" : "当前已加载网络（不含未加载分页）";
+      if (!window.confirm("范围：" + scope + "。文件：network-source.json。缺失项：未读取的几何和计算文件不包含在本文件中。")) return;
+      var exported = { project_id: state.projectId, scope: scope, source: payload };
+      if (!object && state.graphLayout && state.similarityAnalyzed) {
+        exported.layout = {
+          version: VIEW_LAYOUT_VERSION,
+          embedding: state.graphLayout.embedding,
+          display_model_units: state.positions,
+          displacement_model_units: state.graphLayout.displacements,
+        };
+      }
+      window.ACPResultTools.download("network-source.json", JSON.stringify(exported, null, 2));
+    }
+
+    function traceNode(container, label, id) {
+      var node = state.graph.byId[id];
+      if (!node) { detailRow(container, label, id); return; }
+      detailLinkRow(container, label, displayName(node), function () { selectGraphNode(id, { silent: true }); });
+    }
+
+    function traceRead(container, label, reference, read) {
+      if (!read || !state.projectId || state.graph.project_id !== state.projectId) {
+        detailRow(container, label, reference);
+        return;
+      }
+      var project = state.projectId, graph = state.graph, selection = state.selected;
+      var row = detailLinkRow(container, label, reference, function () {
+        var button = row.children[1];
+        if (button.disabled || state.disposed || state.projectId !== project || state.graph !== graph ||
+            state.selected !== selection) return;
+        button.disabled = true;
+        status.textContent = t("next.network.trace.reading");
+        content.textContent = "";
+        content.hidden = true;
+        Promise.resolve().then(function () { return read(project); }).then(function (body) {
+          if (state.disposed || state.projectId !== project || state.graph !== graph || state.selected !== selection) return;
+          content.textContent = body;
+          content.hidden = false;
+          status.textContent = "";
+        }).catch(function () {
+          status.textContent = t("next.network.trace.read_failed");
+        }).then(function () { button.disabled = false; });
+      });
+      var status = el(doc, "span", "acp-net-inspector-note");
+      status.setAttribute("role", "status");
+      row.appendChild(status);
+      var content = el(doc, "pre", "acp-net-trace-content");
+      content.hidden = true;
+      container.appendChild(content);
+    }
+
+    function renderTaskMaterials(container, taskId, browse) {
+      if (!browse || !Array.isArray(browse.materials)) return;
+      var section = el(doc, "details", "acp-net-trace");
+      section.appendChild(el(doc, "summary", "", t("next.network.trace.materials")));
+      container.appendChild(section);
+      detailRow(section, t("next.network.status"), browse.disposition);
+      var scans = browse.materials.filter(function (row) { return row.role === "scan_frame"; });
+      scans.sort(function (a, b) { return a.frame_index - b.frame_index; });
+      if (scans.length) detailRow(section, t("next.network.trace.scan_order"), scans.length +
+        (Number.isSafeInteger(browse.requested_points) ? " / " + browse.requested_points : ""));
+      var source = graphSourceRef();
+      var capability = state.discovery && state.discovery.capabilities && state.discovery.capabilities.collection_frame;
+      function material(row, label) {
+        var ref = row.path + " · " + row.availability + (row.sha256 ? " · sha256:" + row.sha256 : "");
+        var read = row.role !== "collection_member" && row.availability === "present" &&
+          /^[0-9a-f]{64}$/.test(row.sha256 || "") &&
+          projectFiles && typeof projectFiles.read === "function" && function (project) {
+            return projectFiles.read(project, row.path).then(function (result) {
+              if (result.project_id !== project || result.path !== row.path || result.truncated !== false ||
+                  result.sha256 !== row.sha256 || typeof result.content !== "string") {
+                throw new Error("indexed material changed");
+              }
+              return result.content;
+            });
+          };
+        if (row.role === "collection_member" && row.availability === "present" &&
+            Number.isSafeInteger(row.frame_index) && Number.isSafeInteger(row.line_start) &&
+            capability && capability.available === true && source && typeof source.readCollectionFrame === "function") {
+          read = function (project) {
+            return source.readCollectionFrame({ projectId: project, taskId: taskId, material: row });
+          };
+        }
+        traceRead(section, label, ref, read);
+      }
+      scans.forEach(function (row) { material(row, t("next.network.trace.frame", { index: row.frame_index })); });
+      browse.materials.forEach(function (row) {
+        if (row.role === "scan_frame") return;
+        var label = row.label || row.role;
+        if (row.role === "collection_member" && Number.isSafeInteger(row.frame_index)) {
+          label += " · " + t("next.network.trace.frame", { index: row.frame_index });
+        }
+        material(row, label);
+        if (row.role !== "candidate" || !Number.isSafeInteger(row.frame_index)) return;
+        var matches = scans.filter(function (frame) { return frame.frame_index === row.frame_index; });
+        var frameLabel = t("next.network.trace.frame", { index: row.frame_index });
+        if (matches.length === 1) material(matches[0], frameLabel);
+        else detailRow(section, frameLabel, t("next.network.inspector.no_evidence"));
+      });
+    }
+
+    function renderClaimEvidence(container, ref) {
+      var claim = state.graph.claimRecords[ref];
+      if (!claim) { detailRow(container, t("next.network.trace.claim"), ref); return; }
+      detailRow(container, t("next.network.trace.claim"), [
+        claim.statement, claim.claim_id, "r" + claim.revision, claimLabel(claimInfo(claim.conclusion)),
+        t("next.network.trace.state." + claim.applicability),
+      ].join(" · "));
+      (claim.structure_refs || []).forEach(function (id) { traceNode(container, t("next.network.layer.structure"), id); });
+      (claim.task_refs || []).forEach(function (task) {
+        var taskNode = state.graph.byId[task.task_id];
+        var label = t("next.network.trace.task"), value = task.job_id + " · " + task.attempt;
+        if (taskNode && taskNode.task && taskNode.task.jobId === task.job_id && taskNode.task.attempt === task.attempt) {
+          detailLinkRow(container, label, value, function () { selectGraphNode(task.task_id, { silent: true }); });
+        } else detailRow(container, label, value);
+      });
+      (claim.evidence_refs || []).forEach(function (evidence) {
+        detailRow(container, t("next.network.trace.artifact"), [
+          evidence.kind, evidence.evidence_id, evidence.relative_path, evidence.sha256,
+        ].filter(Boolean).join(" · "));
+      });
+    }
+
+    function renderSimilarityEvidence(container, node) {
+      var analysis = state.spaceAnalysis;
+      if (!analysis || node.layer !== "species" || analysis.method !== "morgan_tanimoto_butina" ||
+          !Array.isArray(analysis.object_ids) || !Array.isArray(analysis.distance_matrix)) return;
+      var index = analysis.object_ids.indexOf(node.id);
+      var distances = analysis.distance_matrix[index];
+      var threshold = analysis.config && analysis.config.distance_threshold;
+      if (!Array.isArray(distances) || !Number.isFinite(threshold)) return;
+      var neighbors = analysis.object_ids.map(function (id, other) {
+        return { id: id, distance: distances[other] };
+      }).filter(function (neighbor) {
+        return neighbor.id !== node.id && Number.isFinite(neighbor.distance) &&
+          neighbor.distance <= threshold && state.graph.byId[neighbor.id];
+      }).sort(function (a, b) { return a.distance - b.distance; });
+      if (!neighbors.length) return;
+      var section = el(doc, "details", "acp-net-trace");
+      section.appendChild(el(doc, "summary", "", t("next.network.trace.similarity") + " · " + neighbors.length));
+      bindOnce(section, "toggle", function () {
+        if (!section.open || section.children.length > 1) return;
+        neighbors.forEach(function (neighbor) { traceNode(section, numberText(neighbor.distance, 4), neighbor.id); });
+      });
+      container.appendChild(section);
+    }
+
+    function renderStepEvidence(container, step) {
+      var meta = step.metadata;
+      detailRow(container, t("next.network.trace.direction"), t("next.network.trace.direction." + (meta.direction || "unspecified")));
+      if (meta.conditions) detailRow(container, t("next.network.trace.conditions"), JSON.stringify(meta.conditions));
+      (meta.participants || []).forEach(function (p) {
+        traceNode(container, t("next.network.trace.participant", {
+          role: t("next.network.role." + p.role), count: p.stoichiometry,
+        }), p.species_ref);
+      });
+      (meta.transition_state_refs || []).forEach(function (id) { traceNode(container, t("next.network.layer.transition_state"), id); });
+      (meta.competing_step_refs || []).forEach(function (id) { traceNode(container, t("next.network.trace.competing"), id); });
+      (meta.irc_observations || []).forEach(function (observation) {
+        detailRow(container, t("next.network.trace.irc"), [observation.observation_id, observation.job_id,
+          observation.attempt, t("next.network.trace.state." + observation.applicability)].join(" · "));
+        Object.keys(observation.endpoints || {}).forEach(function (direction) {
+          var endpoint = observation.endpoints[direction];
+          var label = t("next.network.trace.direction." + direction);
+          if (endpoint.state !== "observed") { detailRow(container, label, t("next.network.inspector.no_evidence")); return; }
+          var read = observation.applicability === "current" && artifactReader &&
+            typeof artifactReader.readArtifact === "function" && function (project) {
+              return artifactReader.readArtifact({ scope: { projectId: project }, taskRef: observation,
+                artifact: { artifact_id: endpoint.artifact_id, generation: endpoint.generation,
+                  sha256: endpoint.digest, availability: "readable" } }).then(function (result) {
+                var ref = result.artifact_ref;
+                if (!ref || ref.job_id !== observation.job_id || ref.attempt !== observation.attempt ||
+                    ref.resource_id !== endpoint.artifact_id ||
+                    (ref.authorization && ref.authorization.project_id && ref.authorization.project_id !== project) ||
+                    result.generation !== endpoint.generation || result.digest !== endpoint.digest ||
+                    result.truncated !== false || result.encoding !== "identity" || typeof result.body !== "string") {
+                  throw new Error("IRC endpoint version mismatch");
+                }
+                return result.body;
+              });
+            };
+          traceRead(container, label, [endpoint.artifact_id, endpoint.generation, endpoint.digest].join(" · "), read);
+        });
+      });
+    }
+
+    function renderConformerReport(container, node) {
+      var source = graphSourceRef();
+      var capability = state.discovery && state.discovery.capabilities && state.discovery.capabilities.conformer_analysis_read;
+      if (node.layer !== "task_attempt" || !node.task || !node.task.jobId || !capability ||
+          capability.available !== true || !source || typeof source.readConformerAnalysis !== "function") return;
+      var section = el(doc, "details", "acp-net-trace");
+      var heading = t("next.network.conformer_report.title");
+      section.appendChild(el(doc, "summary", "", heading));
+      section.setAttribute("data-net-conformer-report", node.task.jobId);
+      container.appendChild(section);
+      // A dedicated inspector form, NOT the canvas filter row: fields stack in
+      // one column and every control is width-capped by the panel.
+      var form = el(doc, "form", "acp-net-report-form");
+      form.setAttribute("data-net-report-form", "");
+      section.appendChild(form);
+      function field(key, type, initial) {
+        var label = el(doc, "label", "", t(key));
+        var input = el(doc, "input", "acp-net-control");
+        input.type = type;
+        input.value = initial;
+        input.required = true;
+        if (type === "number") input.min = "1";
+        label.appendChild(input);
+        form.appendChild(label);
+        return input;
+      }
+      var attempt = field("next.network.inspector.attempt", "number", node.task.attempt || "");
+      var generation = field("next.network.conformer_report.generation", "number", "1");
+      var resource = field("next.network.conformer_report.resource", "text", "");
+      var digest = field("next.network.conformer_report.digest", "text", "");
+      var button = el(doc, "button", "acp-net-control", heading);
+      button.type = "submit";
+      var status = el(doc, "p", "acp-net-inspector-note");
+      status.setAttribute("role", "status");
+      var output = el(doc, "div", "");
+      var project = state.projectId, graph = state.graph, selection = state.selected;
+      function current() {
+        return !state.disposed && state.projectId === project && state.graph === graph && state.selected === selection;
+      }
+      var listing = state.discovery.capabilities.conformer_analysis_list;
+      if (listing && listing.available === true && typeof source.listConformerAnalysis === "function") {
+        var versions = el(doc, "select", "acp-net-control");
+        versions.setAttribute("aria-label", t("next.network.conformer_report.versions"));
+        versions.hidden = true;
+        form.appendChild(versions);
+        var listStatus = el(doc, "p", "acp-net-inspector-note");
+        listStatus.setAttribute("role", "status");
+        section.appendChild(listStatus);
+        var items = [], listRequest = 0;
+        function loadVersions() {
+          if (!section.open || !current()) return;
+          var requestedAttempt = Number(attempt.value);
+          var token = ++listRequest;
+          versions.hidden = true;
+          items = [];
+          if (!Number.isSafeInteger(requestedAttempt) || requestedAttempt < 1) {
+            listStatus.textContent = "";
+            return;
+          }
+          listStatus.textContent = t("next.network.trace.reading");
+          Promise.resolve().then(function () {
+            return source.listConformerAnalysis({ projectId: project, jobId: node.task.jobId, attempt: requestedAttempt });
+          }).then(function (result) {
+            if (!current() || token !== listRequest || requestedAttempt !== Number(attempt.value)) return;
+            items = result;
+            var prompt = el(doc, "option", "", t("next.network.conformer_report.versions"));
+            prompt.value = "";
+            versions.replaceChildren(prompt);
+            items.forEach(function (item, index) {
+              // One column of a 300–360 px inspector: the option carries the
+              // resource id plus a digest prefix; the full digest stays in the
+              // title and in the digest input, which is filled on selection.
+              var option = el(doc, "option", "", item.resource_id + " · " +
+                (item.digest.length > 22 ? item.digest.slice(0, 22) + "…" : item.digest));
+              option.value = String(index);
+              option.title = item.digest;
+              versions.appendChild(option);
+            });
+            versions.hidden = !items.length;
+            listStatus.textContent = items.length ? "" : t("next.network.conformer_report.empty");
+          }).catch(function () {
+            if (current() && token === listRequest) listStatus.textContent = t("next.network.trace.read_failed");
+          });
+        }
+        bindOnce(section, "toggle", loadVersions);
+        bindOnce(attempt, "change", loadVersions);
+        bindOnce(versions, "change", function () {
+          var item = versions.value === "" ? null : items[Number(versions.value)];
+          if (!item) return;
+          generation.value = String(item.generation);
+          resource.value = item.resource_id;
+          digest.value = item.digest;
+        });
+      }
+      form.appendChild(button);
+      section.appendChild(status);
+      section.appendChild(output);
+      bindOnce(form, "submit", function (event) {
+        event.preventDefault();
+        if (!current() || button.disabled) return;
+        var request = { projectId: project, jobId: node.task.jobId, attempt: Number(attempt.value),
+          generation: Number(generation.value), artifactId: resource.value.trim(), digest: digest.value.trim() };
+        button.disabled = true;
+        output.replaceChildren();
+        status.textContent = t("next.network.trace.reading");
+        Promise.resolve().then(function () { return source.readConformerAnalysis(request); }).then(function (result) {
+          if (!current()) return;
+          var report = result.report;
+          status.textContent = t("next.network.conformer_report." + report.state);
+          detailRow(output, t("next.network.conformer_report.digest"), result.artifact_ref.digest);
+          report.analysis.clusters.forEach(function (cluster) {
+            detailRow(output, cluster.representative, cluster.members.join(" · "));
+          });
+          report.excluded.forEach(function (excluded) { detailRow(output, excluded.id, excluded.reason); });
+          var detail = el(doc, "details", "acp-net-trace");
+          detail.appendChild(el(doc, "summary", "", t("next.network.conformer_report.details")));
+          detail.appendChild(el(doc, "pre", "acp-net-trace-content",
+            JSON.stringify({ report: report, sources: result.sources }, null, 2)));
+          output.appendChild(detail);
+        }).catch(function () {
+          if (current()) status.textContent = t("next.network.trace.read_failed");
+        }).then(function () { button.disabled = false; });
+      });
+    }
+
+    /**
+     * Frequency evidence for one attempt: what the task already published, not a
+     * TS/minimum verdict. Reads only on expand, so selecting a task stays cheap.
+     */
+    function renderFrequencyEvidence(container, node) {
+      var source = graphSourceRef();
+      var capability = state.discovery && state.discovery.capabilities &&
+        state.discovery.capabilities.frequency_evidence_read;
+      if (node.layer !== "task_attempt" || !node.task || !node.task.jobId || !capability ||
+          capability.available !== true || !source || typeof source.readFrequencyEvidence !== "function" ||
+          node.task.attempt == null) return;
+      var section = el(doc, "details", "acp-net-trace");
+      section.setAttribute("data-net-frequency-evidence", node.task.jobId);
+      section.appendChild(el(doc, "summary", "", t("next.network.frequency.title")));
+      container.appendChild(section);
+      var body = el(doc, "div", "");
+      section.appendChild(body);
+      var project = state.projectId, graph = state.graph, selection = state.selected;
+      function current() {
+        return !state.disposed && state.projectId === project && state.graph === graph && state.selected === selection;
+      }
+      var loaded = false;
+      bindOnce(section, "toggle", function () {
+        if (!section.open || loaded) return;
+        loaded = true;
+        body.replaceChildren(el(doc, "p", "acp-net-inspector-note", t("next.network.trace.reading")));
+        Promise.resolve().then(function () {
+          return source.readFrequencyEvidence({
+            projectId: project,
+            jobId: node.task.jobId,
+            attempt: Number(node.task.attempt),
+          });
+        }).then(function (result) {
+          if (!current()) return;
+          body.replaceChildren();
+          var stateKey = result.state === "read" ? "read" : result.state === "absent" ? "absent" : "unavailable";
+          if (stateKey === "unavailable" && result.reasons.indexOf("task_directory_missing") >= 0) {
+            stateKey = "no_directory";
+          }
+          body.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.frequency." + stateKey)));
+          result.sources.forEach(function (item) {
+            detailRow(body, t("next.network.frequency.source"),
+              (item.label || item.product_id || "—") + " · " + item.path);
+            detailRow(body, t("next.network.frequency.modes", { count: item.mode_count }),
+              t("next.network.frequency.imaginary", { count: item.imaginary_count }));
+            if (item.imaginary.length) {
+              detailRow(body, t("next.network.frequency.imaginary_values"),
+                item.imaginary.map(function (value) { return numberText(value, 2); }).join(" · "));
+            } else if (item.lowest_mode_cm1 != null) {
+              detailRow(body, t("next.network.frequency.lowest"), numberText(item.lowest_mode_cm1, 2));
+            }
+          });
+          if (result.reasons.length) {
+            detailRow(body, t("next.network.frequency.reasons"), result.reasons.join(" · "));
+          }
+          body.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.frequency.note")));
+        }).catch(function () {
+          if (current()) {
+            body.replaceChildren();
+            body.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.trace.read_failed")));
+          }
+        });
+      });
+    }
+
+    /**
+     * Prepared energies for one attempt. Values + the producer's declared
+     * conditions only: the panel never subtracts two energies, and says so.
+     */
+    function renderEnergyEvidence(container, node) {
+      var source = graphSourceRef();
+      var capability = state.discovery && state.discovery.capabilities &&
+        state.discovery.capabilities.energy_evidence_read;
+      if (node.layer !== "task_attempt" || !node.task || !node.task.jobId || !capability ||
+          capability.available !== true || !source || typeof source.readEnergyEvidence !== "function" ||
+          node.task.attempt == null) return;
+      var section = el(doc, "details", "acp-net-trace");
+      section.setAttribute("data-net-energy-evidence", node.task.jobId);
+      section.appendChild(el(doc, "summary", "", t("next.network.energy.title")));
+      container.appendChild(section);
+      var body = el(doc, "div", "");
+      section.appendChild(body);
+      var project = state.projectId, graph = state.graph, selection = state.selected;
+      function current() {
+        return !state.disposed && state.projectId === project && state.graph === graph && state.selected === selection;
+      }
+      var loaded = false;
+      bindOnce(section, "toggle", function () {
+        if (!section.open || loaded) return;
+        loaded = true;
+        body.replaceChildren(el(doc, "p", "acp-net-inspector-note", t("next.network.trace.reading")));
+        Promise.resolve().then(function () {
+          return source.readEnergyEvidence({
+            projectId: project,
+            jobId: node.task.jobId,
+            attempt: Number(node.task.attempt),
+          });
+        }).then(function (result) {
+          if (!current()) return;
+          body.replaceChildren();
+          var stateKey = result.state === "read" ? "read" : result.state === "absent" ? "absent" : "unavailable";
+          if (stateKey === "unavailable" && result.reasons.indexOf("task_directory_missing") >= 0) {
+            stateKey = "no_directory";
+          }
+          body.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.energy." + stateKey)));
+          result.sources.forEach(function (item) {
+            detailRow(body, (item.step_id || item.product_id || "—") + " · " + item.step_kind,
+              numberText(item.energy_hartree, 8) + " " + item.unit);
+            if (item.method) detailRow(body, t("next.network.energy.method"), item.method);
+            var declared = Object.keys(item.conditions || {}).filter(function (key) {
+              return item.conditions[key] != null && item.conditions[key] !== "";
+            }).map(function (key) { return key + "=" + String(item.conditions[key]); });
+            if (declared.length) {
+              detailRow(body, t("next.network.energy.conditions"), declared.join(" · "));
+            }
+            detailRow(body, t("next.network.energy.digest"), abbreviated(item.condition_digest));
+          });
+          if (result.reasons.length) {
+            detailRow(body, t("next.network.frequency.reasons"), result.reasons.join(" · "));
+          }
+          body.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.energy.note")));
+        }).catch(function () {
+          if (current()) {
+            body.replaceChildren();
+            body.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.trace.read_failed")));
+          }
+        });
+      });
+    }
+
     function renderNodeInspector(container, title, node) {
       if (!node) { container.hidden = true; return; }
       title.textContent = displayName(node);
@@ -3605,6 +5356,23 @@
       badges.appendChild(el(doc, "span", "acp-net-badge is-" + node.layer, t("next.network.layer." + node.layer)));
       badges.appendChild(el(doc, "span", "acp-net-badge is-claim-" + node.claim.key, claimLabel(node.claim)));
       container.appendChild(badges);
+
+      if (node.layer === "reaction_step") renderStepEvidence(container, node);
+      if (node.layer === "task_record") {
+        detailRow(container, "历史记录状态", text(node.metadata.recorded_status) || "未知");
+        detailRow(container, "执行尝试", "未确认 · 不推断 attempt");
+      }
+      renderTaskMaterials(container, node.id, node.metadata.research_materials);
+      renderConformerReport(container, node);
+      renderFrequencyEvidence(container, node);
+      renderEnergyEvidence(container, node);
+      renderSimilarityEvidence(container, node);
+      var claims = node.metadata.claim_summary;
+      if (claims) {
+        if (claims.state === "mixed") detailRow(container, t("next.network.trace.claim"), t("next.network.trace.conflict"));
+        [].concat(claims.current_refs || [], claims.historical_refs || [], claims.unverified_refs || [])
+          .forEach(function (ref) { renderClaimEvidence(container, ref); });
+      }
 
       depictionBlock(container, node);
 
@@ -3619,12 +5387,9 @@
           node.task.jobId + (node.task.attempt != null
             ? " · " + t("next.network.inspector.attempt") + " " + node.task.attempt : ""));
         if (node.task.taskId) detailRow(container, t("next.network.inspector.task_id"), node.task.taskId);
-      } else {
-        detailRow(container, t("next.network.inspector.task"), "—");
       }
       var evidence = node.metadata && node.metadata.evidence_ref ? String(node.metadata.evidence_ref) : "";
-      detailRow(container, t("next.network.inspector.evidence"),
-        evidence || t("next.network.inspector.no_evidence"));
+      if (evidence) detailRow(container, t("next.network.inspector.evidence"), evidence);
 
       var lane = node.layer === "species" ? state.graph.laneById[node.id] : null;
       if (lane) {
@@ -3652,27 +5417,8 @@
         }
       }
 
-      // Missing evidence is a list of named gaps, not an empty green state.
-      var missingGroup = inspectorSection(container, "next.network.inspector.section_missing");
-      var missing = missingEvidence(node, {
-        reaction: reaction,
-        conformers: state.graph.orphans && state.graph.orphans.conformer
-          ? state.graph.orphans.conformer.length : 0,
-      });
-      if (missing.length) {
-        var missingList = el(doc, "ul", "acp-net-missing");
-        missing.forEach(function (item) { missingList.appendChild(el(doc, "li", "acp-net-missing-item", item)); });
-        missingGroup.appendChild(missingList);
-      } else {
-        missingGroup.appendChild(el(doc, "p", "acp-net-inspector-empty", t("next.network.inspector.no_missing")));
-      }
-
       structuresGroup(container, node, lane);
       taskPills(container, node, lane);
-
-      var sourceGroup = inspectorSection(container, "next.network.inspector.section_source");
-      sourceGroup.appendChild(el(doc, "p", "acp-net-inspector-note", t("next.network.inspector.focus_only")));
-      if (state.projectId) detailRow(sourceGroup, t("next.network.inspector.identity"), state.projectId);
 
       idBlock(container, [
         { key: "node_id", label: t("next.network.inspector.node_id"), value: node.id },
@@ -3698,6 +5444,10 @@
           openTaskRef({ jobId: node.task.jobId, attempt: node.task.attempt });
         });
       }
+      var exportButton = el(doc, "button", "acp-net-pill", "导出所选对象数据");
+      exportButton.type = "button";
+      on(exportButton, "click", function () { exportSelection(typeof node !== "undefined" ? node : edge); });
+      actions.appendChild(exportButton);
       inspectorAction(actions, "next.network.inspector.clear", clearSelection);
     }
 
@@ -3720,13 +5470,14 @@
       }
       var from = state.graph.byId[edge.from];
       var to = state.graph.byId[edge.to];
-      detailLinkRow(container, t("next.network.inspector.from"), from ? displayName(from) : edge.from, function () {
-        if (from) selectGraphNode(from.id, { silent: true });
-      });
-      detailLinkRow(container, t("next.network.inspector.to"), to ? displayName(to) : edge.to, function () {
-        if (to) selectGraphNode(to.id, { silent: true });
-      });
+      traceNode(container, t("next.network.inspector.from"), edge.from);
+      traceNode(container, t("next.network.inspector.to"), edge.to);
       if (edge.label) detailRow(container, t("next.network.step"), edge.label);
+      if (edge.relation === "reaction_participant") {
+        var step = from && from.layer === "reaction_step" ? from : to && to.layer === "reaction_step" ? to : null;
+        if (step) renderStepEvidence(container, step);
+      }
+      if (edge.claimRef) renderClaimEvidence(container, edge.claimRef);
       var evidence = edge.evidence_ref;
       if (evidence) {
         // A reference is rendered as a link only when it IS a URL; an opaque ref
@@ -3743,18 +5494,20 @@
           row.appendChild(el(doc, "strong", "acp-net-detail-value", evidence));
         }
         container.appendChild(row);
-      } else {
+      } else if (!edge.claimRef && edge.relation !== "reaction_participant") {
         detailRow(container, t("next.network.inspector.evidence"), t("next.network.inspector.no_evidence"));
       }
       var actions = el(doc, "div", "acp-net-inspector-actions");
       container.appendChild(actions);
       // Only `lineage` carries a task: a hypothesis / verified / shared-structure
       // relation has no task to open and must not pretend to have one.
-      if (edge.relation === "lineage" && to && to.task && to.task.jobId) {
-        inspectorAction(actions, "next.network.inspector.view_task", function () {
-          openTaskRef({ jobId: to.task.jobId, attempt: to.task.attempt });
-        });
+      if (edge.relation === "lineage" && [to, from].some(function (node) { return node && node.task && node.task.jobId; })) {
+        inspectorAction(actions, "next.network.inspector.view_task", function () { openTaskForV1(edge); });
       }
+      var exportButton = el(doc, "button", "acp-net-pill", "导出所选对象数据");
+      exportButton.type = "button";
+      on(exportButton, "click", function () { exportSelection(edge); });
+      actions.appendChild(exportButton);
       inspectorAction(actions, "next.network.inspector.clear", clearSelection);
     }
 
@@ -3763,6 +5516,8 @@
     function bandKeyOf(layer) {
       if (layer === "transition_state") return "ts";
       if (layer === "conformer") return "conformers";
+      if (layer === "reaction_step") return "reactions";
+      if (layer === "reference") return "references";
       return "structures";
     }
 
@@ -3820,7 +5575,7 @@
         });
       });
 
-      ["structure", "conformer", "transition_state"].forEach(function (layer) {
+      ["structure", "conformer", "transition_state", "reaction_step", "reference"].forEach(function (layer) {
         var items = (state.graph.orphans[layer] || []).filter(function (node) {
           return !visibility.hiddenNodes[node.id];
         });
@@ -3848,6 +5603,22 @@
         tree.appendChild(note);
       }
       list.appendChild(tree);
+      var relations = state.graph.edges.filter(function (edge) { return !visibility.hiddenEdges[edge.id]; });
+      if (relations.length) {
+        var relationList = el(doc, "details", "acp-net-trace");
+        relationList.setAttribute("data-net-relation-list", "1");
+        relationList.appendChild(el(doc, "summary", "", t("next.network.legend.edges") + " · " + relations.length));
+        bindOnce(relationList, "toggle", function () {
+          if (!relationList.open || relationList.children.length > 1) return;
+          relations.forEach(function (edge) {
+            var from = state.graph.byId[edge.from], to = state.graph.byId[edge.to];
+            detailLinkRow(relationList, t("next.network.relation." + edge.relation),
+              displayName(from) + " → " + displayName(to) + (edge.label ? " · " + edge.label : ""),
+              function () { selectGraphEdge(edge.id, { silent: true }); });
+          });
+        });
+        list.appendChild(relationList);
+      }
       state.listRows = rows.filter(function (row) { return row.getAttribute("role") === "treeitem"; });
       if (!state.listRows.length) {
         list.appendChild(el(doc, "p", "acp-net-list-empty", t("next.network.filter.empty")));
@@ -3856,6 +5627,7 @@
         state.listCursor = state.listRows.length - 1;
       }
       applyRowTabIndex();
+      if (state.view === "list") updateCountsLine();
     }
 
     function applyRowTabIndex() {
@@ -3912,7 +5684,34 @@
       var ui = state.ui;
       if (!ui.counts) return;
       var parts = [];
-      if (state.schema === "graph_v1" && state.graph) {
+      var snapshot = state.graphWire && state.graphWire.snapshot;
+      if (snapshot && state.schema === "graph_v1" && state.graph) {
+        var visibility = currentVisibility();
+        function displayed(id, hidden) {
+          if (state.view === "list") return !hidden;
+          var item = state.cy && state.cy.getElementById(id);
+          if (item && typeof item.visible === "function") return item.visible();
+          if (!item || hidden || item.hasClass("is-hidden")) return false;
+          return !item.hasClass("is-main") || !item.hasClass("is-expert-only") || item.hasClass("is-local-expanded");
+        }
+        var shownNodes = state.view === "list" ? state.listRows.length : state.graph.nodes.filter(function (node) {
+          return displayed(node.id, visibility.hiddenNodes[node.id]);
+        }).length;
+        var shownEdges = state.graph.edges.filter(function (edge) {
+          var route = state.clusterDisplay && state.clusterDisplay.routes[edge.id];
+          if (state.view !== "list" && route && route.internal) return false;
+          return displayed(route ? route.visualId : edge.id, visibility.hiddenEdges[edge.id]);
+        }).length;
+        parts.push(snapshot.project_node_count == null || snapshot.project_edge_count == null
+          ? t("next.network.snapshot.project_unknown")
+          : t("next.network.snapshot.project", { nodes: snapshot.project_node_count, edges: snapshot.project_edge_count }));
+        parts.push(t("next.network.snapshot.loaded", {
+          nodes: snapshot.loaded_node_count == null ? state.graphWire.nodes.length : snapshot.loaded_node_count,
+          edges: snapshot.loaded_edge_count == null ? state.graphWire.edges.length : snapshot.loaded_edge_count,
+        }));
+        parts.push(t("next.network.snapshot.visible", { nodes: shownNodes, edges: shownEdges }));
+        if (snapshot.excluded_node_count) parts.push(t("next.network.snapshot.excluded", { count: snapshot.excluded_node_count }));
+      } else if (state.schema === "graph_v1" && state.graph) {
         var counts = countsText(state.graph.counts);
         if (counts) parts.push(counts);
       } else {
@@ -3939,6 +5738,37 @@
       var box = state.ui.partial;
       if (!box) return;
       box.replaceChildren();
+      var wire = state.graphWire, snapshot = wire && wire.snapshot;
+      if (snapshot && wire.project_id === state.projectId) {
+        var reasons = snapshot.incomplete_reasons || [], refs = snapshot.unresolved_references || [];
+        var diagnostics = wire.diagnostics || [];
+        var exclusions = snapshot.exclusions || {};
+        box.hidden = state.truncationDismissed || (snapshot.complete && !diagnostics.length && !snapshot.recovery &&
+          !Object.keys(exclusions).length);
+        if (box.hidden) return;
+        if (!snapshot.complete) box.appendChild(el(doc, "p", "acp-net-partial-title", t("next.network.snapshot.partial")));
+        if (snapshot.recovery) box.appendChild(el(doc, "p", "acp-net-partial-msg", snapshot.recovery === "continued"
+          ? t("next.network.snapshot.continued") : t("next.network.snapshot.restarted", {
+            reason: t("next.network.snapshot." + snapshot.recovery),
+          })));
+        var detail = el(doc, "details", "acp-net-trace");
+        detail.appendChild(el(doc, "summary", "", t("next.network.snapshot.details")));
+        var labels = new Set(reasons);
+        diagnostics.forEach(function (item) {
+          if (item && item.code) labels.add([item.code, item.ref, item.step_ref, item.count].filter(Boolean).join(" · "));
+        });
+        labels.forEach(function (label) { detail.appendChild(el(doc, "p", "", label)); });
+        Object.keys(exclusions).forEach(function (id) { detailRow(detail, id, exclusions[id]); });
+        var missing = new Set(refs.map(function (ref) { return ref.ref_id; }));
+        refs.forEach(function (ref) { detailRow(detail, ref.ref_id, ref.reason); });
+        (wire.edges || []).forEach(function (edge) {
+          if (missing.has(edge.from) || missing.has(edge.to)) {
+            detailRow(detail, edge.edge_id, edge.from + " → " + edge.to);
+          }
+        });
+        if (detail.children.length > 1) box.appendChild(detail);
+        return;
+      }
       if (state.schema !== "graph_v1" || !state.graph) { box.hidden = true; return; }
       var hasMore = !!state.graph.next_cursor;
       if ((!hasMore && !state.graph.truncated) || state.truncationDismissed) {
@@ -4059,6 +5889,10 @@
       // copy: the panel width is the CONTAINER's width, never the window's.
       if (bucket === "narrow" || bucket === "compact") collapseLegend();
       syncLegendToggle();
+      // A container resize keeps the model geometry and re-fits the CAMERA: a
+      // narrower panel must not leave the graph clipped off-screen until the
+      // user finds 适应视图. Positions are untouched (no re-layout).
+      if (state.cy) fitGraph();
     }
 
     function observeWidth() {
@@ -4116,6 +5950,16 @@
       var source = state.ui.source;
       if (!source) return;
       var label = sourceLabel();
+      if (state.ui.discovery) {
+        var discovery = state.discovery;
+        var versionLabel = discovery && discovery.backend_version
+          ? t("next.network.backend", { version: discovery.backend_version, schema: state.wireSchema || "unknown" })
+          : t("next.network.discovery.unknown");
+        var revision = discovery && discovery.health && discovery.health.candidate_revision;
+        if (revision) versionLabel += " · " + t("next.network.contract.candidate", { revision: String(revision) });
+        state.ui.discovery.textContent = versionLabel;
+        state.ui.discovery.hidden = state.sourceKind !== "project";
+      }
       var structural = state.identityKind === "structure_content_v1";
       var mixed = state.identityKind === "mixed";
       if (mixed) {
@@ -4153,6 +5997,7 @@
     /** Every non-rendering state hides all the rendering surfaces in one place. */
     function hideAllViews() {
       var ui = state.ui;
+      if (ui.discovery) ui.discovery.hidden = true;
       if (ui.viewport) ui.viewport.hidden = true;
       if (ui.list) { ui.list.hidden = true; ui.list.replaceChildren(); }
       if (ui.detail) { ui.detail.hidden = true; ui.detail.replaceChildren(); }
@@ -4177,6 +6022,14 @@
         box.appendChild(el(doc, "p", "acp-net-empty-next", t(options.nextKey)));
       }
       var actions = el(doc, "div", "acp-net-state-actions");
+      var commands = commandsRef();
+      if (commands && typeof commands.startResearch === "function") {
+        var draw = el(doc, "button", "acp-btn acp-btn--ghost", t("next.network.empty.import"));
+        draw.type = "button";
+        draw.setAttribute("data-net-action", "import");
+        bindOnce(draw, "click", function () { commands.startResearch({ source: "network.empty" }); });
+        actions.appendChild(draw);
+      }
       if (state.projectId) {
         var refresh = el(doc, "button", "acp-btn acp-btn--ghost", t("next.network.empty.refresh"));
         refresh.type = "button";
@@ -4263,7 +6116,12 @@
       state.ui.source.hidden = true;
       state.ui.stateNode.hidden = false;
       state.ui.stateNode.textContent = t("next.network.disconnected", { message: describeError(error) });
-      appendRetry("next.network.retry");
+      if (error && error.snapshotResume && state.lastQuery) {
+        state.lastQuery.snapshotResume = error.snapshotResume;
+        state.ui.stateNode.appendChild(el(doc, "span", "acp-net-state-hint",
+          t("next.network.snapshot.interrupted", { pages: error.snapshotPagesRead })));
+        appendRetry("next.network.snapshot.resume");
+      } else appendRetry("next.network.retry");
       setModuleState("error");
       setNetState("disconnected");
       clearCache("disconnected");
@@ -4419,7 +6277,8 @@
       if (!commands || typeof commands.openStructure !== "function") return;
       var ref = { nodeId: String(node.id), source: MODULE_ID };
       if (preview) ref.preview = true;
-      if (node.molecule_key) ref.moleculeIdentityKey = node.molecule_key;
+      if (node.layer !== "species" && node.structure_checksum) ref.contentChecksum = node.structure_checksum;
+      else if (node.molecule_key) ref.moleculeIdentityKey = node.molecule_key;
       else if (node.structure_checksum) ref.contentChecksum = node.structure_checksum;
       if (node.task && node.task.jobId) ref.jobId = node.task.jobId;
       if (state.projectId) ref.projectId = state.projectId;
@@ -4431,8 +6290,9 @@
     function openTaskForV1(edge) {
       if (!edge || edge.relation !== "lineage") return;
       var to = state.graph && state.graph.byId[edge.to];
-      if (!to || !to.task || !to.task.jobId) return;
-      openTaskRef({ jobId: to.task.jobId, attempt: to.task.attempt });
+      var from = state.graph && state.graph.byId[edge.from];
+      var task = to && to.task && to.task.jobId ? to.task : from && from.task;
+      if (task && task.jobId) openTaskRef(task);
     }
 
     function openTaskRef(ref) {
@@ -4604,16 +6464,27 @@
     function readProjectGraph(query) {
       var source = graphSourceRef();
       if (source) {
-        return Promise.resolve(source.fetchGraph({
+        var discovery = null;
+        return Promise.resolve(typeof source.discover === "function" ? source.discover() : null).then(function (value) {
+          discovery = value;
+          return (source.fetchUnifiedGraph || source.fetchGraph).call(source, {
           projectId: String(query.projectId),
           projectName: state.projectName,
           cursor: query.cursor || null,
           limit: LIMIT,
-        })).then(function (result) {
+          includeDepictions: true,
+          includeBrowse: true,
+          snapshotPages: !!(discovery && discovery.capabilities && discovery.capabilities.graph_pages &&
+            discovery.capabilities.graph_pages.available === true),
+          snapshotResume: query.snapshotResume,
+          isCurrent: query.isCurrent,
+          });
+        }).then(function (result) {
           if (result && typeof result === "object" && result.payload !== undefined && result.schema) {
-            return result;
+            if (result.schema === "acp3.chemistry.graph.v2") return { schema: GRAPH_SCHEMA, payload: result.payload, discovery: discovery, viewScope: result.viewScope };
+            return Object.assign({}, result, { discovery: discovery });
           }
-          return { schema: isGraphPayload(result) ? GRAPH_SCHEMA : "legacy", payload: result };
+          return { schema: isGraphPayload(result) ? GRAPH_SCHEMA : "legacy", payload: result, discovery: discovery };
         });
       }
       if (networkSource && typeof networkSource.fetchNetwork === "function") {
@@ -4660,6 +6531,11 @@
       options = options || {};
       var mapped = mapGraphPayload(payload);
       if (!mapped.ok) return false;
+      if (state.graphWire && state.graphWire.viewScope !== (options.viewScope || "")) clearSpacePanel();
+      if (state.graphWire && state.graphWire.snapshot_id !== (payload.snapshot_id || null)) {
+        state.viewSnapshot = null;
+        clearSpacePanel();
+      }
       state.schema = "graph_v1";
       // Keep our OWN page cursor state: the paged merge below appends to these
       // arrays, and the caller's payload object must not be mutated.
@@ -4670,6 +6546,11 @@
         nodes: (Array.isArray(payload.nodes) ? payload.nodes : []).slice(),
         edges: (Array.isArray(payload.edges) ? payload.edges : []).slice(),
         counts: payload.counts,
+        snapshot_id: payload.snapshot_id || null,
+        snapshot: payload.snapshot || null,
+        diagnostics: Array.isArray(payload.diagnostics) ? payload.diagnostics.slice() : [],
+        viewScope: options.viewScope || "",
+        claim_records: Array.isArray(payload.claim_records) ? payload.claim_records.slice() : [],
         truncated: payload.truncated === true,
         next_cursor: payload.next_cursor == null ? null : payload.next_cursor,
       };
@@ -4684,13 +6565,16 @@
       if (!mapped.nodes.length) {
         state.graph = null;
         if (state.sourceKind === "project") {
-          showEmpty(t("next.network.empty.project"), t("next.network.empty.next"));
+          showEmpty(t(state.graphWire.snapshot && !state.graphWire.snapshot.complete
+            ? "next.network.snapshot.partial" : "next.network.empty.project"), null);
         } else {
           showEmpty(t("next.network.no_network"), t("next.network.empty_hint"));
         }
         // An empty project graph is a rendered answer, not "unknown": publish it
         // so the mini map states "空" instead of reusing an earlier read.
-        publishCache([], [], mapped.project_id);
+        if (state.graphWire.snapshot && !state.graphWire.snapshot.complete) clearCache("partial");
+        else publishCache([], [], mapped.project_id);
+        renderPartial();
         return false;
       }
       // Remember what the user had focused BEFORE the model is replaced, so a
@@ -4702,11 +6586,17 @@
         edge: state.selected.kind === "edge" ? edgeById(state.selected.id) : null,
       };
       state.graph = groupGraph(mapped);
+      state.similarityClusters = [];
+      state.similarityAnalyzed = false;
+      state.spaceAnalysis = null;
+      state.spaceLayoutDigest = "";
+      state.clusterOverview = false;
+      state.clusterFolded = Object.create(null);
       state.reactions = tsReactions(state.graph);
       // Geometry is computed once from the model and then FROZEN per object id: a
       // PATCHED update keeps every existing point and only adds new ones; a full
       // reload starts from a clean geometry.
-      state.graphLayout = layoutLayered(state.graph);
+      state.graphLayout = layoutLayered(state.graph, { fixed: options.patch ? state.positions : null });
       state.positions = freezePositions(state.graphLayout.positions, options.patch === true);
       state.graphLayout.positions = state.positions;
       if (!options.keepExpansion) state.expanded = Object.create(null);
@@ -4733,15 +6623,28 @@
           announce(t("next.network.aria.focus_missing", { label: lostLabel }));
         }
       }
-      renderLayeredGraph({ full: !options.patch });
+      var savedView = options.patch ? null : readSavedView();
+      if (savedView && savedView.view) {
+        Object.keys(state.positions).forEach(function (id) {
+          if (validViewPoint(savedView.view.positions[id])) {
+            state.positions[id] = Object.assign({}, state.positions[id], savedView.view.positions[id]);
+          }
+        });
+      }
+      renderLayeredGraph({ full: !options.patch, restoreCamera: !!(savedView && savedView.view) });
+      if (savedView && savedView.view) restoreViewSnapshot(savedView.view);
+      else if (savedView && savedView.changed) announce(t("next.network.aria.snapshot_view_reset"));
       // Producer (graph.v1): publish the payload that was just rendered. A patch
       // publishes the merged model, so the cache always matches the canvas.
       publishCache(cacheNodesFromMapped(mapped.nodes), cacheEdgesFromMapped(mapped.edges), mapped.project_id);
       state.ui.relayout.hidden = false;
-      if (state.ui.root) state.ui.root.setAttribute("data-net-presentation", state.presentation);
+      syncPresentationToggle();
       renderSourceBanner();
       setModuleState("ready");
       setNetState("ready");
+      if (!options.patch && state.graphWire.snapshot && state.ui.restoreSpaceReport) {
+        state.ui.restoreSpaceReport(savedView && savedView.view);
+      }
       return true;
     }
 
@@ -4769,7 +6672,7 @@
     /** Retry replays the EXACT query that failed (same project/limit/cursor). */
     function retryLast() {
       if (state.lastQuery && state.lastQuery.projectId) {
-        loadProject(state.lastQuery.projectId, { cursor: state.lastQuery.cursor });
+        loadProject(state.lastQuery.projectId, { cursor: state.lastQuery.cursor, snapshotResume: state.lastQuery.snapshotResume });
         return;
       }
       if (state.taskRef) loadLegacyTask(state.taskRef);
@@ -4798,21 +6701,28 @@
      */
     function loadProject(projectId, options) {
       options = options || {};
+      persistView();
       var token = state.token + 1;
       state.token = token;
       var gen = state.generation;
       var cursor = options.cursor ? String(options.cursor) : "";
       state.studyId = "";
-      state.lastQuery = { projectId: String(projectId), cursor: cursor };
+      state.lastQuery = { projectId: String(projectId), cursor: cursor, snapshotResume: options.snapshotResume };
       showLoading();
-      return readProjectGraph({ projectId: String(projectId), cursor: cursor }).then(function (result) {
+      return readProjectGraph({
+        projectId: String(projectId), cursor: cursor, snapshotResume: options.snapshotResume,
+        isCurrent: function () { return current(gen, token); },
+      }).then(function (result) {
         if (!current(gen, token)) return null;
         if (!result) return null;
         state.sourceKind = "project";
+        state.discovery = result.discovery || null;
+        state.wireSchema = result.payload && result.payload.schema || result.schema;
+        updateCapabilities();
         state.truncationDismissed = false;
         state.loadingMore = false;
         if (result.schema === GRAPH_SCHEMA) {
-          applyGraphV1(result.payload);
+          applyGraphV1(result.payload, { viewScope: result.viewScope });
           return null;
         }
         var graph = mapWireNetwork(result.payload);
@@ -4897,6 +6807,7 @@
       var previousJob = state.taskRef && state.taskRef.jobId ? String(state.taskRef.jobId) : "";
       var previousProject = state.projectId;
       var projectChanged = projectId !== state.projectId;
+      if (projectChanged) persistView();
       state.projectId = projectId;
       if (projectName) state.projectName = projectName;
       state.taskRef = nextJob ? { jobId: nextJob, attempt: ref.attempt == null ? null : Number(ref.attempt) } : null;
@@ -4904,6 +6815,11 @@
       // our own setFocus echoes back as a no-op because the ids already match.
       var focusNode = snapshot && snapshot.networkNodeId ? String(snapshot.networkNodeId) : "";
       if (projectChanged) {
+        clearSpacePanel();
+        localExpanded = Object.create(null);
+        state.viewSnapshot = null;
+        if (state.reactionEditor && state.reactionEditor.parentNode) state.reactionEditor.parentNode.removeChild(state.reactionEditor);
+        state.reactionEditor = null;
         state.studyId = "";
         state.network = null;
         state.graph = null;
@@ -4986,6 +6902,10 @@
         doc.addEventListener("acp:langchange", langHandler);
         cleanup.push(function () { doc.removeEventListener("acp:langchange", langHandler); });
       }
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener("pagehide", persistView);
+        cleanup.push(function () { window.removeEventListener("pagehide", persistView); });
+      }
       return Promise.resolve();
     }
 
@@ -5009,29 +6929,137 @@
      * filters, expansion, focus, presentation, view). Nothing scientific is
      * stored — the focus object comes back from WorkspaceContext on return.
      */
+    function captureView() {
+      if (!state.cy || typeof state.cy.zoom !== "function") return null;
+      try {
+        return {
+          zoom: state.cy.zoom(),
+          pan: typeof state.cy.pan === "function" ? state.cy.pan() : null,
+          filters: {
+            layers: Object.assign({}, state.filters.layers),
+            relations: Object.assign({}, state.filters.relations),
+            text: state.filters.text,
+          },
+          expanded: Object.assign({}, state.expanded),
+          localExpanded: Object.assign({}, localExpanded),
+          spaceLayoutDigest: state.spaceLayoutDigest,
+          clusterFolded: Object.assign({}, state.clusterFolded),
+          clusterOverview: state.clusterOverview,
+          focus: state.focusMode,
+          selected: { kind: state.selected.kind, id: state.selected.id },
+          presentation: state.presentation,
+          view: state.view,
+        };
+      } catch (error) { return null; }
+    }
+
+    function viewStamp() {
+      var wire = state.graphWire;
+      if (!state.graph || !wire || !wire.viewScope || wire.project_id !== state.projectId ||
+          !wire.snapshot_id || !wire.snapshot || wire.snapshot.complete !== true ||
+          !Number.isSafeInteger(wire.snapshot.revision)) return null;
+      return {
+        version: VIEW_STORAGE_VERSION,
+        layout: VIEW_LAYOUT_VERSION,
+        controller: wire.viewScope,
+        project: wire.project_id,
+        snapshot: wire.snapshot_id,
+        revision: wire.snapshot.revision,
+      };
+    }
+
+    function viewStorageKey(stamp) {
+      return VIEW_STORAGE_PREFIX + JSON.stringify([stamp.controller, stamp.project]);
+    }
+
+    function spaceStorageKey() {
+      var wire = state.graphWire;
+      return wire && wire.viewScope && wire.project_id === state.projectId
+        ? "acp.network.space:" + JSON.stringify([wire.viewScope, wire.project_id]) : "";
+    }
+
+    function clearSpacePanel() {
+      if (state.ui.spaceDigest) state.ui.spaceDigest.value = "";
+      if (state.ui.spaceStatus) state.ui.spaceStatus.textContent = "";
+      if (state.ui.spaceReport) state.ui.spaceReport.replaceChildren();
+    }
+
+    function validViewPoint(point) {
+      return !!point && Number.isFinite(point.x) && Number.isFinite(point.y) &&
+        Math.abs(point.x) <= 1000000 && Math.abs(point.y) <= 1000000;
+    }
+
+    function persistView() {
+      var stamp = viewStamp();
+      if (!stamp) return;
+      var view = captureView();
+      if (!view || !validViewPoint(view.pan) || !Number.isFinite(view.zoom)) return;
+      try {
+        var positions = Object.create(null);
+        Object.keys(state.positions).forEach(function (id) {
+          var element = state.cy.getElementById(id);
+          var live = element && typeof element.position === "function" ? element.position() : null;
+          var point = validViewPoint(live) ? live : state.positions[id];
+          if (validViewPoint(point)) positions[id] = { x: point.x, y: point.y };
+        });
+        view.positions = positions;
+        view.filters.text = String(view.filters.text || "").slice(0, 256);
+        var raw = JSON.stringify({ stamp: stamp, view: view });
+        if (raw.length <= VIEW_STORAGE_MAX_CHARS) window.localStorage.setItem(viewStorageKey(stamp), raw);
+      } catch (error) { /* storage and detached canvas are optional */ }
+    }
+
+    function readSavedView() {
+      var stamp = viewStamp();
+      if (!stamp) return null;
+      try {
+        var raw = window.localStorage.getItem(viewStorageKey(stamp));
+        if (!raw || raw.length > VIEW_STORAGE_MAX_CHARS) return null;
+        var record = JSON.parse(raw);
+        if (!record.stamp || Object.keys(stamp).some(function (key) { return stamp[key] !== record.stamp[key]; })) {
+          return { changed: true };
+        }
+        var view = record.view;
+        if (!view || !validViewPoint(view.pan) || !Number.isFinite(view.zoom) ||
+            view.zoom < 0.1 || view.zoom > 3 || !view.filters || !view.positions) return null;
+        function flags(input, keys) {
+          var result = Object.create(null);
+          keys.forEach(function (key) {
+            if (input && Object.prototype.hasOwnProperty.call(input, key) && typeof input[key] === "boolean") {
+              result[key] = input[key];
+            }
+          });
+          return result;
+        }
+        var lanes = state.graph.lanes.map(function (lane) { return lane.id; });
+        return { view: {
+          zoom: view.zoom,
+          pan: view.pan,
+          filters: {
+            layers: flags(view.filters.layers, LAYER_KEYS),
+            relations: flags(view.filters.relations, TOGGLE_RELATION_KEYS),
+            text: typeof view.filters.text === "string" ? view.filters.text.slice(0, 256) : "",
+          },
+          expanded: flags(view.expanded, lanes),
+          localExpanded: flags(view.localExpanded, lanes),
+          spaceLayoutDigest: typeof view.spaceLayoutDigest === "string" && /^sha256:[0-9a-f]{64}$/.test(view.spaceLayoutDigest)
+            ? view.spaceLayoutDigest : "",
+          clusterFolded: flags(view.clusterFolded, lanes.map(function (id) { return "similarity-region:" + id; })),
+          clusterOverview: view.clusterOverview === true,
+          focus: view.focus === true,
+          selected: view.selected && typeof view.selected.id === "string" ? view.selected : null,
+          presentation: view.presentation,
+          view: view.view,
+          positions: view.positions,
+        } };
+      } catch (error) { return null; }
+    }
+
     function suspend() {
       state.suspended = true;
       cancelHover();
-      if (state.cy && typeof state.cy.zoom === "function") {
-        try {
-          state.viewSnapshot = {
-            zoom: state.cy.zoom(),
-            pan: typeof state.cy.pan === "function" ? state.cy.pan() : null,
-            filters: {
-              layers: Object.assign({}, state.filters.layers),
-              relations: Object.assign({}, state.filters.relations),
-              text: state.filters.text,
-            },
-            expanded: Object.assign({}, state.expanded),
-            focus: state.focusMode,
-            selected: { kind: state.selected.kind, id: state.selected.id },
-            presentation: state.presentation,
-            view: state.view,
-          };
-        } catch (error) {
-          state.viewSnapshot = null;
-        }
-      }
+      state.viewSnapshot = captureView();
+      persistView();
     }
 
     /**
@@ -5044,16 +7072,27 @@
       if (state.cy) {
         try { state.cy.resize(); } catch (e) { /* viewport detached */ }
       }
-      var snapshot = state.viewSnapshot;
+      restoreViewSnapshot(state.viewSnapshot);
+    }
+
+    function restoreViewSnapshot(snapshot) {
       if (!snapshot) return;
       state.filters.layers = Object.assign(Object.create(null), snapshot.filters.layers);
       state.filters.relations = Object.assign(Object.create(null), snapshot.filters.relations);
       state.filters.text = snapshot.filters.text;
-      state.expanded = Object.assign(Object.create(null), snapshot.expanded);
+      state.expanded = Object.assign(Object.create(null), state.expanded, snapshot.expanded);
+      localExpanded = Object.assign(Object.create(null), snapshot.localExpanded);
       state.focusMode = !!snapshot.focus;
       state.presentation = snapshot.presentation === "expert" ? "expert" : "main";
       state.view = snapshot.view === "list" ? "list" : "graph";
-      if (state.ui.root) state.ui.root.setAttribute("data-net-presentation", state.presentation);
+      syncPresentationToggle();
+      if (state.ui.search) state.ui.search.value = state.filters.text;
+      [[state.ui.layerChips, state.filters.layers], [state.ui.relationChips, state.filters.relations]]
+        .forEach(function (pair) {
+          Object.keys(pair[0] || {}).forEach(function (key) {
+            pair[0][key].setAttribute("aria-pressed", pair[1][key] === false ? "false" : "true");
+          });
+        });
       if (state.cy) {
         applyPresentationToCy();
         try {
@@ -5065,6 +7104,8 @@
         state.ui.viewport.hidden = state.view === "list";
         state.ui.list.hidden = state.view !== "list";
       }
+      if (state.ui.viewToggle) state.ui.viewToggle.textContent = state.view === "list"
+        ? t("next.network.view.graph") : t("next.network.view.list");
       syncCollapsedClasses();
       refreshVisibility();
       buildList();
@@ -5075,6 +7116,8 @@
       if (snapshot.selected && snapshot.selected.kind && state.graph) {
         if (snapshot.selected.kind === "node" && state.graph.byId[snapshot.selected.id]) {
           selectGraphNode(snapshot.selected.id, { silent: true });
+        } else if (snapshot.selected.kind === "edge" && edgeById(snapshot.selected.id)) {
+          selectGraphEdge(snapshot.selected.id, { silent: true });
         } else if (snapshot.selected.kind === "node") {
           // The focused object left the graph while we were away: explain it and
           // offer alternatives instead of silently focusing something else.
@@ -5090,6 +7133,7 @@
 
     function dispose() {
       if (state.disposed) return;
+      persistView();
       state.disposed = true;
       state.mounted = false;
       state.token += 1;
@@ -5148,6 +7192,9 @@
     mapGraphPayload: mapGraphPayload,
     groupGraph: groupGraph,
     layoutLayered: layoutLayered,
+    DISPLAY_RELATION_KEYS: DISPLAY_RELATION_KEYS,
+    TOGGLE_RELATION_KEYS: TOGGLE_RELATION_KEYS,
+    relationOverlay: relationOverlay,
     layeredElements: layeredElements,
     visibleState: visibleState,
     countsText: countsText,

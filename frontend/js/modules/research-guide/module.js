@@ -73,7 +73,7 @@
     var ui = {};
     var docRef = null;
     var projectId = "";
-    var lastStatus = "";
+    var lastStatus = "", unsubscribeProjects = null;
 
     function doc() {
       if (docRef) return docRef;
@@ -147,13 +147,17 @@
       button.type = "button";
       button.setAttribute("data-guide-entry", spec.id);
       var title = i18nNode("strong", null, spec.labelKey);
-      var hint = i18nNode("small", null, spec.hintKey);
+      var hint = spec.hintKey ? i18nNode("small", null, spec.hintKey) : null;
       if (spec.noteId) {
         hint.setAttribute("id", spec.noteId);
         button.setAttribute("aria-describedby", spec.noteId);
       }
       button.appendChild(title);
-      button.appendChild(hint);
+      if (spec.id === "new") {
+        var mac = typeof navigator !== "undefined" && /Mac/.test(navigator.platform || "");
+        button.appendChild(el("kbd", "acp-entry-shortcut", mac ? "⌘ N" : "Ctrl N"));
+      }
+      if (hint) button.appendChild(hint);
       if (spec.unavailable) {
         // No handler at all: a disabled entry cannot do anything, and an empty
         // "canvas" is never offered as a clickable trap.
@@ -164,6 +168,9 @@
         button.setAttribute("data-guide-entry-state", "available");
         button.addEventListener("click", function (event) {
           if (event && event.preventDefault) event.preventDefault();
+          // The project picker opens synchronously. Do not let this original
+          // guide click reach the shell's outside-click handler and close it.
+          if (event && event.stopPropagation) event.stopPropagation();
           spec.run();
         });
       }
@@ -218,16 +225,8 @@
      * instead of silently doing nothing.
      */
     function openProjectPicker() {
-      var d = doc();
-      var button = d && d.getElementById ? d.getElementById("acp-project-btn") : null;
-      if (!button) {
-        setStatus(t("next.guide.status.picker_missing"));
-        return { ok: false, error: "project picker unavailable" };
-      }
-      if (typeof button.click === "function") button.click();
-      else if (typeof button.focus === "function") button.focus();
-      setStatus(t("next.guide.status.picker"));
-      return { ok: true, target: "acp-project-btn" };
+      if (ACPShell.projectSwitcher && ACPShell.projectSwitcher.managementPage) return ACPShell.projectSwitcher.managementPage();
+      return {ok: false, error: "project management unavailable"};
     }
 
     /* ── mount ──────────────────────────────────────────────────────────── */
@@ -273,7 +272,7 @@
         hintKey: "shell.guide.continue_hint",
         run: openProjectPicker
       });
-      [draw, importEntry, mechanism, cont].forEach(function (button) { entries.appendChild(button); });
+      [entry({id: "new", labelKey: "shell.guide.new", run: function () { ACPShell.projectSwitcher.createPage(); }}), cont].forEach(function (button) { entries.appendChild(button); });
 
       var status = el("p", "acp-guide-status", "");
       status.setAttribute("role", "status");
@@ -283,12 +282,35 @@
       var note = i18nNode("p", "acp-guide-note", "shell.guide.offline");
       note.setAttribute("data-guide-note", "local-draft");
 
-      card.appendChild(kicker);
+      var mark = el("div", "acp-welcome-mark");
+      mark.setAttribute("aria-hidden", "true");
+      mark.innerHTML = '<svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l12-7 12 7v16l-12 9-12-9zM12 15l12 9 12-9M24 24v16"/><circle cx="12" cy="15" r="4" fill="var(--next-bg-panel)"/><circle cx="36" cy="15" r="4" fill="var(--next-bg-panel)"/><circle cx="24" cy="24" r="4" fill="var(--next-bg-panel)"/></svg>';
+      card.appendChild(mark);
       card.appendChild(title);
       card.appendChild(lead);
       card.appendChild(entries);
+      var recent = el("section", "acp-recent-projects");
+      recent.setAttribute("aria-label", "最近项目");
+      card.appendChild(recent);
+      function renderRecent() {
+        if (disposed) return;
+        var switcher = window.ACPShell && ACPShell.projectSwitcher;
+        if (!switcher || !switcher.recentProjects) return;
+        recent.replaceChildren();
+        var items = switcher.recentProjects();
+        if (!items.length) { recent.appendChild(el("p", "acp-recent-empty", "创建第一个项目，开始构建您的化学网络。")); return; }
+        recent.appendChild(el("h3", "", "最近项目"));
+        items.forEach(function(project) {
+          var button = el("button", "acp-recent-project"); button.type = "button";
+          button.appendChild(el("strong", "", project.name || project.project_id));
+          button.appendChild(el("time", "", switcher.formatProjectTime(project.updated_at)));
+          button.addEventListener("click", function() { switcher.openProject(project.project_id, false); }); recent.appendChild(button);
+        });
+      }
+      renderRecent();
+      if (ACPShell.projectSwitcher && ACPShell.projectSwitcher.subscribeProjects) unsubscribeProjects = ACPShell.projectSwitcher.subscribeProjects(renderRecent);
+      if (ACPShell.projectSwitcher && ACPShell.projectSwitcher.refresh) ACPShell.projectSwitcher.refresh().then(renderRecent);
       card.appendChild(status);
-      card.appendChild(note);
       root.appendChild(card);
 
       return {
@@ -329,6 +351,8 @@
 
     function dispose() {
       disposed = true;
+      if (unsubscribeProjects) unsubscribeProjects();
+      unsubscribeProjects = null;
       if (ui && ui.root && ui.root.parentNode && ui.root.parentNode.removeChild) {
         try { ui.root.parentNode.removeChild(ui.root); } catch (error) { /* host already gone */ }
       }
@@ -339,7 +363,7 @@
     return {
       mount: mount,
       updateContext: updateContext,
-      suspend: function () { /* the Guide keeps no request and no timer */ },
+      suspend: function () { setStatus(""); },
       resume: function () { /* nothing to rebuild: the DOM is still mounted */ },
       dispose: dispose,
       // Test seams: the four entries, the question seed and the story so far.

@@ -510,3 +510,36 @@ class TestProjectTags:
         )
         assert resp.status_code == 200
         assert resp.json()["affected"] >= 1
+
+
+def test_indexer_lifecycle_does_not_require_a_structure_picker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from acp.api import v2_structure_sources as sources
+    from acp.api.server import create_app
+
+    calls: list[str] = []
+
+    class Indexer:
+        def __init__(self, **kwargs: object) -> None:
+            calls.append("create")
+
+        def ensure_started(self) -> None:
+            calls.append("start")
+
+        def stop(self) -> None:
+            calls.append("stop")
+
+    monkeypatch.setenv("ACP_RUN_ROOT", str(tmp_path))
+    monkeypatch.setattr(sources, "StructureSourceIndexer", Indexer)
+    app = create_app(run_root=tmp_path)
+    for _ in range(2):
+        with TestClient(app) as client:
+            assert calls[-1] == "start"
+            before = list(calls)
+            response = client.get("/api/v2/projects/uncategorized/chemistry/graph")
+            assert response.status_code == 200
+            assert calls == before, "network read never starts discovery"
+        assert calls[-1] == "stop"
+        assert str(tmp_path) not in sources._singletons
+    assert calls == ["create", "start", "stop"] * 2

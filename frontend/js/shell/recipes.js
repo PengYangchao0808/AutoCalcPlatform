@@ -2,28 +2,7 @@
 window.ACPShell = window.ACPShell || {};
 ACPShell.recipes = (function () {
   "use strict";
-  /*
-   * ACP3 A-PR7+8 / UI-01 — three USER-FACING surfaces, two operation modes
-   * (plan §13.16.2). This table is the single mapping authority; no other file
-   * may keep a second surface list.
-   *
-   * Surface            route      what the user is doing
-   * 机理绘图 Canvas     drawing    record structure + hypothesis (research-canvas,
-   *                              which hosts the real structure-import panel)
-   * 化学网络 Network    research   project objects / evidence gaps (default home)
-   * 验证工作台 Validation execution what one calculation showed (single Viewer)
-   *
-   * `config` and `files` are MODES, not a fourth/fifth primary tab: config is
-   * the task-configuration drawer/full-width mode, files is the professional
-   * tools mode (Linux / files / task operations).
-   *
-   * LEGACY ROUTE IDS STAY ACCEPTED. Every recipe id above still resolves, still
-   * has its own workspace section and still renders its recipe; old URLs, the
-   * old view menu, `switchWorkspace("molecular")` and DSH intents keep working.
-   * `molecular` is a COMPAT ALIAS of the Validation surface (its Viewer moved
-   * into the shared-viewer slot the validation recipe owns) — it is not a
-   * fourth surface and no new route id is introduced.
-   */
+  // Two research entries. Result routes are opened from selected objects.
   var SURFACES = [
     {
       id: "research-canvas", route: "drawing", icon: "acp-i-view-import",
@@ -34,11 +13,6 @@ ACPShell.recipes = (function () {
       id: "chemical-network", route: "research", icon: "acp-i-view-network",
       labelKey: "shell.surface.network", shortKey: "shell.surface.network.short",
       descKey: "shell.surface.network.desc"
-    },
-    {
-      id: "validation", route: "execution", icon: "acp-i-view-results",
-      labelKey: "shell.surface.validation", shortKey: "shell.surface.validation.short",
-      descKey: "shell.surface.validation.desc"
     }
   ];
   // route id → surface id. `molecular` → validation is the documented alias.
@@ -54,6 +28,7 @@ ACPShell.recipes = (function () {
   var ROUTE_MODE = { config: "config", files: "tools" };
   var SURFACE_BY_ID = {};
   SURFACES.forEach(function (surface) { SURFACE_BY_ID[surface.id] = surface; });
+  SURFACE_BY_ID.validation = { id: "validation", route: "execution", icon: "acp-i-view-structure", labelKey: "shell.workspace.molecular", shortKey: "shell.workspace.short.molecular", descKey: "shell.workspace.desc.molecular" };
   var VIEWER = { instanceId: "shared-viewer", moduleId: "molecule-viewer", titleKey: "shell.module.molecule_viewer", loading: "canvas", binding: "follow-focus", flush: true };
   function recipe(id, panels) { return { id: id, workspaceId: id, panels: panels }; }
   var RECIPES = {
@@ -65,7 +40,7 @@ ACPShell.recipes = (function () {
     // the surface instead of to a sibling panel. `structure.import` stays
     // provided so `commands.startResearch` still resolves this route.
     drawing: recipe("drawing", [{ instanceId: "research-canvas", moduleId: "research-canvas", slot: "main", titleKey: "shell.module.research_canvas", loading: "card", binding: "follow-focus", flush: true }]),
-    molecular: recipe("molecular", [Object.assign({}, VIEWER, { slot: "main" }), { instanceId: "mol-energy", moduleId: "energy-profile", slot: "bottom", titleKey: "shell.module.energy_profile", loading: "canvas", binding: "follow-focus", flush: true }]),
+    molecular: recipe("molecular", [Object.assign({}, VIEWER, { slot: "main" })]),
     /*
      * ACP3 A-PR9 / UI-06a (§13.16.8): the configuration MODE is ONE panel.
      *
@@ -87,23 +62,7 @@ ACPShell.recipes = (function () {
       titleKey: "shell.module.task_wizard", loading: "card", binding: "follow-focus", flush: true,
       presentation: "drawer", widthRole: "--next-config-w"
     }]),
-    // ACP3 A-PR8 / UI-04 (§13.16.7): ONE viewer, ONE current task.
-    //   main = the ONE shared viewer (`shared-viewer`), showing structure /
-    //          trajectory / vibration / IRC frames — the VIEWER IS ON THE LEFT
-    //          (plan §13.16.7, superseding §13.13);
-    //   side = the Validation composition (results-workspace): the surface
-    //          header (返回网络 · 对象 · 结构 · 任务·attempt · 执行状态), the
-    //          science rail (claim / criteria / provenance / artifacts), the
-    //          applicable specialist result tabs and the collapsed mini network
-    //          — the SCIENTIFIC CONCLUSION IS ON THE RIGHT.
-    // The viewer keeps the `shared-viewer` instance id, so arriving from
-    // `molecular` (the compat alias) MOVES the same instance here — a second
-    // same-named viewer is never built and `execution` still hosts exactly ONE
-    // viewer panel. Order matters for the focus walk (main before side).
-    execution: recipe("execution", [
-      Object.assign({}, VIEWER, { slot: "main" }),
-      { instanceId: "exec-results", moduleId: "results-workspace", slot: "side", titleKey: "shell.module.results_workspace", loading: "canvas", binding: "follow-focus", flush: true }
-    ]),
+    execution: recipe("execution", [{ instanceId: "exec-energy", moduleId: "energy-profile", slot: "main", titleKey: "shell.module.energy_profile", loading: "canvas", binding: "follow-focus", flush: true }]),
     files: recipe("files", [{ instanceId: "files-workspace", moduleId: "files-workspace", slot: "main", titleKey: "shell.module.files_workspace", loading: "list", binding: "follow-focus", flush: true }])
   };
   function getDemoRecipe() { return { id: "demo", workspaceId: "research", panels: [{ instanceId: "demo-alpha", moduleId: "mock-alpha", slot: "main", titleKey: "shell.module.agent_workspace", loading: "card", binding: "follow-focus" }, { instanceId: "demo-beta", moduleId: "mock-beta", slot: "side", titleKey: "shell.module.molecule_viewer", loading: "canvas", binding: "follow-focus", flush: true }] }; }

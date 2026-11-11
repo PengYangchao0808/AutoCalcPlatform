@@ -526,22 +526,26 @@
 
     function mount(host) {
       var page = el("div", "acp-import-page");
-      var notice = el("div", "acp-import-notice"); notice.innerHTML = "<strong>二维绘制器尚未集成</strong><span>当前可使用真实 SMILES / XYZ / SDF / MOL / GJF / ORCA 导入。导入不会提交计算。</span>"; page.appendChild(notice);
+      var notice = el("div", "acp-import-notice"); notice.textContent = "可导入 SMILES、XYZ、SDF、MOL、GJF 与 ORCA 输入。分子绘制、ChemDraw 与截图识别暂不可用。"; page.appendChild(notice);
       var work = el("div", "acp-import-work");
       var tools = el("aside", "acp-import-tools"); tools.setAttribute("aria-label", "绘制工具可用性");
-      ["选择", "单键 / 双键", "环与元素", "立体化学"].forEach(function (label) { var b = el("button", "", label + " · 待集成"); b.type = "button"; b.disabled = true; tools.appendChild(b); }); work.appendChild(tools);
+      [["↖", "选择"], ["╱", "单键 / 双键"], ["⬡", "环与元素"], ["▲", "立体化学"]].forEach(function (spec) { var b = el("button", "", spec[0]); b.type = "button"; b.disabled = true; b.title = spec[1] + "：绘图器暂不可用"; b.setAttribute("aria-label", b.title); tools.appendChild(b); }); work.appendChild(tools);
       var paper = el("div", "acp-import-paper"); var title = el("h2", "", "导入结构"); var hint = el("p", "", "粘贴结构文本或选择文件；服务端解析成功后可做化学诊断、查看科学计划预览，或进入三维结构与任务配置。");
       var label = el("label", "", "结构内容"); var textarea = doc.createElement("textarea"); textarea.id = "acp-structure-import-text"; textarea.setAttribute("aria-label", "结构内容"); textarea.placeholder = "例如：CCO，或粘贴 XYZ 坐标…"; label.appendChild(textarea);
       var file = doc.createElement("input"); file.type = "file"; file.setAttribute("aria-label", "选择结构文件"); file.accept = ".xyz,.sdf,.mol,.gjf,.com,.inp,.txt";
       var actions = el("div", "acp-import-actions"); var parse = el("button", "acp-btn acp-btn--primary", "解析结构"); parse.type = "button"; var view = el("button", "acp-btn", "进入三维结构"); view.type = "button"; view.disabled = true; var configure = el("button", "acp-btn", "为此结构配置任务"); configure.type = "button"; configure.disabled = true; actions.appendChild(parse); actions.appendChild(view); actions.appendChild(configure);
       var status = el("p", "acp-import-status", "尚未导入结构"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
-      paper.appendChild(title); paper.appendChild(hint); paper.appendChild(label); paper.appendChild(file); paper.appendChild(actions); paper.appendChild(status);
+      var imports = el("div", "acp-quick-import"), choose = el("button", "", "导入结构文件"), smiles = el("button", "", "SMILES 输入");
+      choose.type = smiles.type = "button"; file.hidden = true;
+      choose.addEventListener("click", function() { file.click(); }); smiles.addEventListener("click", function() { textarea.focus(); });
+      imports.appendChild(choose); imports.appendChild(smiles); imports.appendChild(file);
+      paper.appendChild(imports); paper.appendChild(title); paper.appendChild(hint); paper.appendChild(label); paper.appendChild(actions);
 
       // ── server-built Chemical IR (import notes, never findings) ──
       var irBox = el("section", "acp-import-ir");
       irBox.setAttribute("aria-label", t("next.ir.title", "导入结果（服务端生成）"));
       irBox.hidden = true;
-      paper.appendChild(irBox);
+
 
       // ── ACP3 next actions (only after a successful parse) ──
       var next = el("section", "acp-import-next");
@@ -561,9 +565,11 @@
       var nextStatus = el("p", "acp-import-next-status", "");
       nextStatus.setAttribute("role", "status"); nextStatus.setAttribute("aria-live", "polite");
       next.appendChild(nextStatus);
-      paper.appendChild(next);
 
-      work.appendChild(paper); page.appendChild(work); host.appendChild(page);
+
+      var properties = el("aside", "acp-import-properties"); properties.appendChild(el("h3", "", "结构属性与诊断"));
+      properties.appendChild(status); properties.appendChild(irBox); properties.appendChild(next);
+      work.appendChild(paper); work.appendChild(properties); page.appendChild(work); host.appendChild(page);
 
       var ui = { ir: irBox, diagnose: diagnose, preview: preview, nextStatus: nextStatus };
 
@@ -603,7 +609,10 @@
           ? t("next.import.moved.preview", "已把该结构交给计划预览面板（只读预览，未提交任何任务）。")
           : t("next.import.no_panel.preview", "当前布局没有计划预览面板：可在「配置布局」中把 plan-preview 放到任一位置。");
       });
-      file.addEventListener("change", function () { var f = file.files && file.files[0]; if (!f) return; lastFilename = f.name || ""; f.text().then(function (text) { if (!disposed) { textarea.value = text; run(); } }).catch(function (e) { status.textContent = "文件读取失败：" + e.message; }); });
+      function readFile(f) { if (!f) return; if (f.size > 20 * 1024 * 1024) { status.textContent = "文件超过 20 MiB，请选择更小的结构文件。"; return; } lastFilename = f.name || ""; f.text().then(function(text) { if (!disposed) { textarea.value = text; run(); } }).catch(function(e) { status.textContent = "文件读取失败：" + e.message; }); }
+      file.addEventListener("change", function() { readFile(file.files && file.files[0]); file.value = ""; });
+      paper.addEventListener("dragover", function(e) { e.preventDefault(); });
+      paper.addEventListener("drop", function(e) { e.preventDefault(); readFile(e.dataTransfer.files[0]); });
     }
 
     function updateContext(snapshot) {

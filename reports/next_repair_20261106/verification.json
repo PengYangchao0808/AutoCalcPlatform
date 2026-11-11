@@ -1,0 +1,20 @@
+{
+  "job_identity_status_project_preserved": true,
+  "jobs": 4,
+  "old_root": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\ACP_runs",
+  "restored_root": "E:\\Calculations\\Common_Script\\Auto_Calc_Platform\\ACP_V1_20260811\\artifacts\\BCB-restored-runs",
+  "frontend_module_tests": {
+    "passed": 1370,
+    "failed": 0
+  },
+  "backend_targeted_tests": {
+    "passed": 77,
+    "failed": 0
+  },
+  "final_shutdown_and_migration_recheck": {
+    "passed": 3,
+    "failed": 0
+  },
+  "browser_visual": "NOT_VERIFIED",
+  "qc_submissions": 0
+}

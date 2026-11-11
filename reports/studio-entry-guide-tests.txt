@@ -1,0 +1,15 @@
+# acp2_module_research_guide
+  ok - research-guide: descriptor declares the Guide module and no surface
+  ok - research-guide: four entries, all real buttons, drawing unavailable with the exact copy
+  ok - research-guide: the two required sentences are the shipped shell copy
+  ok - research-guide: import opens the Canvas through the one dispatcher
+  ok - research-guide: the mechanism template seeds a QUESTION only (no path, no mechanism)
+  ok - research-guide: continue-project opens the REAL project picker
+  ok - research-guide: no request path, no chemistry and no invented science values
+  ok - research-guide: a11y — the outcome line is a live region
+  ok - research-guide: css keeps 840px content, container 2/1 columns, tokens only
+  ok - research-guide: the shell hydrates the Guide state with this module
+  ok - research-guide: the Guide state renders the real module over the static card
+  ok - research-guide: opening the project picker stops the originating outside click
+
+12 passed, 0 failed

@@ -1,26 +1,10 @@
-/*
- * ACP3 A-PR7 / UI-05a — Research Guide styles (plan §13.16.5).
- *
- * The Guide is a SHELL STATE (`data-guide="true"` on `.acp-shell`), so its
- * frame already comes from css/shell/next-layout.css (the `.acp-guide-card` /
- * `.acp-guide-title` / `.acp-guide-lead` / `.acp-guide-entry` block). This file
- * adds ONLY what the module needs on top:
- *
- *   - the host the shell mounts the module into (full width, centred);
- *   - the container-driven two-column / one-column entry grid: the Guide is
- *     2 columns on a wide container and 1 column on a narrow one, and it
- *     answers to the CONTAINER (a DSH pane, a drawer), never to the window;
- *   - the local status line, the disabled-entry detail and the keyboard focus
- *     ring.
- *
- * Colour comes from the `--next-*` roles only — no literals, no second palette.
- */
-
+/* One guide surface, shared with the pre-boot fallback. Container width,
+ * not the viewport or the task rail, determines the entry grid. */
 .acp-guide-module-host {
   display: flex;
   justify-content: center;
-  align-items: stretch;
   width: 100%;
+  max-width: 840px;
   min-width: 0;
 }
 
@@ -32,19 +16,52 @@
   container-name: acp-guide;
 }
 
-.acp-guide-mod .acp-guide-card {
+.acp-guide .acp-guide-card {
+  display: grid;
   width: 100%;
   max-width: 840px;
-  display: grid;
-  gap: var(--next-space-2);
+  min-width: 0;
+  gap: 12px;
+  align-content: start;
 }
 
-/* One column by default; the container query below opens the second column. */
-.acp-guide-mod .acp-guide-entries {
+/* Author display rules must never override the native hidden state. */
+.acp-guide-card[hidden], .acp-guide-status[hidden] {
+  display: none !important;
+}
+
+.acp-guide .acp-guide-kicker {
+  margin: 0 0 4px;
+  color: var(--next-fg-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.acp-guide .acp-guide-title {
+  margin: 0;
+  color: var(--next-fg);
+  font-size: clamp(24px, 2.5vw, 32px);
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+
+.acp-guide .acp-guide-lead {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.acp-guide .acp-guide-entries {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--next-space-2);
-  margin-top: var(--next-space-3);
+  grid-auto-rows: 1fr;
+  gap: 16px;
+  margin-top: 24px;
 }
 
 @container acp-guide (min-width: 560px) {
@@ -53,11 +70,14 @@
   }
 }
 
-.acp-guide-mod .acp-guide-entry {
+.acp-guide .acp-guide-entry {
   display: grid;
-  gap: var(--next-space-1);
-  min-height: 84px;
-  padding: 14px var(--next-space-4);
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  min-height: 124px;
+  box-sizing: border-box;
+  padding: 24px;
   border: 1px solid var(--next-border);
   border-radius: var(--next-radius-object);
   background: var(--next-bg-panel);
@@ -68,72 +88,84 @@
   transition: background var(--next-motion), border-color var(--next-motion);
 }
 
-.acp-guide-mod .acp-guide-entry:hover:not([disabled]) {
-  border-color: var(--next-border-strong);
+.acp-guide .acp-guide-entry[data-guide-entry="import"] {
+  border-color: var(--next-accent-border);
+  background: var(--next-accent-soft);
+}
+
+.acp-guide .acp-guide-entry:hover:not([disabled]) {
+  border-color: var(--next-accent);
   background: var(--next-bg-inset);
 }
 
-.acp-guide-mod .acp-guide-entry strong {
-  font-size: 14px;
-  line-height: 20px;
+.acp-guide .acp-guide-entry strong {
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 600;
 }
 
-.acp-guide-mod .acp-guide-entry small {
+.acp-guide .acp-guide-entry small {
   color: var(--next-fg-secondary);
-  font-size: 12px;
-  line-height: 17px;
+  font-size: 13px;
+  line-height: 21px;
+  overflow-wrap: anywhere;
 }
 
-.acp-guide-mod .acp-guide-entry:focus-visible {
+.acp-guide .acp-guide-entry:focus-visible {
   outline: 2px solid var(--next-focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-/* The drawing entry: unavailable, and it says why in its own copy. */
-.acp-guide-mod .acp-guide-entry[data-guide-entry-state="unavailable"] {
+.acp-guide .acp-guide-entry[disabled] {
   cursor: not-allowed;
   opacity: 0.62;
 }
 
-.acp-guide-mod .acp-guide-entry[data-guide-entry-state="unavailable"] strong {
+.acp-guide .acp-guide-note {
+  margin: 12px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--next-border);
   color: var(--next-fg-secondary);
+  font-size: 12px;
+  line-height: 20px;
 }
 
-/* The Guide owns no request: this line reports the click outcome only. */
 .acp-guide-status {
-  margin: var(--next-space-2) 0 0;
+  margin: 8px 0 0;
   color: var(--next-fg-secondary);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.acp-guide-status[hidden] {
-  display: none;
-}
-
-.acp-guide-mod .acp-guide-note {
-  margin: var(--next-space-2) 0 0;
-  color: var(--next-fg-secondary);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: 13px;
+  line-height: 21px;
 }
 
 @media (max-width: 720px) {
-  .acp-guide-module-host {
-    align-items: stretch;
-  }
-  .acp-guide-mod .acp-guide-entries {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .acp-guide-mod .acp-guide-title {
-    font-size: 19px;
-    line-height: 27px;
-  }
+  .acp-guide .acp-guide-entry { padding: 20px; }
+  .acp-guide .acp-guide-title { font-size: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .acp-guide-mod .acp-guide-entry {
-    transition: none;
-  }
+  .acp-guide .acp-guide-entry { transition: none; }
 }
+
+/* Focused project entry. */
+.acp-guide .acp-guide-card { text-align: center; max-width: 760px; }
+.acp-guide .acp-guide-entries { display:flex; justify-content:center; gap:16px; margin-top:48px; }
+.acp-guide .acp-guide-entry { min-height:44px; padding:12px 28px; text-align:center; display:block; }
+.acp-guide .acp-guide-entry small { display:none; }
+.acp-guide .acp-guide-entry[data-guide-entry="new"] { background:var(--next-fg); color:var(--next-bg-panel); }
+.acp-project-create { width:min(560px,100%); display:grid; gap:20px; }
+.acp-project-create label { display:grid; gap:8px; }
+.acp-project-create input,.acp-project-create textarea { padding:12px; background:var(--next-bg-panel); color:var(--next-fg); border:1px solid var(--next-border); }
+.acp-project-create button { min-height:44px; }
+.acp-shell-topbar [hidden] { display:none !important; }
+
+.acp-project-page { width: min(1120px, 100%); text-align: left; }
+.acp-project-page-tools { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin:32px 0; }
+.acp-project-page-tools input[type=search] { flex:1; min-width:180px; }
+.acp-project-page-row { display:grid; grid-template-columns:minmax(120px,1fr) minmax(150px,2fr) minmax(130px,1fr) auto auto; gap:16px; align-items:center; padding:20px 0; border-bottom:1px solid var(--next-border); }
+.acp-project-page button,.acp-project-page input,.acp-project-page textarea { font:inherit; color:var(--next-fg); background:var(--next-bg-panel); border:1px solid var(--next-border); border-radius:var(--next-radius-control); min-height:44px; padding:8px 12px; }
+.acp-project-page button { cursor:pointer; }
+.acp-project-page label { display:flex; align-items:center; gap:8px; }
+.acp-project-page time { color:var(--next-fg-secondary); font-size:12px; overflow-wrap:anywhere; }
+.acp-project-page .acp-project-open { text-align:left; font-weight:600; }
+.acp-project-page button:focus-visible,.acp-project-create :focus-visible { outline:2px solid var(--next-focus); outline-offset:3px; }
+@media(max-width:800px) { .acp-project-page-row { grid-template-columns:1fr; gap:10px; } }

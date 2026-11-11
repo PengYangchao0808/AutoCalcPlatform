@@ -29,7 +29,7 @@
 }
 .acp-shell-topbar { position: relative; z-index: var(--next-z-controls); display: flex; align-items: center; gap: var(--next-space-1); padding: 0 10px; background: var(--next-bg-panel); backdrop-filter: none; min-width: 0; border-bottom: 1px solid var(--next-border); }
 .acp-shell-brand { flex: none; display: flex; align-items: center; }
-.acp-shell-brand-mark { width: 28px; height: 28px; border-radius: var(--next-radius-object); box-shadow: none; display: grid; place-items: center; color: var(--next-fg); background: linear-gradient(135deg, var(--next-accent), var(--next-accent-deep)); }
+.acp-shell-brand-mark { border: 0; padding: 0; cursor: pointer; width: 28px; height: 28px; border-radius: var(--next-radius-object); box-shadow: none; display: grid; place-items: center; color: var(--next-fg); background: linear-gradient(135deg, var(--next-accent), var(--next-accent-deep)); }
 .acp-shell-brand-mark svg { display: block; }
 .acp-shell-brand-copy { display: none; }
 .acp-topbar-pop { position: relative; flex: none; min-width: 0; }
@@ -102,17 +102,11 @@
 .acp-shell-main > .acp-workspace { flex: 1 1 auto; min-height: 0; }
 .acp-workspace { --shell-side-w: clamp(220px, 20vw, 260px); }
 .acp-workspace[data-has-bottom="true"] { --shell-bottom-h: 180px; }
-/* ── Validation column geometry (plan §13.16.7, supersedes §13.13) ──────
- * Viewer LEFT / scientific conclusion RIGHT. `main` hosts the ONE shared
- * viewer, so the plate keeps at least --next-viewer-min-w (480px) while the
- * science rail takes --next-inspector-w. Both widths are roles, never
- * literals, so the buckets below only redefine the role.
- * `position: relative` is what lets bucket 3 turn the rail into an overlay
- * drawer without touching the module DOM. */
+/* Selected results have one full-width panel and no reserved science rail. */
 .acp-shell[data-workspace="execution"] .acp-workspace {
-  position: relative;
-  --shell-side-w: var(--next-inspector-w);
-  grid-template-columns: minmax(var(--next-viewer-min-w), 1fr) var(--shell-side-w);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "main";
+  grid-template-rows: minmax(0, 1fr);
 }
 /* Every grid/flex child may shrink: a long formula, path or log line must
  * scroll inside its own box instead of stretching the whole layout. */
@@ -208,9 +202,6 @@
   /* The science rail stops squeezing the plate: it becomes an overlay drawer
    * that only reserves its 32px collapsed rail in the grid. The head chevron
    * (layout-manager) is the opener/closer, so no new JS and no second viewer. */
-  .acp-shell[data-workspace="execution"] .acp-workspace { grid-template-columns: minmax(0, 1fr) var(--shell-side-rail-w); }
-  .acp-shell[data-workspace="execution"] .acp-workspace > .acp-slot[data-slot="side"] { position: absolute; top: 0; bottom: 0; right: 0; width: var(--next-inspector-w); z-index: var(--next-z-detail); border-left: 1px solid var(--next-border-strong); box-shadow: var(--next-shadow-drawer); }
-  .acp-shell[data-workspace="execution"] .acp-workspace > .acp-slot[data-slot="side"].is-collapsed { position: static; width: var(--shell-side-rail-w); box-shadow: none; }
   /* Configuration is capped at the --next-config-w role instead of stretching
    * across the pane; the diagnostics column takes the remaining width. Below
    * 480px the cap simply yields to the container (minmax 0). */
@@ -234,9 +225,6 @@
   .acp-workspace[data-has-side="true"] > .acp-slot[data-slot="side"] { display: none; }
   /* Validation keeps its science rail: near full width, over the plate. The
    * named `side` area stays so the drawer keeps its grid placement. */
-  .acp-shell[data-workspace="execution"] .acp-workspace { grid-template-areas: "main side"; }
-  .acp-shell[data-workspace="execution"] .acp-workspace > .acp-slot[data-slot="side"] { display: flex; width: min(var(--next-inspector-w), 100%); }
-  .acp-shell[data-workspace="execution"] .acp-workspace > .acp-slot[data-slot="side"].is-collapsed { display: flex; width: var(--shell-side-rail-w); }
 }
 @container (max-width: 640px) {
   .acp-shell-topbar { height: var(--next-topbar-h); flex-wrap: nowrap; padding: 0 var(--next-space-1); gap: 1px; }
@@ -246,7 +234,7 @@
   .acp-view-btn strong#acp-current-view-name { display: none; }
   .acp-current-view-short { display: block; color: var(--next-fg); font-size: 12px; line-height: 18px; }
   .acp-topbar-chevron { display: none; }
-  .acp-shell-brand-mark { width: 26px; height: 26px; }
+  .acp-shell-brand-mark { border: 0; padding: 0; cursor: pointer; width: 26px; height: 26px; }
   .acp-dsh-workbench-diff, .acp-dsh-workbench-associate { display: none !important; }
   .acp-import-work { grid-template-columns: minmax(0,1fr); }
   .acp-import-tools { display: none; }
@@ -289,8 +277,9 @@
 .acp-surface-menu-item { min-height: var(--next-tap-target); }
 /* Guide entry state: a real shell state, not a route. The workspaces stay
  * mounted (no dispose, no refetch) and are only hidden while the Guide shows. */
-.acp-shell-main > .acp-guide { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: var(--next-space-6) var(--next-space-5); background: var(--next-bg-canvas); }
+.acp-shell-main > .acp-guide { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: clamp(48px, 8vh, 104px) clamp(16px, 4vw, 56px) 48px; box-sizing: border-box; background: var(--next-bg-canvas); }
 .acp-guide[hidden] { display: none !important; }
+.acp-guide-card[hidden] { display: none !important; }
 .acp-shell[data-guide="true"] .acp-workspace { display: none; }
 .acp-guide-card { width: 100%; max-width: 840px; display: grid; gap: var(--next-space-2); }
 .acp-guide-kicker { margin: 0; color: var(--next-fg-secondary); font-size: 11px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; }
@@ -323,3 +312,32 @@
   .acp-shell-main > .acp-context-strip { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .acp-shell *, .acp-shell *::before, .acp-shell *::after { animation: none !important; transition: none !important; } }
+
+.acp-shell-main > .acp-guide { align-items:center; }
+.acp-guide [hidden] { display:none !important; }
+.acp-canvas-intake { padding:20px; border-bottom:1px solid var(--next-border); }
+.acp-canvas-intake-actions { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0; }
+.acp-canvas-intake button { min-height:44px; padding:10px 18px; background:var(--next-bg-panel); color:var(--next-fg); border:1px solid var(--next-border); border-radius:var(--next-radius-control); cursor:pointer; }
+.acp-canvas-intake button:disabled { opacity:.6; cursor:not-allowed; }
+.acp-result-inventory-row { padding:16px 0; border-bottom:1px solid var(--next-border); overflow-wrap:anywhere; }
+
+/* Object viewers use the complete result surface, including restored layouts. */
+.acp-view-wrap[hidden] { display: none !important; }
+.acp-result-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+.acp-result-actions button, .acp-result-back { min-height: 36px; padding: 6px 12px; cursor: pointer; }
+.acp-result-back { position: absolute; top: 8px; left: 12px; z-index: var(--next-z-controls); }
+.acp-mod-viewer[data-acp-module-state="empty"] .acp-mod-viewer-canvas { display: none; }
+.acp-mod-viewer[data-acp-module-state="empty"] { max-height: 180px; }
+
+.acp-theme-btn { display:none; }
+@container acp (max-width:850px) { .acp-surface-nav:not([hidden]) { display:flex; overflow-x:auto; } .acp-surface-item { flex:none; } .acp-surface-item strong { display:inline; } .acp-shell-topbar { flex-wrap:wrap; } }
+
+.acp-result-structure-export { left: 120px; }
+
+.acp-result-dialog { width: min(1100px, 92vw); height: 88vh; padding: 20px; color: var(--text-primary); background: var(--next-bg-panel); border: 1px solid var(--next-border); border-radius: 8px; }
+.acp-result-dialog::backdrop { background: var(--next-bg-inset); opacity: .8; }
+.acp-result-dialog-body { height: calc(100% - 100px); overflow: auto; margin-top: 12px; }
+
+.acp-result-source { position: absolute; top: 48px; left: 12px; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+
+.acp-result-energy-return { left: 260px; }

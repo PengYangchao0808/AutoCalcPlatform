@@ -41,7 +41,6 @@ the reverse.
 from __future__ import annotations
 
 import errno
-import fcntl
 import hashlib
 import json
 import os
@@ -76,6 +75,7 @@ from acp_services.runtime.execution_right import (
     ExecutionRightState,
     ExecutionRightVerdict,
 )
+from acp_services.runtime.file_lock import lock_exclusive, unlock_exclusive
 from acp_services.runtime.worker import FrozenPlan, frozen_plan_body_digest, frozen_plan_to_dict
 
 __all__ = [
@@ -326,8 +326,110 @@ def attempt_lock_path(work_dir: Path | str) -> Path:
     return Path(work_dir).joinpath(*RUNTIME_PROTOCOL_DIR, ATTEMPT_LOCK_FILENAME)
 
 
+#: Windows process-access rights / wait results used by the liveness probe.
+_SYNCHRONIZE = 0x00100000
+_PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+_ERROR_ACCESS_DENIED = 5
+_ERROR_INVALID_PARAMETER = 87
+_WAIT_OBJECT_0 = 0x00000000
+_WAIT_TIMEOUT = 0x00000102
+
+
+def _windows_kernel32() -> Any:
+    """``kernel32`` with explicit signatures (Windows only; stdlib ctypes)."""
+    import ctypes
+    from ctypes import wintypes
+
+    win_dll = getattr(ctypes, "WinDLL")
+    kernel32 = win_dll("kernel32", use_last_error=True)
+    kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel32.WaitForSingleObject.restype = wintypes.DWORD
+    kernel32.GetProcessTimes.argtypes = [
+        wintypes.HANDLE,
+        ctypes.POINTER(wintypes.FILETIME),
+        ctypes.POINTER(wintypes.FILETIME),
+        ctypes.POINTER(wintypes.FILETIME),
+        ctypes.POINTER(wintypes.FILETIME),
+    ]
+    kernel32.GetProcessTimes.restype = wintypes.BOOL
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel32.CloseHandle.restype = wintypes.BOOL
+    return kernel32
+
+
+def _windows_process_alive(pid: int) -> bool | None:
+    """Native Windows liveness of *pid*: True / False / None (unverifiable).
+
+    ``os.kill(pid, 0)`` must never be used on Windows: ``signal.CTRL_C_EVENT``
+    is 0 there, so it emits a console control event to the target's process
+    group instead of probing liveness.  This uses only
+    ``OpenProcess(SYNCHRONIZE)`` + ``WaitForSingleObject(0)``: a signaled
+    process object means the process ended; a timeout means it is still
+    running.  An absent pid (``ERROR_INVALID_PARAMETER``) is provably dead.
+    Access denied / unknown failures / failed waits are *unverifiable* (None)
+    so no caller can treat them as a steal proof.  The handle is always closed.
+    """
+    import ctypes
+
+    kernel32 = _windows_kernel32()
+    handle = kernel32.OpenProcess(_SYNCHRONIZE, False, pid)
+    if not handle:
+        error = ctypes.get_last_error()
+        if error == _ERROR_INVALID_PARAMETER:
+            return False
+        if error == _ERROR_ACCESS_DENIED:
+            return True
+        return None
+    try:
+        wait = kernel32.WaitForSingleObject(handle, 0)
+    finally:
+        kernel32.CloseHandle(handle)
+    if wait == _WAIT_OBJECT_0:
+        return False
+    if wait == _WAIT_TIMEOUT:
+        return True
+    return None
+
+
+def _windows_process_start_time(pid: int) -> str:
+    """Creation-time token (FILETIME) of *pid*; ``""`` when unreadable."""
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = _windows_kernel32()
+    handle = kernel32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+    if not handle:
+        return ""
+    created = wintypes.FILETIME()
+    exited = wintypes.FILETIME()
+    kernel = wintypes.FILETIME()
+    user = wintypes.FILETIME()
+    try:
+        if not kernel32.GetProcessTimes(
+            handle,
+            ctypes.byref(created),
+            ctypes.byref(exited),
+            ctypes.byref(kernel),
+            ctypes.byref(user),
+        ):
+            return ""
+    finally:
+        kernel32.CloseHandle(handle)
+    return str((created.dwHighDateTime << 32) | created.dwLowDateTime)
+
+
 def _proc_start_time(pid: int) -> str:
-    """/proc start-time (field 22) of *pid* — the pid-recycling guard ("" if unknown)."""
+    """Process creation-time token — the pid-recycling guard ("" if unknown).
+
+    POSIX reads ``/proc/<pid>/stat`` field 22 (clock ticks since boot); Windows
+    reads the ``GetProcessTimes`` creation FILETIME.  Both are opaque tokens:
+    they are only ever compared with a token read on the same host, so the
+    platform-specific epoch never has to be interpreted.
+    """
+    if os.name == "nt":
+        return _windows_process_start_time(pid)
     try:
         stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
     except OSError:
@@ -338,25 +440,38 @@ def _proc_start_time(pid: int) -> str:
     return tail[19]
 
 
-def _holder_alive(claim: AttemptLockClaim) -> bool | None:
-    """Liveness of the recorded holder: True/False, None when unverifiable.
-
-    A claim recorded on another host is never provably dead from this node
-    (the pid is only meaningful locally — shared LSF work dirs), so cross-host
-    claims are unverifiable and therefore never stolen.
-    """
-    if claim.pid <= 0:
-        return None
-    if not claim.host or claim.host != socket.gethostname():
-        return None
+def _posix_process_alive(pid: int) -> bool | None:
+    """POSIX liveness of *pid* via ``os.kill(pid, 0)`` (unchanged semantics)."""
     try:
-        os.kill(claim.pid, 0)
+        os.kill(pid, 0)
     except ProcessLookupError:
         return False
     except PermissionError:
         return True
     except OSError:
         return None
+    return True
+
+
+def _holder_alive(claim: AttemptLockClaim) -> bool | None:
+    """Liveness of the recorded holder: True/False, None when unverifiable.
+
+    A claim recorded on another host is never provably dead from this node
+    (the pid is only meaningful locally — shared LSF work dirs), so cross-host
+    claims are unverifiable and therefore never stolen.  The probe is native
+    per platform: POSIX ``kill(pid, 0)``, Windows ``OpenProcess`` +
+    ``WaitForSingleObject`` (never a console control event).
+    """
+    if claim.pid <= 0:
+        return None
+    if not claim.host or claim.host != socket.gethostname():
+        return None
+    if os.name == "nt":
+        alive = _windows_process_alive(claim.pid)
+    else:
+        alive = _posix_process_alive(claim.pid)
+    if alive is not True:
+        return alive
     if claim.pid_starttime:
         current = _proc_start_time(claim.pid)
         if current and current != claim.pid_starttime:
@@ -546,11 +661,13 @@ def _acquire_exclusive(path: Path, claim: AttemptLockClaim) -> bool:
 
 
 class _RecoveryGuard:
-    """``flock``-held mutual exclusion for observe-and-replace claim recovery.
+    """Exclusive advisory lock held for observe-and-replace claim recovery.
 
-    The guard file is created beside the claim; the fd is ``flock``-ed for the
-    duration.  A crashed recoverer releases nothing it took — the kernel drops
-    the ``flock`` on process death, so the protocol is crash-safe.
+    The guard file is created beside the claim; the fd is exclusively locked for
+    the duration through :func:`acp_services.runtime.file_lock.lock_exclusive`
+    (POSIX ``flock`` / Windows byte-range lock — one native helper, no shim).
+    A crashed recoverer releases nothing it took — the kernel drops the lock on
+    process death, so the protocol is crash-safe.
     """
 
     def __init__(self, lock_path: Path) -> None:
@@ -559,13 +676,13 @@ class _RecoveryGuard:
 
     def __enter__(self) -> _RecoveryGuard:
         self._fd = os.open(self._guard_path, os.O_CREAT | os.O_RDWR, 0o644)
-        fcntl.flock(self._fd, fcntl.LOCK_EX)
+        lock_exclusive(self._fd, blocking=True)
         return self
 
     def __exit__(self, *exc_info: object) -> None:
         if self._fd is not None:
             try:
-                fcntl.flock(self._fd, fcntl.LOCK_UN)
+                unlock_exclusive(self._fd)
             finally:
                 os.close(self._fd)
                 self._fd = None

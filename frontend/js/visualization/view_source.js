@@ -296,6 +296,7 @@ ACPView.source = (function () {
     var first = series[0] || {};
     var provenance = isObject(raw.provenance) ? Object.assign({}, raw.provenance) : {};
     if (raw.job_id || (meta && meta.jobId)) provenance.jobId = raw.job_id || meta.jobId;
+    provenance.energySource = raw; // Original projection for source-preserving exports.
     provenance.viewType = asString(raw.view_type) || provenance.viewType || "energy";
     provenance.xAxisMode = asString(xAxis.default_mode) ||
       asString(raw.metadata && raw.metadata.default_x_axis_mode) ||

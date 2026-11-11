@@ -15,10 +15,6 @@ ACPShell.preferences = (function () {
     // 2026-11-03 (network contract §6): the research main slot is the project
     // chemistry network, so agent-workspace is no longer in a default recipe.
     // It stays registered and must stay pin-able from the layout editor.
-    "results-workspace": {
-      instanceId: "results-workspace", moduleId: "results-workspace",
-      titleKey: "shell.module.results_workspace", loading: "canvas"
-    },
     "task-explorer": {
       instanceId: "task-explorer", moduleId: "task-explorer",
       titleKey: "shell.module.task_explorer", loading: "list"
@@ -148,6 +144,7 @@ ACPShell.preferences = (function () {
   function validate(id, input) {
     var value = defaults(id), known = modules(), seen = {};
     if (!input || typeof input !== "object") throw new Error("Invalid layout");
+    if (slots.some(function (slot) { return input[slot] === "results-workspace"; })) return value;
     slots.forEach(function (slot) {
       var moduleId = input[slot];
       if (typeof moduleId !== "string" || (moduleId && !known[moduleId])) throw new Error("Unknown panel");
@@ -221,6 +218,7 @@ ACPShell.preferences = (function () {
   }
   function recipe(base) {
     var value = get(base.workspaceId), known = modules();
+    if (base.workspaceId === "execution" || base.workspaceId === "molecular") value = defaults(base.workspaceId);
     var result = Object.assign({}, base, { panels: [], dimensions: value });
     slots.forEach(function (slot) {
       var moduleId = value[slot];

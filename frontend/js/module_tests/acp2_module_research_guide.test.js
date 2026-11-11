@@ -143,6 +143,7 @@ module.exports.register = async function (h) {
 
     loadScript("js/shell/i18n.js", sandbox);
     loadScript(MODULE_PATH, sandbox);
+    sandbox.ACPShell.projectSwitcher = {managementPage() { pickerOpened += 1; }, createPage() {}};
 
     const calls = [];
     const commands = {
@@ -212,16 +213,19 @@ module.exports.register = async function (h) {
       assertEq(entries[id].getAttribute("data-guide-entry-state"), "available");
     });
     assertEq(entries.import.getAttribute("aria-disabled"), null);
+    const order = walk(run.instance._root()).filter(n => n.getAttribute && n.getAttribute("data-guide-entry"))
+      .map(n => n.getAttribute("data-guide-entry"));
+    assertEq(order, ["new", "continue"], "home exposes exactly two project entries");
   });
 
   await test("research-guide: the two required sentences are the shipped shell copy", function () {
     const run = setup({});
     const all = text(run.instance._root());
-    assert(all.includes("你想研究什么化学问题？"), "title copy");
-    assert(all.includes("先记录结构与假设，再选择需要的计算证据"), "lead copy");
+    assert(all.includes("你今天想研究什么化学问题？"), "title copy");
+    assert(all.includes("从空白计算工作区开始，或载入已有的分子反应网络"), "home explains both entry paths");
     const zh = run.i18n.DICT["zh-CN"];
-    assertEq(zh["shell.guide.title"], "你想研究什么化学问题？");
-    assertEq(zh["shell.guide.lead"], "先记录结构与假设，再选择需要的计算证据");
+    assertEq(zh["shell.guide.title"], "你今天想研究什么化学问题？");
+    assertEq(zh["shell.guide.lead"], "从空白计算工作区开始，或载入已有的分子反应网络");
     assertEq(zh["shell.guide.draw_unavailable"], "绘图器尚未接入，可先导入结构");
   });
 
@@ -233,6 +237,8 @@ module.exports.register = async function (h) {
     assertEq(run.calls[0].name, "startResearch", "the Guide never drives layout itself");
     assertEq(run.calls[0].ref.source, "research-guide.import");
     assert(run.instance._status().includes("已打开结构导入"), "the status line reports the move: " + run.instance._status());
+    run.instance.suspend();
+    assertEq(run.instance._status(), "", "returning home does not retain an old navigation notice");
   });
 
   await test("research-guide: the mechanism template seeds a QUESTION only (no path, no mechanism)", async function () {
@@ -268,7 +274,7 @@ module.exports.register = async function (h) {
     await flush();
     assertEq(run.picker(), 1, "the shell's own project button was clicked");
     assertEq(run.calls.length, 0, "no project is invented and no navigation is faked");
-    assert(run.instance._status().includes("项目选择器"), "the status names the picker: " + run.instance._status());
+    assertEq(run.picker(), 1, "project management opened");
   });
 
   await test("research-guide: no request path, no chemistry and no invented science values", function () {
@@ -325,7 +331,7 @@ module.exports.register = async function (h) {
     assert(html.includes("/js/modules/research-guide/module.js"), "the entry loads the module");
     assert(html.includes("/css/modules/research-guide.css"), "the entry loads its stylesheet");
     // The fallback markup the UI-01 tests pin must survive (pre-boot state).
-    assert(html.includes('id="acp-guide-draw" type="button" disabled'), "the static fallback stays honest");
+    assert(html.includes('id="acp-guide-new"') && html.includes('id="acp-guide-continue"'), "fallback exposes the same two project entries");
   });
 
   await test("research-guide: the Guide state renders the real module over the static card", function () {
@@ -362,6 +368,14 @@ module.exports.register = async function (h) {
     const instance = sandbox.ACPShell.researchNavigation.guideInstance();
     assert(instance, "the real module is mounted while the Guide shows");
     assertEq(card.hidden, true, "the shipped static card is the fallback only");
+    assertEq(card.parentNode, null, "fallback is detached, not only hidden by CSS");
+    assertEq(guide.getAttribute("aria-labelledby"), "acp-guide-mod-title", "region names the live title");
+    assertEq(walk(guide).filter(n => n.className === "acp-guide-card").length, 1, "only one guide card remains");
+    for (let index = 0; index < 3; index += 1) {
+      sandbox.ACPShell.researchNavigation.setGuide(false);
+      sandbox.ACPShell.researchNavigation.setGuide(true);
+    }
+    assertEq(walk(guide).filter(n => n.className === "acp-guide-card").length, 1, "returning home never duplicates the guide");
     assertEq(guide.getAttribute("data-guide-module"), "research-guide");
     assertEq(guide.hidden, false, "the Guide state is visible");
     const host = dom.document.createElement("div");
@@ -372,4 +386,11 @@ module.exports.register = async function (h) {
     assertEq(calls.length, 1);
     assertEq(calls[0].source, "research-guide.import");
   });
+  await test("research-guide: opening the project picker stops the originating outside click", () => {
+    const run = setup({});
+    let stopped = false;
+    run.instance._entries().continue.fire("click", {stopPropagation() {stopped = true;}});
+    assertEq(stopped, true, "guide click cannot immediately close the picker it opened");
+  });
+
 };

@@ -1,0 +1,275 @@
+........................................................................ [ 66%]
+.............................EEEEEE..                                    [100%]
+=================================== ERRORS ====================================
+_______________ ERROR at setup of test_optimize_input_isolated ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000017D6F181310>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cccp_only_tree(tmp_path_factory: pytest.TempPathFactory) -> Path:
+        """Temp tree containing only the ``cccp`` package sources."""
+>       root = tmp_path_factory.mktemp("cccp_only_src")
+
+tests\test_cccp_isolation.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:135: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:116: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:191: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:408: in make_numbered_dir_with_cleanup
+    raise e
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:389: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:232: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:189: in extract_suffixes
+    for p in iter:
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:177: in find_prefixed
+    for x in root.iterdir():
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/���ﳬ/AppData/Local/Temp/pytest-of-���ﳬ')
+
+    def iterdir(self):
+        """Yield path objects of the directory contents.
+    
+        The children are yielded in arbitrary order, and the
+        special entries '.' and '..' are not included.
+        """
+>       for name in os.listdir(self):
+E       PermissionError: [WinError 5] �ܾ����ʡ�: 'C:\\Users\\���ﳬ\\AppData\\Local\\Temp\\pytest-of-���ﳬ'
+
+E:\Anaconda\Lib\pathlib.py:1056: PermissionError
+________________ ERROR at setup of test_optimize_task_isolated ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000017D6F181310>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cccp_only_tree(tmp_path_factory: pytest.TempPathFactory) -> Path:
+        """Temp tree containing only the ``cccp`` package sources."""
+>       root = tmp_path_factory.mktemp("cccp_only_src")
+
+tests\test_cccp_isolation.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:135: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:116: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:191: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:408: in make_numbered_dir_with_cleanup
+    raise e
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:389: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:232: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:189: in extract_suffixes
+    for p in iter:
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:177: in find_prefixed
+    for x in root.iterdir():
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/���ﳬ/AppData/Local/Temp/pytest-of-���ﳬ')
+
+    def iterdir(self):
+        """Yield path objects of the directory contents.
+    
+        The children are yielded in arbitrary order, and the
+        special entries '.' and '..' are not included.
+        """
+>       for name in os.listdir(self):
+E       PermissionError: [WinError 5] �ܾ����ʡ�: 'C:\\Users\\���ﳬ\\AppData\\Local\\Temp\\pytest-of-���ﳬ'
+
+E:\Anaconda\Lib\pathlib.py:1056: PermissionError
+_______________ ERROR at setup of test_protocol_parse_isolated ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000017D6F181310>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cccp_only_tree(tmp_path_factory: pytest.TempPathFactory) -> Path:
+        """Temp tree containing only the ``cccp`` package sources."""
+>       root = tmp_path_factory.mktemp("cccp_only_src")
+
+tests\test_cccp_isolation.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:135: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:116: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:191: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:408: in make_numbered_dir_with_cleanup
+    raise e
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:389: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:232: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:189: in extract_suffixes
+    for p in iter:
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:177: in find_prefixed
+    for x in root.iterdir():
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/���ﳬ/AppData/Local/Temp/pytest-of-���ﳬ')
+
+    def iterdir(self):
+        """Yield path objects of the directory contents.
+    
+        The children are yielded in arbitrary order, and the
+        special entries '.' and '..' are not included.
+        """
+>       for name in os.listdir(self):
+E       PermissionError: [WinError 5] �ܾ����ʡ�: 'C:\\Users\\���ﳬ\\AppData\\Local\\Temp\\pytest-of-���ﳬ'
+
+E:\Anaconda\Lib\pathlib.py:1056: PermissionError
+_____ ERROR at setup of test_protocol_parse_recalc_hess_override_isolated _____
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000017D6F181310>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cccp_only_tree(tmp_path_factory: pytest.TempPathFactory) -> Path:
+        """Temp tree containing only the ``cccp`` package sources."""
+>       root = tmp_path_factory.mktemp("cccp_only_src")
+
+tests\test_cccp_isolation.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:135: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:116: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:191: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:408: in make_numbered_dir_with_cleanup
+    raise e
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:389: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:232: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:189: in extract_suffixes
+    for p in iter:
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:177: in find_prefixed
+    for x in root.iterdir():
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/���ﳬ/AppData/Local/Temp/pytest-of-���ﳬ')
+
+    def iterdir(self):
+        """Yield path objects of the directory contents.
+    
+        The children are yielded in arbitrary order, and the
+        special entries '.' and '..' are not included.
+        """
+>       for name in os.listdir(self):
+E       PermissionError: [WinError 5] �ܾ����ʡ�: 'C:\\Users\\���ﳬ\\AppData\\Local\\Temp\\pytest-of-���ﳬ'
+
+E:\Anaconda\Lib\pathlib.py:1056: PermissionError
+____________ ERROR at setup of test_dlpno_aux_consistency_isolated ____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000017D6F181310>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cccp_only_tree(tmp_path_factory: pytest.TempPathFactory) -> Path:
+        """Temp tree containing only the ``cccp`` package sources."""
+>       root = tmp_path_factory.mktemp("cccp_only_src")
+
+tests\test_cccp_isolation.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:135: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:116: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:191: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:408: in make_numbered_dir_with_cleanup
+    raise e
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:389: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:232: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:189: in extract_suffixes
+    for p in iter:
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:177: in find_prefixed
+    for x in root.iterdir():
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/���ﳬ/AppData/Local/Temp/pytest-of-���ﳬ')
+
+    def iterdir(self):
+        """Yield path objects of the directory contents.
+    
+        The children are yielded in arbitrary order, and the
+        special entries '.' and '..' are not included.
+        """
+>       for name in os.listdir(self):
+E       PermissionError: [WinError 5] �ܾ����ʡ�: 'C:\\Users\\���ﳬ\\AppData\\Local\\Temp\\pytest-of-���ﳬ'
+
+E:\Anaconda\Lib\pathlib.py:1056: PermissionError
+_________________ ERROR at setup of test_shermo_path_isolated _________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000017D6F181310>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cccp_only_tree(tmp_path_factory: pytest.TempPathFactory) -> Path:
+        """Temp tree containing only the ``cccp`` package sources."""
+>       root = tmp_path_factory.mktemp("cccp_only_src")
+
+tests\test_cccp_isolation.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:135: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:116: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+E:\Anaconda\Lib\site-packages\_pytest\tmpdir.py:191: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:408: in make_numbered_dir_with_cleanup
+    raise e
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:389: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:232: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:189: in extract_suffixes
+    for p in iter:
+E:\Anaconda\Lib\site-packages\_pytest\pathlib.py:177: in find_prefixed
+    for x in root.iterdir():
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/���ﳬ/AppData/Local/Temp/pytest-of-���ﳬ')
+
+    def iterdir(self):
+        """Yield path objects of the directory contents.
+    
+        The children are yielded in arbitrary order, and the
+        special entries '.' and '..' are not included.
+        """
+>       for name in os.listdir(self):
+E       PermissionError: [WinError 5] �ܾ����ʡ�: 'C:\\Users\\���ﳬ\\AppData\\Local\\Temp\\pytest-of-���ﳬ'
+
+E:\Anaconda\Lib\pathlib.py:1056: PermissionError
+============================== warnings summary ===============================
+C:\Users\���ﳬ\AppData\Roaming\Python\Python312\site-packages\fastapi\testclient.py:1
+  C:\Users\���ﳬ\AppData\Roaming\Python\Python312\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+..\..\..\..\Anaconda\Lib\site-packages\paramiko\pkey.py:82
+  E:\Anaconda\Lib\site-packages\paramiko\pkey.py:82: CryptographyDeprecationWarning: TripleDES has been moved to cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES and will be removed from this module in 48.0.0.
+    "cipher": algorithms.TripleDES,
+
+..\..\..\..\Anaconda\Lib\site-packages\paramiko\transport.py:219
+  E:\Anaconda\Lib\site-packages\paramiko\transport.py:219: CryptographyDeprecationWarning: Blowfish has been moved to cryptography.hazmat.decrepit.ciphers.algorithms.Blowfish and will be removed from this module in 45.0.0.
+    "class": algorithms.Blowfish,
+
+..\..\..\..\Anaconda\Lib\site-packages\paramiko\transport.py:243
+  E:\Anaconda\Lib\site-packages\paramiko\transport.py:243: CryptographyDeprecationWarning: TripleDES has been moved to cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES and will be removed from this module in 48.0.0.
+    "class": algorithms.TripleDES,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR tests/test_cccp_isolation.py::test_optimize_input_isolated - Permission...
+ERROR tests/test_cccp_isolation.py::test_optimize_task_isolated - PermissionE...
+ERROR tests/test_cccp_isolation.py::test_protocol_parse_isolated - Permission...
+ERROR tests/test_cccp_isolation.py::test_protocol_parse_recalc_hess_override_isolated
+ERROR tests/test_cccp_isolation.py::test_dlpno_aux_consistency_isolated - Per...
+ERROR tests/test_cccp_isolation.py::test_shermo_path_isolated - PermissionErr...
+103 passed, 4 warnings, 6 errors in 6.84s

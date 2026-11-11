@@ -35,6 +35,7 @@ EXPECTED_FILES = (
     "diagnostics.schema.json",
     "foundation.schema.json",
     "molecular-ir.schema.json",
+    "network-science.candidate.schema.json",
     "reaction-ir.schema.json",
     "research-ir.schema.json",
     "unknown-states.md",

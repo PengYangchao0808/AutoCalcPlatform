@@ -659,8 +659,23 @@ window.addEventListener("DOMContentLoaded", async function() {
       openModal();
     }
   });
-  safeLoad("refreshJobs", refreshJobs).then(function() {
-    if (jobsCache.length && !selectedJobId) {
+  var resultLink = new URLSearchParams(window.location.search);
+  safeLoad("refreshJobs", refreshJobs).then(async function() {
+    var requested = resultLink.get("job");
+    if (requested) {
+      try {
+        var response = await fetch("/api/v1/jobs/" + encodeURIComponent(requested));
+        if (!response.ok) throw new Error("任务不可读取");
+        var job = await response.json();
+        if (resultLink.has("project") && String(job.project_id) !== resultLink.get("project")) throw new Error("任务不属于所选项目");
+        if (resultLink.has("attempt") && String(job.attempt) !== resultLink.get("attempt")) throw new Error("所选历史 attempt 未提供经典分析接口；请从任务文件中读取归档，未打开当前 attempt");
+        await selectJob(requested);
+        if (resultLink.get("view") === "energy") await setViewerTab("energy");
+      } catch (error) {
+        var notice = document.createElement("p"); notice.setAttribute("role", "alert");
+        notice.textContent = error.message; document.body.prepend(notice);
+      }
+    } else if (jobsCache.length && !selectedJobId) {
       safeLoad("selectJob", function() { return selectJob(jobsCache[0].id || jobsCache[0].job_id); });
     }
   });

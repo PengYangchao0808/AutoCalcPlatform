@@ -341,7 +341,7 @@ module.exports.register = async function (h) {
     assertEq(root.className, "acp-mod-viewer");
     assertEq(root.getAttribute("data-acp-module-state"), "empty");
     const msg = root.children[1].children[0].children[0];
-    assertEq(msg.textContent, "等待结构加载");
+    assertEq(msg.textContent, "请选择网络中的结构");
     assertEq(msg.getAttribute("data-i18n"), "next.viewer.empty");
     assertEq(root.children[1].hidden, false, "overlay visible in empty state");
     assertEq(t.fetchMock.calls.length, 0, "empty mount must not fetch");

@@ -723,6 +723,10 @@
     deps = deps || {};
     var doc = deps.doc || (typeof document !== "undefined" ? document : null);
     var context = deps.context || null;
+    // The composition root forwards updates to every child. Letting those
+    // children also subscribe delivers the same event a second time.
+    var childContext = context ? Object.create(context) : null;
+    if (childContext) childContext.subscribe = function () { return function () {}; };
     var modules = deps.modules || (typeof window !== "undefined" && window.ACPNextModules) || {};
 
     var state = {
@@ -770,6 +774,8 @@
     };
     var general = null, special = null;
     var cleanup = [];
+    var snapshotTag = null;
+    var pendingRender = false;
 
     /* ── small helpers ── */
 
@@ -1349,6 +1355,8 @@
 
     function renderAll() {
       if (!state.mounted || state.disposed) return;
+      if (state.suspended) { pendingRender = true; return; }
+      pendingRender = false;
       setChrome();
       renderQuestion();
       renderSteps();
@@ -1376,8 +1384,8 @@
       state.widthBucket = widthBucketFor(measureWidth());
       state.geometry = geometryFor(state.widthBucket, { special: state.specialOpen });
       if (state.ui.root) {
-        state.ui.root.setAttribute("data-config-width", state.widthBucket);
-        state.ui.root.setAttribute("data-config-geometry", state.geometry);
+        if (state.ui.root.getAttribute("data-config-width") !== state.widthBucket) state.ui.root.setAttribute("data-config-width", state.widthBucket);
+        if (state.ui.root.getAttribute("data-config-geometry") !== state.geometry) state.ui.root.setAttribute("data-config-geometry", state.geometry);
       }
     }
 
@@ -1406,7 +1414,7 @@
     function moduleDeps(host, extra) {
       return Object.assign({
         doc: doc,
-        context: context,
+        context: childContext,
         commands: deps.commands,
         i18n: deps.i18n,
         client: deps.client || (typeof window !== "undefined" ? window.ACPClient : null),
@@ -1843,6 +1851,13 @@
 
     function applySnapshot(snapshot) {
       snapshot = snapshot || {};
+      // Host delivery and direct subscribers can see the same snapshot. Ignore
+      // duplicate/unrelated updates without replacing focused input elements.
+      var nextTag = JSON.stringify([snapshot.projectId, snapshot.questionRef, snapshot.objectFocus,
+        snapshot.structureRef, snapshot.taskRef, snapshot.editRef]);
+      state.snapshot = snapshot;
+      if (snapshotTag === nextTag) return false;
+      snapshotTag = nextTag;
       var projectId = snapshot.projectId ? String(snapshot.projectId) : "";
       var projectChanged = projectId !== state.projectId;
       state.projectId = projectId;
@@ -1867,11 +1882,12 @@
         invalidate("revision");
       }
       renderAll();
+      return true;
     }
 
     function updateContext(snapshot) {
       if (state.disposed) return;
-      applySnapshot(snapshot);
+      if (!applySnapshot(snapshot)) return;
       if (general && general.updateContext) general.updateContext(state.snapshot);
       if (special && special.updateContext) special.updateContext(state.snapshot);
       if (planPanel && planPanel.updateContext) planPanel.updateContext(state.snapshot);
@@ -1886,6 +1902,7 @@
         return Promise.reject(new TypeError("config-workspace: document missing"));
       }
       state.host = host;
+      snapshotTag = null;
       state.mounted = true;
       state.disposed = false;
       state.suspended = false;
@@ -1897,7 +1914,7 @@
       if (context && typeof context.subscribe === "function") {
         var unsubscribe = context.subscribe(function (snapshot) {
           if (state.disposed) return;
-          applySnapshot(snapshot);
+          if (!applySnapshot(snapshot)) return;
           if (general && general.updateContext) general.updateContext(snapshot);
           if (special && special.updateContext) special.updateContext(snapshot);
           if (planPanel && planPanel.updateContext) planPanel.updateContext(snapshot);
@@ -1926,7 +1943,7 @@
       state.suspended = false;
       if (state.route === "general" && general && general.resume) general.resume();
       else if (special && special.resume) special.resume();
-      renderAll();
+      if (pendingRender) renderAll();
     }
 
     function dispose() {

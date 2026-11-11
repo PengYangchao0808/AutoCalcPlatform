@@ -1,0 +1,12 @@
+{
+  "tag": "acp-next-outage-live",
+  "targetUrl": "http://127.0.0.1:62745",
+  "chromePath": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "browserPid": 64212,
+  "temporaryProfile": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\acp-next-outage-live-f6yQMM",
+  "freshProfile": true,
+  "extensionsDisabled": true,
+  "headless": true,
+  "startedAt": "2026-11-05T15:01:52.807Z",
+  "note": "Only the newly created Chromium is driven. No DSH/ACP process is restarted or stopped. This new browser is left running; its WebSocket is disconnected after capture."
+}

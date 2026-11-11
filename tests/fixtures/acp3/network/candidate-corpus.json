@@ -1,0 +1,1326 @@
+{
+  "schema": "acp3.network.candidate-fixture-corpus.v1",
+  "contract_status": "DRAFT",
+  "description": "Frontend validates platform/reference context only; scientific rejection cases intentionally stay producer-owned and never imply a scientific verdict. Changes replace/add a value at the explicit array-of-segments path.",
+  "base_page": {
+    "schema": "acp3.chemistry.snapshot-page.v1",
+    "project_id": "proj-a",
+    "snapshot_id": "snapshot-fixture-1",
+    "snapshot_revision": 1,
+    "page_index": 0,
+    "cursor": null,
+    "next_cursor": null,
+    "expires_at_unix_s": 4102444800,
+    "complete": true,
+    "incomplete_reasons": [],
+    "project_node_count": 14,
+    "project_edge_count": 8,
+    "loaded_node_count": 14,
+    "loaded_edge_count": 8,
+    "excluded_node_count": 0,
+    "exclusions": {},
+    "graph": {
+      "schema": "acp3.chemistry.graph.v2",
+      "project_id": "proj-a",
+      "identity_kind": "molecule_v1",
+      "nodes": [
+        {
+          "node_id": "mol_a",
+          "layer": "species",
+          "label": "mol_a",
+          "identity_kind": "molecule_v1",
+          "molecule_identity_key": "mol_a",
+          "metadata": {}
+        },
+        {
+          "node_id": "mol_b",
+          "layer": "species",
+          "label": "mol_b",
+          "identity_kind": "molecule_v1",
+          "molecule_identity_key": "mol_b",
+          "metadata": {}
+        },
+        {
+          "node_id": "mol_c",
+          "layer": "species",
+          "label": "mol_c",
+          "identity_kind": "molecule_v1",
+          "molecule_identity_key": "mol_c",
+          "metadata": {}
+        },
+        {
+          "node_id": "mol_d",
+          "layer": "species",
+          "label": "mol_d",
+          "identity_kind": "molecule_v1",
+          "molecule_identity_key": "mol_d",
+          "metadata": {}
+        },
+        {
+          "node_id": "reaction_one",
+          "layer": "reaction_step",
+          "label": "Fixture reaction",
+          "identity_kind": "unidentified",
+          "claim_status": "not_evaluated",
+          "metadata": {
+            "participants": [
+              {
+                "species_ref": "mol_a",
+                "role": "reactant",
+                "stoichiometry": 2
+              },
+              {
+                "species_ref": "mol_b",
+                "role": "reactant",
+                "stoichiometry": 1
+              },
+              {
+                "species_ref": "mol_c",
+                "role": "product",
+                "stoichiometry": 1
+              },
+              {
+                "species_ref": "mol_d",
+                "role": "product",
+                "stoichiometry": 2
+              }
+            ],
+            "direction": "unspecified"
+          }
+        },
+        {
+          "node_id": "historical_task",
+          "layer": "task_record",
+          "label": "Historical calculation",
+          "identity_kind": "unidentified",
+          "metadata": {
+            "attempt_known": false,
+            "recorded_status": "running"
+          }
+        },
+        {
+          "node_id": "structure-a1",
+          "layer": "structure",
+          "label": "structure-a1",
+          "revision": 1,
+          "identity_kind": "unidentified",
+          "metadata": {}
+        },
+        {
+          "node_id": "structure-a2",
+          "layer": "structure",
+          "label": "structure-a2",
+          "revision": 1,
+          "identity_kind": "unidentified",
+          "metadata": {}
+        },
+        {
+          "node_id": "conformer-a1",
+          "layer": "conformer",
+          "label": "conformer-a1",
+          "revision": 1,
+          "identity_kind": "unidentified",
+          "metadata": {}
+        },
+        {
+          "node_id": "conformer-a2",
+          "layer": "conformer",
+          "label": "conformer-a2",
+          "revision": 1,
+          "identity_kind": "unidentified",
+          "metadata": {}
+        },
+        {
+          "node_id": "ts-1",
+          "layer": "transition_state",
+          "label": "ts-1",
+          "revision": 1,
+          "identity_kind": "unidentified",
+          "metadata": {}
+        },
+        {
+          "node_id": "ts-2",
+          "layer": "transition_state",
+          "label": "ts-2",
+          "revision": 1,
+          "identity_kind": "unidentified",
+          "metadata": {}
+        },
+        {
+          "node_id": "cycle-back",
+          "layer": "reaction_step",
+          "label": "cycle-back",
+          "revision": 1,
+          "identity_kind": "unidentified",
+          "metadata": {}
+        },
+        {
+          "node_id": "competing-step",
+          "layer": "reaction_step",
+          "label": "competing-step",
+          "revision": 1,
+          "identity_kind": "unidentified",
+          "metadata": {}
+        }
+      ],
+      "edges": [
+        {
+          "edge_id": "p0",
+          "relation": "reaction_participant",
+          "from": "mol_a",
+          "to": "reaction_one",
+          "label": "reactant x2"
+        },
+        {
+          "edge_id": "p1",
+          "relation": "reaction_participant",
+          "from": "mol_b",
+          "to": "reaction_one",
+          "label": "reactant x1"
+        },
+        {
+          "edge_id": "p2",
+          "relation": "reaction_participant",
+          "from": "reaction_one",
+          "to": "mol_c",
+          "label": "product x1"
+        },
+        {
+          "edge_id": "p3",
+          "relation": "reaction_participant",
+          "from": "reaction_one",
+          "to": "mol_d",
+          "label": "product x2"
+        },
+        {
+          "edge_id": "cycle-input",
+          "relation": "reaction_participant",
+          "from": "mol_c",
+          "to": "cycle-back",
+          "metadata": {}
+        },
+        {
+          "edge_id": "cycle-output",
+          "relation": "reaction_participant",
+          "from": "cycle-back",
+          "to": "mol_a",
+          "metadata": {}
+        },
+        {
+          "edge_id": "comp-input",
+          "relation": "reaction_participant",
+          "from": "mol_a",
+          "to": "competing-step",
+          "metadata": {}
+        },
+        {
+          "edge_id": "comp-output",
+          "relation": "reaction_participant",
+          "from": "competing-step",
+          "to": "mol_d",
+          "metadata": {}
+        }
+      ],
+      "counts": {
+        "species": 4,
+        "structures": 2,
+        "transition_states": 2,
+        "task_attempts": 0,
+        "edges": 8,
+        "reaction_steps": 3,
+        "historical_records": 1,
+        "conformers": 2
+      },
+      "truncated": false,
+      "next_cursor": null,
+      "snapshot_id": "snapshot-fixture-1"
+    },
+    "science": {
+      "schema": "acp3.chemistry.network-science.v1",
+      "memberships": [
+        {
+          "membership_ref": "membership-1",
+          "structure_ref": "structure-a1",
+          "species_ref": "mol_a",
+          "conformer_ref": "conformer-a1",
+          "identity_scope": "connectivity_only",
+          "evidence_refs": []
+        },
+        {
+          "membership_ref": "membership-2",
+          "structure_ref": "structure-a2",
+          "species_ref": "mol_a",
+          "conformer_ref": "conformer-a2",
+          "identity_scope": "connectivity_only",
+          "evidence_refs": []
+        }
+      ],
+      "steps": [
+        {
+          "step_ref": "reaction_one",
+          "revision": 1,
+          "reaction_ir": {
+            "schema_version": 1,
+            "revision": 1,
+            "participants": [
+              {
+                "species_ref": "mol_a",
+                "role": "reactant",
+                "stoichiometry": 2,
+                "charge": {
+                  "unknown_reason": "not_specified"
+                }
+              },
+              {
+                "species_ref": "mol_b",
+                "role": "reactant",
+                "stoichiometry": 1,
+                "charge": {
+                  "unknown_reason": "not_specified"
+                }
+              },
+              {
+                "species_ref": "mol_c",
+                "role": "product",
+                "stoichiometry": 1,
+                "charge": {
+                  "unknown_reason": "not_specified"
+                }
+              },
+              {
+                "species_ref": "mol_d",
+                "role": "product",
+                "stoichiometry": 2,
+                "charge": {
+                  "unknown_reason": "not_specified"
+                }
+              }
+            ],
+            "atom_mapping": [],
+            "bond_changes": [],
+            "external_participants": [],
+            "unresolved": []
+          },
+          "direction": "unspecified",
+          "conditions": {
+            "unknown_reason": "not_specified"
+          },
+          "transition_state_refs": [
+            "ts-1",
+            "ts-2"
+          ],
+          "actual_endpoint_refs": [
+            {
+              "unknown_reason": "not_specified"
+            },
+            {
+              "unknown_reason": "not_specified"
+            }
+          ],
+          "claims": [
+            {
+              "claim_ref": "claim-supported",
+              "revision": 1,
+              "conclusion": "supported",
+              "validation_refs": [
+                "validation-supported"
+              ]
+            },
+            {
+              "claim_ref": "claim-refuted",
+              "revision": 2,
+              "conclusion": "refuted",
+              "validation_refs": [
+                "validation-refuted"
+              ]
+            }
+          ]
+        },
+        {
+          "step_ref": "cycle-back",
+          "revision": 1,
+          "reaction_ir": {
+            "schema_version": 1,
+            "revision": 1,
+            "participants": [
+              {
+                "species_ref": "mol_c",
+                "role": "reactant",
+                "stoichiometry": 1,
+                "charge": {
+                  "unknown_reason": "not_specified"
+                }
+              },
+              {
+                "species_ref": "mol_a",
+                "role": "product",
+                "stoichiometry": 1,
+                "charge": {
+                  "unknown_reason": "not_specified"
+                }
+              }
+            ],
+            "atom_mapping": [],
+            "bond_changes": [],
+            "external_participants": [],
+            "unresolved": []
+          },
+          "direction": "unspecified",
+          "conditions": {
+            "unknown_reason": "not_specified"
+          },
+          "transition_state_refs": [],
+          "actual_endpoint_refs": [
+            {
+              "unknown_reason": "not_specified"
+            },
+            {
+              "unknown_reason": "not_specified"
+            }
+          ],
+          "claims": []
+        },
+        {
+          "step_ref": "competing-step",
+          "revision": 1,
+          "reaction_ir": {
+            "schema_version": 1,
+            "revision": 1,
+            "participants": [
+              {
+                "species_ref": "mol_a",
+                "role": "reactant",
+                "stoichiometry": 1,
+                "charge": {
+                  "unknown_reason": "not_specified"
+                }
+              },
+              {
+                "species_ref": "mol_d",
+                "role": "product",
+                "stoichiometry": 1,
+                "charge": {
+                  "unknown_reason": "not_specified"
+                }
+              }
+            ],
+            "atom_mapping": [],
+            "bond_changes": [],
+            "external_participants": [],
+            "unresolved": []
+          },
+          "direction": "unspecified",
+          "conditions": {
+            "unknown_reason": "not_specified"
+          },
+          "transition_state_refs": [],
+          "actual_endpoint_refs": [
+            {
+              "unknown_reason": "not_specified"
+            },
+            {
+              "unknown_reason": "not_specified"
+            }
+          ],
+          "claims": []
+        }
+      ]
+    },
+    "references": [
+      {
+        "ref_id": "claim-supported",
+        "project_id": "proj-a",
+        "kind": "claim",
+        "revision": 1,
+        "reason": "fixture persisted reference"
+      },
+      {
+        "ref_id": "claim-refuted",
+        "project_id": "proj-a",
+        "kind": "claim",
+        "revision": 2,
+        "reason": "fixture persisted reference"
+      },
+      {
+        "ref_id": "validation-supported",
+        "project_id": "proj-a",
+        "kind": "validation",
+        "revision": 1,
+        "reason": "fixture persisted reference"
+      },
+      {
+        "ref_id": "validation-refuted",
+        "project_id": "proj-a",
+        "kind": "validation",
+        "revision": 1,
+        "reason": "fixture persisted reference"
+      },
+      {
+        "ref_id": "analysis-artifact",
+        "project_id": "proj-a",
+        "kind": "artifact",
+        "revision": 1,
+        "reason": "fixture persisted reference"
+      },
+      {
+        "ref_id": "distances-artifact",
+        "project_id": "proj-a",
+        "kind": "artifact",
+        "revision": 1,
+        "reason": "fixture persisted reference"
+      }
+    ],
+    "tasks": [
+      {
+        "project_id": "proj-a",
+        "structure_ref": "structure-a1",
+        "structure_role": "output",
+        "task_id": "task-1",
+        "job_id": "job-1",
+        "attempt": 1,
+        "unknown_reason": null,
+        "recorded_status": "COMPLETED"
+      },
+      {
+        "project_id": "proj-a",
+        "structure_ref": "structure-a1",
+        "structure_role": "output",
+        "task_id": "task-2",
+        "job_id": "job-2",
+        "attempt": 1,
+        "unknown_reason": null,
+        "recorded_status": "COMPLETED"
+      },
+      {
+        "project_id": "proj-a",
+        "structure_ref": "structure-a2",
+        "structure_role": "output",
+        "task_id": "task-3",
+        "job_id": "job-3",
+        "attempt": 1,
+        "unknown_reason": null,
+        "recorded_status": "COMPLETED"
+      }
+    ],
+    "analyses": [
+      {
+        "project_id": "proj-a",
+        "artifact_ref": "analysis-artifact",
+        "input_snapshot_id": "snapshot-fixture-1",
+        "input_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "algorithm_id": "fixture/reference-only",
+        "algorithm_version": "fixture-1",
+        "parameters": {
+          "threshold": 0.4
+        },
+        "member_refs": [
+          "mol_a",
+          "mol_b"
+        ],
+        "excluded": {
+          "ts-1": "transition_state_not_in_molecular_fingerprint_domain"
+        },
+        "representative_refs": [
+          "mol_a"
+        ],
+        "original_distances_artifact_ref": "distances-artifact",
+        "state": "current",
+        "reasons": []
+      }
+    ],
+    "display_proxies": [
+      {
+        "proxy_id": "display-group-a",
+        "member_refs": [
+          "mol_a",
+          "mol_b"
+        ],
+        "edge_refs": [
+          "p0",
+          "p1"
+        ],
+        "collapsed": true
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "four-participants-cycle-competition-two-conformers-three-tasks-multiple-ts-conflicting-claims",
+      "changes": [],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": true,
+        "frontend": true
+      }
+    },
+    {
+      "name": "unexpected-actual-endpoints-do-not-rewrite-intended-products",
+      "changes": [
+        {
+          "path": [
+            "science",
+            "steps",
+            "0",
+            "actual_endpoint_refs"
+          ],
+          "value": [
+            "mol_a",
+            "mol_d"
+          ]
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": true,
+        "frontend": true
+      }
+    },
+    {
+      "name": "stale-analysis-kept-with-reason",
+      "changes": [
+        {
+          "path": [
+            "analyses",
+            "0",
+            "state"
+          ],
+          "value": "stale"
+        },
+        {
+          "path": [
+            "analyses",
+            "0",
+            "input_snapshot_id"
+          ],
+          "value": "old-snapshot"
+        },
+        {
+          "path": [
+            "analyses",
+            "0",
+            "reasons"
+          ],
+          "value": [
+            "input_snapshot_changed"
+          ]
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": true,
+        "frontend": true
+      }
+    },
+    {
+      "name": "unknown-attempt-keeps-history",
+      "changes": [
+        {
+          "path": [
+            "tasks",
+            "0",
+            "attempt"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "tasks",
+            "0",
+            "job_id"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "tasks",
+            "0",
+            "unknown_reason"
+          ],
+          "value": "legacy_attempt_not_recorded"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": true,
+        "frontend": true
+      }
+    },
+    {
+      "name": "open-system-participant-kept",
+      "changes": [
+        {
+          "path": [
+            "science",
+            "steps",
+            "0",
+            "reaction_ir",
+            "external_participants"
+          ],
+          "value": [
+            {
+              "species_ref": "electron",
+              "charge": -1,
+              "side": "reactant",
+              "stoichiometry": 1
+            }
+          ]
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": true,
+        "frontend": true
+      }
+    },
+    {
+      "name": "partial-source-with-explicit-diagnostic",
+      "changes": [
+        {
+          "path": [
+            "complete"
+          ],
+          "value": false
+        },
+        {
+          "path": [
+            "incomplete_reasons"
+          ],
+          "value": [
+            "source_budget_exceeded"
+          ]
+        },
+        {
+          "path": [
+            "project_node_count"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "project_edge_count"
+          ],
+          "value": null
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": true,
+        "frontend": true
+      }
+    },
+    {
+      "name": "stale-snapshot-revision",
+      "changes": [],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 2,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "expired-snapshot",
+      "changes": [],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 4102444800
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "cross-project-reference",
+      "changes": [
+        {
+          "path": [
+            "references",
+            "0",
+            "project_id"
+          ],
+          "value": "foreign-project"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "graph-project-mismatch",
+      "changes": [
+        {
+          "path": [
+            "graph",
+            "project_id"
+          ],
+          "value": "foreign-project"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "missing-edge-endpoint",
+      "changes": [
+        {
+          "path": [
+            "graph",
+            "edges",
+            "0",
+            "from"
+          ],
+          "value": "not-loaded-or-declared"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "proxy-loses-true-edge",
+      "changes": [
+        {
+          "path": [
+            "display_proxies",
+            "0",
+            "edge_refs"
+          ],
+          "value": [
+            "invented-edge"
+          ]
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "proxy-overwrites-species-identity",
+      "changes": [
+        {
+          "path": [
+            "display_proxies",
+            "0",
+            "proxy_id"
+          ],
+          "value": "mol_a"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "unknown-attempt-without-reason",
+      "changes": [
+        {
+          "path": [
+            "tasks",
+            "0",
+            "attempt"
+          ],
+          "value": null
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "current-analysis-uses-old-snapshot",
+      "changes": [
+        {
+          "path": [
+            "analyses",
+            "0",
+            "input_snapshot_id"
+          ],
+          "value": "old-snapshot"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "false-complete-with-continuation",
+      "changes": [
+        {
+          "path": [
+            "next_cursor"
+          ],
+          "value": "next-page"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "silent-partial-page",
+      "changes": [
+        {
+          "path": [
+            "complete"
+          ],
+          "value": false
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "lost-loaded-count",
+      "changes": [
+        {
+          "path": [
+            "loaded_node_count"
+          ],
+          "value": 0
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "old-claim-revision",
+      "changes": [
+        {
+          "path": [
+            "science",
+            "steps",
+            "0",
+            "claims",
+            "1",
+            "revision"
+          ],
+          "value": 1
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    },
+    {
+      "name": "task-completed-is-not-a-claim-conclusion",
+      "changes": [
+        {
+          "path": [
+            "science",
+            "steps",
+            "0",
+            "claims",
+            "0",
+            "conclusion"
+          ],
+          "value": "COMPLETED"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": false,
+        "platform": false,
+        "frontend": true
+      }
+    },
+    {
+      "name": "unknown-direction-must-not-be-coerced",
+      "changes": [
+        {
+          "path": [
+            "science",
+            "steps",
+            "0",
+            "direction"
+          ],
+          "value": "clockwise"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": false,
+        "platform": false,
+        "frontend": true
+      }
+    },
+    {
+      "name": "weak-identity-must-not-be-promoted-without-evidence",
+      "changes": [
+        {
+          "path": [
+            "science",
+            "memberships",
+            "0",
+            "identity_scope"
+          ],
+          "value": "strict_species"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": false,
+        "platform": false,
+        "frontend": true
+      }
+    },
+    {
+      "name": "science-rejects-platform-field",
+      "changes": [
+        {
+          "path": [
+            "science",
+            "steps",
+            "0",
+            "job_id"
+          ],
+          "value": "job-1"
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": false,
+        "platform": false,
+        "frontend": true
+      }
+    },
+    {
+      "name": "cross-page-edge-retains-explicit-boundary-reference",
+      "changes": [
+        {
+          "path": [
+            "references"
+          ],
+          "value": [
+            {
+              "ref_id": "claim-supported",
+              "project_id": "proj-a",
+              "kind": "claim",
+              "revision": 1,
+              "reason": "fixture persisted reference"
+            },
+            {
+              "ref_id": "claim-refuted",
+              "project_id": "proj-a",
+              "kind": "claim",
+              "revision": 2,
+              "reason": "fixture persisted reference"
+            },
+            {
+              "ref_id": "validation-supported",
+              "project_id": "proj-a",
+              "kind": "validation",
+              "revision": 1,
+              "reason": "fixture persisted reference"
+            },
+            {
+              "ref_id": "validation-refuted",
+              "project_id": "proj-a",
+              "kind": "validation",
+              "revision": 1,
+              "reason": "fixture persisted reference"
+            },
+            {
+              "ref_id": "analysis-artifact",
+              "project_id": "proj-a",
+              "kind": "artifact",
+              "revision": 1,
+              "reason": "fixture persisted reference"
+            },
+            {
+              "ref_id": "distances-artifact",
+              "project_id": "proj-a",
+              "kind": "artifact",
+              "revision": 1,
+              "reason": "fixture persisted reference"
+            },
+            {
+              "ref_id": "boundary-species",
+              "project_id": "proj-a",
+              "kind": "species",
+              "revision": 1,
+              "reason": "node on a later snapshot page"
+            }
+          ]
+        },
+        {
+          "path": [
+            "graph",
+            "edges",
+            "0",
+            "from"
+          ],
+          "value": "boundary-species"
+        },
+        {
+          "path": [
+            "complete"
+          ],
+          "value": false
+        },
+        {
+          "path": [
+            "next_cursor"
+          ],
+          "value": "snapshot-page-2"
+        },
+        {
+          "path": [
+            "project_node_count"
+          ],
+          "value": 15
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": true,
+        "frontend": true
+      }
+    },
+    {
+      "name": "known-conditions-reuse-scientific-question-contract",
+      "changes": [
+        {
+          "path": [
+            "science",
+            "steps",
+            "0",
+            "conditions"
+          ],
+          "value": {
+            "compatibility_requirements": [
+              "same_method",
+              "same_electronic_state",
+              "same_temperature",
+              "same_pressure",
+              "same_standard_state",
+              "same_reference_state",
+              "same_energy_unit"
+            ],
+            "electronic_state": {
+              "charge": 0,
+              "multiplicity": 1,
+              "state_id": "state.singlet.s0"
+            },
+            "energy_unit": "kcal_per_mol",
+            "method": "r2SCAN-3c",
+            "pressure_pa": 100000.0,
+            "reference_state": "separated reactants in the gas phase at infinite separation",
+            "standard_state": "1_bar_ideal_gas",
+            "temperature_k": 298.15,
+            "unknown_fields": []
+          }
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": true,
+        "frontend": true
+      }
+    },
+    {
+      "name": "unknown-graph-attempt-must-not-default-to-one",
+      "changes": [
+        {
+          "path": [
+            "graph",
+            "nodes",
+            "5",
+            "layer"
+          ],
+          "value": "task_attempt"
+        },
+        {
+          "path": [
+            "graph",
+            "nodes",
+            "5",
+            "task_ref"
+          ],
+          "value": {
+            "job_id": "job-legacy",
+            "task_id": "task-legacy"
+          }
+        }
+      ],
+      "context": {
+        "project_id": "proj-a",
+        "expected_snapshot_id": "snapshot-fixture-1",
+        "expected_revision": 1,
+        "now_unix_s": 1
+      },
+      "expected": {
+        "science": true,
+        "platform": false,
+        "frontend": false
+      }
+    }
+  ]
+}

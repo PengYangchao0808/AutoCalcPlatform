@@ -1,0 +1,63 @@
+{
+  "schema": "acp3.chemistry.space.v1",
+  "method": "morgan_tanimoto_butina",
+  "config": {
+    "radius": 2,
+    "bits": 2048,
+    "chirality": true,
+    "distance_threshold": 0.4,
+    "rdkit": "2026.03.3"
+  },
+  "object_ids": [
+    "mol_4316dea7663a47e90bee3efd",
+    "mol_e7de5d7aed3d019df9101cc2"
+  ],
+  "clusters": [
+    {
+      "members": [
+        "mol_e7de5d7aed3d019df9101cc2"
+      ],
+      "representative": "mol_e7de5d7aed3d019df9101cc2"
+    },
+    {
+      "members": [
+        "mol_4316dea7663a47e90bee3efd"
+      ],
+      "representative": "mol_4316dea7663a47e90bee3efd"
+    }
+  ],
+  "reference_positions": {
+    "mol_4316dea7663a47e90bee3efd": [
+      0.39622641509433965,
+      0.0
+    ],
+    "mol_e7de5d7aed3d019df9101cc2": [
+      -0.39622641509433965,
+      0.0
+    ]
+  },
+  "excluded": [],
+  "analysis_id": "v2:c3f9ae869784bfeefb7a15304a456bb8",
+  "distance_matrix": [
+    [
+      0.0,
+      0.7924528301886793
+    ],
+    [
+      0.7924528301886793,
+      0.0
+    ]
+  ],
+  "embedding": "classical_mds",
+  "identity_equivalence": false,
+  "descriptors": {
+    "mol_4316dea7663a47e90bee3efd": {
+      "bertz_ct": 478.7166224424303,
+      "heavy_atoms": 16
+    },
+    "mol_e7de5d7aed3d019df9101cc2": {
+      "bertz_ct": 496.7264435203502,
+      "heavy_atoms": 16
+    }
+  }
+}

@@ -32,6 +32,7 @@ from cccp.chemistry.foundation.errors import (
     FoundationUnsupported,
 )
 from cccp.chemistry.foundation.port import ChemistryFoundationPort
+from cccp.chemistry.semantic.atom_mapping import (    AtomMappingResolution,    REFUSAL_REASONS,    RULE_REGISTERED_ORDER,    resolve_atom_mapping,)
 from cccp.chemistry.semantic.checks import (
     SemanticCheckError,
     validate_all,
@@ -80,6 +81,9 @@ from cccp.chemistry.semantic.registry import (
 
 __all__ = [
     "ATOMIC_NUMBERS",
+    "AtomMappingResolution",
+    "REFUSAL_REASONS",
+    "RULE_REGISTERED_ORDER",
     "DIAGNOSTIC_CODES",
     "DIAGNOSTICS_SCHEMA_ID",
     "DIAGNOSTICS_SCHEMA_VERSION",
@@ -113,6 +117,7 @@ __all__ = [
     "parity_is_consistent",
     "reaction_ledger",
     "registered_codes",
+    "resolve_atom_mapping",
     "unpaired_electrons",
     "unregistered_checks",
     "unregistered_codes",

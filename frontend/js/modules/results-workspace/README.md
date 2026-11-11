@@ -1,3 +1,5 @@
+> 2026-11-06：此装配已从 NEXT 和 DSH 入口退役，不再注册或允许布局恢复。当前结构入口为 molecular 的独立查看器；计算入口为 execution 的独立能量分析页。以下记录仅用于历史实现追溯，不能据此恢复旧侧栏。
+
 # results-workspace — 验证工作台（ACP3 A-PR8 / UI-04，plan §13.16.7）
 
 - 文件：`frontend/js/modules/results-workspace/module.js`（classic script，无构建、无 ESM）

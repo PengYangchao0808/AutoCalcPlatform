@@ -213,6 +213,54 @@ class V2ChemistryNetworkResponse(BaseModel):
 
 ## 11. 后续化学语义扩展与兼容（2026-11-04，待实现）
 
+### 2026-11-06 统一网络 v2 开发切片
+
+开发态实现，待双人接口评审；不提升C2/C4正式验收状态。旧B0/B1与graph.v1保持原有闭枚举。新客户端显式请求 `GET /api/v2/projects/{project_id}/chemistry/graph-v2`，仅在404/405/501时回退旧图；schema损坏与5xx不能伪装空图或旧图成功。
+
+反应声明可补充 `direction`、`conditions`、`transition_state_refs` 和 `competing_step_refs`。方向沿用科学网络的 `unspecified`、`forward`、`reverse`、`reversible`；条件沿用 `ComparisonConditions` 或显式 Unknown。TS 引用指向本项目登记为 TS 角色的结构版本，竞争引用指向本项目其他反应声明。Graph v2 在步骤元数据中返回这些声明和单列的 `external_participants`。反应物与产物的连接携带声明方向，逆向时交换连接端点。催化剂、溶剂和旁观者连接不标方向。TS 角色与反应声明只表达假设，步骤保持 `not_evaluated`。省略新字段的旧请求仍可重放。
+
+Graph v2 的 `claim_records` 保留每条项目内声明的版本、独立结论及全部证据引用。`metadata.claim_summary` 索引节点对应的当前、历史和未核验声明。当前声明存在多种结论时，节点 `claim_status` 为 `null`，摘要为 `mixed` 并列出结论。该状态只表达多个声明并存。绑定任务的声明须与 JobStore 当前 attempt 一致才参与当前摘要及连边，旧 attempt 和未知 attempt 的记录仍可追溯。Graph v1 沿用原有投影。
+
+Graph v2 在结构与 TS 节点的 `metadata.task_bindings` 返回本项目内的关联任务。相同内容摘要仍是一个结构节点，同一任务和角色下的来源 UID 汇总到 `sources`。结果来源按索引区分 `output` 与 `observed`。`input` 来自 JobStore 的输入引用，须与索引中的来源作业、相对路径和完整结构摘要一致。`current_task_ref` 表示作业当前真实 attempt；`binding_attempt` 表示这条关联可绑定的 attempt。历史输出与观察索引没有版本化 attempt 证据时，该值为 `null`，即使关联作业的当前 attempt 已知。
+
+候选分页入口 `GET /api/v2/projects/{project_id}/chemistry/graph-pages` 返回 `acp3.chemistry.snapshot-page.v1`。以相同 `limit` 和可选投影参数传入 `next_cursor` 翻页，节点、边和声明分别按稳定顺序分页。跨页边引用在 `references` 中保留。`graph.counts` 是当前页，`loaded_*` 是累计，`project_*` 是扫描完整时的投影总数。结构来源、任务、声明和身份各有 2,000 条扫描预算。超过预算或读取失败时保留诊断，无法确定的总数为 `null`。游标以完整图内容摘要绑定当前项目、页面大小及投影参数，五分钟到期，Controller 进程重启需从首页重新获取。数据变化、过期或游标无法验证均返回 409 及具体原因。GET 重新读取现有本地投影，不创建持久快照或读取远端。现有 `graph-v2` 保持单响应入口，候选分页由挂载能力 `graph_pages` 发现。
+
+NEXT 与 DSH 共用客户端在发现 `graph_pages` 后读取并校验整组分页，再一次性提交给画布。校验包括项目、快照、版本、游标、唯一 ID、累计计数和跨页引用。中途一次传输中断使用相同游标重试，服务端明确要求重置时从首页重读一次。切换项目或连接会停止旧分页链。仅首个分页请求的 404、405、501 可回退单响应，途中失败走现有错误或重试界面。完整性诊断与累计计数随合并快照保留。
+
+完整分页图可在浏览器保存本地视图。保存和恢复按 Controller 地址路径、项目、快照摘要、快照 revision 及布局格式校验。记录只含坐标、缩放、平移、展开、筛选和焦点等显示状态。重新读取并校验快照后才能恢复，版本变化按当前图重新定位并播报。旧单响应图沿用页面内状态恢复。
+
+`POST /api/v2/chemistry/reactions/{reaction_id}/irc-observations` 显式登记一个当前 IRC attempt 的产物观察。请求绑定项目、反应 revision、声明中已有的 TS、作业与 attempt，并提供 `forward` 和 `reverse` 的已准备 Artifact 代次及摘要，至少提供一侧。服务器按正式 IRC 产物 ID 和路径核对单帧 XYZ，另一侧保留显式 Unknown。登记通过既有声明存储按内容幂等。Graph v2 按反应 revision 与当前 attempt 标记观察的适用性。观察保留真实产物身份及原生方向，科学物种归属和端点匹配仍待验证。
+
+新图 `acp3.chemistry.graph.v2` 在旧层基础上增加 `reaction_step`、`task_record`、`reference`；新增 `reaction_participant` 关系保留role和stoichiometry。ReactionStep不等于TS。反应方向缺声明时保持unspecified，参与连接不画确定反应方向箭头；输入与产物角色仍保留。无真实attempt的历史任务仅有记录身份、task_ref=null。缺少当前结构页的参与者以reference显示，不编造物种或静默丢边。
+
+`POST /api/v2/chemistry/reactions` 创建未评估声明（201），`PATCH /api/v2/chemistry/reactions/{reaction_id}` 用expected_revision做CAS更新。请求独立版本schema，携带project_id、label、source、reaction_ir及idempotency_key；key用于创建重放，PATCH使用CAS。source必须明确传入并在后续更新中保持不变。ReactionIR由CCCP codec/semantic检查，参与者须在项目登记表内；已知电荷不得与登记结构冲突。最多32参与者；不支持的形状/守恒错误422、越项目或未知引用404、版本/幂等冲突409。
+
+持久化复用Services ChemistryClaimStore的CAS/版本归档，用独立kind区分声明，内部状态not_evaluated、关系hypothesis。不产生任务、预算消耗或supported；旧claim更新接口不得覆盖新kind。读取strict模式错误503，不伪装无证据。没有新增jobs migration。
+
+新图为有界快照：结构源/任务/声明各至多500条，包含snapshot_id及缺失引用diagnostics；达到上游预算明确truncated，当前不提供可继续的快照分页。不能声称大项目完整加载。schema由Pydantic模型生成，见[声明schema](acp3-contracts/network/reaction-declaration.schema.json)、[图schema](acp3-contracts/network/unified-graph.schema.json)，测试守护与代码一致；平台字段不进入Chemical IR。
+
+前端一个画布显示物种、独立步骤和历史记录；声明表单按物种选择角色/计量，通过后端检查后保存假设。保存失败保留草稿，编辑期间通过现有dirty-provider阻止静默离开。图例默认收起。真实SQLite/API及共享fixture/浏览器隔离页已分别验证，fixture不当作BCB科学或生产安装态验收。
+
+### 2026-11-06 显式相似性预览（开发态）
+
+新增 `POST /api/v2/projects/{project_id}/chemistry/space-preview`，仅在显式分析操作调用；先执行现有项目权限门，再读取最多500条登记拓扑。响应 `schema=acp3.chemistry.space.v1`、`preview_only=true`，包含 object_ids、clusters（members/representative）、reference_positions、distance_matrix、descriptors、excluded、config、embedding、analysis_id、possibly_truncated。缺登记库为503，缺科学依赖为503，不能伪装空成功。无写库、任务、远端读取或QC副作用；GET图接口仍不训练。
+
+`POST /api/v2/projects/{project_id}/chemistry/space-analyses` 显式保存版本化相似性报告，请求接受 `distance_threshold`。报告包含完整有界输入快照、资格与排除原因、算法参数与依赖版本、分组、代表、参考坐标、原始距离矩阵和投影距离应力。已标注 TS 与不支持的身份方案排除。有效对象少于三个时仍可查原始距离，分组为空。超过 500 条登记输入或 TS 检查预算时返回 413。项目 Artifact 无作业 attempt，使用 Data 原有发布和摘要验证。`GET` 同路径指定 `digest` 恢复原报告，并返回 `current`、`stale` 或 `unverified` 及理由。GET 只复核输入摘要，无需重跑算法。能力通过 `space_analysis_publish` 与 `space_analysis_read` 发现。
+
+### 2026-11-07 CN-01 网络发现（开发候选，待接口双评）
+
+`GET /api/v2/chemistry/network-capabilities` 返回 `acp3.chemistry.network-capabilities.v1`。模型与生成 OpenAPI 的唯一源码为 `acp/api/chemistry_discovery.py::NetworkCapabilities`。包含 `backend_version`、既有 `/api/health` 的 `health` 回执、`scope=mounted_http_operations_only` 和 `capabilities`。后者按实际挂载 OpenAPI 的精确 path/method 投影 `graph_v2`、`graph_v1`、`legacy_graph`、`reaction_declaration`、`similarity_preview`，每项包含 `available`（bool）、`method`、相对 v2 的 `path`。不访问项目库、不调用被发现操作、不探测科学依赖或远端，不证明授权、科学适用性或依赖安装齐全。`health.candidate_revision` 是冻结契约候选，不能解释为当前进程源码 revision。
+
+客户端每次项目重读重新发现，无持久能力缓存。发现路由 404/405/501 表示发现不可用，能力保持未知而非零数据；旧图照常兼容读取，反应声明/分析入口停用并展示升级原因。发现响应损坏、schema 不符及 5xx 保持错误；schema 错误不得标为断连。Controller 请求适配器或动态连接 key 变化会清空旧支持判断，迟到发现响应拒绝为 `E_CONNECTION_CHANGED`。DSH 只读门保留发现与图读取，禁止暴露声明/分析操作；界面分别解释后端缺失与宿主只读限制。所有写入仍受原有服务端项目/CAS/授权门约束。
+
+实现与分层证据见 [CN-01 能力切片回执](../../../reports/bcb_network_audit_20261106/CN01_CAPABILITY_RECEIPT_20261107.md)。当前生产 8765 仅有 graph.v1，未部署此候选；这不是 CN-01 整包、双宿主真实网络或 CN-14 发布通过证明。
+
+CCCP分析基线为Morgan/Tanimoto/Butina，参考布局小样本classical MDS；样本与多样性达到实现条件且安装umap时使用固定seed的UMAP。Unknown电子态、TS角色和拓扑错误单列排除；分类不改变物种身份。分析结果仅为预览，尚未接通分析Artifact持久化、完整来源/能力协商与大项目缓存。前端显式采用参考坐标并局部避碰，最终显示距离不是严格化学度量。
+
+`cccp.chemistry.semantic.network.reaction_step`提供纯语义步骤预览，复用ReactionIR和validate_reaction，保留全部参与者/计量/诊断；不推导TS、方向或supported。该预览尚未作为新的持久化ReactionStep wire发布，旧claim接口不接受这些新增字段。
+
+2026-11-06 兼容补充：`acp3.chemistry.graph.v1` 的 species 节点 `metadata` 透传已登记的 `canonical_smiles`、`formula`、`charge`、`multiplicity`、`task_ids`、`identity_scheme`，仅作显示与来源查询，不重算身份或升级科学结论。缺失信息保持空值/未知，不构成严格 Species 等价证明；该补充不改变旧 B0/B1 wire。
+
 1. B1 的同 molecule key 聚图是读投影，不等于 `apply_group_merge` 业务归并，也不意味着同构象/同驻点。任务名、分子式、InChIKey 不可替代身份。
 2. 当前 identity 实现可能发出 `connectivity_only`、`stereo_ignored`、`multiplicity_not_used_by_bond_perception` 等警告；B1 不能据此证明完整 Chemical Species 身份正确。C0/C2 由 B 评审适用域，A 传递/展示警告；规则升级用新 scheme 与映射，不原地改写 mol_identity_v1 的键。
 3. 新 Species/Conformer/StationaryPoint/TS/ElementaryStep/Claim 独立建模；ReactionStep 允许多参与者与计量，TS 不按普通键图合并。具体 IR/claim schema 依架构 §10.4 的 C0 交接冻结，不在现行 `relation` 枚举偷偷增值。
@@ -221,3 +269,35 @@ class V2ChemistryNetworkResponse(BaseModel):
 6. 科学验证器 B 产出证据判定，A 的服务适配验证引用/项目/attempt/revision 后更新 claim 投影。计算终态与证据结论独立；错端点保留原假设并追加证据，不删除。
 
 退出门与任务进度仅在架构 §10.6—10.8 登记；本文的 B0/B1 历史计数不是 C2/C4 的 PASS。
+
+### 2026-11-07 CN-02 跨层候选（DRAFT，非 HTTP）
+
+新增 [科学引用候选](acp3-contracts/chemistry/network-science.candidate.schema.json) 和 [快照页候选](acp3-contracts/network/snapshot-page.candidate.schema.json)。前者由 `cccp.chemistry.network` 解码，复用 `ReactionIR`、`ComparisonConditions`、`Unknown` 和既有结论词汇；后者由 `acp.api.chemistry_network_contracts` 校验，分离项目、任务/attempt、Artifact、快照边界和显示代理。前端 `chemistryGraph.parseSnapshotPage` 仅做结构与引用校验，科学结论仍由生产者负责。模型生成的 schema 表示形状；项目、版本、边端点、缺失 attempt、引用完整性等跨对象约束还必须执行相应校验器。
+
+候选没有 HTTP 路由、自动降级、持久化写入或执行路径。现行图 v1/v2 继续原语义，旧有 v2 内容摘要不能充当一致快照游标。`not_evaluated` 仍是既有科学结论值，界面可明确呈现“未评估”；任务 `COMPLETED` 始终只记录执行事实。A/B 完成接口双评前不得宣称冻结或将候选字段写进旧版响应。
+
+契约差异、兼容矩阵、共享样本与独立 CCCP 安装证据见 [CN-02 回执](../../../reports/bcb_network_audit_20261106/CN02_CONTRACT_RECEIPT_20261107.md)。
+
+### CN-03 浏览材料投影
+
+Graph v2 接受可选参数 `include_browse=true`。项目文件读取授权通过后，读取该项目根目录中已准备的 `network-browse-index.v1.json`。文件使用 `acp3.chemistry.browse-index.v1`，由项目作用域及当前 TaskIndex 绑定共同筛选。匹配记录投影到任务节点 `metadata.research_materials`，包括本地观测的材料路径、摘要、帧定位和状态冲突。材料路径相对于已授权项目目录。读取采用 Data 的项目文件大小、行数和链接限制。
+
+构象集合成员可用 `GET /api/v2/projects/{project_id}/chemistry/collection-frame` 按 `task_id`、`path`、`sha256` 和 `frame_index` 读取。参数取自当前项目图的 `collection_member` 引用。端点重新核对任务绑定、索引与源文件的独立读取权限、完整文件摘要及帧序号和起始行。成功返回 `acp3.chemistry.collection-frame.v1`，包括原引用和单帧 `xyz`。缺少当前引用时为 404，摘要、帧定位或任务绑定变化时为 409，超过 Data 读取预算时为 413，缓存不可用时为 503。响应只表达历史集合成员的几何来源。构象归属、原子映射、电子态和计算准入由各自契约验证。GET 只读取本地 Data，不启动分析或远端传输。挂载能力由 `collection_frame` 报告。
+
+已准备的集合可显式调用 `POST /api/v2/projects/{project_id}/chemistry/prepare-collection-frame`，请求提供 `job_id`、`attempt`、`artifact_id`、`generation`、`digest`、`frame_index` 与 `line_start`。端点要求现有来源读权限和写权限，通过 Data 准备记录核验集合工件的当前代次、完整摘要和原始字节，再发布确定性的单帧 `artifact_ref`。响应 `acp3.chemistry.prepared-collection-frame.v1` 同时携带 `xyz`。当前支持已登记的 `all_conformers` 与 `confsearch_final_conformers` 集合。没有准备记录时返回资源未准备，代次过期返回冲突。该操作只发布本地衍生工件。挂载能力由 `prepare_collection_frame` 报告。
+
+已发布的构象分析报告可通过 `GET /api/v2/projects/{project_id}/chemistry/conformer-analysis/{job_id}/{attempt}/{artifact_id}` 读取，查询参数 `generation` 和 `digest` 必填。响应 `acp3.chemistry.conformer-analysis-read.v1` 包含精确 `artifact_ref`、原始 `sources` 与 `report`。读取重新授权报告及每个输入帧和原集合，核对项目、作用域及完整摘要。资源缺失或损坏显式报错。返回的是发布时的分析版本，原任务后来重跑也可以授权读取历史报告。读取不运行算法或准备文件，且返回 `Cache-Control: no-store`。挂载能力由 `conformer_analysis_read` 报告。
+
+任务详情通过 `GET /api/v2/projects/{project_id}/chemistry/conformer-analysis/{job_id}/{attempt}` 发现指定尝试的可读版本，能力键为 `conformer_analysis_list`。响应为 `acp3.chemistry.conformer-analysis-list.v1`，包含 `project_id`、`job_id`、`attempt` 及 `items`。每项仅含 `resource_id`、`generation`、`digest`。服务端使用既有 ArtifactStore，重新验证报告与来源链权限后才返回引用。目录扫描以 256 个条目为限，报告体核验预算为 8 MiB。超限返回 413，用户仍可按完整引用直接读取。列表缓存策略为 `no-store`。
+
+索引缺失、损坏、截断或任务绑定失效时，图返回对应诊断。浏览字段参与快照摘要。材料可用性描述准备索引时的本地观测，实际文件读取仍走项目文件授权，计算准入仍走现有工作流契约。浏览缓存的准备由对账器独立执行。[CN-03 对账回执](../../../reports/bcb_network_audit_20261106/CN03_RECONCILIATION_20261107.md)
+
+### CN-04 二维描绘投影
+
+Graph v2 可选参数 `include_depictions=true` 读取已授权项目中的 `network-depictions.v1.json`。描绘绑定登记的异构 SMILES、身份方案、电荷、多重度、结构源 UID 和内容摘要。图核对当前登记及结构归属，再把已准备的描绘附在匹配物种和结构的 `metadata.depiction`。绘图规则与工具版本保存在产物中，内容版本用于前端缓存。未知拓扑、缺绘图依赖、TS 和源文件缺失分别保留状态。
+
+产物由显式准备操作生成。读取使用已有项目文件授权及限额，校验封闭的被动 SVG 路径格式。缓存缺失、损坏、截断和绑定不符分别给出诊断。界面负责图像背景和科学属性展示。[CN-04 描绘回执](../../../reports/bcb_network_audit_20261106/CN04_DEPICTION_RECEIPT_20261107.md)
+
+### CN-05 主画布
+
+网络模块请求 Graph v2 时同时请求已准备的描绘与浏览索引。项目图授权通过后，任一附加项目文件读取权限不足会返回对应不可用诊断，图节点仍可查看。物种卡片在原画布保留名称、二维图或缺图提示，以及明确登记的构象与任务摘要。主画布适配只计算当前可见元素，卡片模式的自动适配上限为 1.25 倍。筛选和次要操作收进可用键盘和触控打开的折叠区。[CN-05 卡片回执](../../../reports/bcb_network_audit_20261106/CN05_CARD_RECEIPT_20261107.md)

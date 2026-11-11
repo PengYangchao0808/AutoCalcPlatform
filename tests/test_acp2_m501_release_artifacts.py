@@ -296,7 +296,8 @@ def test_static_manifest_detects_tampering_and_unlisted_files() -> None:
         manifest = helper.build_manifest(
             target, release_id="acp2-experience-test", package_version="0.0.1"
         )
-        helper.write_manifest(target, manifest)
+        written = helper.write_manifest(target, manifest)
+        assert written.read_bytes() == helper.manifest_text(manifest).encode("utf-8")
         assert helper.verify_manifest(target)["digest"] == manifest["digest"]
         (target / "js" / "app.js").write_text("console.log(2);\n", encoding="utf-8")
         with pytest.raises(helper.StaticAssetDigestError):

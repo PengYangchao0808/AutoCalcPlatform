@@ -334,7 +334,7 @@ class TaskIndex:
 
     def list_by_project(self, project_id: str, limit: int = 200) -> list[dict[str, Any]]:
         rows = self._query(
-            "SELECT * FROM tasks WHERE project_id=? ORDER BY created_at DESC LIMIT ?",
+            "SELECT * FROM tasks WHERE project_id=? ORDER BY created_at DESC, task_id ASC LIMIT ?",
             (project_id, limit),
         )
         return [dict(r) for r in rows]

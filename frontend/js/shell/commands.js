@@ -37,12 +37,70 @@ ACPShell.commands = (function () {
   var context = null;
   var layout = null;
   var nav = null;
+  var historyBound = false, historyReady = false, historyIndex = 0, replaying = false;
+  var historySession = String(Date.now()) + "-" + Math.random().toString(36).slice(2);
+
+  // Standalone navigation owns only this page's entries; embedded hosts own
+  // their browser history. Stored patches contain references, never structures.
+  function historyWindow() {
+    if (ACPShell.env && ACPShell.env.host() !== "acp-web") return null;
+    return window.history && window.addEventListener ? window : null;
+  }
+  function rememberNavigation() {
+    if (replaying) return;
+    var win = historyWindow(), model = navigation();
+    if (!win || !model || !context) return;
+    var view = model.getState(), focus = context.getSnapshot(), patch = {};
+    ["projectId", "taskRef", "networkNodeId", "objectFocus", "questionRef", "editRef"].forEach(function (key) {
+      patch[key] = focus[key] == null ? null : focus[key];
+    });
+    if (focus.structureRef && focus.structureRef.kind !== "inline-xyz") {
+      patch.structureRef = {};
+      ["kind", "jobId", "entryId", "structureId", "nodeId", "path", "frameIndex", "attempt", "projectId", "contentChecksum", "moleculeIdentityKey", "view", "name", "source"].forEach(function (key) {
+        var value = focus.structureRef[key];
+        if (typeof value === "string" || typeof value === "number") patch.structureRef[key] = value;
+      });
+    } else patch.structureRef = null;
+    var entry = { session: historySession, index: historyIndex, guide: view.guide,
+      surface: view.primaryView, route: layout && layout.getCurrentWorkspace ? layout.getCurrentWorkspace() : null, mode: view.mode, patch: patch };
+    var previous = win.history.state && win.history.state.acpNext;
+    if (historyReady && previous && JSON.stringify([previous.guide, previous.surface, previous.route, previous.mode, previous.patch]) ===
+      JSON.stringify([entry.guide, entry.surface, entry.route, entry.mode, entry.patch])) return;
+    if (historyReady) entry.index = ++historyIndex;
+    var saved = Object.assign({}, win.history.state || {}, { acpNext: entry });
+    try {
+      win.history[historyReady ? "pushState" : "replaceState"](saved, "");
+      historyReady = true;
+    } catch (error) { /* history is optional on restricted hosts */ }
+  }
+  function bindHistory() {
+    var win = historyWindow();
+    if (!win || historyBound) return;
+    historyBound = true;
+    win.addEventListener("popstate", function (event) {
+      var entry = event.state && event.state.acpNext, model = navigation();
+      if (!entry || entry.session !== historySession || !model) return;
+      var plan = entry.guide ? model.planGoHome() : entry.mode && entry.mode !== "normal"
+        ? model.planOpenMode(entry.mode) : model.planSwitchSurface(entry.route || entry.surface);
+      plan.patch = entry.patch;
+      if (entry.route === "molecular" || entry.route === "execution") plan.route = entry.patch && (entry.patch.structureRef || entry.patch.taskRef) ? entry.route : "research";
+      plan.source = "shell.history";
+      replaying = true;
+      var outcome;
+      try { outcome = applyPlan(plan); } finally { replaying = false; }
+      if (!outcome.ok) {
+        var delta = historyIndex - entry.index;
+        if (delta) win.history.go(delta);
+      } else historyIndex = entry.index;
+    });
+  }
 
   function init(deps) {
     deps = deps || {};
     if (deps.context) context = deps.context;
     if (deps.layout) layout = deps.layout;
     if (deps.navigation !== undefined) nav = deps.navigation;
+    bindHistory();
     return true;
   }
 
@@ -140,7 +198,7 @@ ACPShell.commands = (function () {
     if (model && typeof model.commit === "function") model.commit(plan);
 
     // 5. One layout switch, then the panel method.
-    var target = plan.panel ? resolvePanel(plan.panel.bindsField, plan.panel.providesTag) : null;
+    var target = plan.panel ? resolvePanel(plan.strictCapability ? null : plan.panel.bindsField, plan.panel.providesTag) : null;
     var route = plan.route;
     if (plan.routeFromPanel) route = target ? target.workspaceId : (plan.fallbackRoute || null);
     if (plan.skipNavigate) route = null;
@@ -149,6 +207,7 @@ ACPShell.commands = (function () {
 
     var ref = plan.restoreReturn ? restored : plan.ref;
     var delivered = plan.method ? callInstance(target, plan.method, ref) : false;
+    rememberNavigation();
     return result(true, {
       targetInstanceId: target ? target.instanceId : null,
       workspace: target ? target.workspaceId : null,
@@ -166,6 +225,11 @@ ACPShell.commands = (function () {
   function dispatch(plan) { return applyPlan(plan); }
 
   // ── semantic entries (§13.16.9) ──────────────────────────────────────────
+
+  function goHome() {
+    var model = navigation();
+    return model && model.planGoHome ? dispatch(model.planGoHome()) : result(false, { error: "navigation unavailable" });
+  }
 
   /** Guide / first-object entry: start a study on the Canvas surface. */
   function startResearch(ref) {
@@ -260,8 +324,8 @@ ACPShell.commands = (function () {
     if (!model || typeof model.planOpenStructure !== "function") {
       // Pre-navigation fallback (a shell with no model): previous behaviour.
       var legacyTarget = resolvePanel("structureRef", "structure.render");
-      if (!ref.preview) navigate(legacyTarget, legacyTarget ? legacyTarget.workspaceId : null);
       var legacyApplied = context && context.setFocus ? context.setFocus({ structureRef: ref }, source) : null;
+      if (!ref.preview) navigate(legacyTarget, legacyTarget ? legacyTarget.workspaceId : "molecular");
       var legacyVia = callInstance(legacyTarget, "loadStructure", ref);
       return result(true, {
         targetInstanceId: legacyTarget ? legacyTarget.instanceId : null,
@@ -285,8 +349,8 @@ ACPShell.commands = (function () {
       if (ref.workflow) taskRef.workflow = String(ref.workflow);
       var source = typeof ref.source === "string" && ref.source ? ref.source : "shell.commands.openTask";
       var target = resolvePanel("taskRef", "energy.profile");
+      var applied = context && context.setFocus ? context.setFocus({ taskRef: taskRef, structureRef: null }, source) : null;
       navigate(target, "execution");
-      var applied = context && context.setFocus ? context.setFocus({ taskRef: taskRef }, source) : null;
       var via = callInstance(target, "openTask", taskRef);
       return result(true, {
         targetInstanceId: target ? target.instanceId : null,
@@ -420,6 +484,7 @@ ACPShell.commands = (function () {
     applyPlan: applyPlan,
     applyNavigationPlan: applyPlan,
     // ACP3 semantic entries
+    goHome: goHome,
     startResearch: startResearch,
     openResearchObject: openResearchObject,
     openValidation: openValidation,

@@ -1,0 +1,112 @@
+{
+  "status": "PASS",
+  "evidence": "isolated browser fixture, not BCB or DSH host",
+  "results": [
+    {
+      "scenario": "new",
+      "state": "ready",
+      "buttons": [
+        {
+          "label": "声明反应假设",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "label": "分析结构相似性",
+          "disabled": false,
+          "title": ""
+        }
+      ]
+    },
+    {
+      "scenario": "old",
+      "state": "ready",
+      "buttons": [
+        {
+          "label": "声明反应假设",
+          "disabled": true,
+          "title": "能力未确认；请连接支持网络能力发现的后端版本"
+        },
+        {
+          "label": "分析结构相似性",
+          "disabled": true,
+          "title": "能力未确认；请连接支持网络能力发现的后端版本"
+        }
+      ]
+    },
+    {
+      "scenario": "broken",
+      "state": "error",
+      "buttons": [
+        {
+          "label": "声明反应假设",
+          "disabled": true,
+          "title": "能力未确认；请连接支持网络能力发现的后端版本"
+        },
+        {
+          "label": "分析结构相似性",
+          "disabled": true,
+          "title": "能力未确认；请连接支持网络能力发现的后端版本"
+        }
+      ]
+    },
+    {
+      "scenario": "failure",
+      "state": "error",
+      "buttons": [
+        {
+          "label": "声明反应假设",
+          "disabled": true,
+          "title": "能力未确认；请连接支持网络能力发现的后端版本"
+        },
+        {
+          "label": "分析结构相似性",
+          "disabled": true,
+          "title": "能力未确认；请连接支持网络能力发现的后端版本"
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "mode": "new",
+      "method": "GET",
+      "path": "/chemistry/network-capabilities"
+    },
+    {
+      "mode": "new",
+      "method": "GET",
+      "path": "/projects/proj-a/chemistry/graph-v2"
+    },
+    {
+      "mode": "new",
+      "method": "GET",
+      "path": "/favicon.ico"
+    },
+    {
+      "mode": "old",
+      "method": "GET",
+      "path": "/chemistry/network-capabilities"
+    },
+    {
+      "mode": "old",
+      "method": "GET",
+      "path": "/projects/proj-a/chemistry/graph-v2"
+    },
+    {
+      "mode": "old",
+      "method": "GET",
+      "path": "/projects/proj-a/chemistry/graph"
+    },
+    {
+      "mode": "broken",
+      "method": "GET",
+      "path": "/chemistry/network-capabilities"
+    },
+    {
+      "mode": "failure",
+      "method": "GET",
+      "path": "/chemistry/network-capabilities"
+    }
+  ]
+}

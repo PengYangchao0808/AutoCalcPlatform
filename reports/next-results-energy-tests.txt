@@ -1,0 +1,28 @@
+# acp2_energy_profile
+  ok - descriptor + instance surface match the module contract
+  ok - mount without a task shows the empty state and performs no fetch
+  ok - taskRef loads energy-graph through the adapter and renders the canonical SVG
+  ok - fixture mode renders the fixture energy view offline with a visible badge
+  ok - HTTP failure is an explicit error state and retry really re-fetches
+  ok - empty series is a declared empty state, not a fake curve
+  ok - null points stay null (warned) and never reach the SVG as zero/NaN
+  ok - toRendererData maps frames/series/annotations without leaking the envelope
+  ok - candidate band renders and a point/annotation click locates the structure frame
+  ok - save candidate: role selection, revision payload, saved state and projected band
+  ok - save candidate: 409 conflict refreshes the list and surfaces a retryable error
+  ok - save candidate: missing candidate client is explicit and never fabricates success
+  ok - save candidate: fixture data is visibly non-saveable
+  ok - candidate drawer: server list, detail fields and row selection
+  ok - candidate drawer: remove uses expected_revision and empties the list
+  ok - candidate drawer: remove 409 refreshes the server list and surfaces the conflict
+  ok - candidate drawer: rename reuses the idempotent save path
+  ok - candidate drawer: empty server list is an explicit empty state
+  ok - adapter keeps viewType / xAxisMode / defaultSeries for renderer selection
+  ok - structureRef-only context still resolves the owning job's energy profile
+  ok - resize re-renders the ready chart without dropping the state
+  ok - denied view maps to the error surface with its reason
+  ok - missing canonical renderer degrades to a local error, never a blank panel
+  ok - dispose is idempotent and late responses never write the DOM
+  ok - scoped task refuses foreign project and historical attempt without fetching a current curve
+
+25 passed, 0 failed

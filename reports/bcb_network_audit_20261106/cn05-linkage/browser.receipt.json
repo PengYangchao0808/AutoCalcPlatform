@@ -1,0 +1,56 @@
+{
+  "next": {
+    "project": "a1399ced-ccdc-4678-98b5-304346a2a190",
+    "job": "cn14-conformer-report-fixture",
+    "currentAttempt": 2,
+    "restoredAttempt": 1,
+    "versions": [
+      {
+        "digest": "sha256:a1c30efeb8ea9e5ce4832463732ae7f9e735576b15572fb9744df8a766ff8519",
+        "threshold": 0.1,
+        "sources": 3
+      },
+      {
+        "digest": "sha256:fa78cfdf08233c3e883cd8a1a675950b2f07fa9c4564275f41a01ce72d8a0aeb",
+        "threshold": 0.5,
+        "sources": 3
+      }
+    ],
+    "invalidDigestRefused": true,
+    "foreignProjectStatus": 404,
+    "bottomBarTask": "cn14-conformer-report-fixture",
+    "layout": {
+      "rows": 9,
+      "overlapCount": 0,
+      "horizontalOverflow": 0,
+      "widestControl": 316
+    }
+  },
+  "dsh": {
+    "project": "a1399ced-ccdc-4678-98b5-304346a2a190",
+    "job": "cn14-conformer-report-fixture",
+    "currentAttempt": 2,
+    "restoredAttempt": 1,
+    "versions": [
+      {
+        "digest": "sha256:a1c30efeb8ea9e5ce4832463732ae7f9e735576b15572fb9744df8a766ff8519",
+        "threshold": 0.1,
+        "sources": 3
+      },
+      {
+        "digest": "sha256:fa78cfdf08233c3e883cd8a1a675950b2f07fa9c4564275f41a01ce72d8a0aeb",
+        "threshold": 0.5,
+        "sources": 3
+      }
+    ],
+    "invalidDigestRefused": true,
+    "foreignProjectStatus": 404,
+    "bottomBarTask": "cn14-conformer-report-fixture",
+    "layout": {
+      "rows": 9,
+      "overlapCount": 0,
+      "horizontalOverflow": 0,
+      "widestControl": 316
+    }
+  }
+}

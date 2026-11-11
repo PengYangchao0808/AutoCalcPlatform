@@ -16,10 +16,10 @@ module.exports.register = async function (h) {
     value.sideWidth = 45; value.projectId = "do-not-store";
     assert(a.preferences.save("molecular", value).persisted);
     const b = setup(storage), recipe = b.recipes.get("molecular");
-    assertEq(recipe.panels.map(p => p.slot + ":" + p.moduleId), ["main:task-config", "side:molecule-viewer", "bottom:task-explorer"]);
+    assertEq(recipe.panels.map(p => p.slot + ":" + p.moduleId), ["main:molecule-viewer"]);
     assertEq(b.preferences.get("research"), b.preferences.defaults("research"));
     assert(!JSON.stringify(saved).includes("do-not-store"));
-    assertEq(recipe.panels[1].instanceId, "shared-viewer");
+    assertEq(recipe.panels[0].instanceId, "shared-viewer");
   });
   await test("layout preferences reject duplicate panels, unknown modules, missing main and invalid sizes", function () {
     const a = setup({ getItem: () => null, setItem() {} });
@@ -46,8 +46,7 @@ module.exports.register = async function (h) {
     value.side = "node-status";
     assert(a.preferences.save("molecular", value).persisted);
     const recipe = a.recipes.get("molecular");
-    assertEq(recipe.panels.find((p) => p.slot === "side").moduleId, "node-status");
-    assertEq(recipe.panels.find((p) => p.slot === "side").instanceId, "node-status");
+    assertEq(recipe.panels.length, 1, "structure viewer stays full width");
   });
 
   await test("layout picker hides context-owned modules while old v2 layouts stay valid", function () {
@@ -56,7 +55,7 @@ module.exports.register = async function (h) {
     ["task-wizard", "job-edit", "nmr-report", "tsmode-editor", "s2-scan", "node-status", "approval-card", "capability-form", "path-view", "pes-handoff", "mechanism-plan", "research-record"].forEach(function (id) {
       assert(!picker[id], id + " must not be offered as a free panel");
     });
-    assert(picker["config-workspace"] && picker["results-workspace"], "owning hosts remain selectable");
+    assert(picker["config-workspace"] && !picker["results-workspace"], "owning hosts remain selectable");
     const value = a.preferences.defaults("molecular"); value.side = "nmr-report";
     assert(a.preferences.save("molecular", value).persisted, "legacy module id accepted for saved-layout compatibility");
   });
@@ -79,7 +78,7 @@ module.exports.register = async function (h) {
     // (main) / scientific conclusion RIGHT (side). A retired v1 layout cannot
     // resurrect the old results-main geometry either.
     assertEq(a.recipes.get("execution").panels.map((p) => p.slot + ":" + p.moduleId),
-      ["main:molecule-viewer", "side:results-workspace"]);
+      ["main:energy-profile"]);
   });
 
   // ── research-slot migration (network contract §6): ONE-TIME ──────────

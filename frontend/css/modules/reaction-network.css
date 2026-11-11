@@ -237,6 +237,60 @@
   gap: 2px;
 }
 
+.acp-net-compact-toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.acp-net-compact-toolbar > .acp-net-search {
+  flex: 1 1 144px;
+  min-width: 0;
+  min-height: 44px;
+  background: var(--net-bg-inset, var(--bg-canvas));
+  color: var(--net-fg, var(--text-primary));
+}
+
+.acp-net-compact-toolbar > .acp-net-tool,
+.acp-net-disclosure > summary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.acp-net-disclosure > summary::after {
+  content: "⌄";
+  margin-inline-start: 0.35em;
+}
+
+.acp-net-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.acp-net-disclosure > summary:focus-visible {
+  outline: 2px solid var(--net-focus);
+  outline-offset: 2px;
+}
+
+.acp-net-disclosure-panel {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  z-index: 6;
+  padding: 8px;
+  background: var(--net-bg-panel, var(--bg-canvas));
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.acp-net-disclosure-panel button {
+  min-height: 44px;
+}
+
 .acp-net-counts,
 .acp-net-dropped {
   margin: 0;
@@ -401,6 +455,26 @@
 .acp-net-swatch.is-relation-shared_structure { border-top: 2px dotted var(--viewer-overlay); }
 .acp-net-swatch.is-relation-verified_relation { border-top: 2px solid var(--accent); }
 .acp-net-swatch.is-relation-hypothesis { border-top: 2px dashed var(--amber); }
+/* Display-only relations: thin dotted/dashed swatches that mirror the canvas. */
+.acp-net-swatch.is-relation-similarity { border-top: 2px dotted var(--shell-violet); }
+.acp-net-swatch.is-relation-scan_order { border-top: 2px dashed var(--viewer-overlay); }
+.acp-net-swatch.is-relation-reaction_participant {
+  height: 2px;
+  border: 0;
+  background: repeating-linear-gradient(to right, var(--text-tertiary) 0 10px,
+    transparent 10px 13px, var(--text-tertiary) 13px 15px, transparent 15px 18px);
+}
+
+.acp-net-trace {
+  margin-block: 0.5rem;
+}
+
+.acp-net-trace-content {
+  max-height: 14rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 /* Claim swatches: ring colour + width, matching the canvas border encoding. */
 .acp-net-swatch.is-claim-supported,
@@ -439,7 +513,7 @@
   overflow: hidden;
   border: 1px solid var(--border-default);
   border-radius: 8px;
-  background-color: var(--bg-canvas);
+  background-color: var(--net-bg-canvas, var(--bg-canvas));
   background-image:
     linear-gradient(rgba(var(--text-secondary-rgb), .03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(var(--text-secondary-rgb), .03) 1px, transparent 1px);
@@ -971,21 +1045,72 @@
 
 .acp-net-detail-row {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
   font-size: 13px;
+  line-height: 1.45;
 }
 
+/* A long label (cluster representative, evidence ref) yields to the value
+   instead of pushing the row past the panel edge. Half the row is its cap, so
+   `报告 SHA-256 摘要` stays on one line and the digest does the wrapping. */
 .acp-net-detail-label {
   flex: 0 0 auto;
+  min-width: 0;
+  max-width: 50%;
   color: var(--text-secondary);
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .acp-net-detail-value {
+  flex: 1 1 0;
+  min-width: 0;
   overflow-wrap: anywhere;
   text-align: right;
   font-weight: 500;
+}
+
+/* The inspector is 300–360 px wide: report fields stack instead of sharing the
+   toolbar's single wrapping row. Inputs and the version select fill the column;
+   the select's intrinsic option width is capped, never added to the panel. */
+.acp-net-report-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.acp-net-report-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.acp-net-report-form input.acp-net-control,
+.acp-net-report-form select.acp-net-control {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  cursor: text;
+}
+
+.acp-net-report-form select.acp-net-control {
+  cursor: pointer;
+}
+
+/* The action is a button, not a full-width text field. */
+.acp-net-report-form > button.acp-net-control {
+  align-self: flex-start;
+  min-height: 28px;
 }
 
 .acp-net-detail-link {
@@ -1098,17 +1223,24 @@
 
 /* ── container-width modes (ResizeObserver, not window.innerWidth) ───── */
 
-/* Every grid/flex child may shrink: no implicit min-content floor. */
+/* Every grid/flex child may shrink horizontally: no implicit min-content floor.
+   The inspector's vertical stack is deliberately NOT in this list: a
+   `min-height: 0` on a column-flex item lets it shrink below its text, so the
+   detail rows collapse onto each other. The panel scrolls instead. */
 .acp-net-body > *,
 .acp-net-controls > *,
 .acp-net-summary > *,
 .acp-net-legend > *,
 .acp-net-hover > *,
-.acp-net-detail > *,
 .acp-net-viewport,
 .acp-net-list {
   min-width: 0;
   min-height: 0;
+}
+
+/* Inspector children shrink in width only; their height stays intrinsic. */
+.acp-net-detail > * {
+  min-width: 0;
 }
 
 @media (min-width: 1200px) {
@@ -1195,6 +1327,11 @@
     gap: 2px;
   }
 
+  /* Stacked: the label is its own line, so the half-row cap no longer applies. */
+  .acp-net-detail-label {
+    max-width: 100%;
+  }
+
   .acp-net-detail-value {
     text-align: left;
   }
@@ -1209,4 +1346,34 @@
   .acp-net * {
     transition: none !important;
   }
+}
+
+.acp-net:not([data-acp-module-state="ready"]) .acp-net-tools { display: none; }
+
+.acp-net-reaction-editor {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  max-height: 360px;
+  overflow: auto;
+}
+.acp-net-reaction-participant {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(90px, 140px) 70px;
+  align-items: center;
+  gap: 8px;
+}
+
+.acp-net-capability-reason {
+  flex-basis: 100%;
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-control:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }

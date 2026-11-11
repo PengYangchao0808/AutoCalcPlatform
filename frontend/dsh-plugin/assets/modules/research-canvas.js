@@ -73,7 +73,7 @@
   var ZH = {
     "next.canvas.kicker": "机理绘图 · 本地草稿",
     "next.canvas.title": "记录结构与假设",
-    "next.canvas.lead": "浏览器只保存这份草稿、撤销历史与 dirty 状态；解析与 Chemical IR 全部由服务端生成，不会提交计算。",
+    "next.canvas.lead": "导入分子结构，或整理已有计算文件。解析不会启动计算。",
     "next.canvas.doc.clean": "草稿未修改",
     "next.canvas.doc.dirty": "草稿已修改（尚未保存到本地）",
     "next.canvas.action.analyse": "解析研究内容",
@@ -91,8 +91,8 @@
     "next.canvas.state.kept": "导航前保留了本地草稿。",
     "next.canvas.blocked.project": "未选择项目：草稿只保存在本地（保存/导出）。服务端解析与 IR 需要真实的 project_id，界面不会用占位项目发送请求。",
     "next.canvas.blocked.no_document": "还没有可解析的内容：先粘贴或导入结构。",
-    "next.canvas.blocked.save_project": "对象保存协议尚未交付（ChemicalDocument 仍是 C0 未完成项）：只能保存本地草稿或导出。项目网络没有被更新。",
-    "next.canvas.blocked.confirm_network": "保存协议尚未交付，无法把研究对象写入项目，因此不能进入网络。项目网络没有被更新。",
+    "next.canvas.blocked.save_project": "当前可保存本地草稿或导出；暂不支持将草稿加入网络。",
+    "next.canvas.blocked.confirm_network": "草稿尚未加入项目网络，请先保存到本地。",
     "next.canvas.blocked.unavailable": "导入接口不可用：HTTP {status}。草稿仍保存在本地。",
     "next.canvas.blocked.failed": "解析/导入失败：{message}。草稿仍保存在本地。",
     "next.canvas.blocked.module": "结构导入面板不可用：模块未注册。草稿仍可保存/导出。",
@@ -774,6 +774,40 @@
 
       bar.appendChild(head);
       root.appendChild(bar);
+      var intake = el("section", "acp-canvas-intake"), entries = el("div", "acp-segmented acp-canvas-modes");
+      entries.setAttribute("role", "group"); entries.setAttribute("aria-label", "节点来源");
+      var structures = el("button", "", "分子结构 / 绘制"), results = el("button", "", "导入计算任务节点");
+      structures.type = results.type = "button";
+      structures.setAttribute("aria-pressed", "true"); results.setAttribute("aria-pressed", "false");
+      var inventory = el("section", "acp-result-inventory"); inventory.hidden = true;
+      var queue = el("div", "acp-result-queue"), drop = el("button", "acp-file-drop", "选择或拖入计算文件"), pick = el("input");
+      pick.type = "file"; pick.multiple = true; pick.hidden = true; pick.accept = ".out,.hess,.log,.fchk,.xyz,.xtb,.engrad"; pick.setAttribute("aria-label", "选择已有计算结果文件");
+      drop.type = "button"; drop.appendChild(el("small", "", "ORCA · Gaussian · xTB · XYZ / 每个文件最多 20 MiB"));
+      var table = el("div", "acp-result-inventory-list"), notice = el("p", "acp-result-note", "文件清单仅保留在本页。驻点性质、能量与网络关联需完成结果解析后确认。");
+      queue.appendChild(drop); queue.appendChild(pick); queue.appendChild(notice); queue.appendChild(table);
+      var preview = el("aside", "acp-result-preview"); preview.appendChild(el("h3", "", "构型与网络挂载")); preview.appendChild(el("div", "acp-result-empty", "尚无可预览构型")); preview.appendChild(el("p", "", "当前支持整理文件清单。计算结果解析与入网暂不可用；结构坐标可通过分子结构入口解析并查看三维构型。"));
+      var confirm = el("button", "acp-primary", "引入选中节点至化学网络"); confirm.type = "button"; confirm.disabled = true; confirm.title = "请等待计算结果解析与入网功能可用"; preview.appendChild(confirm);
+      inventory.appendChild(queue); inventory.appendChild(preview);
+      function setMode(resultMode) { inventory.hidden = !resultMode; bodyWrap.hidden = resultMode; structures.setAttribute("aria-pressed", String(!resultMode)); results.setAttribute("aria-pressed", String(resultMode)); root.setAttribute("data-intake-mode", resultMode ? "results" : "structure"); }
+      results.addEventListener("click", function() { setMode(true); }); structures.addEventListener("click", function() { setMode(false); });
+      drop.addEventListener("click", function() { pick.click(); });
+      function addFiles(files) {
+        Array.prototype.forEach.call(files || [], function(file) {
+          var row = el("article", "acp-result-inventory-row"); row.appendChild(el("strong", "", file.name));
+          var summary = el("p", "", "正在识别来源…"), badge = el("span", "acp-badge", "待解析"); row.appendChild(badge); row.appendChild(summary); table.appendChild(row);
+          if (file.size > 20 * 1024 * 1024) { summary.textContent = "文件超过 20 MiB，请选择更小的文件。"; return; }
+          file.text().then(function(text) {
+            if (disposed) return;
+            var software = /O\s+R\s+C\s+A|ORCA TERMINATED|Program Version.*ORCA/i.test(text) ? "ORCA" : /Gaussian, Inc|Entering Gaussian System|Gaussian \d+|Normal termination of Gaussian/i.test(text) ? "Gaussian" : /xtb version|x T B|GFN[12]-xTB/i.test(text) ? "xTB" : /\.xyz$/i.test(file.name) ? "XYZ" : "未知来源";
+            summary.textContent = software + " · " + (file.size / 1024).toFixed(1) + " KB · 尚未上传";
+          }).catch(function(err) { summary.textContent = "读取失败：" + err.message; });
+        });
+      }
+      pick.addEventListener("change", function() { addFiles(pick.files); pick.value = ""; });
+      drop.addEventListener("dragover", function(e) { e.preventDefault(); drop.classList.add("is-dragging"); });
+      drop.addEventListener("dragleave", function() { drop.classList.remove("is-dragging"); });
+      drop.addEventListener("drop", function(e) { e.preventDefault(); drop.classList.remove("is-dragging"); addFiles(e.dataTransfer.files); });
+      entries.appendChild(structures); entries.appendChild(results); intake.appendChild(entries); intake.appendChild(inventory); root.appendChild(intake);
 
       var bodyWrap = el("div", "acp-canvas-body", null);
       var host = el("div", "acp-canvas-host", null);

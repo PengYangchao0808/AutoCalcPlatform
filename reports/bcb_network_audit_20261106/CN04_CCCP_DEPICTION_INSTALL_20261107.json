@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "scope": "standalone wheel installed without dependencies; drawing verified after explicitly enabling the existing user-site provider",
+  "wheel_sha256": "d775d9941ddcb6cace789588909628bcd5ecdd1857f513d4264634843c7f69b9",
+  "missing_provider": "backend_not_importable",
+  "specimens": [
+    {
+      "label": "INT_S",
+      "source_uid": "ss_21f4c557152ccb240815b8b6",
+      "structure_checksum": "sha256:0dcd6859f5bff5ce727f4b92f9a2dde5d399d9d50394f816e757f77db73b7a5f",
+      "svg_sha256": "9f2b8f066fa3597a571a223bd04a11959d983f9e3a7a4d4409ba205e57ffd58a",
+      "renderer_version": "2026.03.3"
+    },
+    {
+      "label": "INT_P",
+      "source_uid": "ss_e766623018d1d5757d9f810e",
+      "structure_checksum": "sha256:6ae6f6d2f5047dc8538f8a1f3825319a83b629435908cd7c93d02c743c533cd7",
+      "svg_sha256": "3a9b3e165669d7503cfccb8914f7692655d11886aa1a59eb98979df6452b5aae",
+      "renderer_version": "2026.03.3"
+    }
+  ]
+}

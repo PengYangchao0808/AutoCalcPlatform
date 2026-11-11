@@ -33,6 +33,25 @@ def single_geometry(text: str) -> dict[str, Any] | None:
     except (ValueError, IndexError, TypeError):
         return None
 
+def collection_frame_xyz(text: str, frame_index: int, line_start: int) -> str:
+    """Extract the indexed frame, checking its ordinal and line against the file."""
+    lines = text.splitlines(keepends=True)
+    offset = 0
+    for ordinal in range(frame_index + 1):
+        while offset < len(lines) and not lines[offset].strip():
+            offset += 1
+        if offset >= len(lines) or offset >= line_start:
+            break
+        end = offset + int(lines[offset]) + 2
+        frame = "".join(lines[offset:end])
+        if end <= offset + 2 or single_geometry(frame) is None:
+            break
+        if ordinal == frame_index and offset + 1 == line_start:
+            return frame
+        offset = end
+    raise ValueError("invalid collection frame locator")
+
+
 def collection_product(product: dict[str, Any]) -> str | None:
     """Return the skip reason when *product* is a multi-frame collection.
 
@@ -79,6 +98,7 @@ __all__ = [
     "POLICY_VERSION",
     "STRUCTURE_KINDS",
     "collection_product",
+    "collection_frame_xyz",
     "single_geometry",
     "reusable_product",
 ]

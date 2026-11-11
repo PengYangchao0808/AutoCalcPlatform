@@ -313,7 +313,11 @@ function createFakeCtx(options = {}) {
   let effectSequence = 0;
   let activeEffect = 0;
   const declared = new Set();
-  const pending = new Map();
+  const epochs = new Map();
+  const injections = [];
+  const appliedModules = new Set();
+  const selectedPanels = [];
+  let activePanelId = null;
   const tabTypes = [];
   const opened = [];
   const mountedListeners = [];
@@ -330,9 +334,48 @@ function createFakeCtx(options = {}) {
       };
     }
   };
+  function reconcile(injection) {
+    if (injection.stopped) return;
+    const epoch = epochs.get(injection.key) || 0;
+    if (injection.activeEpoch === epoch) return;
+    if (injection.activeDisposer) injection.activeDisposer();
+    injection.activeDisposer = null;
+    injection.activeEpoch = 0;
+    if (!declared.has(injection.key)) return;
+    try {
+      injection.activeDisposer = ctx.effect(injection.callback);
+      injection.activeEpoch = epoch;
+    } catch (error) {
+      /* Official inject stops only this declaration controller. */
+      injection.stopped = true;
+      throw error;
+    }
+  }
   function declare(key) {
     declared.add(key);
-    if (pending.has(key)) pending.get(key)();
+    epochs.set(key, (epochs.get(key) || 0) + 1);
+    for (const injection of injections.filter((row) => row.key === key)) reconcile(injection);
+  }
+  function collapse(key) {
+    declared.delete(key);
+    epochs.set(key, (epochs.get(key) || 0) + 1);
+    for (const injection of injections.filter((row) => row.key === key)) reconcile(injection);
+  }
+  function hasMainPanel(id) {
+    return registrations.some((row) => row.opts.name === "main" && row.opts.key === id);
+  }
+  function selectPanel(id) {
+    if (id !== null && !hasMainPanel(id)) {
+      throw new Error(`layout.selectPanel: main panel "${id}" is not registered`);
+    }
+    activePanelId = id;
+    selectedPanels.push(id);
+  }
+  function applyOnce(mod) {
+    if (appliedModules.has(mod)) return false;
+    appliedModules.add(mod);
+    mod.apply(ctx);
+    return true;
   }
 
   const ctx = {
@@ -371,25 +414,40 @@ function createFakeCtx(options = {}) {
     slots: {
       inject(key, callback) {
         injected.push(key);
-        pending.set(key, callback);
-        if (options.delayed) return () => pending.delete(key);
-        declared.add(key);
-        const disposer = callback();
-        return typeof disposer === "function" ? disposer : () => {};
+        const injection = { key, callback, stopped: false, activeEpoch: 0, activeDisposer: null };
+        injections.push(injection);
+        if (!options.delayed) declare(key);
+        return () => {
+          if (injection.stopped) return;
+          injection.stopped = true;
+          if (typeof injection.activeDisposer === "function") injection.activeDisposer();
+          injection.activeDisposer = null;
+          injection.activeEpoch = 0;
+        };
       },
       register(opts, component) {
         assert.ok(declared.has(opts.name), "slot must be declared before registration");
         if (opts.name.startsWith("sidebar.right.pane.tab") || opts.name === "main") assert.equal(typeof opts.key, "string", "keyed slot requires options.key");
         if (opts.name === "sidebar.panellist") assert.equal(typeof opts.id, "string", "panel list requires options.id");
-        const disposer = () => {};
-        registrations.push({ opts, component, disposer, inEffect: effectDepth > 0, effect: activeEffect });
+        if (options.failRegister === opts.name) throw new Error(`injected registration failure: ${opts.name}`);
+        let record;
+        const disposer = () => {
+          if (!record) return;
+          const at = registrations.indexOf(record);
+          if (at >= 0) registrations.splice(at, 1);
+          record.disposed = true;
+        };
+        record = { opts, component, disposer, inEffect: effectDepth > 0, effect: activeEffect, disposed: false };
+        registrations.push(record);
         return disposer;
       }
     }
   };
 
-  return { ctx, registrations, effects, disposers, injected, declare, tabTypes, opened,
-    mountedListeners, closeHandlers, openTabs,
+  return { ctx, registrations, effects, disposers, injected, declare, collapse, tabTypes, opened,
+    mountedListeners, closeHandlers, openTabs, hasMainPanel, selectPanel, applyOnce, selectedPanels,
+    clickAcp() { selectPanel("acp"); },
+    get activePanelId() { return activePanelId; },
     emitMounted(sid) {
       mountedSession = sid;
       for (const fn of mountedListeners.slice()) fn(sid);
@@ -929,7 +987,7 @@ test("native ACP type registers real keyed body and header without an overlay", 
   assert.equal(panelEntry.opts.id,"acp");
   assert.equal(panelEntry.opts.label,"ACP");
   assert.equal(mainEntry.opts.key,panelEntry.opts.id,"left navigation and root main use the same key");
-  assert.equal(mainEntry.effect,panelEntry.effect,"the pair is registered by the same effect");
+  assert.notEqual(mainEntry.effect,panelEntry.effect,"official top-level injects own independent effects");
   assert.ok(mainEntry.effect>0);
   assert.equal(react.__render(panelEntry.component,{size:20}).out.type,"svg","the entry is a simple DSH-style outline icon");
   assert.equal(fake.tabTypes[0].keepMounted, true);
@@ -945,6 +1003,57 @@ test("native ACP type registers real keyed body and header without an overlay", 
   const css=fs.readFileSync(path.join(HERE,"../client/host.css"),"utf8");
   assert.equal(css.includes("data-rightbar-col"),false);
   assert.equal(css.includes("padding-right"),false);
+});
+
+test("fake layout click selects ACP and official apply-once never duplicates its main key", () => {
+  const react=createFakeReact(),win=createFakeWindow();
+  const {mod}=materializeClient(win,react),fake=createFakeCtx();
+  assert.equal(fake.applyOnce(mod),true);
+  assert.equal(fake.applyOnce(mod),false,"the official module lifecycle does not apply the same module twice");
+  assert.equal(fake.hasMainPanel("acp"),true);
+  assert.equal(fake.registrations.filter(row=>row.opts.name==="main"&&row.opts.key==="acp").length,1);
+  assert.equal(fake.registrations.filter(row=>row.opts.name==="sidebar.panellist"&&row.opts.id==="acp").length,1);
+  fake.clickAcp();
+  assert.equal(fake.activePanelId,"acp");
+  assert.deepEqual(fake.selectedPanels,["acp"]);
+});
+
+test("delayed declaration epochs preserve selection errors and re-register without duplicate keys", () => {
+  const react=createFakeReact(),win=createFakeWindow();
+  const {mod}=materializeClient(win,react),fake=createFakeCtx({delayed:true});mod.apply(fake.ctx);
+  assert.equal(fake.hasMainPanel("acp"),false);
+  assert.throws(()=>fake.clickAcp(),/not registered/);
+  fake.declare("main");fake.declare("sidebar.panellist");
+  fake.clickAcp();
+  assert.equal(fake.activePanelId,"acp");
+  fake.declare("main");
+  assert.equal(fake.registrations.filter(row=>row.opts.name==="main"&&row.opts.key==="acp").length,1,"same epoch is idempotent");
+  fake.collapse("main");
+  assert.equal(fake.hasMainPanel("acp"),false);
+  assert.throws(()=>fake.clickAcp(),/not registered/);
+  assert.equal(fake.activePanelId,"acp","a failed selection leaves the previous panel intact");
+  fake.declare("main");
+  assert.equal(fake.registrations.filter(row=>row.opts.name==="main"&&row.opts.key==="acp").length,1,"new epoch registers one fresh entry");
+  fake.clickAcp();
+  assert.deepEqual(fake.selectedPanels,["acp","acp"]);
+});
+
+test("delayed main and panel-list registration failures are isolated and never hidden", () => {
+  const react=createFakeReact(),win=createFakeWindow();
+  const {mod}=materializeClient(win,react);
+  const mainFailure=createFakeCtx({delayed:true,failRegister:"main"});mod.apply(mainFailure.ctx);
+  assert.throws(()=>mainFailure.declare("main"),/injected registration failure/);
+  mainFailure.declare("sidebar.panellist");
+  assert.equal(mainFailure.registrations.some(row=>row.opts.name==="sidebar.panellist"&&row.opts.id==="acp"),true);
+  assert.equal(mainFailure.hasMainPanel("acp"),false);
+  assert.throws(()=>mainFailure.clickAcp(),/not registered/,"missing main stays an explicit selection error");
+
+  const listFailure=createFakeCtx({delayed:true,failRegister:"sidebar.panellist"});mod.apply(listFailure.ctx);
+  assert.throws(()=>listFailure.declare("sidebar.panellist"),/injected registration failure/);
+  listFailure.declare("main");
+  assert.equal(listFailure.hasMainPanel("acp"),true,"main survives the independent panel-list failure");
+  listFailure.clickAcp();
+  assert.equal(listFailure.activePanelId,"acp");
 });
 
 test("late native slots register when declared and the header ensures before navigation", async () => {

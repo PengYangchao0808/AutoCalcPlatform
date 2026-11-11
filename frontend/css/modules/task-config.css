@@ -11,8 +11,8 @@
   height: 100%;
   box-sizing: border-box;
   overflow: auto;
-  background: var(--bg-base, #0b0f14);
-  color: var(--text-primary, #e5edf5);
+  background: var(--bg-base, #090b10);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-cfg-body {
@@ -61,7 +61,7 @@
   border: 1px solid var(--border-default, #24303b);
   border-radius: var(--radius-sm, 6px);
   background: var(--bg-elevated, #131a23);
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
   font: inherit;
   font-size: 12px;
 }
@@ -102,14 +102,14 @@
   border: 1px solid var(--border-default, #24303b);
   border-radius: var(--radius-sm, 6px);
   background: transparent;
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
   font-size: 12px;
   cursor: pointer;
 }
 
 .acp-cfg-file:hover {
   border-color: var(--accent, #4ea1ff);
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-cfg-file input[type="file"] {
@@ -163,7 +163,7 @@
   margin: 0;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-cfg-advanced {
@@ -270,7 +270,7 @@
   gap: 8px;
   padding: 10px 14px;
   border-top: 1px solid var(--border-default, #24303b);
-  background: linear-gradient(180deg, rgba(var(--bg-base-rgb), 0.86), var(--bg-base, #0b0f14) 60%);
+  background: linear-gradient(180deg, rgba(var(--bg-base-rgb), 0.86), var(--bg-base, #090b10) 60%);
   backdrop-filter: blur(4px);
 }
 
@@ -349,7 +349,7 @@
 }
 
 .acp-cfg-classic-link:hover {
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
   border-color: var(--accent, #4ea1ff);
 }
 
@@ -383,7 +383,7 @@
 }
 
 .acp-cfg-sources-summary:hover {
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-cfg-sources-body {
@@ -411,13 +411,13 @@
 
 .acp-cfg-source-tab:hover {
   border-color: var(--accent, #4ea1ff);
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-cfg-source-tab.is-active {
   border-color: var(--accent, #4ea1ff);
   background: rgba(var(--accent-rgb), 0.14);
-  color: var(--text-primary, #e5edf5);
+  color: var(--text-primary, #f0f6fc);
 }
 
 .acp-cfg-source-list {

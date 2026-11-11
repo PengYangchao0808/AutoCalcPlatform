@@ -1,0 +1,1526 @@
+# acp2_approval
+  ok - approval card renders proposal and recipe digests
+  ok - approval card renders scientific limits, resource caps and cost basis
+  ok - approval card shows the science plan and the execution plan side by side with both budgets
+  ok - approval card displays the approval expiry
+  ok - plan digest matches the frozen T-03 reference vector
+  ok - bind/invalidate matrix: method, mapping, initial input and budget changes invalidate the approval
+  ok - bind/invalidate matrix: appended task and evidence refs keep the approval valid
+  ok - bind/invalidate matrix: display name and timestamp changes keep the approval valid
+  ok - dsh tool approval never changes platform approval state
+  ok - platform record mapping: status, revision, approver and task_ref come from the server
+  ok - platform transport required: no commands means no local approval
+  ok - pending to approved to revoked chain follows the server record
+  ok - stale revision 409 refreshes and requires manual re-review without replaying
+  ok - another user's approve is rejected
+  ok - a model claim of user agreement is never an approval
+  ok - cross principal or project refusal leaves the record unchanged
+  ok - submit requires a real job_id, attempt and task_ref
+  ok - network failure on submit is unconfirmed, never success
+  ok - unbound submit is blocked without the bound digest
+  ok - approval module owns no network call
+  ok - second client reads the approval written by the first client
+  ok - approval card uses the real ACPClient.research namespace, not an injected fake
+# acp2_approval_card
+  ok - approval-card: registers the ACPNextModules descriptor and lifecycle
+  ok - approval-card: empty state comes from an empty pending list
+  ok - approval-card: ready state renders server budget, plans, digests, status/revision, requester/expiry
+  ok - approval-card: loading state while the pending list is in flight
+  ok - approval-card: a failed read is an error state and retry reloads
+  ok - approval-card: a missing transport is explicit and makes no network call
+  ok - approval-card: deps.client.transport.request is used when deps.fetch is absent
+  ok - approval-card: approve posts only expected_revision + reason, never an approver identity
+  ok - approval-card: reject omits an empty reason
+  ok - approval-card: revoke is offered for an approved record and posts expected_revision
+  ok - approval-card: every decision is disabled while one is in flight
+  ok - approval-card: a 409 refreshes the revision and the pending list without replaying
+  ok - approval-card: an access refusal is surfaced and the server record is kept
+  ok - approval-card: a selection switch discards the previous read
+  ok - approval-card: dispose clears the host, unsubscribes and drops a late response
+  ok - approval-card: source uses no direct fetch, no execution writes and computes no digest
+# acp2_boot_registration
+  ok - V7: every /next module script is present and loads
+  ok - V7: every registered descriptor declares id/interfaceVersion/factory
+  ok - V7: retired drawer no longer enumerates modules; ownership hosts are registered
+# acp2_capability_form_module
+  ok - capability-form: registers beside ACPNextModules and renders the served schema
+  ok - capability-form: empty / loading / ready / error(+retry) four states
+  ok - capability-form: required / type / bounds / enum errors are mapped by field
+  ok - capability-form: an invalid form never reaches preflight and renders field errors
+  ok - capability-form: unknown values and unbound fields are rejected, not dropped
+  ok - capability-form: preflight carries bound values/digests and edits make it stale
+  ok - capability-form: a failed preflight is visible and keeps submit blocked
+  ok - capability-form: approval-required is visible; submit needs preflight + approved record
+  ok - capability-form: submit shows unconfirmed/error instead of fake success
+  ok - capability-form: submit maps 400 input_invalid and 422 validation to readable errors
+  ok - capability-form: submit maps 401/403 to access_denied and 404 to not_found
+  ok - capability-form: 409 refreshes preflight, clears approval, requires re-review and never replays
+  ok - capability-form: 5xx and network failures stay unconfirmed, never success
+  ok - capability-form: submitted renders only for a real job_id + attempt/TaskRef
+  ok - capability-form: busy submit is disabled/refused and dispose drops a late receipt
+  ok - capability-form: generation guard discards late documents and preflights
+  ok - capability-form: dispose unsubscribes, detaches, drops late results and allows remount
+  ok - capability-form: read-only history and unavailable forms stay inert
+  ok - capability-form: a missing shared UI-subset contract is a typed error
+  ok - capability-form: one module global, no fetch, no second schema evaluator
+# acp2_client
+  ok - science: key includes project + permission + resource identity + generation
+  ok - research: key includes project + permission + resource identity + revision
+  ok - science: cross-project same resource yields distinct keys and never overwrites
+  ok - research: cross-project same record id yields distinct keys and never overwrites
+  ok - science: late older generation is discarded (StaleDiscard), newer snapshot kept
+  ok - research: late older revision is discarded (StaleDiscard), newer snapshot kept
+  ok - science: adapter rejection surfaces as an error and is cached as error, never ok
+  ok - science: missing adapter rejects instead of silently succeeding
+  ok - science: preflight passes transport options and proves zero side effects
+  ok - science: a preflight body claiming execution is rejected
+  ok - science: status is scoped to (job, attempt) and rejects a mismatched attempt
+  ok - science: artifacts expose exactly the four availability states
+  ok - science: claim states are projected verbatim, never upgraded
+  ok - science: a cross-project view body is rejected instead of cached
+  ok - science + research: modules never call fetch (all reads go through adapters)
+  ok - research: proposal read is validated and summarized read-only
+  ok - research: record read exposes round/decision/approval and evidence refs
+  ok - research: cross-project TaskRef inside a record is rejected
+  ok - research: surface is read-only (no mutation entry points)
+  ok - contracts: a DSH chat/session document cannot pose as a ResearchRecord
+# acp2_client_events
+  ok - invalidation: an event triggers one authoritative refetch through the store
+  ok - stale revision: an old event after a newer snapshot never overwrites the store
+  ok - gap/resume: after_seq is a hint, a gap forces a full refresh (no replay)
+  ok - cursor gap: a skipped seq number is detected as a gap
+  ok - availability: four states map to a stable display and read only when readable
+  ok - read action: non-readable artifacts reject and never touch an adapter
+  ok - GET loader: view refresh is GET-only and never calls prepare or transfer
+  ok - error propagation: a rejected authoritative read surfaces and caches error
+  ok - cross-project: an event for another project never touches this watcher
+  ok - authority: an event payload cannot pose as task state or replay
+ACP2_EVENT_SUMMARY {"prepare_calls":0,"stale_revision_guard":true,"replay_entry_points":0}
+# acp2_config_workspace
+  ok - E config host exposes dedicated routes through factory callbacks
+# acp2_connection
+  ok - connection lamp uses real success, 503 and other-error evidence
+  ok - connection retry is explicit, refreshes current data, and never fabricates success
+# acp2_dsh_adapter
+  ok - dsh_adapter: env.build defaults, derived bases, prefix normalisation
+  ok - dsh_adapter: env.install sets ACP_ENV once and refuses to mutate
+  ok - dsh_adapter: rewriteUrl purity table + idempotence + no foreign origin
+  ok - dsh_adapter: installTransport rewrites arg 0, keeps this/args/identity, wraps once
+  ok - dsh_adapter: installFetch handles string / URL / request-like inputs
+  ok - dsh_adapter: installEventSource rewrites url, keeps constants, skips cleanly
+  ok - dsh_adapter: installAll covers transport + fetch + EventSource once
+  ok - dsh_adapter: restricted client is read-only, keeps identity, never mutates the source
+  ok - dsh_adapter: allowWrite restores write namespaces, allow narrows further
+  ok - dsh_adapter: theme.apply maps only present DSH variables (fallback off)
+  ok - dsh_adapter: theme ACP variable names exist in the real stylesheets
+  ok - dsh_adapter: theme.apply no-ops without documentElement/getComputedStyle; linkStyles dedupes
+  ok - dsh_adapter: focusBridge.buildBody copies references only and validates
+  ok - dsh_adapter: focusBridge.publish never rejects and drops stale/no-session states
+  ok - dsh_adapter: focusBridge coalesces to the latest queued state only
+  ok - dsh_adapter: focusBridge counts rejected sends and keeps lastRevision
+  ok - dsh_adapter: focusBridge.attach publishes on change, detach is idempotent
+  ok - dsh_adapter: acpWeb env defaults, unknown keys dropped, install never overwrites
+# acp2_energy_profile
+  ok - descriptor + instance surface match the module contract
+  ok - mount without a task shows the empty state and performs no fetch
+  ok - taskRef loads energy-graph through the adapter and renders the canonical SVG
+  ok - fixture mode renders the fixture energy view offline with a visible badge
+  ok - HTTP failure is an explicit error state and retry really re-fetches
+  ok - empty series is a declared empty state, not a fake curve
+  ok - null points stay null (warned) and never reach the SVG as zero/NaN
+  ok - toRendererData maps frames/series/annotations without leaking the envelope
+  ok - candidate band renders and a point/annotation click locates the structure frame
+  ok - save candidate: role selection, revision payload, saved state and projected band
+  ok - save candidate: 409 conflict refreshes the list and surfaces a retryable error
+  ok - save candidate: missing candidate client is explicit and never fabricates success
+  ok - save candidate: fixture data is visibly non-saveable
+  ok - candidate drawer: server list, detail fields and row selection
+  ok - candidate drawer: remove uses expected_revision and empties the list
+  ok - candidate drawer: remove 409 refreshes the server list and surfaces the conflict
+  ok - candidate drawer: rename reuses the idempotent save path
+  ok - candidate drawer: empty server list is an explicit empty state
+  ok - adapter keeps viewType / xAxisMode / defaultSeries for renderer selection
+  ok - structureRef-only context still resolves the owning job's energy profile
+  ok - resize re-renders the ready chart without dropping the state
+  ok - denied view maps to the error surface with its reason
+  ok - missing canonical renderer degrades to a local error, never a blank panel
+  ok - dispose is idempotent and late responses never write the DOM
+  ok - scoped task refuses foreign project and historical attempt without fetching a current curve
+  ok - attempt rollover during a curve read discards the result
+# acp2_evidence
+  ok - claims render the four states distinctly
+  ok - mount adopts the injected frozen fixture with the demo badge
+  ok - inconclusive is not success-colored and shows the live-not-verified marker
+  ok - execution status is shown next to the claim state, never conflated
+  ok - expand shows raw artifact refs, validator, method/version, missing validation and RPH decision source
+  ok - expand shows missing validation with blocking flags
+  ok - expand with no validator never claims a pass
+  ok - dispose then tick fires no callback; dispose is idempotent
+  ok - scene instances are disposed with the feature
+  ok - hide pauses ticking and show resumes; repeated mount is safe
+  ok - switching tasks clears the old claim state
+  ok - a fifth claim state is refused, never rendered
+  ok - energy chart exposes only save-as-candidate (no submit)
+  ok - no fetch( in the feature or visualization modules
+  ok - no ORCA output parsing and no thermochemistry computation in the feature
+  ok - live reads go through the real ACPClient namespace (science view + research round)
+  ok - workbench page loads js/client/research-query.js before bootstrap and inits it
+  ok - save-candidate confirms visibly and persists the candidate
+  ok - vibration autoplay has a pause control and honors prefers-reduced-motion
+# acp2_files_workspace
+  ok - project file client uses the injected v2 transport and validates identity
+  ok - files workspace has an honest no-project state and makes no request
+  ok - files workspace lazily lists directories, renders text safely and shows truncation
+  ok - files workspace maps 415/413 truthfully and does not fabricate content
+  ok - files workspace statics pin 300px tree, 200-240 terminal and responsive rules
+# acp2_frame_candidates_client
+  ok - list: exact GET path and parsed payload
+  ok - save: exact POST path/body/headers
+  ok - remove: exact DELETE path and optional expected_revision
+  ok - errors and pre-init calls are explicit, never silent success
+# acp2_i18n_new_modules
+    A-61 dictionary: 2525 keys (zh-CN + en-US)
+  ok - acp2_i18n_new_modules: zh/en dictionaries are complete, paired and duplicate-free
+    module keys scanned: {"task-explorer":157,"node-status":76,"approval-card":86,"capability-form":93,"exec-detail":100,"molecule-viewer":40,"task-config":116,"s2-scan":89,"task-wizard":148,"nmr-report":155,"tsmode-editor":100,"job-edit":135,"mechanism-plan":139,"research-record":153,"path-view":81,"pes-handoff":92} = 1760
+  ok - acp2_i18n_new_modules: every key emitted by the new modules resolves in zh and en
+    task-explorer prefixes: next.tasks.status.
+    node-status prefixes: next.nodes.status.
+    approval-card prefixes: next.approval.binding., next.approval.budget., next.approval.plan., next.approval.science., next.approval.status.
+    capability-form prefixes: next.capabilityForm.code., next.capabilityForm.unit.
+    exec-detail prefixes: next.detail.log_state_
+    molecule-viewer prefixes: next.viewer.measure_, next.viewer.style_
+    task-config prefixes: next.config.sources_tab_
+    s2-scan prefixes: next.s2scan.err.
+    task-wizard prefixes: next.wizard.local.
+    nmr-report prefixes: next.nmr.ranking., next.nmr.status., next.nmr.tab.
+    tsmode-editor prefixes: next.tsmode.err., next.tsmode.mode_reason.
+    job-edit prefixes: next.jobedit., next.jobedit.operation_
+    mechanism-plan prefixes: next.mechplan.err.
+    research-record prefixes: next.record.claim., next.record.decision., next.record.entry., next.record.warning.
+  ok - acp2_i18n_new_modules: dynamic key families are expanded, not skipped
+  ok - acp2_i18n_new_modules: pre-A-61 shell keys are preserved verbatim
+  ok - acp2_i18n_new_modules: applyI18n keeps the missing-key behaviour unchanged
+# acp2_job_edit
+  ok - module: one ACPNextModules key, Shell-valid descriptor, no legacy globals
+  ok - empty: no task focus -> empty state, disabled actions, zero requests
+  ok - A-10 backfill: fields are the server draft verbatim, no guessed defaults
+  ok - A-10 no-defaults: missing parameters stay blank and never enter a request
+  ok - draft errors: 404, malformed payload, network failure, retry recovers
+  ok - A-11 preview: changed-section body, change list, warnings, digest, no execution
+  ok - A-11 preview: unmodified draft -> empty server diff and empty-change note
+  ok - A-11 preview: metadata and charge/multiplicity edits patch only those fields
+  ok - A-11 preview: server blocking reasons disable execution
+  ok - A-11 preview errors: 422 body, 409 source-revision conflict marks the draft stale
+  ok - A-12 execute: request_id + fingerprint + revision, attempt+1 receipt, coverage, openTask
+  ok - A-12 execute: gated by a current preview; editing after preview invalidates it
+  ok - A-12 idempotency: request_id is stable across a failed retry
+  ok - A-12 idempotency: replayed receipt is flagged without a second execution
+  ok - A-12 execute 409 preview-fingerprint conflict invalidates the preview
+  ok - A-12 execute error mapping: 422 / 403 / 409 / 500 / 404
+  ok - A-12 receipt: attempt mismatch is surfaced, never silently accepted
+  ok - modes: in_place gated off (non-terminal) -> new_job default with coverage reason
+  ok - modes: fully blocked workflow -> coverage blocked, zero preview/execute calls
+  ok - busy: double clicks never duplicate requests, controls disable while running
+  ok - client validation: bad JSON / non-integer state / unavailable mode sends nothing
+  ok - guards: dispose removes DOM, drops late draft/preview/execute results, is idempotent
+  ok - guards: task focus change discards the old draft and a late preview never paints
+  ok - guards: a focus attempt change reloads the draft and discards stale edits
+  ok - suspend/resume: results are kept in state and painted on resume only
+  ok - no client seam: explicit error and zero network, never a raw fetch fallback
+  ok - boundary pins: injected seam only, no fetch/XHR/paths/second cache, three routes
+  ok - i18n: static chrome carries keys, zh fallback applies, langchange re-renders
+  ok - CSS: scoped to .acp-jobedit, reuses tokens, has the narrow fallback
+# acp2_layout
+  ok - LAYOUT_DEFAULTS wires every collapsible panel key
+  ok - applyLayout really re-lays-out on collapse (classes + −/+ glyph)
+  ok - right column is the scroll container with a visible scroll affordance
+  ok - bootstrap wires panel-collapse-btn clicks to the layout state
+  ok - research panels contain overflow and queue cannot shrink behind them
+# acp2_layout_preferences
+  ok - layout preferences restore independent workspaces without persisting context
+  ok - layout preferences reject duplicate panels, unknown modules, missing main and invalid sizes
+  ok - layout preferences recover corrupt storage and retain session-only changes
+  ok - layout preferences expose registered non-recipe modules as legal choices
+  ok - layout picker hides context-owned modules while old v2 layouts stay valid
+  ok - layout preferences map a saved v2 E task-wizard main to the config host
+  ok - layout preferences v2 ignores the retired three-slot v1 recipe
+  ok - layout preferences migrate a pre-network research layout once and record the marker
+  ok - layout preferences v2 never restores agent-workspace from a v1 layout
+  ok - layout preferences keep loading when the migration marker cannot be written
+# acp2_manual
+  ok - no model config: fixture discover -> preflight -> submit still works
+  ok - research approval mode submits the SAME normalized body, never a second payload
+  ok - research approval mode: a TaskRef-less response is unconfirmed, never submitted
+  ok - production mode: a capabilities failure sets state.error and never adopts fixtures
+  ok - preflight failure: submit disabled, zero submit adapter calls
+  ok - charge/multiplicity are visible and required (never hidden)
+  ok - ANTI #20: retired workflow ids never become defaults
+  ok - fixture mode shows the 演示数据 badge; live capabilities hide it
+  ok - task detail references the SAME job_id/attempt as submit
+  ok - no duplicate payload: adapter receives exactly the wizard payload shape
+  ok - no fetch: feature source has zero fetch( calls and the flow never touches fetch
+  ok - discover runs before preflight and preflight sends the normalized request
+  ok - structure preview goes through the wizard parse endpoint (no local parser)
+  ok - preflight failure shows the cause and a working retry control
+  ok - user edit refreshes the field provenance (source line never stale)
+  ok - source provenance breaks only at separators, never inside a token
+# acp2_mechanism_plan
+  ok - module: one ACPNextModules key, Shell-valid descriptor, no legacy global
+  ok - mount: empty state, picker rendered, confirm disabled, zero requests
+  ok - manual load: loading then ready, exact detail/report/reaction GET paths
+  ok - list from task context: job-scoped query, options rendered, first study auto-loads
+  ok - list empty: empty state with an explicit no-study message, no detail fetch
+  ok - list error: error state + retry reissues the same list query
+  ok - detail error: error state + retry reissues the detail request
+  ok - ready view: steps, roles, reactants/products, provenance, plan status
+  ok - report unavailable: ready with a notice, steps fall back to study_json
+  ok - reaction unavailable: ready with a notice and an explicit empty reaction state
+  ok - plan defaults: candidates from study steps, 0-based wire atoms, preview + local fingerprint
+  ok - plan role edit: monitor -> drive flags missing values, then accepts edited start/end
+  ok - plan step toggle: unchecking removes coordinates and blocks confirmation
+  ok - direct-ts: coordinates are not required, switch enables confirmation
+  ok - confirm: exact body, busy double-click guard, plan_hash receipt
+  ok - confirm 410: retired route is surfaced, never shown as success
+  ok - confirm errors: 409 / 422 / 500 all clear busy and keep an error surface
+  ok - confirm malformed response: explicit error, never confirmed
+  ok - generation/dispose: late detail result cannot paint, dispose is idempotent, remount works
+  ok - generation/dispose: late confirmation result is dropped after dispose
+  ok - task focus change: new job clears the old study, loads its list, resets the plan
+  ok - study id is encoded into the existing route, never concatenated as a path
+  ok - empty study: ready with explicit empty steps/roles/reaction/provenance and a blocked plan
+  ok - plan_confirmed study: summary shows an already-confirmed plan
+  ok - no client seam: an explicit error is shown and no request is attempted
+  ok - pure internals: normalisers, roles, steps fallback, plan validation matrix
+  ok - i18n: every next.mechplan literal exists in the local dictionary, data-i18n keys resolve
+  ok - only existing mechanism-study routes are requested; the only POST is the plan confirm
+  ok - source pins: no direct network/filesystem/A-50/A-51 surface, only ACPNextModules is written
+# acp2_module_agent
+  ok - descriptor matches the frozen module contract
+  ok - mount without researchRef/taskRef renders the explicit empty state
+  ok - summary card renders record fields from a mocked fetchRecord
+  ok - timeline maps the four node states from proposal decision + task status only
+  ok - taskRef update refreshes status and a late superseded response is discarded
+  ok - evidence card refuses a view-model that fails validateViewModel
+  ok - a not_evaluated claim never renders as pass
+  ok - model explanation and verified facts stay structurally separated
+  ok - dispose is idempotent, clears the host, and drops late writes
+  ok - fixture seam replaces network reads and marks the root as fixture
+  ok - no write or approval command exists anywhere in the DOM
+# acp2_module_chemistry_diagnostics
+  ok - chemistry-diagnostics: descriptor provides chemistry.diagnostics and binds structureRef
+  ok - chemistry-diagnostics: findings are grouped by severity and an unknown severity is dropped, never guessed
+  ok - chemistry-diagnostics: detail pairs keep only scalars, and the source change tag is stable per input
+  ok - chemistry-diagnostics: 未检查 and 检查通过 are different states, and the preview badge is always visible
+  ok - chemistry-diagnostics: a report renders counts, code, locator, cause and action per finding
+  ok - chemistry-diagnostics: an absent route degrades honestly — no fake report, no enabled run control
+  ok - chemistry-diagnostics: a schema-mismatched 2xx body is treated as unavailable
+  ok - chemistry-diagnostics: a real failure is 诊断失败 + retry, and is never shown as an empty pass
+  ok - chemistry-diagnostics: a changed input keeps the report but marks it stale with the reason
+  ok - chemistry-diagnostics: 「用该结构做化学诊断」 runs exactly once per input
+  ok - chemistry-diagnostics: without a Chemical IR the panel is 未就绪 and sends nothing
+  ok - chemistry-diagnostics: 未就绪 repeats the import step's own reason
+  ok - chemistry-diagnostics: import warnings are their own block and an empty bond list is worded honestly
+  ok - chemistry-diagnostics: the panel never computes the import facts it prints
+  ok - chemistry-diagnostics: a 422 input_invalid shows the IR rule and field path
+  ok - chemistry-diagnostics: dispose unsubscribes, clears listeners and drops a late response
+  ok - structure-import: a successful parse offers the two next actions and hands off without submitting
+  ok - structure-import: an XYZ parse imports the IR server-side and carries it on the same reference
+  ok - structure-import: the import kind follows the parsed document (molfile / smiles), never a guess
+  ok - structure-import: no project, an absent route and a 422 all stay honest
+  ok - structure-import: charge/multiplicity are read from the server IR with provenance
+  ok - structure-import: the source receipt exposes the digest, short by default and full on demand
+  ok - chemistry-preview: the A-PR5 body carries the IR envelope, and a 422 stays actionable
+  ok - chemistry-preview: the import body never launders an unknown charge, and absence still resolves
+# acp2_module_config_workspace_mode
+  ok - config-workspace: the SIX authority regions render, plus the reuse host
+  ok - config-workspace: 推荐研究步骤 come from the plan — two plans, two lists, no OPT→FREQ
+  ok - config-workspace: the science region keeps the four states apart; refusal and gaps are states
+  ok - config-workspace: provenance — a user value wins, an Unknown never becomes 0 or 1
+  ok - config-workspace: a method change marks the preview stale; a Provider change keeps constraints
+  ok - config-workspace: every named state is reachable; ready-preview is not ready-submit
+  ok - config-workspace: a stale fingerprint blocks the submit affordance from looking enabled
+  ok - config-workspace: 提交计算 is disabled with the reason and performs no request or navigation
+  ok - config-workspace: no queue / budget / price / job_id on the surface or in its source
+  ok - config-workspace: the drawer is role-driven and full width in the compact bucket
+  ok - config-workspace: opening disposes nothing; closing keeps the draft on the same object
+  ok - config-workspace: the question banner shows recorded facts only — no invented gap
+  ok - config-workspace: duplicate and unrelated context updates preserve input nodes
+# acp2_module_exec_detail
+  ok - exec-detail: empty state until a task is selected
+  ok - exec-detail: ready state renders identity, digest, artifacts and download link
+  ok - exec-detail: cross-project task is refused instead of merged
+  ok - exec-detail: a changed attempt is refused
+  ok - exec-detail: dispose clears the host and ignores a late response
+  ok - exec-detail A-25: stage progress renders current/total/detail and strip
+  ok - exec-detail A-25: unknown stage fields are omitted, never fabricated
+  ok - exec-detail A-25: terminal and error states clear stage progress
+  ok - exec-detail A-26: logs append only new lines with stdout/stderr cursors
+  ok - exec-detail A-26: reconnect preserves the tail and resumes from the cursor
+  ok - exec-detail A-26: missing log endpoint is an explicit local state (not a spinner)
+  ok - exec-detail A-26: suspend and document.hidden pause polling, resume continues
+  ok - exec-detail A-26: dispose clears the timer and drops a late log response
+  ok - exec-detail A-26: empty log tail is explicit and terminal jobs fetch once
+  ok - exec-detail A-26: IRC jobs follow irc/log-tail with a byte cursor
+  ok - exec-detail A-26: a task switch drops the late log response and resets the cursor
+  ok - exec-detail A-27: local file tree renders root rows in ready state
+  ok - exec-detail A-27: remote tree maps names to paths and previews via remote preview
+  ok - exec-detail A-27: empty file listing is an explicit empty state
+  ok - exec-detail A-27: file listing error is local and retryable
+  ok - exec-detail A-27: directories load lazily and only once
+  ok - exec-detail A-27: preview caps lines and refuses binary/oversized files without downloading
+  ok - exec-detail A-27: a task switch drops the late file listing
+  ok - exec-detail A-27: dispose drops a late file listing and preview
+  ok - exec-detail A-28: artifact manifest renders type/path/size/checksum and download
+  ok - exec-detail A-28: empty artifact manifest is explicit
+  ok - exec-detail A-28: artifact read error is local and retryable
+# acp2_module_exec_detail_gate
+  ok - UI-04 exec-detail: the pill renders all seven states with their own kind and label
+  ok - UI-04 exec-detail: a non-readable artifact is gated and only a successful prepare unlocks it
+  ok - UI-04 exec-detail: an unwired/refused prepare keeps the gate closed and says why
+  ok - UI-04 exec-detail: a payload without availability keeps the shipped read path
+# acp2_module_plan_preview
+  ok - plan-preview: descriptor provides chemistry.plan and binds structureRef
+  ok - plan-preview: steps are read tolerantly and a missing field stays missing
+  ok - plan-preview: the four capability states are separate and a missing field is 未知
+  ok - plan-preview: a builtin-default or unknown catalog means runtime availability is unknown
+  ok - plan-preview: lowering gaps and refusal are read as real states
+  ok - plan-preview: the plan level shows steps and provenance; the availability level follows it
+  ok - plan-preview: each capability prints four separate states and its blocked_state
+  ok - plan-preview: a builtin-default catalog says execution is not confirmed
+  ok - plan-preview: a refusal is its own alert state and never reads as success
+  ok - plan-preview: lowering gaps are a first-class state with no execution affordance
+  ok - plan-preview: a successful lowering shows the recipe receipt and still offers no execution
+  ok - plan-preview: an absent route degrades honestly — no invented plan
+  ok - plan-preview: a changed input keeps the preview but marks it stale
+  ok - plan-preview: the module invents no budget, cost, queue or host field
+  ok - plan-preview: the request carries the IR envelope, and 未就绪 sends nothing
+  ok - plan-preview: import notes are their own block and 未感知到键 differs from a bond-less IR
+  ok - plan-preview: a 422 input_invalid shows the IR rule and field path
+  ok - plan-preview: dispose unsubscribes and clears the host
+# acp2_module_reaction_network
+  ok - reaction-network: BFS depth layout survives a cycle and drops unknown edges
+  ok - reaction-network: isolated nodes use a deterministic grid and components stay separate
+  ok - reaction-network: index loads pinned local UMD dependencies before the module
+  ok - reaction-network: SVG is deterministic, escaped and selection-aware
+  ok - reaction-network: wire payload maps to the graph — identity_kind, closed enum, no invented identity
+  ok - reaction-network: default source reads the project endpoint; adapter replaces it
+  ok - reaction-network: identity banner is honest about the identity level
+  ok - reaction-network: 空态 vs 未连接 vs 错误+重试 are distinct; retry replays the query
+  ok - reaction-network: node click navigates to the structure; lineage edge click opens the task
+  ok - reaction-network: Cytoscape uses ELK, an isolated grid, controls and real click navigation
+  ok - reaction-network: an all-isolated Cytoscape graph skips ELK and fits a 2x2 grid
+  ok - reaction-network: legacy mechanism fallback only without a projectId, and labelled
+  ok - reaction-network: the module only ever issues GET reads (no write endpoint)
+  ok - reaction-network: mixed identity banner carries the mixed copy AND both counts
+  ok - reaction-network: identity_kind decides the banner — molecule claims, structure never does, unknown stays raw
+  ok - reaction-network: per-node identity survives mapping; node click passes the right identity key
+  ok - reaction-network: canonical_smiles is shown for a molecule node and omitted when empty
+  ok - reaction-network: dispose clears the host, unsubscribes and drops a late response
+You have set a custom wheel sensitivity.  This will make your app zoom unnaturally when using mainstream mice.  You should change this value from the default only if you can guarantee that all your users will use the same hardware and OS configuration as your current machine.
+You have set a custom wheel sensitivity.  This will make your app zoom unnaturally when using mainstream mice.  You should change this value from the default only if you can guarantee that all your users will use the same hardware and OS configuration as your current machine.
+  ok - graph.v1 real Cytoscape preserves separate species positions on mount and relayout
+  ok - unified v2: four participant junction and history remain in one canvas; v1 rejects v2 enums
+  ok - reaction editor submits explicit roles and preserves manual provenance without QC
+  ok - single canvas: explicit expansion reveals local structures in main presentation
+  ok - single canvas: similarity analysis is explicit and consumed without new identities
+  ok - reaction-network: graph.v1 mapping keeps only the closed enums and counts what it drops
+  ok - reaction-network: layered layout nests structures under their species and is deterministic
+  ok - reaction-network: each relation and each claim is encoded by style AND text
+  ok - reaction-network: graph.v1 renders as a layered canvas and never runs a layout
+  ok - reaction-network: selecting inspects in place, without switching workspace
+  ok - reaction-network: the pre-UI-03 click semantics stay behind the compat switch
+  ok - reaction-network: a species lane expands and collapses without re-laying out
+  ok - reaction-network: layer / relation chips and the label filter hide without re-layout
+  ok - reaction-network: focus mode dims the neighbourhood and the legend collapses on demand
+  ok - reaction-network: the accessible tree view carries the same data and is keyboard driven
+  ok - reaction-network: truncated payload offers load-more, keeps the selection, dedupes pages
+  ok - reaction-network: empty project offers a next action; loading is a skeleton
+  ok - reaction-network: mixed identity in graph.v1 still exposes both counts
+  ok - reaction-network: the width bucket comes from the container and the observer is released
+  ok - reaction-network: a lineage edge opens its task, a hypothesis edge never does
+# acp2_module_reaction_network_query
+  ok - chemistry-graph: the new-contract URL is built with a clamped limit and an encoded cursor
+  ok - chemistry-graph: the layered graph is read first and kept when the route exists
+  ok - chemistry-graph: an absent route falls back to the B0/B1 network, once
+  ok - chemistry-graph: 405/501 and a foreign 2xx body are treated as absent, a 5xx is not
+  ok - chemistry-graph: a missing project or adapter is a structured rejection
+  ok - chemistry-graph: a missing project never downgrades another project
+# acp2_module_reaction_network_ui03
+  ok - ui03: the main graph shows a 120—220 × 42 species box with name + marks only
+  ok - ui03: an unnamed species reads 未命名物种 and identity never comes from the name
+  ok - ui03: 更多层级 restores every layer without a request, a layout or a moved node
+  ok - ui03: no conformer nodes → 结构记录，尚未构象聚类, and no structure is renamed
+  ok - ui03: a TS is an independent evidence capsule; a missing barrier is named, never numbered
+  ok - ui03: multiple reactants meet at a reaction junction, not a binary arrow
+  ok - ui03: lineage stays expert task genealogy, relations keep their own glyphs
+  ok - ui03: hover waits 180 ms, then shows a cache-only 2D preview with counts and gaps
+  ok - ui03: a fast pointer move cancels the stale timer and only the last object previews
+  ok - ui03: a prepared depiction is shown from cache; a hostile one is rejected
+  ok - ui03: Esc closes the hover preview and hands focus back to the graph
+  ok - ui03: the fixed inspector carries name/type, 2D, gaps, groups, pills and copyable ids
+  ok - ui03: 重新布局 is the only geometry recompute; 适应视图 fits; nothing else moves the graph
+  ok - ui03: returning to the network restores centre, zoom, filters, expansion and focus
+  ok - ui03: a deleted/merged focus is explained with alternatives, never re-targeted by name
+  ok - ui03: the canvas is arrow-key traversable and announces the selection
+  ok - ui03: the container width decides the layout, and the legend collapses into a menu
+  ok - ui03: the stylesheet aliases the §13.16.4 roles onto the ACP variables
+  ok - mini-cache: peek is cache-only, project-scoped and versioned
+  ok - mini-cache: every successful project render publishes; peek never fetches
+  ok - mini-cache: the legacy B0/B1 fallback publishes under the same project scope
+  ok - mini-cache: a project switch clears it and a foreign payload is never re-keyed
+  ok - mini-cache: a failed read clears the entry (the graph is unknown)
+# acp2_module_research_canvas
+  ok - research-canvas: descriptor provides the canvas and the hosted import seam
+  ok - research-canvas: hosts the real structure-import panel and keeps only a local draft
+  ok - research-canvas: disabled-by-protocol actions say so and never write or navigate
+  ok - research-canvas: no project → the draft stays local and NOTHING is sent
+  ok - research-canvas: parse → delegated kind mapping → import facade → authoritative result
+  ok - research-canvas: the semantic panel shows digest, index map, diagnostics and provenance
+  ok - research-canvas: the two bond sentences are the panels' own dictionary copy
+  ok - research-canvas: closing the confirmation keeps the draft and its dirty flag
+  ok - research-canvas: 422 shows the field locator from params.where
+  ok - research-canvas: 409 keeps the local edits and asks for a re-read
+  ok - research-canvas: unknown values may be kept as hypotheses, competitors coexist
+  ok - research-canvas: mapping and IR scalar reading are delegated, not duplicated
+  ok - research-canvas: declares no chemistry, no toolkit and no job submission
+  ok - research-canvas: a project switch drops the old answer instead of showing stale science
+  ok - research-canvas: the seeded Guide question is displayed as a question only
+  ok - research-canvas: css — 540px panel, 80% height, scrollable body, ≥60px actions
+  ok - research-canvas: the entry loads the module after its hosted panel
+# acp2_module_research_guide
+  ok - research-guide: descriptor declares the Guide module and no surface
+  ok - research-guide: four entries, all real buttons, drawing unavailable with the exact copy
+  ok - research-guide: the two required sentences are the shipped shell copy
+  ok - research-guide: import opens the Canvas through the one dispatcher
+  ok - research-guide: the mechanism template seeds a QUESTION only (no path, no mechanism)
+  ok - research-guide: continue-project opens the REAL project picker
+  ok - research-guide: no request path, no chemistry and no invented science values
+  ok - research-guide: a11y — the outcome line is a live region
+  ok - research-guide: css keeps 840px content, container 2/1 columns, tokens only
+  ok - research-guide: the shell hydrates the Guide state with this module
+  ok - research-guide: the Guide state renders the real module over the static card
+  ok - research-guide: opening the project picker stops the originating outside click
+# acp2_module_task_config
+  ok - model: catalog projection keeps retired/unsupported entries out of the runnable set
+  ok - model: profile levels are cloned; profile-less schemas seed from FIELD_DEFINITIONS
+  ok - model: composite methods lock RI/aux and builtin dispersion, and say so
+  ok - model: charge/multiplicity parity uses the formula electron count
+  ok - model: request + plan identity are deterministic; submit adds the fingerprint only
+  ok - model: draft snapshot round-trips and rejects foreign versions
+  ok - module: mount loads catalogs, defaults to a supported workflow and renders the form
+  ok - module: parse → validate → preflight → submit sends the frozen envelope with fingerprint
+  ok - module: submit is impossible before preflight and an edit after preflight invalidates it
+  ok - module: 400 preflight_stale clears the fingerprint and shows the recovery hint
+  ok - module: dispose unsubscribes, drops listeners and ignores late responses
+  ok - sources: history list renders completed-task structures with per-source availability
+  ok - sources: history empty list is an explicit empty state (no fake rows)
+  ok - sources: history error is visible and retry reloads the group
+  ok - sources: selecting history rows emits job-file / job-remote-file refs with frames from one text fetch
+  ok - sources: local task artifacts come from the structure-viewer catalog and emit structure-entry refs
+  ok - sources: remote structure sources list XYZ files and emit job-remote-file refs
+  ok - sources: frame selection clamps out-of-range to the last frame and never refetches geometry
+  ok - sources: task switch drops a late local-source response (generation guard)
+  ok - sources: dispose drops an in-flight source selection (no late DOM write)
+  ok - sources: missing client fails the mount explicitly
+  ok - sources: missing view_model parser is a visible error, not a fabricated frame list
+  ok - sources: parsed inline-xyz still uses the same structureRef bridge
+# acp2_module_task_explorer
+  ok - descriptor shape matches the ACPNextModules contract
+  ok - mount + empty state: four-state renderer shows the zh empty copy with data-i18n
+  ok - mocked client list renders rows with status badge and attempt chip
+  ok - row click setFocus carries taskRef; A→B→A token guard drops the late B write
+  ok - project switch supersedes the old project's late list response
+  ok - two factory instances never cross-talk (own controller instances)
+  ok - dispose releases every subscription/listener, is idempotent, and kills late writes
+  ok - factory-ization compat: legacy singletons keep the old API, factories hand out independent instances
+  ok - A-17 status filter chips mirror the contract vocabulary and filter through the controller
+  ok - A-17 status filter resets pagination through the controller query key
+  ok - A-18/A-19 row actions are state-aware — PAUSED is active, never terminal or pausable
+  ok - A-18 pause runs through client.jobCommands with busy state and refreshes via the list controller
+  ok - A-18 unpause and continueJob are wired to the injected command client
+  ok - A-19 rerun is terminal-aware, cancel is active-aware, both go through jobCommands
+  ok - A-18/A-19 real ACPClient.jobCommands wiring posts the documented v1 endpoints
+  ok - A-19 command failure surfaces an inline error, skips refresh, and stays retryable
+  ok - absent client.jobCommands hides every write action — no fallback command client
+  ok - a partial client.jobCommands disables only the missing action
+  ok - a late command receipt after a project switch writes nothing (generation guard)
+  ok - success refreshes the selected job's summary without re-publishing focus
+  ok - A-20 per-job purge is a two-step dialog confirmation through client.jobCommands.purge
+  ok - A-20 batch purge sends one purge for the selection and renders the server's per-job refusal
+  ok - A-20 purge forwards delete_data only when the confirmation checkbox is checked
+  ok - A-20 purge failure keeps the dialog open, skips refresh, and stays retryable
+  ok - A-21 clone and move pick a target from the loaded project list and refresh
+  ok - A-21 rename sends the row name_revision and can restore the default name
+  ok - A-21 rename conflict adopts the server revision and retries from the dialog
+  ok - A-20/A-21 absent client.jobCommands hides lifecycle actions and batch selection
+  ok - A-20/A-21 a partial client disables only the missing lifecycle action; rename needs a revision
+  ok - A-20/A-21 one row never receives a second concurrent command
+  ok - A-20/A-21 dispose while a command is in flight writes nothing and leaves no listener residue
+  ok - A-20 a late purge receipt after a project switch writes nothing
+  ok - A-20/A-21 real ACPClient.jobCommands wiring posts purge/clone/move/rename bodies
+  ok - A-22 project manager lists the loaded projects and creates one through POST /projects
+  ok - A-22 closing the project dialog mid-flight still re-reads the selector without switching scope
+  ok - A-22 rename uses PATCH /projects/{id} and re-reads the selector without refetching tasks
+  ok - A-22 delete shows the server dependency count, then deletes via DELETE after confirmation
+  ok - A-22 delete refusal is shown inline, skips the refresh, and stays retryable
+  ok - A-22 absent request transport disables project management without a dead dialog
+  ok - A-22 real ACPClient wiring uses transport.request on the documented /api/v1 project paths
+  ok - A-22 a late project mutation after dispose writes nothing and leaves no listener residue
+  ok - A-23 tag dialog shows the current tags and adds one through client.jobCommands.batchOp
+  ok - A-23 remove uses the remove_tags op and updates the row after the refresh
+  ok - A-23 a server per-task tag refusal is shown inline, skips the refresh, and stays retryable
+  ok - A-23 a transport rejection keeps the dialog open with the server error text
+  ok - A-23 absent jobCommands hides tags; a missing batchOp disables only the tag editor
+  ok - A-23 a late tag receipt after a project switch writes nothing
+  ok - A-23 real ACPClient.jobCommands wiring posts the documented batch-ops tag body
+  ok - A-24 trash view lists the archived recoverable scope through the owned controller
+  ok - A-24 trash view error keeps the trash scope and retries through the controller
+  ok - A-24 restore sends the existing batch-ops unarchive op and refreshes the trash
+  ok - A-24 permanent delete is a two-step trash confirmation through the purge cascade
+  ok - A-24 permanent delete failure keeps the dialog open, skips refresh, and stays retryable
+  ok - A-24 batch selection is trash-scoped: restore and permanent delete cover only trash rows
+  ok - A-24 absent/partial client: the trash stays readable but its actions follow the command client
+  ok - A-24 late receipts and late trash lists never cross scopes or survive dispose
+  ok - A-24 the trash scope survives a project switch and keeps its chrome
+  ok - A-24 real ACPClient.jobCommands wiring restores via batch-ops and deletes via the purge cascade
+  ok - NEXT D scope uses explicit refs, pin survives central changes and preserves ARIA
+  ok - two-row task toolbar: grouped status counts, natural sort, order and collapsible groups
+# acp2_module_validation
+  ok - UI-04: execution pill maps the full job enum; paused/review are not running
+  ok - UI-04: claim states render distinctly and a task with no claim never fabricates not_evaluated
+  ok - UI-04: criteria show server-declared counts and no locally computed verdict
+  ok - UI-04: input structure is labelled, no frames is distinguished, no sample molecule
+  ok - UI-04: artifact availability gates every read behind a successful prepare
+  ok - UI-04: 返回网络 restores the return token and a bare task link stays reachable
+  ok - UI-04: mini network reuses the cached neighbourhood — no request, no re-layout
+  ok - UI-04: the mini map draws the PUBLISHED cache — no second request, no layout
+  ok - UI-04: the neighbourhood extraction is pure, bounded and deterministic
+  ok - UI-04: the mini map degrades honestly — foreign project, no focus, no cache object
+  ok - UI-04: the rail only uses peek — it never reaches into the network module
+# acp2_module_validation_sidebar
+  ok - UI-04 sidebar: one policy hides the task region on Validation and nothing is duplicated
+  ok - UI-04 sidebar: returning to the network restores the SAME instance and one subscription
+  ok - UI-04 sidebar: an explicit open outranks the policy until the surface changes
+  ok - UI-04 sidebar: focus leaves a hidden region instead of staying on an inert panel
+  ok - UI-04 sidebar: the policy is one shell decision, not a CSS hide
+# acp2_module_validation_viewer_slot
+  ok - UI-04 recipes: molecular is the Validation alias, not a second viewer
+  ok - UI-04 loader: one instance for one instance id, so a switch cannot build a second viewer
+  ok - UI-04 slot: acquire / attach / detach / release with exactly one live owner
+  ok - UI-04 slot: every re-attach is preceded by a detach (no overlap)
+  ok - UI-04 slot: ONE result subscription, multiplexed across surface switches
+  ok - UI-04 slot: the viewer instance takes and releases the lease
+  ok - UI-04 viewer: an unsaved 3D edit is resolved before navigation
+  ok - UI-04 3D edit: save-as-new-initial-structure never writes output.xyz
+# acp2_module_viewer
+  ok - descriptor + instance surface match the module contract
+  ok - mount: attaches to any host div and shows the empty state (no fetch)
+  ok - structureRef update triggers fetch on the legacy v1 endpoint + scene render + geometry store
+  ok - remote structureRef uses the remote-files preview envelope; inline-xyz needs no fetch
+  ok - generation: A→B→A and late responses never cross (no stale DOM/store writes)
+  ok - dispose: idempotent, removes DOM + subscriptions, disposes scene, resets owned store
+  ok - mount failure stays local: broken context → error box in host, no exception escapes
+  ok - mount failure: invalid host rejects; missing visualization scripts degrade locally
+  ok - suspend/resume: hidden tears the framing observer down, resume re-frames; resize guarded
+  ok - fetch seam: no fetch anywhere → local error state, no crash; retry re-loads
+  ok - retry button re-drives the current load after an error
+  ok - molecule-view.js whitelist: pure parsers callable in a shared-state-free sandbox
+  ok - ?view=fixture drives the viewer offline and shows the visible fixture badge
+  ok - structure catalog: lazy load, grouped entries, entry geometry and store identity
+  ok - structure catalog: ?view=fixture renders grouped entries and entry geometry offline
+  ok - structure catalog: pending_fetch is an explicit empty warning and HTTP failure is an error
+  ok - structure catalog: external geometryRef highlights the matching entry (energy → catalog link)
+  ok - A-35: overlay renders second model + RMSD and blocks measurements on unproven mapping
+  ok - A-34: style preset and camera view persist per entry across remount
+  ok - A-36: IRC playback follows catalog frame order and stops at the end
+  ok - A-37: narrow mode is single-column and restores split at width >720
+  ok - A-42: vibration drawer loads modes negatives-first and selects by native mode_index
+  ok - A-42: vibration drawer reports unavailable data without fabricating modes
+  ok - A-43: vibration arrows draw per atom and animation stops without residual frames
+  ok - A-44: thermochemistry summary renders finite ensemble values
+  ok - A-44: missing thermochemistry is a visible warning, never zero-filled
+  ok - A-45 pure math: distance/angle/dihedral match hand-computed IUPAC values
+  ok - A-45 panel: opened with no structure shows an explicit local empty message
+  ok - A-45 distance: 2-atom click sequence shows progress, Å result, lines and label
+  ok - A-45 angle: 3-atom click sequence renders 90° at the centre atom
+  ok - A-45 dihedral: 4-atom picks keep the IUPAC sign (+90 / -90) across two sites
+  ok - A-45 invalid selection, delete and clear all stay local and explicit
+  ok - A-45 task switch and structure switch clear measurements + overlays
+  ok - A-45 overlay blocked: unproven mapping disables measuring with the legacy message
+  ok - A-46 pure: target validation enforces Å/° ranges and rejects NaN/blank
+  ok - A-46 pure: displacement moves only the intended atom and hits the target
+  ok - A-46 transaction: preview → apply → undo restores the exact original frame
+  ok - A-46 validation UI: out-of-range/NaN/blank/same targets never commit
+  ok - A-46 preview gate: one transaction at a time; cancel/abandon restore geometry
+  ok - A-46 switch: structure/task switch and dispose clear the transaction
+  ok - A-46 blocked: unproven overlay mapping disables editing with an explicit message
+  ok - A-46 blocked: IRC playback pauses editing with an explicit message
+  ok - A-46 blocked: vibration animation discards the local edit and pauses editing
+  ok - A-46 busy: a reentrant apply during commit is ignored (one transaction only)
+  ok - A-47 save: committed edit → confirmation → exact structure-assets body + receipt
+  ok - A-47 failure: backend error keeps the whole edit + retry succeeds
+  ok - A-47 no-save gates: original, preview and undo-all never write
+  ok - A-47 busy/dispose/late: one in-flight save, and stale results never write
+  ok - A-47 pure: name sanitation, payload body and response receipt validation
+  ok - A-45/A-46/A-47 source pin: bounded scene, no vendor literal, no store writes, no task commands
+  ok - module parser: multi-frame + frameIndex clamp behave like the frozen contract
+# acp2_next_layout
+  ok - NEXT production entry keeps six views and only the persistent D anchor
+  ok - NEXT recipes use full wizard, one C/F Viewer and the files workspace
+  ok - global D mounts once, drags/persists its dock and files mode hides it
+  ok - NEXT typography and task-card layout follow the 4px information hierarchy
+  ok - B import uses the real parse seam and contains no drawing/submit facade
+# acp2_nmr_report
+  ok - nmr-report: registers the ACPNextModules descriptor and lifecycle
+  ok - nmr-report: no selected task is an explicit empty state and makes no request
+  ok - nmr-report: a non-NMR task is an explicit empty state and never reads a report
+  ok - nmr-report: loading state while the report probe is in flight
+  ok - nmr-report: ready renders the server summary, candidate list and report path
+  ok - nmr-report: probes the current RESULT/reports layout before the legacy spellings
+  ok - nmr-report: a remote job uses the preview?mode=report endpoint and unwraps content.report
+  ok - nmr-report: a missing report file is an explicit empty state, never a fabricated score
+  ok - nmr-report: a report with no candidates is an explicit empty state
+  ok - nmr-report: candidates without any DP4/DP5 probability are an explicit empty state
+  ok - nmr-report: no spectrum/assignment data is a distinct empty state
+  ok - nmr-report: a read failure is an error state and retry re-reads
+  ok - nmr-report: a missing transport is explicit and makes no network call
+  ok - nmr-report: an invalid JSON report is an error, not an empty state
+  ok - nmr-report: a null probability renders as an em dash, never as 0
+  ok - nmr-report: the server summary.winner is authoritative (no local ranking)
+  ok - nmr-report: assignment table shows the exact server values
+  ok - nmr-report: clicking an assignment row highlights it and its signal-group relatives
+  ok - nmr-report: observation claims are rendered and a peak click links the assignment row
+  ok - nmr-report: candidate switching changes only the local view (no refetch, no mutation)
+  ok - nmr-report: switching preserves the active tab and scroll position
+  ok - nmr-report: switching candidates clears a highlight from the previous candidate
+  ok - nmr-report: a late report for job A never paints over job B
+  ok - nmr-report: A→B→A candidate switching drops every late geometry response
+  ok - nmr-report: the structure tab shows read-only geometry and links atom chips to assignments
+  ok - nmr-report: dispose clears the host, unsubscribes, removes listeners and drops late reports
+  ok - nmr-report: the module is read-only and never calls fetch/XHR or a write route
+  ok - nmr-report: legacy reports are shown with an explicit validation note
+  ok - nmr-report: every emitted i18n key is namespaced and has an inline zh fallback
+  ok - nmr-report: no report is requested for an empty context even after a failed job switch
+# acp2_node_status
+  ok - node-status: registers exactly one Shell-valid module and no other global
+  ok - node-status: loading -> ready renders nodes, backends and software rows
+  ok - node-status: v1 'not configured' 503 with no other data is an explicit empty state
+  ok - node-status: failing read endpoints render a local error state and retry recovers
+  ok - node-status: a partial failure keeps the healthy sections visible
+  ok - node-status: FastAPI error detail shapes (string / object / validation list)
+  ok - node-status: ping posts to the node command and shows busy then a clear result
+  ok - node-status: ping failure text separates unreachable from transport errors
+  ok - node-status: bootstrap shows a busy timer, success text and stderr tail on failure
+  ok - node-status: deps.request and deps.client.transport.request are both supported
+  ok - node-status: without an injected adapter it never touches the network and says so
+  ok - node-status: unprobed software/backends stay 未知 (never a guessed version)
+  ok - node-status: a newer refresh supersedes an older in-flight response
+  ok - node-status: dispose removes DOM, listeners and the timer; late results write nothing
+  ok - node-status: only ping/bootstrap POSTs are issued (no task submission)
+# acp2_parity
+  ok - V7 parity: 24/24 faces are accounted for (23 implemented + 1 ADR-retired)
+  ok - V7 parity: every implemented face has its focused test and module
+  ok - V7 parity: P17 is retired by ADR-009, not marked implemented
+# acp2_path_view
+  ok - module: one ACPNextModules key, Shell-valid descriptor, no legacy global
+  ok - mount: empty state, zero requests, no measurement/edit control rendered
+  ok - manual load: loading -> ready with the exact read paths and joined rows
+  ok - PES pending: explicit empty state, no invented candidate rows
+  ok - selection emits the canonical structureRef through commands.openStructure
+  ok - selection without the injected command is explicit and inert
+  ok - mechanism path: report nodes/edges/roles + provenance, no chemistry inference
+  ok - mechanism ref: explicit structure_ref/entry_id become canonical refs
+  ok - scan path: catalog entry energy + frame step order preserved (no client sort)
+  ok - empty job path: empty state with the server-empty copy
+  ok - error: a failed job read is retryable and recovers
+  ok - missing endpoint: a failing catalog stops the panel with an explicit error
+  ok - partial failure: energy/review failures keep the catalog visible as warnings
+  ok - late result after dispose never paints and cannot throw
+  ok - late result from a previous job cannot overwrite the newer path
+  ok - dispose is idempotent and remount restores the default state
+  ok - context: taskRef auto-loads, clears without requests, and switches jobs
+  ok - focus: a structure-entry structureRef highlights the matching row
+  ok - no client seam: explicit error with zero requests
+  ok - pure: paths encode ids and only the six existing routes exist
+  ok - pure: catalog/energy/review/mechanism normalization is defensive
+  ok - pure: buildPathModel joins without sorting and marks ref problems
+  ok - pure: canonicalRef accepts the frozen kinds and rejects invented ones
+  ok - i18n: every literal key exists in the local dictionary and mounts resolve
+  ok - source pins: no direct network, no storage, no path build, no second viewer
+# acp2_pes_handoff
+  ok - module: one ACPNextModules key, Shell-valid descriptor, no legacy global
+  ok - mount: empty state, zero requests, preview/confirm disabled
+  ok - manual load: loading -> ready with exact read paths and candidate rows
+  ok - candidate ranking: only server fields are shown; missing rank is explicit
+  ok - frame-candidate source: scan job reads frame-candidates and joins energy
+  ok - PES pending review: explicit empty state with no invented candidates
+  ok - preview: exact per-candidate bodies, config preview, and preflight digests
+  ok - preview guard: no selection is a local error with zero POST
+  ok - selection change invalidates a preview and requires re-preview
+  ok - confirm gate: opening the dialog sends zero POST /jobs; cancel does not submit
+  ok - submit: explicit confirm posts one idempotent job per candidate and shows receipts
+  ok - receipt: commands.openTask is offered when injected
+  ok - submit partial failure: prior receipt stays visible, no fake success
+  ok - submit transport failure: unconfirmed wording, never success
+  ok - submit preflight_stale: preview is invalidated and must be re-run
+  ok - missing endpoint: method catalog failure blocks preview with zero submit
+  ok - missing endpoint: config-preview 404 is explicit and never submits
+  ok - missing endpoint: preflight 404 is explicit and never submits
+  ok - missing endpoint: candidate read 404 stops loading with an explicit error
+  ok - candidate geometry read failure blocks the hand-off before any POST /jobs
+  ok - candidate XYZ without candidate_id cannot be bound to --select
+  ok - infeasible preflight is a blocking preview error with the server reason
+  ok - late job response after dispose never paints and starts no secondary read
+  ok - late preview after dispose cannot reach config-preview or submit
+  ok - job switch during preview drops the stale preview result
+  ok - invalidate during preview releases the busy state and emits no POST
+  ok - focus change during submit is ignored until the receipts complete
+  ok - context: taskRef auto-loads, clears without requests, and switches jobs
+  ok - dispose is idempotent, unsubscribes, and allows a clean remount
+  ok - no client seam: explicit error with no request
+  ok - pure: paths encode ids and only the existing routes are built
+  ok - pure: normalizers are defensive and keep server truth
+  ok - pure: XYZ validation requires atoms and a bound candidate id
+  ok - pure: hand-off bodies use only the BatchOptimize contract keys
+  ok - pure: preflight/receipt/error mapping
+  ok - i18n: every literal key exists in the local dictionary
+  ok - source pins: only the documented routes, no direct network/viewer coupling
+# acp2_platform_panels
+  ok - platform topbar has only System, Approvals and A capability entry; no tool drawer
+  ok - System status and approvals mount their real modules, one at a time
+  ok - A capability entry mounts the real capability form in its project context
+# acp2_preflight_concurrency
+  ok - out-of-order preflight: B wins and the late A result is discarded
+  ok - late preflight after an edit never restores submit eligibility
+  ok - same revision, different content: cache keys and digests differ
+  ok - artifact read requires sha256 and sends digest=sha256:<64hex>
+  ok - submit carries the preflight fingerprint and the same normalized payload
+# acp2_project_switcher
+  ok - project creation sends JSON and opens the real created project on Canvas
+  ok - project creation modal cancels without writing and restores background
+  ok - project times format safely and archived projects stay out of recents
+  ok - project selector uses GET /projects names, search and WorkspaceContext only
+  ok - project selector reports permission error and never invents fallback projects
+  ok - project selector has an explicit empty identity state
+  ok - malformed project data is a recoverable panel error
+# acp2_question_reaction
+  ok - rejects duplicate atom map in the reaction spec
+  ok - rejects missing product in the reaction spec
+  ok - rejects charge non-conservation in the reaction spec
+  ok - net multi-step reaction as a single TS yields a clarification item, not a submit
+  ok - CDXML input is marked DEFERRED and never parsed as an empty structure
+  ok - P2 input range is frozen to MOL/SDF/SMILES plus structure upload
+  ok - atom labels, mapping and stereo are preserved across edits
+  ok - charge/spin and solvent/temperature/standard state are visible
+  ok - human confirmations and approximations are recorded with the input revision
+  ok - net reaction vs elementary step distinction is shown
+  ok - no silent identity fill: missing charge/spin/stereo stay unspecified
+  ok - science-question submit is blocked while reaction clarifications are open
+  ok - unconfirmed clarification blocks submit: missing_stereo must be explicitly confirmed
+  ok - approximation hidden/omitted blocks submit: missing_conditions approximation must stay visible
+  ok - CDXML parse error shows error and no submit
+  ok - mapping ambiguity (cross-side pairing) is surfaced: mapping_ambiguity
+  ok - unknown multiplicity requires explicit input: unknown_multiplicity
+  ok - net multi-step prompt cannot be bypassed: reaction.candidate_steps
+  ok - clarification item field names match view-model.schema.json
+  ok - proposal payload writes confirmations, approximations and the input revision with frozen proposal.schema.json field names
+  ok - a parallel proposal shape is rejected
+# acp2_research_record
+  ok - research-record: one ACPNextModules key, Shell-valid descriptor, no extra global
+  ok - research-record: the real Shell registry accepts the descriptor
+  ok - research-record: source static gates (no fetch/jobs/crypto/local digest)
+  ok - research-record: buildProposalBody emits the inspected /research/proposals body
+  ok - research-record: buildProposalBody refuses missing question/claim/binding/science
+  ok - research-record: buildRecordBody emits the inspected /research/records body
+  ok - research-record: buildRecordBody omits a foreign evidence view and refuses missing refs/decision
+  ok - research-record: normalizeEvidence keeps server values and claim_statuses is a read fallback
+  ok - research-record: evidencePath encodes the inspected GET route
+  ok - research-record: empty state with no binding/context and no network call
+  ok - research-record: loading → ready renders digest/binding/attempt from the projection
+  ok - research-record: claims render server statuses verbatim with no combined verdict
+  ok - research-record: verification and explanation are separate containers
+  ok - research-record: claim_statuses map payload still renders claim states
+  ok - research-record: unknown claim state is shown raw and never green/supported
+  ok - research-record: four states + readable error + retry
+  ok - research-record: no transport renders an explicit error and performs no request
+  ok - research-record: incomplete projection is an explicit error, never a half render
+  ok - research-record: generation guard drops a late view after a research switch
+  ok - research-record: dispose clears the host, unsubscribes and drops late results
+  ok - research-record: a late submit after a selection switch never paints
+  ok - research-record: proposal submit posts the inspected body and shows the receipt
+  ok - research-record: a second submit while busy never sends a second POST
+  ok - research-record: submit validation is readable and sends nothing
+  ok - research-record: record submit posts the inspected body with the server evidence view
+  ok - research-record: record 409 is readable, refreshes evidence, never replays
+  ok - research-record: 403 submit is readable and does not leak a raw stack
+  ok - research-record: binding JSON applies, selects record target and rejects invalid JSON
+  ok - research-record: i18n keys emitted by the DOM resolve through the inline dictionary
+  ok - research-record: CSS is module-scoped and token-driven
+  ok - research-record: README documents the three task ids, endpoints and integration gap
+# acp2_result_tools
+  ok - classic result link carries exact task, project and attempt
+  ok - energy export preserves series units, method and nulls without deriving relative energy
+  ok - download writes exactly the selected source bytes and releases the object URL
+# acp2_results_workspace
+  ok - F applicability: PES gets real energy/path/PES/evidence, never NMR
+  ok - F applicability: NMR never mounts an energy facade
+  ok - F unknown workflow exposes evidence only and existing module owns product empty state
+  ok - F mechanism is history-only with no create/energy facade
+# acp2_s2_scan
+  ok - module: one ACPNextModules key, Shell-valid descriptor, no legacy globals
+  ok - mount: empty state with the form rendered, ScanTS off, submit disabled, no request
+  ok - inline XYZ: ready state, atom count, bond length and the frozen request envelope
+  ok - validation matrix: start>0, end>start, points bounded, atoms, parity
+  ok - UI validation: invalid fields block preflight and submit without any request
+  ok - ScanTS: default off, explicit opt-in only, never enabled by the module
+  ok - preflight: exact body, busy state, digest + advisories rendered, submit enabled
+  ok - preflight: infeasible reasons are listed, submit stays disabled, no /jobs
+  ok - submit: fingerprint + Idempotency-Key, busy state, receipt and openTask
+  ok - submit: blocked before preflight, and a config edit invalidates the preflight
+  ok - busy: double clicks never duplicate requests and both buttons disable
+  ok - errors: preflight failure, forbidden submit, and preflight_stale recovery
+  ok - task structure: deferred loader drives loading -> ready and error -> retry
+  ok - task structure: canonical ACPView.source URL is used, never assembled here
+  ok - uploaded text: read locally, parsed, and nothing is uploaded
+  ok - generation/dispose: late structure and preflight results never paint
+  ok - updateContext: a new task structure focus resets the loaded task structure
+  ok - project context: project_id rides in both preflight and submit
+  ok - i18n: static chrome carries data-i18n keys and the zh fallback applies
+  ok - boundary pins: no second viewer, no direct network primitive, no task mutation
+# acp2_science_project_binding
+  ok - page mount with no selected project sends no capabilities request
+  ok - explicit discover() without a project issues no request
+  ok - selecting a project triggers discovery for that project
+  ok - init({projectId}) binds the project before mount discovery
+  ok - clearing the project stops probing and drops questions
+  ok - fixture mode still loads unbound (explicit demo switch)
+# acp2_shell_a11y
+  ok - A-63: index.html ships the skip link, workspace landmarks and view-menu ARIA
+  ok - A-63: shell.css provides one visible focus ring for shell chrome and the dialog
+  ok - A-63: a11y code lives in shell JS only; no new global is introduced
+  ok - A-63: skip link lands on the active workspace landmark and retargets on switch
+  ok - A-63: view menu exposes menuitemradio state and Arrow/Home/End/Enter/Space activation
+  ok - A-63: layout-editor dialog is a labelled modal with a Tab trap and focus restore
+  ok - A-63: apply keeps the modal focus contract (persisted closes, session-only stays inside)
+  ok - A-63: every shell panel is a named region and its title/body carry focus metadata
+  ok - A-63: focus order metadata walks view menu → panel titles → panel content
+  ok - A-63: keyboard walk reaches a real module control and Escape climbs back out
+# acp2_shell_bootstrap
+  ok - acp2_shell_bootstrap: applyRecipe renders slots, placeholders, lifecycle
+  ok - acp2_shell_bootstrap: Alt+1–6 switches views and preserves one viewer
+  ok - acp2_shell_bootstrap: mount failure is panel-local; retry re-mounts via loader
+  ok - acp2_shell_bootstrap: ?demo=1 boots mocks; commands route into viewer instance
+  ok - acp2_shell_bootstrap: openTask from Research routes to F and focuses the new surface's first panel
+  ok - acp2_shell_bootstrap: recipe failure renders the fatal layer, not a blank page
+  ok - acp2_shell_bootstrap: project scope reaches A/C/E/F and clears task/structure refs
+  ok - acp2_shell_bootstrap: applyI18n leaves missing-key nodes untouched across toggle
+# acp2_shell_context
+  ok - acp2_shell_context: atomic merge bumps revision once; snapshot is frozen
+WorkspaceContext subscriber failed Error: subscriber bug
+    at E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\acp2_shell_context.test.js:60:55
+    at E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\shell\workspace-context.js:122:9
+    at Array.forEach (<anonymous>)
+    at notify (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\shell\workspace-context.js:120:25)
+    at Object.setFocus (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\shell\workspace-context.js:179:5)
+    at E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\acp2_shell_context.test.js:63:9
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processTimers (node:internal/timers:615:9)
+    at async module.exports.register (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\acp2_shell_context.test.js:56:3)
+    at async runFile (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\run_all.js:63:3)
+  ok - acp2_shell_context: subscribe/unsubscribe + throwing subscriber isolation
+  ok - acp2_shell_context: same-value setFocus does not bump or notify
+  ok - acp2_shell_context: projectId change clears all child refs
+  ok - acp2_shell_context: objectFocus lands with questionRef; project change clears both
+# acp2_shell_hostenv
+  ok - hostenv: no ACP_ENV keeps every Workbench default
+  ok - hostenv: injected DSH config drives every accessor
+  ok - hostenv: assetUrl joins with exactly one slash
+  ok - hostenv: ACP_ENV installed after load is picked up
+  ok - hostenv: bootstrap client init and api() use the injected bases only
+  ok - hostenv: applyI18n with manageDocument:false translates but leaves <html lang> alone
+  ok - hostenv: layout preferences persist under the injected storage prefix
+  ok - hostenv: full boot reaches data-acp-ready with manageDocument:false and injected bases
+# acp2_shell_loader
+  ok - acp2_shell_loader: concurrent load dedups — prepare runs once
+  ok - acp2_shell_loader: concurrent instantiate calls the factory exactly once
+  ok - acp2_shell_loader: failed load clears cache — retry re-runs prepare
+  ok - acp2_shell_loader: failed instantiate clears its instance cache — retry re-runs factory
+  ok - acp2_shell_loader: invalidate makes the late in-flight result E_STALE + disposed
+  ok - acp2_shell_loader: setResolver swaps in a future dynamic resolver
+# acp2_shell_navigation
+  ok - acp2_shell_navigation: every legacy recipe id still resolves onto a surface
+  ok - acp2_shell_navigation: deep link beats project beats Guide; empty project stays in Network
+  ok - acp2_shell_navigation: a task deep link without a chemical object says 未关联研究对象
+  ok - acp2_shell_navigation: project switch asks dirty modules first and a cancel keeps the page
+  ok - acp2_shell_navigation: returnToNetwork restores the recorded UI snapshot only
+  ok - acp2_shell_navigation: objectFocus and questionRef publish alongside the legacy fields
+  ok - acp2_shell_navigation: config and tools modes suspend, never dispose, the network and viewer
+  ok - acp2_shell_navigation: a stale reply (generation / project / source / controller) is dropped
+  ok - acp2_shell_navigation: surface nav is real buttons with aria state and keyboard traversal
+  ok - acp2_shell_navigation: shipped markup + CSS carry the three-surface contract
+  ok - home: explicit return keeps the project, obeys dirty cancellation and closes config
+  ok - history: back and forward restore views and a dirty cancellation restores the cursor
+  ok - network result frame opens the structure viewer and returns to its task
+# acp2_shell_registry
+  ok - acp2_shell_registry: invalid descriptors rejected with structured errors
+  ok - acp2_shell_registry: valid register then resolve returns descriptor+factory
+  ok - acp2_shell_registry: missing dependency and version-incompatible dependency
+  ok - acp2_shell_registry: dependency cycle rejected at register time
+  ok - acp2_shell_registry: collectFrom keeps valid ACPNextModules entries, rejects bad
+# acp2_shell_tokens
+  ok - UI-02 tokens: the whole role table lives on the .acp-shell scope, once per role
+  ok - UI-02 tokens: next-layout.css carries no colour literal — roles only
+  ok - UI-02 tokens: three distinct font roles, no external font request
+  ok - UI-02 tokens: z layers are declared in the documented order inside the ACP context
+  ok - UI-02 tokens: theme.js maps the DSH theme onto every role (dark aliases + light values)
+  ok - UI-02 tokens: the module alias layer resolves to the --next-* roles
+  ok - UI-02 layout: four container buckets, widths in roles not literals
+  ok - UI-02 motion: colour/border/opacity only, reduced motion honoured
+# acp2_task_wizard
+  ok - module: one ACPNextModules key, Shell-valid descriptor, no extra global
+  ok - catalog: loading → ready, active+visible only, first active default, no structure request
+  ok - catalog: error state with a visible reason, retry recovers
+  ok - catalog: only retired/hidden entries is empty state, never a retired fallback
+  ok - method projection: functional/basis options and defaults come from /method-catalog
+  ok - method projection: profile switch reseeds values; xTB projects GFN, no basis
+  ok - steps: back/next, locked review step, invalid state and a visible blocking reason
+  ok - SMILES: resolve → embed through the injected client, then the review summary
+  ok - SMILES: an invalid resolve result is visible and blocks the step
+  ok - SMILES: an embed failure is visible and blocks the step
+  ok - SMILES: a transport rejection is a visible reason, not a silent no-op
+  ok - paste: /structures/parse with the declared body, ready state, then advance
+  ok - paste: parse failure shows the server reason and does not advance
+  ok - paste: a 2D molfile asset falls back to /molecule/embed with the molfile
+  ok - file: read locally then parse with the filename; no upload endpoint is invented
+  ok - file: a read failure is visible, performs no parse and does not advance
+  ok - client seam: missing client fails the mount explicitly
+  ok - invariants: only ACPNextModules is written, no forbidden layer is referenced
+  ok - dispose/late: a late structured response never paints, dispose is idempotent, remount is clean
+  ok - generation: a response started before a remount cannot paint into the new mount
+  ok - suspend/resume freezes rendering; updateContext is accepted without a request
+  ok - i18n: static chrome carries keys, the zh fallback applies and a language change repaints
+  ok - internals: catalog filter, projection and structure mapping are pure and total
+  ok - A-03: charge/multiplicity seed from the structure and parity passes
+  ok - A-03: odd/even mismatch is explicit, never normalized, and blocks next
+  ok - A-03: over-high charge and impossible multiplicity are explicit errors
+  ok - A-04: cores/memory defaults and queue names come from the server
+  ok - A-04: memory_input needs a unit, invalid values block next
+  ok - A-04: no server resource authority means no invented default and no block
+  ok - A-05: preflight sends the frozen plan body and shows the digest
+  ok - A-05: 422/400 rejections are mapped to their field and block the step
+  ok - A-05: an infeasible preflight shows its reasons and blocks
+  ok - A-05: an edit after a successful preflight makes it stale and blocks
+  ok - A-05: late resource/preflight results never paint after dispose
+  ok - A-03/A-04/A-05 chrome reuses only shared i18n keys present in both languages
+  ok - internals: electron/parity, memory grammar, resource projection and error mapping
+  ok - A-08: submit check lists blockers/warnings; a blocked confirm sends no request
+  ok - A-06: confirm posts the frozen plan + fingerprint, then shows the receipt and openTask
+  ok - A-06: retries reuse the plan idempotency key; a receipted plan is never re-sent
+  ok - A-06: 400/409/422/5xx submit failures map to readable copy, never a receipt
+  ok - A-06: double-click sends one request; a late receipt after dispose never navigates
+  ok - A-08: an infeasible preflight is a blocker; advisories stay warnings
+  ok - internals: submit check, submit body, receipt and error mapping are total
+  ok - A-07: all 15 active entries offered, retired ids never; projection mode follows the schema
+  ok - A-07: schema-driven widgets (select/bool/int/multi) and profile levels
+  ok - A-07: scan preflight keeps typed boolean/number values and input coordinates
+  ok - A-07: PES builds input.coordinate + input.protocol and never sends method.levels
+  ok - A-07: source workflows bind a task product; method is omitted where the contract forbids it
+  ok - A-07: frozen payload is explicit and verbatim; missing/invalid JSON blocks locally
+  ok - A-07: workflow contract loading/error is an explicit local block; retry recovers
+  ok - A-07: a late contract response after a switch/dispose cannot paint
+  ok - A-07: every active catalog entry reaches A-05 preflight and A-06 submit
+  ok - A-07: missing/empty method schema is an explicit local block, never a generic form
+  ok - A-07: adapter/scan/validation internals are pure and total
+  ok - A-06/A-08 chrome reuses only shared i18n keys present in both languages
+  ok - A-09: mount looks up at most one draft; no draft means an empty banner and no writes
+  ok - A-09: autosave is debounced, creates once then PUTs with expected_revision
+  ok - A-09: snapshot/normalize/body/error mapping are pure and presentation-only
+  ok - A-09: a saved draft shows the banner and restores inputs/method/resources/step
+  ok - A-09: restore waits for the catalog and never restores review state
+  ok - A-09: explicit discard deletes the draft; a failed delete is surfaced and retryable
+  ok - A-09: a 409 revision_conflict stops autosave and offers reload/fork resolution
+  ok - A-09: a successful submit deletes the draft without touching the receipt
+  ok - A-09: a draft delete failure after submit is non-fatal and surfaced
+  ok - A-09: dispose cancels the debounce and drops late draft results
+  ok - NEXT: explicit B → E structure handoff loads real inline XYZ without submitting
+  ok - A-09: draft chrome reuses shared zh/en keys only
+# acp2_theme_narrow
+  ok - A-62: theme tokens are declared once and modules define no global palette
+  ok - A-62: module CSS introduces no hardcoded colors (token values and defined-var fallbacks allowed)
+  ok - A-62: every var() reference resolves to a base, shell or local module token
+  ok - A-62: every module has a ≤720px rule and drawers/tables restructure to one column
+  ok - A-62: no module or shell panel forces a fixed width wider than the 390px viewport
+  ok - A-62: shell.css carries the shared 720px shell-panel rules
+# acp2_tool_drawer
+  ok - retired tool drawer: no UI entry, markup, stylesheet or bootstrap init
+  ok - retired tool drawer: module ids and files remain registered/loadable
+# acp2_tool_drawer_dom
+  ok - retired drawer API is inert and reports retirement
+# acp2_topbar
+  ok - topbar has one project selector, one current-view menu and one settings menu; no letter tabs
+  ok - current view menu updates icon, full and short labels, aria-current and Escape focus
+  ok - settings menu keeps platform/layout/language entries, traps focus and Escape restores trigger
+# acp2_tsmode_editor
+  ok - module: one ACPNextModules key, Shell-valid descriptor, no legacy global
+  ok - mount: no focused task -> empty state, hint, and zero requests
+  ok - sources: loading -> ready, Hessian-less row disabled, no mode request before a choice
+  ok - sources: a single eligible source auto-selects and loads its modes
+  ok - native mode index: selection and preview use ORCA's printed index, never row position
+  ok - source switch: modes reload, target/preview reset, summary follows the new entry
+  ok - invalid: no source / no mode / bad settings block preview and submit without a request
+  ok - empty + no-imaginary: no fabricated target and no submission
+  ok - errors: source 404 -> error + retry; vibrations 404 keeps the target empty
+  ok - preview: exact frozen tsmode body through POST /preflight, digest shown, submit enabled
+  ok - preview: infeasible reasons are listed, submit stays disabled, and no /jobs is sent
+  ok - settings: explicit unverified-mapping opt-in and optional knobs reach the wire body
+  ok - submit: gated on the preview, fingerprint + Idempotency-Key, receipt and openTask
+  ok - submit errors: mapping gate, forbidden and preflight_stale are mapped readably
+  ok - busy: double clicks never duplicate requests and both buttons disable
+  ok - generation/dispose: late sources, modes and preview results never paint
+  ok - context: a new task ref reloads sources and drops the old target/preview
+  ok - i18n: static chrome carries next.tsmode keys with the zh fallback
+  ok - no fake modes: unavailable/empty/malformed payloads never synthesize a mode
+  ok - pure validation: error codes, source/mode identity and atom-count warning
+  ok - boundary pins: no second viewer, no direct network primitive, no task mutation
+# acp2_view_model
+  ok - normalize: empty input yields the complete acp.view.v1 envelope, never undefined fields
+  ok - normalize: ready envelope preserves objects, frames, series, axes and annotation payload
+  ok - normalize: missing point values stay null (never 0-filled) and are declared in warnings
+  ok - normalize: ready without data is downgraded to empty with an explicit warning
+  ok - normalize: error/denied states carry a reason and denied maps to the panel error state
+  ok - normalize: unknown family/source and malformed collections are explicit warnings, not silent drops
+  ok - normalize: idempotent for an already-normalized envelope
+  ok - fixture marker is derived from source and cannot be hidden by a raw field
+  ok - structure helpers: ref normalization, stable keys and multi-frame XYZ parsing
+  ok - source fixture: structure view is ready, two frames, fixture-marked, and offline
+  ok - source fixture: energy view maps series, frames and annotations without faking points
+  ok - source mode: URL wins over storage, storage wins over default, v3 falls back with a warning
+  ok - source v3: explicit adapter reports not-implemented and load rejects with a typed error
+  ok - source live: structure uses the exact legacy URLs and reports HTTP failures as error views
+  ok - source live: energy-graph maps to points/frames/annotations and keeps nulls null
+  ok - source live: an unsupported family is an explicit error, not an empty success
+  ok - normalize overlay: unproven mapping is a ready view with a blocking warning
+  ok - normalize thermo: finite ensemble values survive; an empty thermo object warns
+  ok - normalize vibration: modes keep native indices/vectors; unavailable is a warning, not fake rows
+  ok - normalize catalog: groups and entries keep identity, geometry refs and energy metadata
+  ok - normalize catalog: missing ids and malformed groups/entries are explicit warnings
+  ok - source fixture catalog: two groups / three entries, fixture-marked, offline
+  ok - source mapStructureCatalog: pending_fetch is empty+warned, unavailable is an error
+  ok - source live catalog: exact endpoint and mapped entries
+  ok - structure-entry ref: catalog entry geometry URL and namespaced store identity
+  ok - source: missing fixtures and missing fetch are explicit error views
+  ok - next entry loads the contract, adapter, fixtures and viewer in dependency order
+# acp2_workspace_details
+  ok - config displays only active visible server workflows
+  ok - execution detail ignores stale task responses
+# candidate_review
+  ok - toggleCandidate: exclusive roles — moving between roles and toggling off
+  ok - toggleCandidate: rejected while locked (no state change)
+  ok - setConfirmed and setCandidateName mark dirty; rename honors lock and existence
+  ok - loadFromSnapshot applies server fields and clears dirty
+  ok - reset clears every review field including revision
+  ok - setFrameRole: create / role change / none-removes / same-role no-op / lock reject
+  ok - upsert/remove/move: former page semantics, occupied detection is pure
+  ok - syncFromServerSnapshot: annotation mapping, confirmed-empty rule, dirty cleared
+  ok - applyReviewResult: full server response locks+confirms, maps roles, clears dirty
+  ok - getState returns snapshots — external mutation never reaches the owner
+  ok - subscribe/notify: listeners get state snapshots, unsubscribe stops, listener errors isolated
+  ok - granular setters: setSelectionMode/setSavedAt/setReviewStatus/setCandidates/markAllCandidatesSaved
+  ok - A→B→A selection resets candidate review through the taskSession hook — no leak
+  ok - reaction-builder resetForSelection owns the resets (candidate review + energy in-flight)
+  ok - purity + ownership pin: no DOM/fetch/3Dmol/s2scanState in controller source
+# capability_form
+  ok - capability-form: DOM changes convert integers and preserve empty/invalid input
+  ok - capability-form: numeric schema renders decimal input without truncation
+  ok - ui-subset: whitelist/bindings match the frozen contract document
+  ok - ui-subset: $ref / combinators / unknown keywords are typed refusals
+  ok - ui-subset: unknown major/version and unbound fields are refused
+  ok - ui-subset: values are validated with whitelist keywords only
+  ok - ui-subset: request body is built only from the binding table
+  ok - ui-subset: tablesMatch refuses a drifted served subset
+  ok - ui-subset: the third-party fixture form (docs) validates and keeps its digest
+  ok - capability-form: third-party form appears from data only (no frontend edit)
+  ok - capability-form: remote text is rendered as text, never as markup
+  ok - capability-form: read-only history renders digests and no inputs
+  ok - capability-form: unavailable form is refused, not ignored
+  ok - capability-form: preflight chain carries digests + human edits to provenance
+  ok - capability-form: submit needs an approved record and a real TaskRef
+  ok - capability-form: a drifted served subset is refused before rendering
+  ok - science client: validateCapabilityForms refuses a non-subset form
+  ok - capability-form: no fetch in the feature/client science module
+# client_store
+  ok - store: same-key concurrent queries share one loader call
+  ok - store: either caller can cancel without aborting the other consumer
+  ok - store: invalidation discards an old completion without clearing the newer request
+  ok - store: group supersession discards late older response (StaleDiscard), publishes newer
+  ok - store: unchanged data still settles subscribers out of loading
+  ok - store: serial bump without abort discards late resolve as StaleDiscard, no publish
+  ok - store: non-abort error publishes {status:'error'} to subscribers; abort does not
+  ok - taskView: param builder matches legacy refreshJobs output
+  ok - contract: late summaries cannot regress attempt/revision or same-version terminal state
+  ok - taskView: facet cache — second fetch within 30s sends include_facets=false and re-attaches facets
+  ok - taskView: same-key in-flight merge against real transport (one fetch)
+  ok - taskView: invalidateAll clears facets + pages (write-invalidation hook)
+  ok - taskView: summary fetch goes through v1 /jobs/{id}/summary and merges in-flight
+  ok - contract: validateBody accepts S0 samples, rejects malformed; flatten preserves group order
+# draft_form
+  ok - exposes the S3 entry points (single owner) and window state views
+  ok - explicit 0/false/null survive capture → restore (no falsy collapse)
+  ok - legacy draft reader: old snapshot without mechanism/scan/pes still hydrates
+  ok - H-2: closeModal cancels the pending autosave + bumps the epoch
+  ok - H-2: a caught timer still re-checks the epoch (teardown forgot clearTimeout)
+  ok - H-2: hidden modal at fire time drops the save
+  ok - H-2 positive control: a still-valid timer does save (assertions are red-able)
+# energy_renderer
+  ok - renderer renders full SVG with series, points, axes, clip, units (deps complete)
+  ok - empty and undrawable payloads keep legacy empty-state markup (no fake success)
+  ok - stable identity semantics: selection by node id, frame lookup, failed-point marker
+  ok - helpers stay pure/deterministic: measure fallback, number format, nice ticks
+  ok - annotation projection + candidate band geometry run without page globals
+  ok - module exposes only public API; init twice is safe; no network/3Dmol/task-state globals
+# energy_viewer
+  ok - energy loader: creates a bounded scene instance (exact options); consumers get the instance
+  ok - energy loader: repeated mount/teardown cycle — no live viewer leaks; PNG export on remount
+  ok - energy loader: reuse path clears models via the instance, no second creation
+  ok - energyGraphDestroyViewer: routes to dispose(); idempotent teardown (native clear exactly once)
+  ok - failure: missing 3Dmol degrades to false WITHOUT throwing (stub construction)
+  ok - failure: missing scene module degrades to false WITHOUT throwing
+# events_polling
+  ok - eventStream: subscribes to events and transitions to closed on terminal event
+  ok - eventStream: repeated openJobStream cleanly closes old stream and isolates generations
+  ok - eventStream: init-injected baseUrl builds exact first-connect and resume URLs (after_seq replaces history)
+  ok - eventStream: init baseUrl wins over opts.baseUrl; opts.baseUrl used when init absent
+  ok - eventStream: onStateChange chain mirrors the retired page fallback (connecting/connected/reconnecting/closed)
+  ok - eventStream: stale stream cannot close or replace the new one (A→B→A + pending old reconnect)
+  ok - eventStream: terminal event closes without reconnect; close() clears pending reconnect; close is generation-guarded
+  ok - pollingStrategy: lane 2 — summary every tick, viewer/energy/mech every 2nd tick; drawer skips summary only
+  ok - pollingStrategy: hidden page — lanes 2/3/4 skip work, lane 1 keeps polling; stop freezes every lane
+  ok - pollingStrategy: lane 3 polls the log tail for the selection with a fixed cadence; no selection skips but keeps rescheduling
+  ok - pollingStrategy: lane 4 — disk + file tree always when visible; nodes/backends only with sysres drawer open
+  ok - pollingStrategy: skipInitialJobs defers the first jobs poll; start without it polls immediately
+  ok - pollingStrategy: restart schedules exactly one chain per lane — no duplicate timers
+# fe10_dihedral_golden
+  ok - FE10 fixtures: real S2 source extracted; GeometryStore loads and exposes the API
+  ok - S2 golden dihedral pins (BEHAVIOR-FROZEN, A->B projection convention)
+  ok - GeometryStore golden dihedral pins (BEHAVIOR-FROZEN, IUPAC (-180, 180])
+  ok - constant offset identity: s2 + 180 == gs (mod 360) for all 5 golden cases
+  ok - degenerate zero central bond (b == c): GS null, S2 NaN
+  ok - degenerate collinear mid-axis: GS null; S2 silently returns 0 (pinned as-is)
+  ok - GeometryStore null semantics: missing coordinate row -> null
+  ok - angle: s2scanAngle and the GS angle branch agree (no 180 issue); pin 90 deg
+  ok - distance: s2scanDist and the GS distance branch agree; pin 3 A
+# files_session
+  ok - module loads in a page-shaped sandbox and exposes the pure guard on ACPWorkbench.contracts
+  ok - guard accepts the same session (token identity)
+  ok - guard rejects token mismatch — A→B and same-job A→A reselect/rerun
+  ok - guard falls back to jobId compare only when BOTH tokens are absent
+  ok - guard rejects missing snapshots and empty jobId fallback
+  ok - capture/accept wrappers: live task session token flow (accept → reject on switch/reselect/clear)
+  ok - capture/accept wrappers: jobId fallback when no task session selection exists
+  ok - wiring pins: every folder load, expand loop and log tail guards its response
+  ok - log tail: late /logs response after a task switch or same-job reselect is dropped
+  ok - IRC tail: late response after a task switch is dropped; current session appends
+  ok - source purity: page script keeps transport adapters only — no raw fetch/XHR/3Dmol
+# i18n_energy_neutral
+  ok - energy i18n: neutral key defined in both locales without transport wording
+  ok - energy.js: remote_fetch* selects the neutral key and keeps the raw reason
+  ok - energy renderState: diagnostic detail gets its own node and title
+# job_commands_candidate
+  ok - jobCommands: pause, unpause, continue, cancel, purge invoke correct endpoints and trigger invalidation
+  ok - jobCommands: rerun deduplicates concurrent calls in flight
+  ok - jobCommands: purge body carries job_ids + delete_data; batch-ops body exact with payload default
+  ok - jobCommands: rename sends custom_name (null preserved) and expected_name_revision verbatim via v2
+  ok - jobCommands: move/clone POST project_id to /jobs/{id}/move|clone via v1
+  ok - jobCommands: onInvalidate only after success; 409/422 propagate with status+body; timeout never retried
+  ok - jobCommands: rerun failure clears in-flight, does not invalidate, and a later rerun goes through
+  ok - candidateReview: state machine, toggle, locking and snapshot load
+# job_detail_controller
+  ok - server recovery wins per field; unspecified fields keep the status fallback
+  ok - non-boolean boolean-fields and non-string string-fields fall back per field
+  ok - missing detail / missing recovery / non-object recovery → pure status default
+  ok - identity is (id, attempt, revision); name_revision NEVER participates
+  ok - identity edge cases: job_id fallback, attempt 0, non-numeric fields, null job
+  ok - staleness triggers on status change and on attempt/revision identity change only
+  ok - prune drops present-in-list stale entries and KEEPS rows absent from the list
+  ok - prune with an all-fresh cache is a no-op returning false
+  ok - default recovery matrix across statuses
+  ok - continuable workflow rules ported from live: mechanism / xtbmd_censo_energy on failed|cancelled
+  ok - terminal/active classification matches the recovery matrix inputs
+  ok - controller purity: no DOM/network/raw-library access in module source
+  ok - page delegation: job-detail.js entry points forward to this controller
+  ok - D03 real case (6,42): detail.job and the v2 row carry ONE equal execution identity
+  ok - D03 stale case (7,43): an advanced attempt/new revision invalidates the (6,42) detail
+  ok - D03 name_revision alone never changes the (6,42) execution identity
+  ok - D03 composition: fetchJobDetail accepts the same-execution (6,42) projection with equal identities
+  ok - D03 composition: advancing the row to (7,43) invalidates and prunes the cached (6,42) detail
+  ok - D03 composition: a name_revision-only rename keeps the cached detail fresh and active
+  ok - D03 A->B->A: a late old-attempt response is rejected and never becomes the active detail
+  ok - D03 stale replica: a (5,41) body under the current generation is pruned and never cached
+# job_detail_query
+  ok - 404 pins the legacy endpoint: exact legacy wrap, onLegacyPin fired once, straight to fallback after
+  ok - 405 also pins the legacy endpoint
+  ok - 401/409/422/500 and network errors surface with status and never pin
+  ok - concurrent fetchDetail for the same job merges into one loader call
+  ok - invalidateDetail(jobId) resets its snapshot; invalidateDetail(null) drops the detail group but not files
+  ok - abort signal semantics: pre-aborted rejects without a request; mid-flight abort rejects AbortError and frees the entry
+  ok - 200 without a job object falls back to the legacy record for that call only — no pin
+  ok - fetchFiles: local passthrough with pinned default; remote remaps to the local shape
+  ok - missing adapter or store rejects with a clear configuration error
+# nmr_viewer
+  ok - nmr viewers are scene instances: exact creation options; registry holds the instance
+  ok - registry reuse: same container + canvas keeps the same instance (no re-creation)
+  ok - failure: candidate switch disposes the OLD instance — stub counter catches leaks
+  ok - nmrPanelDispose disposes every instance exactly once and empties the registry
+  ok - load path through the instance: clear/addModel/style + 3D pick on the model token
+  ok - load flow: selectedAtoms snapshot fills labels; failure falls back to []
+  ok - framing goes through the instance; highlight spheres are instance shape tokens
+  ok - failure: missing 3Dmol / missing scene module / failed create degrade to null without throwing
+  ok - D08 success: canvas stays a child; only the status node is removed; atoms/labels populated
+  ok - D08 post-create failure: {loaded:false} disposes+deregisters BEFORE the canvas is removed
+  ok - D08 missing geometry after create: instance discarded before the status, no leak
+  ok - D08 switch/reopen/dispose matrix: registry never leaks an instance
+  ok - D08 old-bug demo (monkeypatch): container.textContent wipe detaches the canvas
+  ok - D08 refreshNmrReport: dispose runs before the body rewrite (failed re-fetch leaks nothing)
+  ok - R11 late response never rewrites a newer refresh's canvas
+NMR report render failed: Error: late transport failure
+    at E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\module_tests\nmr_viewer.test.js:574:55
+    at async Object.refreshNmrReport (E:\Calculations\Common_Script\Auto_Calc_Platform\ACP_V1_20260811\frontend\js\workbench\features\nmr.js:31:18)
+  ok - R11 late error response never rewrites a newer refresh's body
+  ok - source pin: nmr.js holds no raw viewer handles or second adapter
+# preview_validate
+  ok - exposes the S2 entry points and the factory API
+  ok - validation: exact {schema_id, levels} payload + normalized write-back while open
+  ok - validation: closed modal skips the normalized write-back (H-5 preserved)
+  ok - validation: refresh renders errors from the last response
+  ok - hessian: no structures renders the hint row
+  ok - hessian: renders server rows via the frozen adapter
+  ok - batch preview: renders server summary via the frozen adapter
+  ok - H-4: abortBatchPreviews() (close) drops a late batch-preview response
+  ok - H-4: a rebuilt instance aborts the previous, so session A cannot overwrite session B
+# reaction_viewer
+  ok - reaction viewer is a scene instance: exact creation options; click/hover bound on the model token AFTER addModel (T12 lesson)
+  ok - live overlay callbacks tick: cylinder hover/unhover labels + model hover halo
+  ok - framing goes through scheduleViewerFraming on the instance
+  ok - failure: dispose kills stale callbacks — they must not tick
+  ok - failure: hidden (clearReactionViewerContents) kills stale render callbacks — they must not tick
+  ok - failure: wizard-close removeAll* kills stale render callbacks — they must not tick
+  ok - manual-edit overlay: cylinder click cycles the edit only while its render is live
+  ok - failure: missing 3Dmol degrades to a falsy handle without throwing
+  ok - source pin: reaction-builder.js holds no raw viewer handle or adapter create
+# research_commands
+  ok - commands require the injected v1/v2 transport (no direct fetch)
+  ok - request posts the C science projection and never an identity field
+  ok - query and fetch read the authoritative record and fail closed on unknown state
+  ok - decide and revoke send the observed revision and surface typed 409/403
+  ok - submit attaches the approved binding to the ONE normalized body
+  ok - submit without a real TaskRef is unconfirmed, never success
+  ok - network failure on submit is unconfirmed and retryable
+  ok - submit refuses a changed plan, proposal or budget before the wire
+  ok - the module owns no second body builder: submit is the caller's body plus binding
+# research_evidence_view
+  ok - the platform evidence projection passes the frozen contract
+  ok - a fifth claim status and a non-digest projection are refused
+  ok - only complete+supported+no-blocking displays as supported
+  ok - execution and claim status stay two rows and blocking checks render
+  ok - a non-object view is an explicit empty state, never a false pass
+  ok - the feature owns no fetch/URL/transport
+# scene_instance
+  ok - scene: public key set is exactly the whitelist; no raw viewer leakage
+  ok - scene: create builds and holds the viewer via mol3d.create (no external viewer)
+  ok - scene: library-missing / no canvas degrades to null (no throw)
+  ok - scene: addModel returns an opaque model token — no native escape
+  ok - scene: instance-level same-named methods act on the current model
+  ok - scene: removeModel(handle?) removes current/specified model; token dies
+  ok - scene: getModelCount/getModel read the instance registry — never forwarded to vendor
+  ok - scene: overlay models are independent — B's style never touches A
+  ok - scene: A1 — native chained returns (native `this`) never pass through
+  ok - scene: A1 — native shape return becomes an opaque token
+  ok - scene: shape tokens for sphere/cylinder/arrow + removeAllShapes
+  ok - scene: label tokens; anchor {serial} injects the internal model; no native model escapes
+  ok - scene: selectedAtoms returns a whitelisted independent snapshot
+  ok - scene: click/hover callbacks receive data snapshot + restricted instance + whitelisted event
+  ok - scene: stale callbacks die on scene/model generation change
+  ok - scene: cross-instance tokens are rejected
+  ok - scene: A2 registry — loop add/remove incl. overlay returns to baseline, no residue
+  ok - scene: getView returns an independent copy; center/zoom forward
+  ok - scene: error contract — explicit failures; same-method success clears; render does not
+  ok - scene: source purity — no DOM/network/event-stream/raw-library literals
+  ok - scene: clearScene clears models + shapes + labels and resets registry
+  ok - scene: play/stop/pause/resume + hidden-pause, one interval per instance
+  ok - scene: dispose idempotent; no late onTick/native calls; destroyImpl+onDispose once
+  ok - scene: default destroy routes through mol3d.destroy; stub-tolerant
+  ok - scene: two instances are independent; disposing A leaves B working
+  ok - scene: repeated mount/destroy — disposed instance never ticks again; remount is clean
+  ok - scene: frame() delegates to mol3d.frame (shared framing entry); unavailable → null
+  ok - scene: resize() no-ops on unchanged container size; native call only on change (F09)
+# scene_lifecycle_matrix
+  ok - matrix 1 (repeated mount): dispose silences mount A; remount is clean, no residue
+  ok - matrix 2 (A->B->A task switch): stale callbacks die on scene generation change
+  ok - matrix 3 (hide/show): hidden pauses ticking without losing the playing state
+  ok - matrix 4 (pause/stop): resume reuses the interval; stop halts for good
+  ok - matrix 5 (destroy + late callback): no onTick, no native call, no business tick
+  ok - matrix 6 (multi-instance): camera + selection are independent; tokens never cross
+  ok - matrix 7 (missing-3Dmol): every creation path degrades to null, never throws
+  ok - matrix 8 (PNG export): string while live; explicit null + lastError after dispose
+# structure_source_picker
+  ok - picker namespace exposes request layer for tests
+  ok - _apiV2 delegates to transport: /api/v2 prefix, 8s budget, _fetchImpl passthrough
+  ok - _apiV2 keeps unified error contract: message flattening + err.status + err.body
+  ok - _apiV1 keeps legacy 422 array message WITHOUT loc prefix
+  ok - _apiV2 preserves caller-signal AbortError through injected _fetchImpl
+# submit_edit
+  ok - submit-edit module exposes the S4 entry points
+  ok - edit-mode POST /jobs is INTERCEPTED — no new task, transport untouched
+  ok - edit-mode POST /jobs: non-JSON body collects {} (legacy parse fallback)
+  ok - non-edit POST /jobs hits the transport once; 409 status+body propagate, no retry
+  ok - submit timeout (status 0): exactly one attempt, no automatic resend
+  ok - handleModalSubmit: editor-active routes to checkAndSubmit (single submit entry)
+  ok - handleModalSubmit: create flow advances steps below step 3
+  ok - jobFormValidationFailed: collecting throws, otherwise alerts (P-8 preserved)
+  ok - submitJobBatch: one POST /jobs per body, exact payloads, concurrent fan-out
+# system_endpoints
+  ok - fetchNodes: one GET through v1 at /nodes
+  ok - fetchBackends: literal /api/backends via the transport adapter
+  ok - fetchSoftwareDiscovery: one GET through v1 at /software/discovery
+  ok - caller opts (signal) pass through verbatim
+  ok - non-2xx keeps the transport contract (message + status + body)
+  ok - uninitialized facade rejects; never falls back to global fetch
+# system_resources_controller
+  ok - loadNodes: writes nodesCache and renders rows from it
+  ok - loadNodes 503: existing error presentation preserved, cache cleared, no silent success
+  ok - loadNodes 'not configured' keeps the muted empty state
+  ok - loadNodes: no request while the panel element is absent
+  ok - loadBackends: cache + discovery (version/path) and single request order
+  ok - loadBackends: multi-install disclosure renders candidates + hint
+  ok - loadBackends failure: backend.load_error and discovery skipped
+  ok - loadBackends discovery failure is silent; backends still render
+  ok - retry: second loadNodes clears the stored error and re-renders
+  ok - ping button delegates to the injected onPingNode callback
+# task_list_controller
+  ok - refresh derives rows in group order, renders once, paginates (legacy flow)
+  ok - unchanged body does not re-render queue (render-key gating)
+  ok - queryKey change resets pagination to offset 0
+  ok - offset beyond total clamps to last page and refetches once
+  ok - error surfaces with retry; empty cache also signals empty-error; silent cancels skipped
+  ok - invalidateMetadata makes next refresh refetch (write-invalidation hook)
+  ok - controller never touches DOM: no document usage in module source
+# task_session_controller
+  ok - happy path runs the hooks in the former inline sequence order and reports the session
+  ok - A -> B -> A: superseded sessions' late detail/files/failure never touch newer panels
+  ok - same-job reselect mints a new token even when the page re-inits between selects (rerun race)
+  ok - late old-session FAILURE is swallowed and leaves the newer session untouched
+  ok - clear() kills the in-flight session; the next select continues the monotonic token
+  ok - dispose() clears and detaches hooks; re-init revives with a still-monotonic token
+  ok - isCurrent is token-based and current() hands out copies
+  ok - applyDetail returning null (job gone from detail AND list) ends the session before files
+  ok - current-session failure surfaces through onSelectionError and rethrows
+  ok - controller purity: no DOM/window-global/network access in module source
+# task_session_identity
+  ok - result-session identity: token authoritative; jobId fallback; A→B and same-job reselect reject
+  ok - result-session identity: no-controller fallback accepts only the same displayed jobId
+  ok - invalidate-in-flight bumps the requestToken and aborts both fetches
+  ok - energy write paths guard their late responses and never POST a task-creating URL
+# transport
+  ok - registers public API only (init/request/remote), no auto network
+  ok - JSON response parsed by content-type
+  ok - text response returned verbatim (non-JSON content-type)
+  ok - FormData body passed through untouched
+  ok - string detail error message preserved
+  ok - FastAPI 422 validation array flattened to loc: msg; ...
+  ok - object detail stringified; missing detail keeps HTTP status
+  ok - own timeout converts to translated Error, never raw AbortError
+  ok - caller signal abort rethrows original AbortError name
+  ok - timeoutMs override + remote() applies 60s budget without touching URL
+  ok - HTTP errors carry err.status and parsed err.body (string detail)
+  ok - 422 validation array errors carry status + structured body
+  ok - non-JSON error body: status attached, body undefined, message keeps HTTP status
+  ok - timeoutMs: 0 disables own timeout — no wrapper signal, caller signal passes through as-is
+  ok - opts.fetchImpl overrides global fetch and is stripped before fetch
+  ok - caller signal abort through injected fetchImpl keeps AbortError name
+# vibration_playback
+  ok - vibration: playback routes to the instance API — one interval per session
+  ok - vibration: hidden tick must stop — setHidden pauses ticking without losing playing state
+  ok - vibration: arrows draw through instance shape tokens; count >0 and UI count consistent
+  ok - vibration: D09 cold-start static arrows draw 3 from display intent — enabled is an output, never a gate
+  ok - vibration: D09 display intent — animation hides arrows, switching back redraws
+  ok - vibration: D09 missing geometry shows a hint; later valid geometry recovers
+  ok - vibration: D09 two instances keep independent draw counts
+  ok - vibration: frame recipe runs on the instance — camera preserved across rebuilds
+# viz_framing
+  ok - framing: frame3DViewer calls resize/center/zoomTo/render in order, swallow errors
+  ok - framing: preserveView skips center/zoomTo/zoom
+  ok - framing: epoch guard — superseded schedule never frames
+  ok - framing: dispose disconnects observer and invalidates pending framing
+  ok - mol3d: create returns null without $3Dmol; no throw (library-missing safe)
+  ok - mol3d: create delegates to $3Dmol.createViewer with exact options; destroy idempotent
+  ok - mol3d: frame() delegates to framing.frame3DViewer (single implementation)
+  ok - framing: observer resize skips unchanged size, applies on real change (F09)
+  ok - modules register public API only; no auto viewer mounting at load
+  ok - scene: two instances playing independently never share or cancel each other's interval
+# wizard_candidate_api
+  ok - extracted candidateApi is the migrated delegation source
+  ok - delegates to transport with /api/v2 prefix, timeoutMs 0; global fetch never called
+  ok - 204 / non-JSON 2xx body: legacy {} parse fallback restored
+  ok - caller opts forwarded untouched; caller object not polluted
+  ok - string detail: message verbatim, err.status + err.body preserved
+  ok - 422 validation array: legacy raw JSON.stringify(detail) message (not loc-flattened)
+  ok - object detail: legacy JSON.stringify(detail) message
+  ok - detail-less error body: legacy JSON.stringify(body) message (not 'HTTP N')
+  ok - non-JSON error body: legacy parse-fallback message '{}' (not 'HTTP N')
+  ok - non-HTTP errors (caller abort etc.) rethrown untouched
+# wizard_endpoints
+  ok - module exposes init + the seven per-site methods
+  ok - uploadStructure: FormData passthrough, no Content-Type, timeoutMs 0
+  ok - uploadStructure: error re-derives the RAW body.detail (site 1 legacy `errBody.detail || "Upload failed"`)
+  ok - uploadStructure: non-string detail preserved RAW (not transport-flattened)
+  ok - uploadStructure: non-HTTP (network) errors pass through untouched
+  ok - parseStructure: JSON body construction verbatim, timeoutMs 0
+  ok - parseStructure: non-2xx JSON error body RESOLVES (legacy had no resp.ok check)
+  ok - parseStructure: non-JSON error body rejects with the transport error
+  ok - fetchStructureSource: encodeURIComponent URL, no explicit method, parsed body returned
+  ok - fetchStructureSource: non-2xx message forced to legacy 'HTTP <status>' (body detail never leaked)
+  ok - fetchStructureSource: pre-aborted signal → no adapter call, AbortError
+  ok - fetchStructureSource: live signal forwarded by identity; text body passes through
+  ok - uploadNmrBruker: query string encoding + FormData passthrough, timeoutMs 0
+  ok - uploadNmrBruker: error message = parsed body.detail verbatim; body-less falls back to 'HTTP <status>'
+  ok - hessianPreview: literal legacy URL (baseUrl NOT applied), JSON body, signal identity, timeoutMs 0
+  ok - hessianPreview: error text = errors[].message join (NOT FastAPI detail); empty → 'HTTP <status>'
+  ok - hessianPreview: pre-aborted signal → no adapter call, AbortError
+  ok - batchConfigPreview: literal legacy URL, {method: payload} body, signal identity, timeoutMs 0
+  ok - batchConfigPreview: 'HTTP <status>' forced over flattened detail; AbortError name preserved
+  ok - batchConfigPreview: pre-aborted signal → no adapter call, AbortError
+  ok - validateMethod: JSON body construction verbatim, timeoutMs 0
+  ok - validateMethod: non-2xx JSON error body RESOLVES (legacy had no resp.ok check)
+  ok - uninitialized module rejects with a clear error (no silent fallback to global fetch)
+  ok - v1 adapter stored but NEVER invoked (legacy sites never invalidated task-view metadata)
+# wizard_preview_viewer
+  ok - T10 source: no raw $3Dmol / mol3d.create left in the wizard preview slices
+  ok - initPreviewViewer: scene.create options, reuse while live, recreate after dispose
+  ok - initPreviewViewer: missing 3Dmol leaves the null handle (empty state preserved)
+  ok - renderPreviewStructure3D: instance rebuild — token previewModel, style, attach, framing
+  ok - renderPreviewStructure3D: missing 3Dmol keeps the preview empty state
+  ok - renderPreviewStructure3D: no-3D structure shows the reason and clears the token
+  ok - preview gates: truthiness + structure-key guards (real canPickPESAtoms/canPickScanAtoms)
+  ok - PES selection shapes: instance tokens in, removeShape(token) out
+  ok - atom labels: addLabel anchors on {serial} — never a model handle
+# wizard_submit_payload
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'acp'
+  ok - wizard_submit (a): xtbmd body forwards every METHOD_SCHEMAS control field incl explicit 0/false
+  ok - wizard_submit (b): energy vs xtbmd_censo_energy get different rank1-only defaults
+# SKIP wizard_submit_payload: no acp-importable Python interpreter (python3.11: spawnSync python3.11 ENOENT; python3: Command failed: python3 -c import json from acp.catalog import (FIELD_DEFINITIONS, METHOD_SCHEMAS, get_method_catalog, get_workflow_catalog) print(json.dumps({ 'workflows': get_workflow_catalog(), 'method_catalog': get_method_catalog(), 'sc; python: Command failed: python -c import json from acp.catalog import (FIELD_DEFINITIONS, METHOD_SCHEMAS, get_method_catalog, get_workflow_catalog) print(json.dumps({ 'workflows': get_workflow_catalog(), 'method_catalog': get_method_catalog(), 'sch); the catalog cross-check (a)-(d) is NOT_VERIFIED; run with ACP_PYTHON=<interpreter> to enable it (the runner guard still runs)
+  ok - wizard_submit (c): active singlepoint body keeps every catalog field
+  ok - wizard_submit (d): retired defaults confined to historical-compat; active selections come from the live catalog
+  ok - wizard_submit runner guard: empty/unregistered module runs are rejected
+# wizard_upload_parse
+  ok - exposes the S1 entry points and the state-owner accessor API
+  ok - upload: FormData passthrough + adapter call + applied result
+  ok - upload 422: 'e.detail || Upload failed' presentation preserved
+  ok - upload network error: detail-less falls back to 'Upload failed'
+  ok - parse: exact JSON payload {content, format:'auto', filename}
+  ok - parse: no resp.ok check — JSON error body resolves to the ok:false path
+  ok - H-3: late parse after invalidatePendingParse() (close) does not write
+  ok - H-3: close/reopen — a late parse from session A cannot overwrite session B
+
+1385 passed, 0 failed

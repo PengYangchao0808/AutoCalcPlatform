@@ -99,8 +99,7 @@ class ChemistryClaimIdempotencyConflict(RuntimeError):
 
     def __init__(self, idempotency_key: str) -> None:
         super().__init__(
-            "chemistry claim idempotency key reused with a different claim: "
-            f"{idempotency_key}"
+            f"chemistry claim idempotency key reused with a different claim: {idempotency_key}"
         )
         self.idempotency_key = idempotency_key
 
@@ -138,9 +137,7 @@ class ChemistryClaimStore:
         """
         if not self.db_path.is_file():
             return None
-        conn = sqlite3.connect(
-            self.db_path.as_uri() + "?mode=ro", uri=True, timeout=10
-        )
+        conn = sqlite3.connect(self.db_path.as_uri() + "?mode=ro", uri=True, timeout=10)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA busy_timeout=5000")
         return conn
@@ -218,9 +215,7 @@ class ChemistryClaimStore:
         payload_text = _payload_text(claim)
         key = (idempotency_key or "").strip() or None
         if key is not None:
-            existing = self.find_by_idempotency_key(
-                project_id=project_id, idempotency_key=key
-            )
+            existing = self.find_by_idempotency_key(project_id=project_id, idempotency_key=key)
             if existing is not None:
                 return self._replay(existing, key, payload_text)
 
@@ -229,8 +224,7 @@ class ChemistryClaimStore:
         try:
             conn.execute("BEGIN IMMEDIATE")
             conn.execute(
-                f"INSERT INTO {TABLE} ({_SELECT_COLUMNS}) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                f"INSERT INTO {TABLE} ({_SELECT_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     project_id,
                     claim_id,
@@ -256,9 +250,7 @@ class ChemistryClaimStore:
             # concurrent writer won the same key.  Replay only the identical body.
             conn.rollback()
             if key is not None:
-                existing = self.find_by_idempotency_key(
-                    project_id=project_id, idempotency_key=key
-                )
+                existing = self.find_by_idempotency_key(project_id=project_id, idempotency_key=key)
                 if existing is not None:
                     return self._replay(existing, key, payload_text)
             raise
@@ -319,9 +311,7 @@ class ChemistryClaimStore:
         conn = self._connect()
         try:
             conn.execute("BEGIN IMMEDIATE")
-            current = self._select_one(
-                conn, "project_id=? AND claim_id=?", (project_id, claim_id)
-            )
+            current = self._select_one(conn, "project_id=? AND claim_id=?", (project_id, claim_id))
             if current is None:
                 conn.rollback()
                 raise ChemistryClaimNotFoundError(claim_id)
@@ -377,14 +367,12 @@ class ChemistryClaimStore:
         try:
             if not self._table_present(conn):
                 return None
-            return self._select_one(
-                conn, "project_id=? AND claim_id=?", (project_id, claim_id)
-            )
+            return self._select_one(conn, "project_id=? AND claim_id=?", (project_id, claim_id))
         finally:
             conn.close()
 
     def list_for_project(
-        self, *, project_id: str, limit: int = _LIST_LIMIT
+        self, *, project_id: str, limit: int = _LIST_LIMIT, strict: bool = False, offset: int = 0
     ) -> list[dict[str, Any]]:
         """Return a project's claims in deterministic creation order.
 
@@ -396,6 +384,8 @@ class ChemistryClaimStore:
             conn = self._connect_readonly()
         except sqlite3.Error as exc:
             logger.warning("chemistry claims: read-only open failed: %s", exc)
+            if strict:
+                raise ValueError("chemistry claim store unavailable") from exc
             return []
         if conn is None:
             return []
@@ -404,12 +394,19 @@ class ChemistryClaimStore:
                 return []
             rows = conn.execute(
                 f"SELECT {_SELECT_COLUMNS} FROM {TABLE} WHERE project_id=? "
-                "ORDER BY created_at ASC, claim_id ASC LIMIT ?",
-                (project_id, page_size),
+                "ORDER BY created_at ASC, claim_id ASC LIMIT ? OFFSET ?",
+                (project_id, page_size, max(0, int(offset))),
             ).fetchall()
-            return [self._row_to_dict(row) for row in rows]
+            result = [self._row_to_dict(row) for row in rows]
+            if strict and any(
+                not isinstance(row["claim"], dict) or not row["claim"] for row in result
+            ):
+                raise ValueError("unreadable chemistry claim payload")
+            return result
         except sqlite3.Error as exc:
             logger.warning("chemistry claims: list failed for %s: %s", project_id, exc)
+            if strict:
+                raise ValueError("chemistry claim read failed") from exc
             return []
         finally:
             conn.close()

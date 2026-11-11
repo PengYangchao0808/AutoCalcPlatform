@@ -2073,7 +2073,7 @@ def _chemistry_source_store(manager: JobManager) -> Any:
         if store is None:
             from acp.scheduler.structure_source_store import StructureSourceStore
 
-            store = StructureSourceStore(db_path)
+            store = StructureSourceStore(db_path, readonly=True)
             _chemistry_source_stores[db_path] = store
         return store
 
@@ -2158,7 +2158,7 @@ _MAX_IDENTITY_ROWS = 500
 
 
 def _resolve_network_identities(
-    manager: JobManager, project_id: str, *, limit: int
+    manager: JobManager, project_id: str, *, limit: int, offset: int = 0
 ) -> list[dict[str, Any]] | None:
     """Read the project's molecule identity registry, or ``None`` on any failure.
 
@@ -2182,7 +2182,10 @@ def _resolve_network_identities(
         conn = sqlite3.connect(uri, uri=True)
         conn.row_factory = sqlite3.Row
         return list_project_identities(
-            conn, project_id=project_id, limit=min(_MAX_IDENTITY_ROWS, max(int(limit), 1) * 2)
+            conn,
+            project_id=project_id,
+            limit=min(_MAX_IDENTITY_ROWS, max(int(limit), 1) * 2),
+            offset=offset,
         )
     except Exception as exc:  # noqa: BLE001 - degrade, never fail the read GET
         logger.warning(
