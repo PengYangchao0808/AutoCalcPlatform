@@ -17,19 +17,31 @@ import json
 import logging
 import math
 import re
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 __all__ = [
+    "CONFORMER_KEY_LIMIT",
+    "CONFORMER_ROW_STATUSES",
+    "CONFORMER_STATUSES",
+    "DFT_NOT_CONNECTED",
+    "DFT_STATUSES",
     "StructureViewerEntry",
     "StructureViewerGroup",
     "StructureViewerPayload",
     "StructureViewerError",
+    "build_species_conformer_metadata",
     "build_structure_viewer_payload",
+    "conformer_rows_from_payload",
     "make_manual_entry",
     "compute_overlay",
     "confsearch_entry_id",
+    "normalize_conformer_metadata",
+    "normalize_dft",
+    "normalize_initial_guess_geometries",
+    "normalize_key_conformers",
     "pes_entry_id",
     "batch_entry_id",
     "simple_entry_id",
@@ -511,6 +523,301 @@ def resolve_collision(entry_id: str, geometry_ref: str) -> str:
     """
     suffix = hashlib.sha256(geometry_ref.encode("utf-8")).hexdigest()[:6]
     return f"{entry_id}_{suffix}"
+
+
+# ── Contract A — species conformer metadata ─────────────────────────────────
+# ``docs/reference/next-change/ACP_NEXT_Molecule_Workspace_Implementation_20261203.md``
+# §1.  A species node's ``metadata`` carries at most three key conformers, an
+# explicit conformer status, a closed DFT status and initial-guess geometry
+# pointers.  Everything here is a pure reshape of already-produced catalog rows:
+# no file is read, no identity/energy is recomputed and missing data stays an
+# explicit empty state (``not_registered`` / ``not_connected``), never a guessed
+# value.  A conformer is never invented from an ``initial_guess`` geometry.
+
+#: Upper bound of ``metadata.key_conformers`` (contract A §1).
+CONFORMER_KEY_LIMIT = 3
+
+#: Closed ``metadata.dft.status`` enum (contract A §1).
+DFT_STATUSES: tuple[str, ...] = (
+    "not_connected",
+    "not_planned",
+    "not_computed",
+    "failed",
+    "partial",
+    "synthetic",
+    "available",
+)
+
+#: Closed ``metadata.conformer_status`` enum.
+CONFORMER_STATUSES: tuple[str, ...] = ("not_registered", "available", "not_connected")
+
+#: Closed per-conformer ``status`` enum.
+CONFORMER_ROW_STATUSES: tuple[str, ...] = ("available", "pending", "unreadable")
+
+_DFT_STATUS_LABELS: dict[str, str] = {
+    "not_connected": "DFT 结果尚未接入",
+    "not_planned": "DFT 未计划",
+    "not_computed": "DFT 未计算",
+    "failed": "DFT 计算失败",
+    "partial": "DFT 部分结果可用",
+    "synthetic": "DFT 合成演示",
+    "available": "DFT 可用",
+}
+
+#: Explicit empty state for a species whose DFT evidence is not connected.
+DFT_NOT_CONNECTED: dict[str, str] = {
+    "status": "not_connected",
+    "label": _DFT_STATUS_LABELS["not_connected"],
+}
+
+#: ``structure_viewer`` carries relative energies in kcal/mol; contract A names
+#: the field in kJ/mol.  Conversion only — never an energy model.
+_KCAL_TO_KJ = 4.184
+
+#: Deterministic "no rank" sort sentinel: ranked rows sort before unranked ones.
+_UNRANKED = 10**9
+
+#: Group id the Confsearch resolver assigns to its conformer entries.
+_CONFORMER_GROUP_ID = "final_conformers"
+
+
+def _as_text(value: Any) -> str:
+    """Return a stripped string for *value* (``""`` for ``None``)."""
+    if value is None:
+        return ""
+    return str(value).strip()
+
+
+def _as_int_or_none(value: Any) -> int | None:
+    """Return *value* as ``int`` when it carries a usable number, else ``None``."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _as_mapping(value: Any) -> Mapping[str, Any]:
+    """Return *value* when it is a mapping, else an empty mapping."""
+    return value if isinstance(value, Mapping) else {}
+
+
+def normalize_dft(value: Any) -> dict[str, str]:
+    """Return the closed contract-A ``dft`` object for *value*.
+
+    An absent, malformed or out-of-enum status degrades to the explicit
+    ``not_connected`` empty state; it is never upgraded to a plausible value.
+    """
+    source = _as_mapping(value)
+    status = _as_text(source.get("status"))
+    if status not in DFT_STATUSES:
+        return dict(DFT_NOT_CONNECTED)
+    return {"status": status, "label": _as_text(source.get("label")) or _DFT_STATUS_LABELS[status]}
+
+
+def _conformer_row_status(value: Any) -> str:
+    """Map a structure-viewer entry status onto the closed conformer enum."""
+    text = _as_text(value).lower()
+    if text in CONFORMER_ROW_STATUSES:
+        return text
+    if text == "completed":
+        return "available"
+    if text in ("failed", "unreadable"):
+        return "unreadable"
+    # queued/running/waiting_review/unknown: never claim the geometry is usable
+    return "pending"
+
+
+def _rank_of(row: Mapping[str, Any]) -> int | None:
+    """Return the declared conformer rank, else ``None`` (never inferred)."""
+    rank = _as_int_or_none(row.get("rank"))
+    if rank is not None and rank > 0:
+        return rank
+    for badge in row.get("badges") or []:
+        match = re.fullmatch(r"rank-(\d+)", _as_text(badge))
+        if match:
+            return int(match.group(1))
+    return None
+
+
+def _conformer_status_of(row: Mapping[str, Any]) -> str:
+    """Return the per-conformer status, preferring an explicit enum value."""
+    explicit = _as_text(row.get("status")).lower()
+    if explicit in CONFORMER_ROW_STATUSES:
+        return explicit
+    return _conformer_row_status(explicit)
+
+
+def normalize_key_conformers(rows: Any) -> list[dict[str, Any]]:
+    """Normalize at most :data:`CONFORMER_KEY_LIMIT` contract-A conformer rows.
+
+    Deterministic order is ``(source_task_id, rank, conformer_id)`` with
+    unranked rows after ranked rows of the same task.  A row without either a
+    ``conformer_id`` or a ``geometry_ref`` has no identity to point at and is
+    dropped; nothing is synthesised for a missing energy, weight or rank.
+    Labels of unranked rows never claim "lowest energy"/"best conformer".
+    """
+    normalized: list[dict[str, Any]] = []
+    for raw in rows or []:
+        row = _as_mapping(raw)
+        if not row:
+            continue
+        conformer_id = _as_text(row.get("conformer_id")) or _as_text(row.get("id"))
+        geometry_ref = _as_text(row.get("geometry_ref"))
+        source = _as_mapping(row.get("source"))
+        if not geometry_ref:
+            geometry_ref = _as_text(source.get("geometry_ref"))
+        if not conformer_id and not geometry_ref:
+            continue
+        rank = _rank_of(row)
+        relative_kj = _number(row.get("relative_energy_kj"))
+        if relative_kj is None:
+            relative_kcal = _number(row.get("relative_energy_kcal"))
+            if relative_kcal is not None:
+                relative_kj = relative_kcal * _KCAL_TO_KJ
+        source_task_id = _as_text(row.get("source_task_id"))
+        source_label = _as_text(row.get("source_label"))
+        selection_reason = _as_text(row.get("selection_reason"))
+        if not selection_reason:
+            if rank is not None:
+                selection_reason = f"{source_label or 'Confsearch'} rank {rank}"
+            else:
+                # Unranked rows are ordered by source only; never "lowest".
+                selection_reason = f"{source_label or 'Confsearch'} source order"
+        normalized.append(
+            {
+                "conformer_id": conformer_id or None,
+                "label": _as_text(row.get("label")) or None,
+                "rank": rank,
+                "relative_energy_kj": relative_kj,
+                "boltzmann_weight": _number(row.get("boltzmann_weight")),
+                "geometry_ref": geometry_ref or None,
+                "source_task_id": source_task_id or None,
+                "source_label": source_label or None,
+                "method_label": _as_text(row.get("method_label")) or None,
+                "status": _conformer_status_of(row),
+                "selection_reason": selection_reason,
+            }
+        )
+    normalized.sort(
+        key=lambda item: (
+            item["source_task_id"] or "",
+            item["rank"] if item["rank"] is not None else _UNRANKED,
+            item["conformer_id"] or item["geometry_ref"] or "",
+        )
+    )
+    return normalized[:CONFORMER_KEY_LIMIT]
+
+
+def normalize_initial_guess_geometries(rows: Any) -> list[dict[str, Any]]:
+    """Normalize initial-guess geometry pointers (never conformers).
+
+    ``initial_guess`` is a starting geometry, not a conformer (contract A §1):
+    these rows live in their own field and never leak into ``key_conformers``.
+    A row without a ``geometry_ref`` carries no pointer and is dropped.
+    """
+    normalized: list[dict[str, Any]] = []
+    for raw in rows or []:
+        row = _as_mapping(raw)
+        if not row:
+            continue
+        geometry_ref = _as_text(row.get("geometry_ref"))
+        if not geometry_ref:
+            continue
+        status = _as_text(row.get("status")).lower()
+        if status not in ("available", "pending", "unavailable"):
+            status = "unavailable"
+        normalized.append(
+            {
+                "geometry_ref": geometry_ref,
+                "label": _as_text(row.get("label")) or None,
+                "source": _as_text(row.get("source")) or None,
+                "status": status,
+            }
+        )
+    normalized.sort(key=lambda item: item["geometry_ref"])
+    return normalized
+
+
+def normalize_conformer_metadata(metadata: Any) -> dict[str, Any]:
+    """Return the four contract-A fields for a species metadata block.
+
+    The status can never contradict the evidence: rows imply ``available`` and
+    no rows imply ``not_registered`` (an explicit ``not_connected`` is kept when
+    the source declared it and there are no rows).
+    """
+    source = _as_mapping(metadata)
+    rows = normalize_key_conformers(source.get("key_conformers"))
+    status = _as_text(source.get("conformer_status"))
+    if status not in CONFORMER_STATUSES:
+        status = "available" if rows else "not_registered"
+    if rows and status == "not_registered":
+        status = "available"
+    if not rows and status == "available":
+        status = "not_registered"
+    return {
+        "conformer_status": status,
+        "key_conformers": rows,
+        "dft": normalize_dft(source.get("dft")),
+        "initial_guess_geometries": normalize_initial_guess_geometries(
+            source.get("initial_guess_geometries")
+        ),
+    }
+
+
+def conformer_rows_from_payload(payload: Any, *, task_id: str = "") -> list[dict[str, Any]]:
+    """Project one structure-viewer payload's Confsearch entries as conformer rows.
+
+    Only the ``final_conformers`` group is a conformer ensemble; input/scan/TS
+    entries are not conformers and are ignored here (the caller keeps their own
+    roles).  ``rank`` comes from the entry badges, ``relative_energy_kj`` from
+    the catalog's kcal value by unit conversion, and the geometry reference from
+    ``source.geometry_ref`` — all existing fields, nothing re-derived.
+    """
+    if not isinstance(payload, Mapping) and hasattr(payload, "to_dict"):
+        payload = payload.to_dict()
+    source_payload = _as_mapping(payload)
+    workflow = _as_text(source_payload.get("workflow")) or "Confsearch"
+    rows: list[dict[str, Any]] = []
+    for raw in source_payload.get("entries") or []:
+        entry = _as_mapping(raw)
+        if not entry or _as_text(entry.get("group_id")) != _CONFORMER_GROUP_ID:
+            continue
+        entry_source = _as_mapping(entry.get("source"))
+        rows.append(
+            {
+                "conformer_id": _as_text(entry.get("id")),
+                "label": _as_text(entry.get("label")),
+                "rank": _rank_of(entry),
+                "relative_energy_kcal": _number(entry.get("relative_energy_kcal")),
+                "boltzmann_weight": _number(entry.get("boltzmann_weight")),
+                "geometry_ref": _as_text(entry_source.get("geometry_ref")),
+                "source_task_id": task_id,
+                "source_label": workflow,
+                "method_label": None,
+                "status": entry.get("status"),
+            }
+        )
+    return rows
+
+
+def build_species_conformer_metadata(
+    payloads_by_task: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Build contract-A metadata for one species from its tasks' catalogs.
+
+    ``payloads_by_task`` maps ``task_id`` → a ``structure_viewer_v1`` payload
+    (mapping or :class:`StructureViewerPayload`) for the tasks behind the
+    species.  No payloads is the explicit empty state: ``not_registered``, no
+    key conformers, ``not_connected`` DFT and no initial-guess pointers.
+    """
+    rows: list[dict[str, Any]] = []
+    for task_id in sorted(payloads_by_task or {}):
+        rows.extend(conformer_rows_from_payload(payloads_by_task[task_id], task_id=task_id))
+    return normalize_conformer_metadata({"key_conformers": rows})
 
 
 def make_manual_entry(

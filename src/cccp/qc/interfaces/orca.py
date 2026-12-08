@@ -2546,6 +2546,36 @@ class ORCAInterface(QCInterfaceBase):
             for thread_key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
                 env[thread_key] = str(max(1, self.nproc))
             env["OMP_MAX_ACTIVE_LEVELS"] = "1"
+            # Some MPI builds abort when their stdout/stderr are connected to
+            # anonymous pipes (for example under a process sandbox). Opt-in
+            # file redirection keeps the synchronous contract, and replays the
+            # captured lines to a callback after the process exits.
+            if os.environ.get("CCCP_ORCA_STDIO_FILE") == "1":
+                stderr_file = output_file.with_name(output_file.name + ".stderr")
+                with open(output_file, "w", encoding="utf-8") as out_handle, open(
+                    stderr_file, "w", encoding="utf-8"
+                ) as err_handle:
+                    result = subprocess.run(
+                        [executable, str(input_file)],
+                        cwd=input_file.parent,
+                        stdout=out_handle,
+                        stderr=err_handle,
+                        text=True,
+                        env=env,
+                        timeout=timeout,
+                    )
+                stderr_text = stderr_file.read_text(encoding="utf-8", errors="replace")
+                if stderr_text:
+                    with open(output_file, "a", encoding="utf-8") as handle:
+                        handle.write("\nSTDERR:\n")
+                        handle.write(stderr_text)
+                if result.returncode != 0:
+                    return False
+                output_text = output_file.read_text(encoding="utf-8", errors="replace")
+                if output_callback is not None:
+                    for line in output_text.splitlines():
+                        output_callback(line + "\n")
+                return not _orca_fatal_marker(output_text)
             # Keep the established synchronous path for callers that do not
             # request live parsing (NMR, SP, scan, and older integrations).
             # Optimization primitives opt into the streaming path below by

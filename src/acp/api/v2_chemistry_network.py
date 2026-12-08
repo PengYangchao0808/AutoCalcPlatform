@@ -24,6 +24,11 @@ Design rules:
   ``_job_read_root``, ``fetch_catalog``, ``indexer.ensure_started()``, a prepare
   enqueue or any write.  The single allowed exception is the existing lazy
   ``StructureSourceStore`` idempotent DDL, exactly like the network route.
+  Contract-A conformer metadata additionally reads **already-produced local**
+  Confsearch structure-viewer catalogs through the same thin policy the
+  ``structure-viewer`` endpoint uses — read-only, bounded
+  (:data:`CONFORMER_TASK_BUDGET`) and degrading to the explicit empty state.
+  No remote catalog is fetched.
 * **Writes are case-guarded** — create is idempotent per
   ``(project_id, idempotency_key)``; patch requires ``expected_revision`` and a
   stale value answers the frozen ``revision_conflict`` envelope.  The claim
@@ -40,6 +45,7 @@ import json
 import logging
 import sqlite3
 import threading
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
@@ -293,6 +299,60 @@ GRAPH_CLAIM_LIMIT = 500
 _claim_stores: dict[str, ChemistryClaimStore] = {}
 _claim_stores_lock = threading.Lock()
 
+#: Upper bound of local Confsearch structure-viewer catalogs read for one graph
+#: response.  Contract A conformer metadata is a bounded read-only enrichment:
+#: the graph stays one bounded projection and every task beyond the budget keeps
+#: the explicit "not registered" empty state instead of blocking the request.
+CONFORMER_TASK_BUDGET = 25
+
+#: Workflow whose catalog carries ranked conformers (the only conformer source
+#: wired in this round; other workflows keep the empty state).
+_CONFORMER_WORKFLOW = "Confsearch"
+
+
+def _fetch_conformer_payloads(tasks: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Collect local Confsearch structure-viewer catalogs for contract A.
+
+    The graph GET stays cache-only toward the platform store: this helper only
+    *reads already-produced local task artifacts* through the same
+    ``build_structure_viewer_payload`` thin policy the structure-viewer endpoint
+    uses.  Remote (SFTP) tasks, non-Confsearch workflows, missing directories and
+    unreadable manifests all degrade to "no catalog" (empty state) — the graph
+    must never fail because conformer enrichment failed.  Bounded by
+    :data:`CONFORMER_TASK_BUDGET`, no job is created, prepared or written.
+    """
+    from acp.results.structure_viewer import StructureViewerError, build_structure_viewer_payload
+
+    payloads: dict[str, dict[str, Any]] = {}
+    for row in tasks:
+        if len(payloads) >= CONFORMER_TASK_BUDGET:
+            break
+        workflow = str(row.get("workflow") or "").strip()
+        if workflow != _CONFORMER_WORKFLOW:
+            continue
+        if str(row.get("storage_mode") or "") != "local":
+            continue
+        task_id = str(row.get("task_id") or row.get("job_id") or "").strip()
+        task_dir = str(row.get("node_path") or "").strip()
+        if not task_id or not task_dir:
+            continue
+        try:
+            payload = build_structure_viewer_payload(
+                Path(task_dir),
+                job_id=task_id,
+                workflow=workflow,
+                job_status=str(row.get("status") or ""),
+            )
+        except StructureViewerError as exc:
+            logger.debug("conformer metadata: catalog refused for %s: %s", task_id, exc)
+            continue
+        except (OSError, ValueError) as exc:
+            logger.debug("conformer metadata: catalog unavailable for %s: %s", task_id, exc)
+            continue
+        payloads[task_id] = payload.to_dict()
+    return payloads
+
+
 
 def _project_or_404(request: Request, project_id: str) -> str:
     """Resolve the project with the network route's exact gate order."""
@@ -417,8 +477,117 @@ def project_chemistry_graph(
         identities=identities,
         source_truncated=more_sources,
         edges_truncated=edges_truncated,
+        conformer_payloads=_fetch_conformer_payloads(tasks),
     )
     return V2ChemistryGraphResponse.model_validate(payload)
+
+
+@router.get("/projects/{project_id}/chemistry/recursive-space")
+def project_recursive_chemical_space(
+    project_id: str,
+    request: Request,
+    limit: int = Query(default=200, ge=1, le=500),
+) -> dict[str, Any]:
+    """Return 4-level Recursive Chemical Space snapshot for a native ACP project."""
+    from acp.api.rph_projects import load_project_rph_projection
+    from cccp.analysis.structure.network_space import recursive_chemical_space
+
+    manager = _manager(request)
+    project_id = _project_or_404(request, project_id)
+    rph_proj = load_project_rph_projection(manager, project_id)
+    if rph_proj is not None and isinstance(rph_proj.get("chemical_space"), dict):
+        space = dict(rph_proj["chemical_space"])
+        space["projectId"] = project_id
+        return space
+    tasks = manager.tasks.list_by_project(project_id, limit=limit)
+    try:
+        sources, more_sources = _fetch_network_sources(
+            _chemistry_source_store(manager),
+            project_id,
+            offset=0,
+            target=GRAPH_SOURCE_BUDGET,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="invalid_cursor") from exc
+    identities = _resolve_network_identities(manager, project_id, limit=limit)
+    edges_raw, edges_truncated = _resolve_network_edges(manager, sources)
+    graph = build_chemistry_graph(
+        project_id,
+        tasks=tasks,
+        sources=sources,
+        edges_raw=edges_raw,
+        claims=_project_claims(manager, project_id),
+        limit=limit,
+        offset=0,
+        identities=identities,
+        source_truncated=more_sources,
+        edges_truncated=edges_truncated,
+        conformer_payloads=_fetch_conformer_payloads(tasks),
+    )
+
+    cs_species: list[dict[str, Any]] = []
+    cs_conformers: list[dict[str, Any]] = []
+    cs_reactions: list[dict[str, Any]] = []
+    for node in graph.get("nodes") or []:
+        layer = node.get("layer")
+        meta = node.get("metadata") or {}
+        if layer == "species":
+            nid = str(node.get("node_id") or "")
+            cs_species.append(
+                {
+                    "id": nid,
+                    "label": node.get("label") or nid,
+                    "smiles": meta.get("canonical_smiles") or meta.get("smiles") or "",
+                    "formula": meta.get("formula") or "",
+                    "role": meta.get("role") or "",
+                    "claim_status": node.get("claim_status"),
+                    "has_dft": bool(meta.get("dft") and meta["dft"].get("status") not in (None, "", "not_connected")),
+                }
+            )
+            for idx, conf in enumerate(meta.get("key_conformers") or []):
+                if not isinstance(conf, dict):
+                    continue
+                cs_conformers.append(
+                    {
+                        "id": str(conf.get("conformer_id") or conf.get("id") or f"{nid}:conf:{idx}"),
+                        "species_id": nid,
+                        "label": str(conf.get("label") or conf.get("conformer_id") or f"Conf {idx + 1}"),
+                        "energy": conf.get("energy_hartree") or conf.get("energy"),
+                        "coordinates": conf.get("coordinates"),
+                        "source": conf.get("source") or "Confsearch",
+                    }
+                )
+        elif layer == "conformer":
+            parent_ref = str(meta.get("species_ref") or meta.get("species_id") or node.get("molecule_identity_key") or "")
+            if parent_ref:
+                cs_conformers.append(
+                    {
+                        "id": str(node.get("node_id") or ""),
+                        "species_id": parent_ref,
+                        "label": str(node.get("label") or node.get("node_id") or ""),
+                        "energy": meta.get("energy_hartree") or meta.get("energy"),
+                        "coordinates": meta.get("coordinates"),
+                        "source": "ACP",
+                    }
+                )
+        elif layer == "reaction_step":
+            cs_reactions.append(
+                {
+                    "id": str(node.get("node_id") or ""),
+                    "system_id": "sys:default",
+                    "label": node.get("label") or node.get("node_id") or "",
+                    "participants": [],
+                    "status": node.get("claim_status") or "observed",
+                }
+            )
+
+    return recursive_chemical_space(
+        project_id=project_id,
+        species=cs_species,
+        reactions=cs_reactions,
+        conformers=cs_conformers,
+        systems=[],
+    )
 
 
 @router.post(

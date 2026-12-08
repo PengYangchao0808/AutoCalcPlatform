@@ -244,6 +244,15 @@ def _add_simple_workflow_parsers(run_sub: argparse._SubParsersAction) -> None:
             "(omit it; maxpoints controls the iteration cap)"
         ),
     )
+    p.add_argument(
+        "--hess",
+        type=str,
+        default=None,
+        help=(
+            "TS Hessian file staged as <output>.hess and read by ORCA "
+            "(%%irc InitHess Read); without it ORCA starts from a model Hessian"
+        ),
+    )
     p.add_argument("--charge", type=int, default=None)
     p.add_argument("--multiplicity", type=int, default=None)
     p.add_argument("--name", type=str, help="Task name")
@@ -5032,11 +5041,18 @@ def _handle_irc(args: argparse.Namespace) -> int:
             raise ValueError("IRC charge must match the verified TS source")
         if args.multiplicity is not None and args.multiplicity != multiplicity:
             raise ValueError("IRC multiplicity must match the verified TS source")
+        irc_resources: dict[str, str] = {}
+        if args.hess:
+            hess_path = Path(args.hess).expanduser().resolve()
+            if not hess_path.is_file():
+                raise ValueError(f"IRC Hessian file not found: {hess_path}")
+            irc_resources["hess_file"] = str(hess_path)
         result = run_irc_workflow(
             input_artifact=StructureArtifact(path=Path(args.input), source="cli"),
             directions=directions,
             output_dir=Path(args.output),
             config=_build_config(args),
+            resources=irc_resources,
             method=method,
             basis=basis,
             maxpoints=args.maxpoints,

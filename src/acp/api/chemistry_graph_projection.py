@@ -30,6 +30,14 @@ structure revision.
 This module projects **in-memory rows only**: it never opens a database, reads
 a file, computes a checksum or an identity key, and never mutates its inputs.
 The route owns every SELECT (json-api ``AGENTS.md`` pure-projection rule).
+
+The species ``metadata`` additionally carries contract A of the ACP-NEXT
+molecule-workspace contract (2026-12-03 §1): ``conformer_status``,
+``key_conformers`` (≤3, deterministic order, ``selection_reason``), ``dft``
+(closed status enum) and ``initial_guess_geometries``.  The caller supplies
+already-built structure-viewer catalogs per task; the projection only reshapes
+them (``acp.results.structure_viewer.build_species_conformer_metadata``).  No
+catalog means the explicit empty state, never a fabricated conformer.
 """
 
 from __future__ import annotations
@@ -41,6 +49,7 @@ from acp.api.chemistry_projection import (
     NODE_IDENTITY_KIND,
     build_network,
 )
+from acp.results.structure_viewer import build_species_conformer_metadata
 
 __all__ = [
     "CLOSED_CLAIM_RELATIONS",
@@ -134,8 +143,20 @@ def _unique(ids: list[str]) -> list[str]:
     return out
 
 
-def _species_nodes(base: dict[str, Any]) -> list[dict[str, Any]]:
-    """Project the B1 molecule groups as ``species`` nodes (no re-derivation)."""
+def _species_nodes(
+    base: dict[str, Any],
+    conformer_payloads: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Project the B1 molecule groups as ``species`` nodes (no re-derivation).
+
+    ``metadata`` carries the frozen chemistry fields plus the contract-A
+    conformer block (§1 of the ACP-NEXT implementation contract).  The block is
+    a pure reshape of the species' own tasks' structure-viewer catalogs; with no
+    catalog the explicit empty state is ``not_registered`` / no key conformers /
+    DFT ``not_connected`` / no initial-guess pointers.  Adding metadata never
+    adds a node — the layer, node count and pagination are unchanged.
+    """
+    payloads = conformer_payloads or {}
     nodes: list[dict[str, Any]] = []
     for node in base.get("nodes") or []:
         if node.get("identity_kind") != MOLECULE_IDENTITY_KIND:
@@ -145,6 +166,19 @@ def _species_nodes(base: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         names = [str(name) for name in node.get("molecule_names") or [] if _text(name)]
         label = names[0] if names else (_text(node.get("canonical_smiles")) or node_id)
+        task_ids = [str(task_id) for task_id in node.get("task_ids") or [] if _text(task_id)]
+        species_payloads = {
+            task_id: payloads[task_id] for task_id in task_ids if task_id in payloads
+        }
+        metadata: dict[str, Any] = {
+            "canonical_smiles": _text(node.get("canonical_smiles")),
+            "formula": _text(node.get("formula")),
+            "charge": node.get("charge"),
+            "multiplicity": node.get("multiplicity"),
+            "task_ids": task_ids,
+            "identity_scheme": _text(node.get("scheme")),
+        }
+        metadata.update(build_species_conformer_metadata(species_payloads))
         nodes.append(
             {
                 "node_id": node_id,
@@ -156,14 +190,7 @@ def _species_nodes(base: dict[str, Any]) -> list[dict[str, Any]]:
                 "revision": 0,
                 "claim_status": None,
                 "task_ref": None,
-                "metadata": {
-                    "canonical_smiles": _text(node.get("canonical_smiles")),
-                    "formula": _text(node.get("formula")),
-                    "charge": node.get("charge"),
-                    "multiplicity": node.get("multiplicity"),
-                    "task_ids": list(node.get("task_ids") or []),
-                    "identity_scheme": _text(node.get("scheme")),
-                },
+                "metadata": metadata,
             }
         )
     return nodes
@@ -398,6 +425,7 @@ def build_chemistry_graph(
     identities: list[dict] | None = None,
     source_truncated: bool = False,
     edges_truncated: bool = False,
+    conformer_payloads: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Project the ACP3 chemistry graph from already-fetched rows.
 
@@ -415,6 +443,12 @@ def build_chemistry_graph(
         source_truncated: The source scan hit its per-request budget, so the
             node set is a partial view (reported as ``truncated``).
         edges_truncated: The lineage lookup hit its own budget.
+        conformer_payloads: Optional ``task_id → structure_viewer_v1 payload``
+            map for the species' own tasks.  The projection reshapes those
+            already-produced catalogs into the contract-A ``metadata`` block
+            (``conformer_status`` / ``key_conformers`` / ``dft`` /
+            ``initial_guess_geometries``); absent tasks are the explicit empty
+            state.  It never reads a file itself.
 
     Returns:
         A mapping with exactly the ``V2ChemistryGraphResponse`` field set.
@@ -432,7 +466,7 @@ def build_chemistry_graph(
         identities=identities,
     )
 
-    candidates = _species_nodes(base)
+    candidates = _species_nodes(base, conformer_payloads)
     candidates.extend(_structure_nodes(sources))
     candidates.extend(_task_attempt_nodes(edges_raw, tasks))
     candidates.sort(key=_node_sort_key)

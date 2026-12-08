@@ -28,6 +28,7 @@ from acp.api.batch_preview import router as batch_preview_router
 from acp.api.drafts import router as drafts_router
 from acp.api.mechanism_readonly import router as mechanism_readonly_router
 from acp.api.routes import router as api_router
+from acp.api.rph_p_routes import router as rph_p_router
 from acp.api.v1_guidance import router as v1_guidance_router
 from acp.api.v1_routes import router as v1_router
 from acp.api.v2_approvals import router as v2_approvals_router
@@ -586,6 +587,11 @@ def create_app(
     app.include_router(v1_science.router, prefix="/api/v1")
     app.include_router(v2_research.router, prefix="/api/v2")
     app.include_router(v2_chemistry_network.router, prefix="/api/v2")
+    # ACP-NEXT contract C: read-only external RPH-P snapshot listing/projection.
+    app.include_router(rph_p_router, prefix="/api/v2")
+    from acp.api.rph_projects import router as rph_projects_router
+
+    app.include_router(rph_projects_router, prefix="/api/v2")
     from acp.api.chemistry_reaction_routes import router as chemistry_reactions_router
 
     app.include_router(chemistry_reactions_router, prefix="/api/v2")

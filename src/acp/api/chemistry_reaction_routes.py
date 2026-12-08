@@ -872,6 +872,15 @@ def _read_graph(
             elif node["layer"] == "species" and not node["metadata"].get("canonical_smiles"):
                 node["metadata"]["depiction"] = {"state": "unknown_topology"}
         diagnostics.extend(_prepared_depictions(request, project, base, sources))
+    from acp.api.rph_projects import load_project_rph_projection, merge_rph_projection_into_unified_graph
+
+    rph_proj = load_project_rph_projection(manager, project)
+    if not tasks and not sources and not reactions and not claims and not base["nodes"]:
+        diagnostics = [
+            d
+            for d in diagnostics
+            if d.get("code") not in {"research_materials_index_missing", "depiction_index_missing"}
+        ]
     if paged:
         for condition, code in (
             (more, "snapshot_source_budget_exceeded"),
@@ -889,7 +898,7 @@ def _read_graph(
                 # it can retry the first page with a larger, still bounded, one.
                 diagnostic["scan_budget"] = scan_budget
             diagnostics.append(diagnostic)
-    return unified_network(
+    result = unified_network(
         base,
         reactions=reactions,
         tasks=tasks,
@@ -901,3 +910,11 @@ def _read_graph(
         browse=browse,
         browse_diagnostics=diagnostics,
     )
+    if rph_proj is not None:
+        return merge_rph_projection_into_unified_graph(
+            result,
+            rph_proj,
+            project_id=project,
+            include_depictions=include_depictions,
+        )
+    return result

@@ -89,3 +89,89 @@ def test_invalid_budgets_and_thresholds_fail_without_truncating() -> None:
         molecular_space([molecule(str(i), "C") for i in range(501)])
     with pytest.raises(ValueError, match="500"):
         geometry_space([geometry(str(i), [[0, 0, 0]] * 4) for i in range(501)])
+
+
+def test_recursive_chemical_space_four_levels_and_containment() -> None:
+    import math
+    from cccp.analysis.structure.network_space import recursive_chemical_space
+
+    species = [
+        {"id": "sp_a", "smiles": "CC=O", "label": "Acetaldehyde"},
+        {"id": "sp_b", "smiles": "C=CC=O", "label": "Acrolein"},
+        {"id": "sp_shared", "smiles": "O=C1CCC=C1", "label": "SharedCore"},
+        {"id": "sp_c", "smiles": "c1ccccc1C=O", "label": "Benzaldehyde"},
+    ]
+    reactions = [
+        {
+            "id": "rxn_1",
+            "system_id": "sys_1",
+            "label": "Multicomponent Addition",
+            "participants": [
+                {"entityId": "sp_a", "role": "reactant"},
+                {"entityId": "sp_b", "role": "reactant"},
+                {"entityId": "sp_shared", "role": "product"},
+            ],
+            "status": "verified",
+        }
+    ]
+    conformers = [
+        {
+            "id": "conf_1",
+            "species_id": "sp_shared",
+            "label": "Conf 1",
+            "energy": -300.500,
+            "coordinates": [[0.0, 0.0, 0.0], [1.5, 0.0, 0.0], [1.5, 1.4, 0.0]],
+        },
+        {
+            "id": "conf_2",
+            "species_id": "sp_shared",
+            "label": "Conf 2",
+            "energy": -300.495,
+            "coordinates": [[0.0, 0.0, 0.0], [1.5, 0.2, 0.0], [1.4, 1.3, 0.5]],
+        },
+    ]
+    systems = [
+        {
+            "id": "sys_1",
+            "label": "System 1",
+            "family": "enamine",
+            "species_ids": ["sp_a", "sp_b", "sp_shared"],
+            "reaction_ids": ["rxn_1"],
+            "bond_edits": ["C-C_form"],
+            "stage_types": ["addition"],
+        },
+        {
+            "id": "sys_2",
+            "label": "System 2",
+            "family": "aryl",
+            "species_ids": ["sp_shared", "sp_c"],
+            "reaction_ids": [],
+            "bond_edits": [],
+            "stage_types": [],
+        },
+    ]
+    snap = recursive_chemical_space(
+        project_id="proj_test",
+        species=species,
+        reactions=reactions,
+        conformers=conformers,
+        systems=systems,
+    )
+    assert snap["schemaVersion"] == "acp.chemical-space.v1"
+    by_id = {c["id"]: c for c in snap["clusters"]}
+    levels = {c["level"] for c in snap["clusters"]}
+    assert levels == {0, 1, 2, 3, 4}
+
+    for c in snap["clusters"]:
+        if c["parentId"] and c["level"] < 4:
+            p = by_id[c["parentId"]]
+            dist = math.hypot(
+                c["position"]["x"] - p["position"]["x"],
+                c["position"]["y"] - p["position"]["y"],
+            )
+            assert dist + c["radius"] <= p["radius"] + 1e-6
+
+    shared_views = [c for c in snap["clusters"] if c["level"] == 1 and c["entityRef"] == "sp_shared"]
+    assert len(shared_views) == 2
+    assert any(conn["kind"] == "shared_species" for conn in snap["connections"])
+    assert any(conn["kind"] == "reaction" and len(conn["participantViewIds"]) == 3 for conn in snap["connections"])
