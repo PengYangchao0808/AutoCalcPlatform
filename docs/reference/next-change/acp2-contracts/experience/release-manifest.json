@@ -83,8 +83,8 @@
   "schema": "acp2.experience.release-manifest.v1",
   "schema_version": "1.0.0",
   "static_assets": {
-    "bytes": 82341146,
-    "digest": "42b2a803db78af608e6617cf8b18646821772bc4db4ea74ac3c1427f18dc821c",
+    "bytes": 82301939,
+    "digest": "75f4f3e24abce6b3786aa25a6d0bfefffe9e08b991ddc661333cd093ae896ff7",
     "files": 317,
     "note": "Regenerated from the merged LF frontend worktree after the 2026-11-05 ACP3 slices (design tokens + validation columns, research guide/canvas, problem-driven config drawer, minimal network, validation workspace), the Windows launcher host endpoint and the 2026-12-03 molecule workspace (structure editor with the vendored Ketcher 2D SPA, overlays, RPH-P snapshot panel and the recursive chemical space renderer); module_tests remain excluded from shipped assets, and no installed-wheel or scientific-chain acceptance is implied.",
     "release_id": "acp2-experience-0.3.0"
