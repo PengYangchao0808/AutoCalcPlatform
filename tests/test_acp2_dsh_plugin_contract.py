@@ -245,7 +245,10 @@ def test_asset_manifest_matches_the_committed_files() -> None:
     on_disk = sorted(
         str(path.relative_to(assets)).replace("\\", "/")
         for path in assets.rglob("*")
-        if path.is_file() and path.name != "manifest.json"
+        if path.is_file()
+        # Only the plugin's own manifest is excluded; a vendored SPA may ship
+        # its own manifest.json (Ketcher does) and that one stays an asset.
+        and not (path.parent == assets and path.name == "manifest.json")
     )
     assert on_disk == [entry["path"] for entry in entries], (
         "assets/ contains files the manifest does not describe (or vice versa)"
@@ -258,12 +261,15 @@ def test_core_bundle_follows_the_classic_entry_order_and_skips_mocks() -> None:
     script_srcs = re.findall(r'<script[^>]+src="(/js/[^"]+)"', html)
     assert script_srcs, "the classic entry must reference its scripts"
 
+    # build.mjs injects the scoped network vendor (Cytoscape) into every private
+    # mount scope, so it is part of the core bundle on purpose; the other vendor
+    # scripts stay out (3Dmol is injected separately).
     expected_core = [
         src
         for src in script_srcs
         if not src.startswith("/js/modules/")
         and not src.startswith("/js/shell/mock/")
-        and not src.startswith("/js/vendor/")
+        and (not src.startswith("/js/vendor/") or src == "/js/vendor/cytoscape-3.34.4.min.js")
     ]
     assert manifest["core"] == [src.removeprefix("/") for src in expected_core], (
         "core bundle must mirror frontend/next/index.html order"
