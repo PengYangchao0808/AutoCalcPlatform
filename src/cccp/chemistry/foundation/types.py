@@ -279,7 +279,7 @@ class ParsedStructure:
     atom_symbols: tuple[str, ...]
     charge: int = 0
     multiplicity: int = 1
-    stereo: Mapping[str, str] = field(default=_EMPTY_STEREO)
+    stereo: Mapping[str, str] = field(default_factory=lambda: _EMPTY_STEREO)
     source_digest: str = ""
     warnings: tuple[str, ...] = ()
     errors: tuple[str, ...] = ()
@@ -359,7 +359,7 @@ class NormalizedStructure:
     bonds: tuple[FoundationBond, ...] = ()
     charge: int = 0
     multiplicity: int = 1
-    stereo: Mapping[str, str] = field(default=_EMPTY_STEREO)
+    stereo: Mapping[str, str] = field(default_factory=lambda: _EMPTY_STEREO)
     canonical_smiles: str = ""
     source_digest: str = ""
     warnings: tuple[str, ...] = ()

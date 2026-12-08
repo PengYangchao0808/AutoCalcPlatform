@@ -188,7 +188,7 @@ class Diagnostic:
     cause: str
     action: str
     retryable: bool = False
-    detail: Mapping[str, int | str] = field(default=_EMPTY_DETAIL)
+    detail: Mapping[str, int | str] = field(default_factory=lambda: _EMPTY_DETAIL)
 
     def __post_init__(self) -> None:
         if self.code not in DIAGNOSTIC_CODES:

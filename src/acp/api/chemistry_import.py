@@ -279,7 +279,7 @@ class _Perception:
     atom_symbols: tuple[str, ...]
     bonds: tuple[tuple[int, int, int | str], ...] = ()
     formal_charges: tuple[int, ...] | None = None
-    stereo: Mapping[str, str] = field(default=_EMPTY_STEREO)
+    stereo: Mapping[str, str] = field(default_factory=lambda: _EMPTY_STEREO)
     charge: int | None = None
     multiplicity: int | None = None
     available: bool = False

@@ -8,9 +8,36 @@ import numpy as np
 
 from cccp.analysis.identity import identity_fingerprint
 
-__all__ = ["molecular_space", "geometry_space", "recursive_chemical_space"]
+__all__ = ["molecular_space", "geometry_space", "geometry_record", "recursive_chemical_space"]
 
 MAX_OBJECTS = 500
+
+
+def geometry_record(
+    *,
+    record_id: str,
+    species_ref: str,
+    charge: int,
+    multiplicity: int,
+    atom_uids: list[str] | tuple[str, ...],
+    symbols: list[str] | tuple[str, ...],
+    positions: list[list[float]] | tuple[tuple[float, ...], ...],
+) -> dict[str, Any]:
+    """One coordinate-bearing record for :func:`geometry_space`.
+
+    The record shape is owned here so a caller outside this module never has to
+    spell a coordinate key itself; callers stay responsible for the identity and
+    atom-mapping facts they pass in.
+    """
+    return {
+        "id": str(record_id),
+        "species_ref": str(species_ref),
+        "charge": charge,
+        "multiplicity": multiplicity,
+        "atom_uids": [str(uid) for uid in atom_uids],
+        "symbols": [str(symbol) for symbol in symbols],
+        "coordinates": [[float(value) for value in row] for row in positions],
+    }
 
 
 def _ids(records: list[dict[str, Any]]) -> list[str]:

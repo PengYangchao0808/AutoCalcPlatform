@@ -7,7 +7,11 @@ from hashlib import sha256
 from typing import Any, Literal
 
 from cccp.analysis.identity import identity_fingerprint
-from cccp.analysis.structure.network_space import MAX_OBJECTS, geometry_space
+from cccp.analysis.structure.network_space import (
+    MAX_OBJECTS,
+    geometry_record,
+    geometry_space,
+)
 from cccp.chemistry.network import StructureMembership
 from cccp.io.xyz_validation import SingleFrameXyzError, parse_single_frame_xyz
 
@@ -104,15 +108,15 @@ def analyze_conformer_cohort(
                     reason = "mapping_does_not_cover_xyz"
                 else:
                     records.append(
-                        {
-                            "id": membership.structure_ref,
-                            "species_ref": species_ref,
-                            "charge": charge,
-                            "multiplicity": multiplicity,
-                            "atom_uids": list(mapping),
-                            "symbols": symbols,
-                            "coordinates": coordinates,
-                        }
+                        geometry_record(
+                            record_id=membership.structure_ref,
+                            species_ref=species_ref,
+                            charge=charge,
+                            multiplicity=multiplicity,
+                            atom_uids=list(mapping),
+                            symbols=symbols,
+                            positions=coordinates,
+                        )
                     )
         inputs.append(
             {
