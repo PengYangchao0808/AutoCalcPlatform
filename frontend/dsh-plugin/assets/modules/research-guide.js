@@ -299,14 +299,33 @@
         if (!switcher || !switcher.recentProjects) return;
         recent.replaceChildren();
         var items = switcher.recentProjects();
-        if (!items.length) { recent.appendChild(el("p", "acp-recent-empty", "创建第一个项目，开始构建您的化学网络。")); return; }
+        if (!items.length) {
+          recent.appendChild(el("p", "acp-recent-empty", "创建项目或导入 RPH 结果，开始构建化学网络。"));
+          var rphSrc = window.ACPRphPSnapshotSource;
+          if (rphSrc && typeof rphSrc.openPicker === "function") {
+            var rphEmptyBtn = el("button", "acp-ghost", "导入 RPH 结果并登记为独立项目…");
+            rphEmptyBtn.type = "button";
+            rphEmptyBtn.addEventListener("click", function () { rphSrc.openPicker(); });
+            recent.appendChild(rphEmptyBtn);
+          }
+          return;
+        }
         recent.appendChild(el("h3", "", "最近项目"));
         items.forEach(function(project) {
           var button = el("button", "acp-recent-project"); button.type = "button";
-          button.appendChild(el("strong", "", project.name || project.project_id));
-          button.appendChild(el("time", "", switcher.formatProjectTime(project.updated_at)));
+          var nameWrap = el("strong", "", project.name || project.project_id);
+          button.appendChild(nameWrap);
+          var isRph = Array.isArray(project.tags) && project.tags.indexOf("rph") !== -1;
+          button.appendChild(el("time", "", (isRph ? "RPH · " : "") + switcher.formatProjectTime(project.updated_at)));
           button.addEventListener("click", function() { switcher.openProject(project.project_id, false); }); recent.appendChild(button);
         });
+        var rphSource = window.ACPRphPSnapshotSource;
+        if (rphSource && typeof rphSource.openPicker === "function") {
+          var rphMoreBtn = el("button", "acp-ghost", "导入 RPH 结果…");
+          rphMoreBtn.type = "button";
+          rphMoreBtn.addEventListener("click", function () { rphSource.openPicker(); });
+          recent.appendChild(rphMoreBtn);
+        }
       }
       renderRecent();
       if (ACPShell.projectSwitcher && ACPShell.projectSwitcher.subscribeProjects) unsubscribeProjects = ACPShell.projectSwitcher.subscribeProjects(renderRecent);

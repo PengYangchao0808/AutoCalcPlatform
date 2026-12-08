@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,8 +8,10 @@ import http from 'node:http';
 
 import {
   ASSET_SCHEMA,
+  MEDIA_TYPES,
   createAssetHandler,
   loadManifest,
+  mediaTypeFor,
   resolveAssetPath,
 } from '../src/static-assets.js';
 
@@ -181,6 +183,66 @@ test('the query string is never part of an asset path', () => {
     assert.equal(result.relativePath, 'core.bundle.js');
   } finally {
     tree.cleanup();
+  }
+});
+
+test('MEDIA_TYPES covers the nested Ketcher asset types', () => {
+  /* Real types for the 2D editor tree; application/octet-stream would make the
+   * browser refuse a streaming wasm compile and sniff fonts/CSS wrongly. */
+  assert.equal(MEDIA_TYPES['.html'], 'text/html; charset=utf-8');
+  assert.equal(MEDIA_TYPES['.js'], 'text/javascript; charset=utf-8');
+  assert.equal(MEDIA_TYPES['.css'], 'text/css; charset=utf-8');
+  assert.equal(MEDIA_TYPES['.json'], 'application/json; charset=utf-8');
+  assert.equal(MEDIA_TYPES['.svg'], 'image/svg+xml');
+  assert.equal(MEDIA_TYPES['.png'], 'image/png');
+  assert.equal(MEDIA_TYPES['.ico'], 'image/x-icon');
+  assert.equal(MEDIA_TYPES['.wasm'], 'application/wasm');
+  assert.equal(MEDIA_TYPES['.woff'], 'font/woff');
+  assert.equal(MEDIA_TYPES['.woff2'], 'font/woff2');
+  assert.equal(MEDIA_TYPES['.ttf'], 'font/ttf');
+  assert.equal(mediaTypeFor('static/js/main.63a73984.js'), 'text/javascript; charset=utf-8');
+  assert.equal(mediaTypeFor('engine.wasm'), 'application/wasm');
+  assert.equal(mediaTypeFor('font.woff2'), 'font/woff2');
+  assert.equal(mediaTypeFor('LICENSE'), 'application/octet-stream', 'unknown extensions stay generic');
+});
+
+test('nested asset paths resolve inside the asset root', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'acp-dsh-ketcher-'));
+  try {
+    fs.mkdirSync(path.join(root, 'vendor', 'ketcher', 'static', 'js'), { recursive: true });
+    const files = {
+      'vendor/ketcher/index.html': '<!doctype html><title>Ketcher</title>',
+      'vendor/ketcher/static/js/main.63a73984.js': 'window.ketcher = {};\n',
+    };
+    const entries = [];
+    for (const [rel, text] of Object.entries(files)) {
+      fs.writeFileSync(path.join(root, rel), text);
+      const bytes = Buffer.from(text, 'utf8');
+      entries.push({
+        path: rel,
+        sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+        size_bytes: bytes.length,
+        media_type: mediaTypeFor(rel),
+      });
+    }
+    const manifest = { schema: ASSET_SCHEMA, generated_by: 'test', entries, digest: 'x' };
+
+    const index = resolveAssetPath(root, '/vendor/ketcher/index.html', manifest);
+    assert.equal(index.ok, true);
+    assert.equal(index.relativePath, 'vendor/ketcher/index.html');
+    assert.equal(index.entry.media_type, 'text/html; charset=utf-8');
+
+    const chunk = resolveAssetPath(root, '/vendor/ketcher/static/js/main.63a73984.js', manifest);
+    assert.equal(chunk.ok, true);
+    assert.equal(chunk.entry.media_type, 'text/javascript; charset=utf-8');
+
+    /* Deep paths still cannot escape the root, and membership is still enforced. */
+    const escape = resolveAssetPath(root, '/vendor/ketcher/../../manifest.json', manifest);
+    assert.equal(escape.ok, false);
+    const unlisted = resolveAssetPath(root, '/vendor/ketcher/static/js/other.js', manifest);
+    assert.equal(unlisted.code, 'asset_not_found');
+  } finally {
+    await removeTree(root);
   }
 });
 

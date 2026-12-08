@@ -36,6 +36,8 @@
 <link rel="stylesheet" href="/css/modules/structure-import.css">
 <link rel="stylesheet" href="/css/modules/chemistry-diagnostics.css">
 <link rel="stylesheet" href="/css/modules/plan-preview.css">
+<!-- Ketcher drawing surface and the responsive text exchange panel. -->
+<link rel="stylesheet" href="/css/modules/structure-editor.css">
 <!-- ACP3 A-PR9 / UI-06a: the task-configuration MODE as a 480px drawer. Loaded
      before next-layout.css so a later UI-02 pass can move the config-mode
      geometry into the shell layer without an ordering dependency. -->
@@ -46,6 +48,9 @@
 <link rel="stylesheet" href="/css/modules/research-canvas.css">
 <link rel="stylesheet" href="/css/shell/next-layout.css">
 <link rel="stylesheet" href="/css/shell/studio-entry.css">
+<!-- ACP-NEXT P4: external RPH-P snapshot picker + provenance banner. Role
+     tokens only; the layer is shell chrome, not a module surface. -->
+<link rel="stylesheet" href="/css/shell/rph-p-snapshot.css">
 </head>
 <body>
 <!-- file:// guard. Every asset below is an absolute URL (/css, /js), so an
@@ -231,7 +236,7 @@
     <button class="acp-conn-status" id="acp-conn-status" type="button" data-conn="unknown" aria-label="连接状态未知，点击重试" title="连接状态未知，点击重试">
       <span class="acp-conn-dot" id="acp-conn-pill" data-conn="unknown" aria-hidden="true"></span><span id="acp-conn-label">未知</span>
     </button>
-    <button class="acp-theme-btn" id="acp-theme-toggle" type="button" aria-label="主题切换（仅深色可用）" title="仅深色可用" aria-disabled="true" data-i18n-aria="shell.theme.dark_only" data-i18n-title="shell.theme.dark_only" disabled>
+    <button class="acp-theme-btn" id="acp-theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题" aria-pressed="false" data-i18n-aria="shell.theme.toggle" data-i18n-title="shell.theme.toggle">
       <svg width="16" height="16" aria-hidden="true"><use href="#acp-i-theme"/></svg>
     </button>
 
@@ -277,7 +282,7 @@
     <!-- Shell context strip: "绘制/导入第一项研究对象" inside Network and the
          未关联研究对象 note in Validation. Shell-owned, never a science claim. -->
     <div class="acp-context-strip" id="acp-context-strip" role="note" aria-label="研究对象状态" data-i18n-aria="shell.network.first_object" hidden></div>
-      <section class="acp-workspace" id="acp-ws-research" role="region" aria-labelledby="acp-tab-research" tabindex="0" data-workspace-id="research" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="false"><div class="acp-next-research-tools"><button id="acp-capability-btn" data-i18n="shell.platform.capability" type="button" aria-controls="acp-platform-panel" aria-expanded="false">科学能力计划</button><span>项目范围 · 需要真实审批后才可提交</span></div><div class="acp-slot" data-slot="main" id="acp-slot-research-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-research-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-research-bottom" hidden></div></section>
+      <section class="acp-workspace" id="acp-ws-research" role="region" aria-labelledby="acp-tab-research" tabindex="0" data-workspace-id="research" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="false"><div class="acp-next-research-tools" hidden><button id="acp-capability-btn" data-i18n="shell.platform.capability" type="button" aria-controls="acp-platform-panel" aria-expanded="false">科学能力计划</button><span>项目范围 · 需要真实审批后才可提交</span></div><div class="acp-slot" data-slot="main" id="acp-slot-research-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-research-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-research-bottom" hidden></div></section>
       <section class="acp-workspace" id="acp-ws-drawing" role="region" aria-labelledby="acp-tab-drawing" tabindex="0" hidden data-workspace-id="drawing" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="false"><div class="acp-slot" data-slot="main" id="acp-slot-drawing-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-drawing-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-drawing-bottom" hidden></div></section>
       <section class="acp-workspace" id="acp-ws-molecular" role="region" aria-labelledby="acp-tab-molecular" tabindex="0" hidden data-workspace-id="molecular" data-acp-landmark="workspace" data-has-side="false" data-has-bottom="true"><div class="acp-slot" data-slot="main" id="acp-slot-molecular-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-molecular-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-molecular-bottom"></div></section>
       <section class="acp-workspace" id="acp-ws-config" role="region" aria-labelledby="acp-tab-config" tabindex="0" hidden data-workspace-id="config" data-acp-landmark="workspace" data-has-side="true" data-has-bottom="true"><div class="acp-slot" data-slot="main" id="acp-slot-config-main"></div><div class="acp-slot" data-slot="side" id="acp-slot-config-side" hidden></div><div class="acp-slot" data-slot="bottom" id="acp-slot-config-bottom" hidden></div></section>
@@ -287,7 +292,7 @@
     <div class="acp-next-task-sash" id="acp-next-task-sash" role="separator" aria-orientation="vertical" aria-controls="acp-next-task-rail" aria-valuemin="260" aria-valuemax="960" aria-valuenow="320" tabindex="0" title="拖拽调整任务栏宽度；双击恢复 320px；方向键微调"></div>
     <aside class="acp-next-task-rail" id="acp-next-task-rail" aria-label="任务"><header><svg width="16" height="16" aria-hidden="true"><use href="#acp-i-task"/></svg><strong data-i18n="shell.tasks.title">任务</strong><span data-i18n="shell.tasks.global_hint">所有视图常驻</span><select class="acp-task-mode" id="acp-next-task-mode" aria-label="任务栏位置"><option value="right" data-i18n="shell.tasks.mode.right">右侧</option><option value="bottom" data-i18n="shell.tasks.mode.bottom">底部</option><option value="drawer" data-i18n="shell.tasks.mode.drawer">抽屉</option></select><button id="acp-next-task-close" type="button" aria-label="收起任务栏" data-i18n-aria="shell.tasks.collapse" title="收起任务栏" data-i18n-title="shell.tasks.collapse">»</button></header><div id="acp-next-task-host"></div></aside>
   </div>
-  <footer class="acp-next-statusbar"><span id="acp-next-status" role="status">未选择任务</span><button id="acp-next-task-open" type="button" aria-expanded="false" aria-controls="acp-next-task-rail">当前任务</button><button id="acp-next-job-edit" data-i18n="shell.platform.edit_task" type="button" hidden>修改参数后重算</button><span class="acp-next-muted">切换视图保留对象、任务与草稿</span></footer>
+  <footer class="acp-next-statusbar"><span id="acp-next-space-counts" class="rcs-status-counts" hidden></span><span id="acp-next-status" role="status" hidden>未选择任务</span><button id="acp-next-task-open" type="button" aria-expanded="false" aria-controls="acp-next-task-rail">当前任务</button><button id="acp-next-job-edit" data-i18n="shell.platform.edit_task" type="button" hidden>修改参数后重算</button><span id="acp-next-rphp-slot" class="rcs-status-rphp" hidden></span><span class="acp-next-muted" hidden>切换视图保留对象、任务与草稿</span></footer>
 
   <section class="acp-platform-panel" id="acp-platform-panel" role="dialog" aria-modal="true" aria-labelledby="acp-platform-title" hidden>
     <header><h2 id="acp-platform-title"></h2><button id="acp-platform-close" type="button" aria-label="关闭平台面板">×</button></header>
@@ -329,6 +334,11 @@
 <script src="/js/client/project-files.js"></script>
 <!-- shell core (load order matters: i18n → context → registry → loader → commands → layout → recipes → bootstrap) -->
 <script src="/js/shell/i18n.js"></script>
+<!-- P0 (2026-12-03): host diagnostics as early as possible (it only listens to
+     window.onerror/unhandledrejection), then the one overlay owner that the
+     topbar / global regions / platform panels / layout editor register with. -->
+<script src="/js/shell/diagnostics.js"></script>
+<script src="/js/shell/overlay-manager.js"></script>
 <script src="/js/shell/workspace-context.js"></script>
 <script src="/js/shell/module-registry.js"></script>
 <script src="/js/shell/module-loader.js"></script>
@@ -347,6 +357,12 @@
 <script src="/js/shell/connection.js"></script>
 <script src="/js/shell/platform-panels.js"></script>
 <script src="/js/shell/bootstrap.js"></script>
+<!-- ACP-NEXT P4: the external RPH-P snapshot source. Real DTO binding over
+     GET /api/v2/rph-p/snapshots + POST /api/v2/rph-p/project; read-only for
+     ACP (no project/network cache write). Loaded after the shell core so the
+     banner/modal can use WorkspaceContext and the nav commands; before the
+     module scripts, whose network surface asks it for the graph. -->
+<script src="/js/shell/rph-p-snapshot.js"></script>
 <!-- UI-02/UI-03A module runtime deps: shared geometry store + visualization
      stack (the only sanctioned $3Dmol station is mol3d_adapter) + the three
      pure controllers (factories adopted by task-explorer; compat singletons
@@ -385,10 +401,24 @@
 <script src="/js/vendor/cytoscape-3.34.4.min.js"></script>
 <script src="/js/vendor/elk-0.12.1.bundled.js"></script>
 <script src="/js/vendor/cytoscape-elk-2.3.0.js"></script>
+<script src="/js/modules/reaction-network/cluster-model.js"></script>
+<script src="/js/modules/reaction-network/cluster-layout.js"></script>
+<script src="/js/modules/reaction-network/cluster-renderer.js"></script>
 <script src="/js/modules/reaction-network/module.js"></script>
 <script src="/js/modules/structure-import/module.js"></script>
-<!-- ACP3 A-PR7 / UI-05a: the Canvas shell mounts the structure-import panel
-     above, so it loads after it; the Guide registers for the shell's Guide
+<!-- P2 (2026-12-03): the 2D drawing workspace.
+     - the fixed local Ketcher build lives entirely under
+       /js/vendor/ketcher/ (index.html + static/js + static/css + LICENSE) and is
+       embedded by structure-editor as a same-origin iframe; it is NOT a
+       page-level script element, so it adds no global and no CDN request;
+     - structure-editor must load BEFORE research-canvas, which mounts it (the
+       canvas keeps only the edit document, history, dirty flag and the
+       import → Chemical IR seam);
+     - the structure-import MODAL (openModal) is the only import entry; its
+       legacy instance stays registered for the shell registry/compat. -->
+<script src="/js/modules/structure-editor/module.js"></script>
+<!-- ACP3 A-PR7 / UI-05a: the Canvas shell mounts the structure-editor above,
+     so it loads after it; the Guide registers for the shell's Guide
      state (research-navigation mounts it — it is never a layout panel). -->
 <script src="/js/modules/research-canvas/module.js"></script>
 <script src="/js/modules/research-guide/module.js"></script>

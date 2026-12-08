@@ -34,8 +34,8 @@
     },
     {
       "path": "core.bundle.js",
-      "sha256": "f7d4a7be8a02fc10683ee649100b5e4426b62053389f96706dcdcc94ac1b6422",
-      "size_bytes": 4320293,
+      "sha256": "68970e36de4e3030d225ce85699c55c529e0e35312f90e70db808993da5ac440",
+      "size_bytes": 4670878,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -100,8 +100,8 @@
     },
     {
       "path": "modules/molecule-viewer.js",
-      "sha256": "c7467c14f761b444a089026eaa4de6d4a3ae72f312c3f0333e7ea9f76204a5dc",
-      "size_bytes": 189309,
+      "sha256": "2dfcd55c2d696961152b2219d6ad0065963a537f26f2694c087e36ce4a9fb30d",
+      "size_bytes": 203154,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -136,20 +136,20 @@
     },
     {
       "path": "modules/reaction-network.js",
-      "sha256": "b1e09876bdd0aa2ce96a971d973f9bdf9086889faccec4619c3a40e75f2eedb0",
-      "size_bytes": 341682,
+      "sha256": "95f29b76a6633751bf807d2c32503d37755a55a1790cf69c272e51bc9c565b2e",
+      "size_bytes": 482475,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
       "path": "modules/research-canvas.js",
-      "sha256": "dfcf917e0be882a7c0775090ddd2209980dea866cba3498f314a4a5b5f6c530d",
-      "size_bytes": 65479,
+      "sha256": "3efee79c8f52a35f7403c627bb395b8897187e38622c001f7eb73b6bd7a08454",
+      "size_bytes": 70447,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
       "path": "modules/research-guide.js",
-      "sha256": "c9f124015f9a61be16600e18d13f3d7c88f56fc01c09934acb1cde61920ef299",
-      "size_bytes": 16752,
+      "sha256": "874100989dd4cc29aa8257a0055a7edbe57d6d07607a78f2ec938e4f15ec4b18",
+      "size_bytes": 17730,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -165,9 +165,15 @@
       "media_type": "text/javascript; charset=utf-8"
     },
     {
+      "path": "modules/structure-editor.js",
+      "sha256": "4b91e113c7236ceacab8dd74ddc43cb84e567a7b8ef657a2b46ba95a8571236d",
+      "size_bytes": 58116,
+      "media_type": "text/javascript; charset=utf-8"
+    },
+    {
       "path": "modules/structure-import.js",
-      "sha256": "ab962e8a25ee126a932966ce218d18fafb36a862faa04a576bb5f1ca29de21e8",
-      "size_bytes": 35756,
+      "sha256": "d7fc994c8a019bf544a3a42ddda5b04d29a84e592b203dff68b615d3bf222acf",
+      "size_bytes": 65337,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -178,8 +184,8 @@
     },
     {
       "path": "modules/task-explorer.js",
-      "sha256": "5ec72b01e94215987f46e1371c435b56afe45c3c36d9208c63aa3df6495d3ea3",
-      "size_bytes": 189310,
+      "sha256": "3f349fdec406670a67c5fc23fa075dcb3f02a66617f659778700a2501a5ec7d1",
+      "size_bytes": 189836,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -202,8 +208,8 @@
     },
     {
       "path": "panels.css",
-      "sha256": "248e1f8d087be06103e65e9e0deb48fd8f9369e0230c677d1e2ed681cbd2526f",
-      "size_bytes": 475890,
+      "sha256": "388e12ac09aa7e2c240ca7476e00ab68dbfaf7aadd6cf29ba02903c6f6cd4785",
+      "size_bytes": 514701,
       "media_type": "text/css; charset=utf-8"
     },
     {
@@ -214,8 +220,8 @@
     },
     {
       "path": "skel.js",
-      "sha256": "09eca9193770486d4905efa18c55a2157f5e2547b0e22828676fcafbaca66956",
-      "size_bytes": 24870,
+      "sha256": "3b21be6e8fc49f2ab8694c60f2be1aac400e53649b58988e2f49c3cd07ab42ed",
+      "size_bytes": 25013,
       "media_type": "text/javascript; charset=utf-8"
     },
     {
@@ -223,9 +229,117 @@
       "sha256": "f7cc78921ae72e7623e89cdd111434f58c2efddd2ffda1cd212644b406fb8016",
       "size_bytes": 537792,
       "media_type": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/LICENSE",
+      "sha256": "3d54b234fa88c11d1d96380ff5fe29f3c5d8e1078ef914dfe8185ce4b1fbeac7",
+      "size_bytes": 11342,
+      "media_type": "application/octet-stream"
+    },
+    {
+      "path": "vendor/ketcher/README.md",
+      "sha256": "2856e08af21f5a171dbc7d5722a72e1a850db7036e211a2b58a7e8fb92cb5f0f",
+      "size_bytes": 4475,
+      "media_type": "text/markdown; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/apple-touch-icon.png",
+      "sha256": "f414dcb2c13ea591559b6373070b7a5d4f59b59ef5910c5fa013a80c74a162a2",
+      "size_bytes": 11817,
+      "media_type": "image/png"
+    },
+    {
+      "path": "vendor/ketcher/asset-manifest.json",
+      "sha256": "c2862ae155da868d3d28d62c99b07bee95f827da29e52f574d3d36969c82bf13",
+      "size_bytes": 1072,
+      "media_type": "application/json; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/favicon-16x16.png",
+      "sha256": "b17e9b5e3467455a41e611edc0f49b05cf2f02d7569524a958cfdb5d22c989d9",
+      "size_bytes": 600,
+      "media_type": "image/png"
+    },
+    {
+      "path": "vendor/ketcher/favicon-32x32.png",
+      "sha256": "5cc22edce0ac5dd4b4a20b9a4b828d08ae312941b03f60aa3fe467a6bf9db561",
+      "size_bytes": 1229,
+      "media_type": "image/png"
+    },
+    {
+      "path": "vendor/ketcher/favicon.ico",
+      "sha256": "87a3fe8c44e333cfeaaa3e69151bfb36d0302b5e97bb392219cf1489be274760",
+      "size_bytes": 15086,
+      "media_type": "image/x-icon"
+    },
+    {
+      "path": "vendor/ketcher/index.html",
+      "sha256": "8d03f711433af96a61ef6ee255f46828d03a621ee3d31398627165d9ece18551",
+      "size_bytes": 870,
+      "media_type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/logo.svg",
+      "sha256": "0cc1fa734753e99ae6bc8edaaae519b67c8fde53142761a730b0c0a510496812",
+      "size_bytes": 5219,
+      "media_type": "image/svg+xml"
+    },
+    {
+      "path": "vendor/ketcher/manifest.json",
+      "sha256": "59292c1075edbc4bf0b8dddcaa50220bb8eae8c3f01ada8d0428f4762d30ac57",
+      "size_bytes": 288,
+      "media_type": "application/json; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/robots.txt",
+      "sha256": "90d24bc3bf698ac1e173739502298ccca72adf1f564fab05f484b8c48d1cadd2",
+      "size_bytes": 67,
+      "media_type": "text/plain; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/static/css/622.5b956bf4.chunk.css",
+      "sha256": "6bbd658eabd31c105f7dc0075fdee4d0ee41625e53d09db5a16d30a4af8eeaf9",
+      "size_bytes": 7014,
+      "media_type": "text/css; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/static/css/main.dbef78a8.css",
+      "sha256": "729a88c6ddf3c0861cf311a6b87935a983d7889b1614b1462cdb937bc987a611",
+      "size_bytes": 185492,
+      "media_type": "text/css; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/static/js/127.79e62b30.chunk.js",
+      "sha256": "23f4f8fae23e725fa3b65899091d6e96a325c07185cbdf4b5fd8ecea14d5331b",
+      "size_bytes": 1262829,
+      "media_type": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/static/js/435.72ec44bb.chunk.js",
+      "sha256": "7bb76b7f5bb7c04eaf8c6dac5b8931051cec90e7f60eb7ea9d2bb7cc23589b7d",
+      "size_bytes": 85641,
+      "media_type": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/static/js/622.c629cbfa.chunk.js",
+      "sha256": "abacc1b80f4e32e9d094fb26604cfdbd99084ddfb40b1891888402f7956fd45c",
+      "size_bytes": 291441,
+      "media_type": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/static/js/874.c98c2866.chunk.js",
+      "sha256": "c9c65c11738e9b7ebdb67e482b1f6726bffac8ad01ca06e798d7cc0555b3d052",
+      "size_bytes": 21410603,
+      "media_type": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "vendor/ketcher/static/js/main.63a73984.js",
+      "sha256": "76b331c35dd3f013d8701b2e8e540c0fcb42c45aeef96f40bd1d5d0e80423728",
+      "size_bytes": 7968884,
+      "media_type": "text/javascript; charset=utf-8"
     }
   ],
-  "digest": "e7d4d125eaa9a0aa7bc65e1782369e4fc4b0b77295b00b20c0806a39e0e85912",
+  "digest": "e778f7ba173aaca76fdaddcc8882753859bdc02e8f66e969acac68cd0b2af765",
   "core": [
     "js/shell/host-env.js",
     "js/client/transport.js",
@@ -248,6 +362,8 @@
     "js/client/system-endpoints.js",
     "js/client/project-files.js",
     "js/shell/i18n.js",
+    "js/shell/diagnostics.js",
+    "js/shell/overlay-manager.js",
     "js/shell/workspace-context.js",
     "js/shell/module-registry.js",
     "js/shell/module-loader.js",
@@ -263,6 +379,7 @@
     "js/shell/connection.js",
     "js/shell/platform-panels.js",
     "js/shell/bootstrap.js",
+    "js/shell/rph-p-snapshot.js",
     "js/geometry_store.js",
     "js/visualization/mol3d_adapter.js",
     "js/visualization/framing.js",
@@ -330,6 +447,9 @@
       "js/modules/plan-preview/module.js"
     ],
     "reaction-network": [
+      "js/modules/reaction-network/cluster-model.js",
+      "js/modules/reaction-network/cluster-layout.js",
+      "js/modules/reaction-network/cluster-renderer.js",
       "js/modules/reaction-network/module.js"
     ],
     "research-canvas": [
@@ -343,6 +463,9 @@
     ],
     "s2-scan": [
       "js/modules/s2-scan/module.js"
+    ],
+    "structure-editor": [
+      "js/modules/structure-editor/module.js"
     ],
     "structure-import": [
       "js/modules/structure-import/module.js"
@@ -390,11 +513,13 @@
     "css/modules/structure-import.css",
     "css/modules/chemistry-diagnostics.css",
     "css/modules/plan-preview.css",
+    "css/modules/structure-editor.css",
     "css/modules/config-workspace.css",
     "css/modules/research-guide.css",
     "css/modules/research-canvas.css",
     "css/shell/next-layout.css",
-    "css/shell/studio-entry.css"
+    "css/shell/studio-entry.css",
+    "css/shell/rph-p-snapshot.css"
   ],
   "mount": "present",
   "vendor": [
@@ -403,6 +528,12 @@
       "target": "vendor/3Dmol-2.5.5.min.js"
     }
   ],
+  "ketcher": {
+    "source": "js/vendor/ketcher",
+    "target": "vendor/ketcher",
+    "file_count": 18,
+    "bytes": 31263969
+  },
   "adapters": [
     "adapters/base-url.js",
     "adapters/env.js",

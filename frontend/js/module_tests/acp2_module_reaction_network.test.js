@@ -2564,7 +2564,9 @@ module.exports.register = async function (h) {
     assertEq(emptyMount.root.getAttribute("data-acp-module-state"), "empty");
     assert(text(emptyMount.root).indexOf("尚无可展示的网络节点") !== -1, "empty-project copy");
     assert(!!action(emptyMount.root, "refresh"), "empty state offers a real next action");
-    assert(text(emptyMount.root).indexOf("无需重新计算") !== -1, "historical data does not require resubmission");
+    assert(!!action(emptyMount.root, "draw"), "empty state offers a real draw action");
+    assertEq(text(emptyMount.root).indexOf("技术详情"), -1, "empty state hides developer tech details");
+    assert(byClass(emptyMount.root, "acp-net-partial").hidden, "empty state hides empty partial diagnostics");
     emptyMount.instance.dispose();
 
     let release = null;
@@ -2641,6 +2643,50 @@ module.exports.register = async function (h) {
     const wide = await mountGraph({ width: 1440, ResizeObserver: FakeResizeObserver });
     assertEq(wide.root.getAttribute("data-net-width"), "wide");
     wide.instance.dispose();
+  });
+
+  await test("reaction-network: empty project clears stale #acp-next-space-counts footer badge", async () => {
+    const dom = makeDom();
+    const statusBadge = dom.document.createElement("span");
+    statusBadge.textContent = "73 物种 · 26 反应步骤";
+    statusBadge.hidden = false;
+    dom.document.getElementById = (id) => (id === "acp-next-space-counts" ? statusBadge : null);
+    const host = dom.document.createElement("div");
+    const sandbox = makeSandbox({
+      document: dom.document,
+      setTimeout: (fn) => { fn(); return 1; },
+      clearTimeout: () => {},
+    });
+    loadScript(MODULE_PATH, sandbox);
+    const context = makeContext("proj-empty", "Uncategorized");
+    const instance = sandbox.ACPNextModules["reaction-network"].factory({
+      doc: dom.document,
+      request: makeRequest().request,
+      context,
+      commands: makeCommands(),
+      graphSource: {
+        discover: async () => ({ backend_version: "test", capabilities: {} }),
+        fetchGraph: async () => ({
+          schema: "acp3.chemistry.graph.v1",
+          payload: {
+            schema: "acp3.chemistry.graph.v1",
+            project_id: "proj-empty",
+            identity_kind: "structure_content_v1",
+            nodes: [],
+            edges: [],
+            counts: { species: 0, structures: 0, transition_states: 0, task_attempts: 0, edges: 0 },
+            truncated: false,
+            next_cursor: null,
+          },
+        }),
+      },
+      cytoscape: makeCytoscapeV2(),
+    });
+    await instance.mount(host, { context });
+    await flush();
+    assertEq(statusBadge.textContent, "", "empty project clears stale footer counts");
+    assertEq(statusBadge.hidden, true, "stale footer badge is hidden on empty project");
+    instance.dispose();
   });
 
   await test("reaction-network: a lineage edge opens its task, a hypothesis edge never does", async () => {

@@ -42,6 +42,73 @@
  */
 (function () {
   "use strict";
+
+  /* ── module-level source/IR helpers (ONE implementation, shared by the
+   *    legacy instance and the modal; nothing re-implements these rules) ── */
+
+  function importT(key, fallback) {
+    var shell = window.ACPShell;
+    var i18n = shell && shell.i18n;
+    if (i18n && typeof i18n.t === "function") {
+      var value = i18n.t(key);
+      if (value && value !== key) return value;
+    }
+    return fallback == null ? key : fallback;
+  }
+
+  function fillTemplate(template, key, value) {
+    return String(template).split("{" + key + "}").join(String(value));
+  }
+
+  /**
+   * Map a parsed document to a closed import `source.kind`.
+   *
+   * `asset.molfile` is set only for MOL/SDF documents (cccp/analysis/structure/
+   * parsers.py: the XYZ and SMILES parsers never set it), so a molblock is both
+   * the parsed document and the perceivable one — it wins. Otherwise the
+   * server-reported `detected_format` names the document, and `value` is exactly
+   * the text that was parsed. A document kind with no import path (log / gjf /
+   * inp) stays 未就绪 instead of being re-encoded into another format.
+   */
+  function importSource(asset, inputText, detectedFormat) {
+    var format = detectedFormat == null ? "" : String(detectedFormat).toLowerCase();
+    var hasBlock = !!(asset && typeof asset.molfile === "string" && asset.molfile.trim());
+    var kind = "";
+    if (format === "mol" || format === "sdf" || (hasBlock && format === "")) kind = "molfile";
+    else if (format === "smiles" || format === "smi") kind = "smiles";
+    else if (format === "xyz") kind = "xyz";
+    if (!inputText || !String(inputText).trim()) return { ok: false, reason: "input", format: format || "unknown" };
+    if (!kind) return { ok: false, reason: "format", format: format || "unknown" };
+    return { ok: true, kind: kind, value: inputText };
+  }
+
+  /**
+   * One IR scalar, in the two shapes the frozen schema allows:
+   *   integer            -> {state: "known", text: "0"}
+   *   {unknown_reason: X} -> {state: "unknown", text: "未知（X）"}
+   * Anything else (missing, null, a stray object) is 未提供 — never 0/1.
+   */
+  function readIrFact(value) {
+    if (typeof value === "number" && isFinite(value) && Math.floor(value) === value) {
+      return { state: "known", text: String(value), value: value };
+    }
+    if (value && typeof value === "object" && typeof value.unknown_reason === "string" && value.unknown_reason) {
+      return {
+        state: "unknown",
+        text: fillTemplate(importT("next.ir.value.unknown", "未知（{reason}）"), "reason", value.unknown_reason),
+        reason: value.unknown_reason
+      };
+    }
+    return { state: "missing", text: importT("next.ir.missing", "未提供"), value: null };
+  }
+
+  /** `sha256:<hex>` → its first 12 hex characters (the part a human compares). */
+  function shortDigest(digest) {
+    var raw = digest == null ? "" : String(digest);
+    var hex = raw.indexOf("sha256:") === 0 ? raw.slice(7) : raw;
+    return hex.slice(0, 12);
+  }
+
   function create(deps) {
     var doc = document, disposed = false, generation = 0, parsed = null, lastFilename = "", lastInput = "";
     var context = deps.context || null;
@@ -111,32 +178,8 @@
 
     function textOf(value) { return value == null ? "" : String(value); }
 
-    /**
-     * One IR scalar, in the two shapes the frozen schema allows:
-     *   integer            -> {state: "known", text: "0"}
-     *   {unknown_reason: X} -> {state: "unknown", text: "未知（X）"}
-     * Anything else (missing, null, a stray object) is 未提供 — never 0/1.
-     */
-    function readIrFact(value) {
-      if (typeof value === "number" && isFinite(value) && Math.floor(value) === value) {
-        return { state: "known", text: String(value), value: value };
-      }
-      if (value && typeof value === "object" && typeof value.unknown_reason === "string" && value.unknown_reason) {
-        return {
-          state: "unknown",
-          text: fill(t("next.ir.value.unknown", "未知（{reason}）"), "reason", value.unknown_reason),
-          reason: value.unknown_reason,
-        };
-      }
-      return { state: "missing", text: t("next.ir.missing", "未提供"), value: null };
-    }
-
-    /** `sha256:<hex>` → its first 12 hex characters (the part a human compares). */
-    function shortDigest(digest) {
-      var raw = textOf(digest);
-      var hex = raw.indexOf("sha256:") === 0 ? raw.slice(7) : raw;
-      return hex.slice(0, 12);
-    }
+    // readIrFact / shortDigest / importSource are module-level (the single
+    // implementation shared by this legacy instance and the modal).
 
     function copyDigest(live, digest) {
       var nav = typeof window !== "undefined" ? window.navigator : null;
@@ -161,27 +204,9 @@
     }
 
     /**
-     * Map the parse result to a closed import `source.kind`.
-     *
-     * `asset.molfile` is set only for MOL/SDF documents (cccp/analysis/structure/
-     * parsers.py: the XYZ and SMILES parsers never set it), so a molblock is both
-     * the parsed document and the perceivable one — it wins. Otherwise the
-     * server-reported `detected_format` names the document, and `value` is exactly
-     * the text that was parsed. A document kind with no import path (log / gjf /
-     * inp) stays 未就绪 instead of being re-encoded into another format.
+     * Map the parse result to a closed import `source.kind` (module-level
+     * `importSource` is the single implementation).
      */
-    function importSource(asset, inputText, detectedFormat) {
-      var format = textOf(detectedFormat).toLowerCase();
-      var hasBlock = !!(asset && typeof asset.molfile === "string" && asset.molfile.trim());
-      var kind = "";
-      if (format === "mol" || format === "sdf" || (hasBlock && format === "")) kind = "molfile";
-      else if (format === "smiles" || format === "smi") kind = "smiles";
-      else if (format === "xyz") kind = "xyz";
-      if (!inputText || !textOf(inputText).trim()) return { ok: false, reason: "input", format: format || "unknown" };
-      if (!kind) return { ok: false, reason: "format", format: format || "unknown" };
-      return { ok: true, kind: kind, value: inputText };
-    }
-
     function resetIr() {
       state.irToken += 1;
       state.irPhase = "idle";
@@ -633,7 +658,619 @@
       dispose: function () { disposed = true; generation += 1; resetIr(); },
     };
   }
+  /* ══════════════════════════════════════════════════════════════════════
+   * ACP3 A-PR7 / UI-05b (P2) — the structure-import MODAL.
+   *
+   * The full-page import panel above stays as the legacy/compat instance (the
+   * shell registry still resolves it and the hand-off tests exercise it), but
+   * the APPLICATION no longer routes imports through a page-sized textarea.
+   * Every import source lives in one modal:
+   *
+   *   文件 / 粘贴文本 / 任务 / RPH-P
+   *
+   * Rules (design plan §三, contract §4):
+   *   - drag & drop exists ONLY inside the modal's small drop zone; the page
+   *     never receives a drop;
+   *   - a source is parsed into a PREVIEW first (server `/structures/parse`);
+   *     nothing replaces the current molecule until 「导入并预览」 is pressed;
+   *   - closing (X / Esc / 取消 / backdrop) keeps the current object and the
+   *     draft: the modal never writes to the canvas itself, it hands a candidate
+   *     to `onConfirm` and the caller decides;
+   *   - no request is made on open, and no request is made on close;
+   *   - an XYZ preview explicitly says 「二维拓扑未感知」 (coordinates do not
+   *     imply bonds);
+   *   - a source that is not connected (RPH-P snapshot adapter) is shown as
+   *     NOT CONNECTED, never as a fake list.
+   * ══════════════════════════════════════════════════════════════════════ */
+
+  var MODAL_ID = "acp-import-modal";
+
+  var MODAL_ZH = {
+    "next.import.modal.title": "导入结构",
+    "next.import.modal.lead": "文件、粘贴文本、任务或 RPH-P 结果都在这个窗口里。先预览，确认后才替换当前结构；关闭不会改动当前对象与草稿。",
+    "next.import.modal.source.file": "文件",
+    "next.import.modal.source.text": "粘贴文本",
+    "next.import.modal.source.task": "任务",
+    "next.import.modal.source.rphp": "RPH-P",
+    "next.import.modal.file.hint": "把结构文件拖到这个小区域，或选择文件（XYZ / MOL / SDF / SMILES / GJF / ORCA 输入）。整页不接受拖放。",
+    "next.import.modal.file.choose": "选择结构文件",
+    "next.import.modal.file.none": "尚未选择文件",
+    "next.import.modal.file.too_large": "文件超过 20 MiB，请选择更小的结构文件。",
+    "next.import.modal.text.hint": "粘贴 SMILES、MOL/SDF 或 XYZ 文本。",
+    "next.import.modal.text.placeholder": "例如：CCO，或粘贴 MOL / XYZ 文本…",
+    "next.import.modal.task.hint": "从已有任务文件导入：填写任务 ID 与任务内相对路径。",
+    "next.import.modal.task.job": "任务 ID",
+    "next.import.modal.task.path": "文件路径",
+    "next.import.modal.task.load": "读取任务文件",
+    "next.import.modal.task.loading": "正在读取任务文件…",
+    "next.import.modal.task.failed": "读取任务文件失败：{message}",
+    "next.import.modal.rphp.hint": "扫描 RPH 快照、批次目录或机理图，自动登记为独立 ACP 项目。",
+    "next.import.modal.rphp.open": "浏览并登记 RPH 结果…",
+    "next.import.modal.preview.choose": "先选择一个来源，再预览。",
+    "next.import.modal.preview.loading": "正在由服务端解析结构（预览，不替换当前结构）…",
+    "next.import.modal.preview.ready": "预览：{format} · {formula} · {atoms} 个原子",
+    "next.import.modal.preview.unknown": "预览：{format}（服务端未返回公式 / 原子数）",
+    "next.import.modal.preview.xyz": "二维拓扑未感知：XYZ 只有原子坐标，服务端键感知完成前不显示二维结构。",
+    "next.import.modal.preview.failed": "预览失败：{message}",
+    "next.import.modal.preview.unavailable": "解析接口不可用：{message}",
+    "next.import.modal.action.preview": "预览",
+    "next.import.modal.action.confirm": "导入并预览",
+    "next.import.modal.action.cancel": "取消",
+    "next.import.modal.action.close": "关闭",
+    "next.import.modal.confirmed": "已导入并预览：{name}。",
+    "next.import.modal.no_preview": "还没有可确认的预览：先选择来源并预览。",
+    "next.import.modal.no_content": "没有可导入的内容：先选择文件或粘贴文本。"
+  };
+
+  function createImportModal(options) {
+    options = options || {};
+    var disposed = false;
+    var doc = (window.ACPShell && window.ACPShell.env && ACPShell.env.doc)
+      ? ACPShell.env.doc() : window.document;
+    var bodyHost = options.host || (doc && doc.body) || null;
+    var request = typeof options.request === "function" ? options.request : function (path, opts) {
+      var base = window.ACPShell && window.ACPShell.env ? ACPShell.env.apiBase() : "/api/v1";
+      return window.ACPClient.transport.request(base + path, opts);
+    };
+    var state = {
+      source: "file",           // file | text | task | rphp
+      phase: "idle",            // idle | previewing | ready | failed
+      filename: "",
+      content: "",
+      candidate: null,          // {content, filename, source}
+      preview: null,            // {format, formula, atom_count, xyz}
+      error: null,
+      token: 0,
+      rphpConnected: false
+    };
+    var ui = {};
+    var previousFocus = options.triggerEl || null;
+    var onKeyDown = null;
+
+    function t(key, vars) {
+      var shell = window.ACPShell && window.ACPShell.i18n;
+      var value = null;
+      if (shell && typeof shell.t === "function") {
+        var found = shell.t(key);
+        if (found && found !== key) value = found;
+      }
+      if (value == null && Object.prototype.hasOwnProperty.call(MODAL_ZH, key)) value = MODAL_ZH[key];
+      if (value == null) value = key;
+      return fill(value, vars);
+    }
+
+    function fill(template, vars) {
+      var out = String(template == null ? "" : template);
+      if (!vars) return out;
+      Object.keys(vars).forEach(function (name) {
+        out = out.split("{" + name + "}").join(String(vars[name]));
+      });
+      return out;
+    }
+
+    function el(tag, cls, text) {
+      var node = doc.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function setStatus(text, isError) {
+      if (!ui.status) return;
+      ui.status.textContent = text || "";
+      ui.status.hidden = !text;
+      ui.status.className = "acp-import-modal-status" + (isError ? " is-error" : "");
+    }
+
+    function candidateFromText(text, filename, source) {
+      var value = String(text == null ? "" : text);
+      return { content: value, filename: filename || "", source: source || state.source };
+    }
+
+    function refreshButtons() {
+      if (ui.previewBtn) ui.previewBtn.disabled = !state.candidate;
+      if (ui.confirmBtn) ui.confirmBtn.disabled = state.phase !== "ready" || !state.preview;
+    }
+
+    function showSource(source) {
+      state.source = source;
+      ["file", "text", "task", "rphp"].forEach(function (id) {
+        if (ui.panes && ui.panes[id]) ui.panes[id].hidden = id !== source;
+      });
+      if (ui.tabs) {
+        ui.tabs.forEach(function (tab) {
+          tab.setAttribute("aria-selected", tab.getAttribute("data-acp-import-source") === source ? "true" : "false");
+          tab.className = "acp-import-modal-tab" + (tab.getAttribute("data-acp-import-source") === source ? " is-active" : "");
+        });
+      }
+      setStatus("");
+      refreshButtons();
+    }
+
+    function setCandidate(candidate) {
+      state.candidate = candidate;
+      state.content = candidate ? candidate.content : "";
+      state.filename = candidate ? candidate.filename : "";
+      state.phase = "idle";
+      state.preview = null;
+      state.error = null;
+      if (ui.previewBox) ui.previewBox.hidden = true;
+      refreshButtons();
+    }
+
+    function noteFile(file) {
+      if (!file) return;
+      if (file.size > 20 * 1024 * 1024) {
+        setStatus(t("next.import.modal.file.too_large"), true);
+        return;
+      }
+      var name = file.name || "";
+      state.filename = name;
+      if (ui.fileName) ui.fileName.textContent = name || t("next.import.modal.file.none");
+      var reader = file.text ? file.text() : null;
+      if (!reader || typeof reader.then !== "function") {
+        // No File.text in this host: keep the name, ask the user to paste text.
+        setStatus(t("next.import.modal.no_content"), true);
+        return;
+      }
+      Promise.resolve(reader).then(function (text) {
+        if (disposed) return;
+        setCandidate(candidateFromText(text, name, "file"));
+        setStatus(t("next.import.modal.preview.choose"), false);
+      }, function (error) {
+        if (disposed) return;
+        setStatus(String(error && error.message || error), true);
+      });
+    }
+
+    function preview() {
+      if (!state.candidate) {
+        setStatus(t("next.import.modal.no_content"), true);
+        return Promise.resolve({ ok: false, code: "E_NO_CONTENT" });
+      }
+      if (!String(state.candidate.content || "").trim()) {
+        setStatus(t("next.import.modal.no_content"), true);
+        return Promise.resolve({ ok: false, code: "E_NO_CONTENT" });
+      }
+      var token = state.token + 1;
+      state.token = token;
+      state.phase = "previewing";
+      state.error = null;
+      refreshButtons();
+      setStatus(t("next.import.modal.preview.loading"), false);
+      var payload = {
+        content: state.candidate.content,
+        format: "auto",
+        filename: state.candidate.filename || ""
+      };
+      return Promise.resolve(request("/structures/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        timeoutMs: 0
+      })).then(function (body) {
+        if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
+        var asset = body && Array.isArray(body.structures) && body.structures.length ? body.structures[0] : null;
+        if (!asset || !asset.xyz) {
+          var message = firstModalError(body) || "服务端未返回可预览结构";
+          state.phase = "failed";
+          state.error = { code: "E_PARSE", message: message };
+          setStatus(t("next.import.modal.preview.failed", { message: message }), true);
+          refreshButtons();
+          return { ok: false, code: "E_PARSE", message: message };
+        }
+        state.phase = "ready";
+        state.preview = {
+          format: typeof body.detected_format === "string" ? body.detected_format : "",
+          formula: asset.formula || null,
+          atom_count: asset.atom_count == null ? null : asset.atom_count,
+          xyz: asset.xyz || "",
+          molfile: asset.molfile || null
+        };
+        renderPreview();
+        refreshButtons();
+        return { ok: true, preview: state.preview };
+      }).catch(function (error) {
+        if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
+        var message = error && error.message ? String(error.message) : String(error);
+        state.phase = "failed";
+        state.error = { code: "E_REQUEST", message: message };
+        setStatus(t("next.import.modal.preview.unavailable", { message: message }), true);
+        refreshButtons();
+        return { ok: false, code: "E_REQUEST", message: message };
+      });
+    }
+
+    function firstModalError(body) {
+      if (body && Array.isArray(body.errors) && body.errors.length) {
+        var first = body.errors[0];
+        return typeof first === "string" ? first : (first && first.message ? String(first.message) : "");
+      }
+      return "";
+    }
+
+    function renderPreview() {
+      if (!ui.previewBox) return;
+      ui.previewBox.hidden = false;
+      ui.previewBox.replaceChildren ? ui.previewBox.replaceChildren() : (ui.previewBox.textContent = "");
+      var preview = state.preview || {};
+      var format = preview.format || "unknown";
+      var title = preview.formula || preview.atom_count != null
+        ? t("next.import.modal.preview.ready", {
+          format: format,
+          formula: preview.formula || t("next.editor.props.missing", "未提供"),
+          atoms: preview.atom_count == null ? "?" : preview.atom_count
+        })
+        : t("next.import.modal.preview.unknown", { format: format });
+      var head = el("p", "acp-import-modal-preview-title", title);
+      head.setAttribute("data-acp-import-preview", "ready");
+      ui.previewBox.appendChild(head);
+      if (String(format).toLowerCase() === "xyz") {
+        var warn = el("p", "acp-import-modal-preview-warn", t("next.import.modal.preview.xyz"));
+        warn.setAttribute("data-acp-import-topology", "not-perceived");
+        ui.previewBox.appendChild(warn);
+      }
+    }
+
+    function confirm() {
+      if (state.phase !== "ready" || !state.preview) {
+        setStatus(t("next.import.modal.no_preview"), true);
+        return { ok: false, code: "E_NO_PREVIEW" };
+      }
+      var candidate = state.candidate || {};
+      var ref = {
+        source: "structure-import-modal",
+        content: candidate.content || "",
+        filename: candidate.filename || "",
+        format: state.preview.format || "auto",
+        detection: state.preview.format || "auto",
+        asset: {
+          formula: state.preview.formula,
+          atom_count: state.preview.atom_count,
+          xyz: state.preview.xyz,
+          molfile: state.preview.molfile
+        }
+      };
+      setStatus(t("next.import.modal.confirmed", {
+        name: candidate.filename || (state.preview.format || "document")
+      }), false);
+      if (typeof options.onConfirm === "function") {
+        try { options.onConfirm(ref); } catch (error) { /* consumer gone */ }
+      }
+      close("confirmed");
+      return { ok: true, ref: ref };
+    }
+
+    function close(reason) {
+      if (disposed) return;
+      disposed = true;
+      state.token += 1;
+      if (onKeyDown && doc && typeof doc.removeEventListener === "function") {
+        try { doc.removeEventListener("keydown", onKeyDown); } catch (error) { /* doc gone */ }
+      }
+      onKeyDown = null;
+      if (ui.overlay && ui.overlay.parentNode && ui.overlay.parentNode.removeChild) {
+        try { ui.overlay.parentNode.removeChild(ui.overlay); } catch (error) { /* host gone */ }
+      }
+      if (previousFocus && typeof previousFocus.focus === "function") {
+        try { previousFocus.focus(); } catch (error) { /* focus target gone */ }
+      }
+      if (typeof options.onClose === "function") {
+        try { options.onClose({ reason: reason || "cancel" }); } catch (error) { /* consumer gone */ }
+      }
+    }
+
+    function trapFocus(event) {
+      if (!event || event.key !== "Tab" || !ui.overlay) return;
+      var focusables = [];
+      (function walk(node) {
+        (node.children || []).forEach(function (child) {
+          if (child.disabled) return;
+          if (child.tagName === "BUTTON" || child.tagName === "INPUT" || child.tagName === "TEXTAREA" || child.tagName === "SELECT") {
+            focusables.push(child);
+          }
+          walk(child);
+        });
+      })(ui.overlay);
+      if (!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (event.shiftKey && event.target === first) {
+        if (event.preventDefault) event.preventDefault();
+        if (typeof last.focus === "function") last.focus();
+      } else if (!event.shiftKey && event.target === last) {
+        if (event.preventDefault) event.preventDefault();
+        if (typeof first.focus === "function") first.focus();
+      }
+    }
+
+    function build() {
+      var overlay = el("div", "acp-import-modal-overlay", null);
+      overlay.setAttribute("data-acp-import-modal", "true");
+      overlay.setAttribute("role", "presentation");
+      var dialog = el("section", "acp-import-modal", null);
+      dialog.setAttribute("role", "dialog");
+      dialog.setAttribute("aria-modal", "true");
+      dialog.setAttribute("aria-labelledby", "acp-import-modal-title");
+      dialog.setAttribute("data-acp-import-modal-dialog", "true");
+
+      var head = el("header", "acp-import-modal-head", null);
+      var title = el("h2", "acp-import-modal-title", t("next.import.modal.title"));
+      title.setAttribute("id", "acp-import-modal-title");
+      head.appendChild(title);
+      head.appendChild(el("p", "acp-import-modal-lead", t("next.import.modal.lead")));
+      var closeBtn = el("button", "acp-import-modal-close", "×");
+      closeBtn.type = "button";
+      closeBtn.setAttribute("aria-label", t("next.import.modal.action.close"));
+      closeBtn.setAttribute("data-acp-import-action", "close");
+      closeBtn.addEventListener("click", function () { close("close"); });
+      head.appendChild(closeBtn);
+      dialog.appendChild(head);
+
+      var tabs = el("div", "acp-import-modal-tabs", null);
+      tabs.setAttribute("role", "tablist");
+      var tabNodes = [];
+      [["file", "next.import.modal.source.file"], ["text", "next.import.modal.source.text"],
+        ["task", "next.import.modal.source.task"], ["rphp", "next.import.modal.source.rphp"]]
+        .forEach(function (spec) {
+          var tab = el("button", "acp-import-modal-tab", t(spec[1]));
+          tab.type = "button";
+          tab.setAttribute("role", "tab");
+          tab.setAttribute("data-acp-import-source", spec[0]);
+          tab.setAttribute("aria-selected", spec[0] === state.source ? "true" : "false");
+          tab.addEventListener("click", function () { showSource(spec[0]); });
+          tabs.appendChild(tab);
+          tabNodes.push(tab);
+        });
+      dialog.appendChild(tabs);
+
+      var panes = {};
+      // 文件
+      var filePane = el("div", "acp-import-modal-pane", null);
+      filePane.setAttribute("data-acp-import-pane", "file");
+      var drop = el("div", "acp-import-modal-drop", t("next.import.modal.file.hint"));
+      drop.setAttribute("role", "button");
+      drop.setAttribute("tabindex", "0");
+      drop.setAttribute("data-acp-import-drop", "true");
+      var pick = doc.createElement("input");
+      pick.type = "file";
+      pick.accept = ".xyz,.sdf,.mol,.smi,.smiles,.gjf,.com,.inp,.txt";
+      pick.hidden = true;
+      pick.setAttribute("aria-label", t("next.import.modal.file.choose"));
+      var choose = el("button", "acp-import-modal-action", t("next.import.modal.file.choose"));
+      choose.type = "button";
+      choose.setAttribute("data-acp-import-action", "choose-file");
+      choose.addEventListener("click", function () { if (typeof pick.click === "function") pick.click(); });
+      var fileName = el("p", "acp-import-modal-file", t("next.import.modal.file.none"));
+      fileName.setAttribute("data-acp-import-filename", "true");
+      drop.addEventListener("click", function () { if (typeof pick.click === "function") pick.click(); });
+      drop.addEventListener("dragover", function (event) { if (event && event.preventDefault) event.preventDefault(); drop.classList.add("is-dragging"); });
+      drop.addEventListener("dragleave", function () { drop.classList.remove("is-dragging"); });
+      drop.addEventListener("drop", function (event) {
+        if (event && event.preventDefault) event.preventDefault();
+        drop.classList.remove("is-dragging");
+        var files = event && event.dataTransfer ? event.dataTransfer.files : null;
+        if (files && files.length) noteFile(files[0]);
+      });
+      pick.addEventListener("change", function () {
+        var files = pick.files || [];
+        if (files.length) noteFile(files[0]);
+        pick.value = "";
+      });
+      filePane.appendChild(drop);
+      filePane.appendChild(choose);
+      filePane.appendChild(pick);
+      filePane.appendChild(fileName);
+      panes.file = filePane;
+
+      // 粘贴文本
+      var textPane = el("div", "acp-import-modal-pane", null);
+      textPane.setAttribute("data-acp-import-pane", "text");
+      textPane.hidden = true;
+      textPane.appendChild(el("p", "acp-import-modal-hint", t("next.import.modal.text.hint")));
+      var textArea = doc.createElement("textarea");
+      textArea.className = "acp-import-modal-text";
+      textArea.setAttribute("data-acp-import-text", "true");
+      textArea.setAttribute("aria-label", t("next.import.modal.source.text"));
+      textArea.setAttribute("placeholder", t("next.import.modal.text.placeholder"));
+      textArea.setAttribute("spellcheck", "false");
+      textArea.addEventListener("input", function () {
+        setCandidate(candidateFromText(textArea.value == null ? "" : textArea.value, "", "text"));
+      });
+      textPane.appendChild(textArea);
+      panes.text = textPane;
+
+      // 任务
+      var taskPane = el("div", "acp-import-modal-pane", null);
+      taskPane.setAttribute("data-acp-import-pane", "task");
+      taskPane.hidden = true;
+      taskPane.appendChild(el("p", "acp-import-modal-hint", t("next.import.modal.task.hint")));
+      var jobLabel = el("label", "acp-import-modal-field", t("next.import.modal.task.job"));
+      var jobInput = doc.createElement("input");
+      jobInput.setAttribute("data-acp-import-task-job", "true");
+      jobInput.setAttribute("aria-label", t("next.import.modal.task.job"));
+      jobLabel.appendChild(jobInput);
+      var pathLabel = el("label", "acp-import-modal-field", t("next.import.modal.task.path"));
+      var pathInput = doc.createElement("input");
+      pathInput.setAttribute("data-acp-import-task-path", "true");
+      pathInput.setAttribute("aria-label", t("next.import.modal.task.path"));
+      pathLabel.appendChild(pathInput);
+      var taskLoad = el("button", "acp-import-modal-action", t("next.import.modal.task.load"));
+      taskLoad.type = "button";
+      taskLoad.setAttribute("data-acp-import-action", "load-task");
+      taskLoad.addEventListener("click", function () { loadTaskFile(jobInput, pathInput); });
+      taskPane.appendChild(jobLabel);
+      taskPane.appendChild(pathLabel);
+      taskPane.appendChild(taskLoad);
+      panes.task = taskPane;
+
+      // RPH-P
+      var rphpPane = el("div", "acp-import-modal-pane", null);
+      rphpPane.setAttribute("data-acp-import-pane", "rphp");
+      rphpPane.hidden = true;
+      rphpPane.appendChild(el("p", "acp-import-modal-hint", t("next.import.modal.rphp.hint")));
+      var openRphBtn = el("button", "acp-import-modal-action acp-import-modal-action--primary", t("next.import.modal.rphp.open"));
+      openRphBtn.type = "button";
+      openRphBtn.setAttribute("data-acp-import-action", "open-rph");
+      openRphBtn.addEventListener("click", function () {
+        close("rph");
+        var rph = typeof window !== "undefined" ? window.ACPRphPSnapshotSource : null;
+        if (rph && typeof rph.openPicker === "function") rph.openPicker();
+      });
+      rphpPane.appendChild(openRphBtn);
+      panes.rphp = rphpPane;
+
+      dialog.appendChild(filePane);
+      dialog.appendChild(textPane);
+      dialog.appendChild(taskPane);
+      dialog.appendChild(rphpPane);
+
+      var previewBox = el("section", "acp-import-modal-preview", null);
+      previewBox.setAttribute("data-acp-import-preview-box", "true");
+      previewBox.hidden = true;
+      dialog.appendChild(previewBox);
+
+      var status = el("p", "acp-import-modal-status", "");
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      status.hidden = true;
+      dialog.appendChild(status);
+
+      var footer = el("footer", "acp-import-modal-actions", null);
+      var cancel = el("button", "acp-import-modal-action", t("next.import.modal.action.cancel"));
+      cancel.type = "button";
+      cancel.setAttribute("data-acp-import-action", "cancel");
+      cancel.addEventListener("click", function () { close("cancel"); });
+      var previewBtn = el("button", "acp-import-modal-action", t("next.import.modal.action.preview"));
+      previewBtn.type = "button";
+      previewBtn.setAttribute("data-acp-import-action", "preview");
+      previewBtn.disabled = true;
+      previewBtn.addEventListener("click", function () { preview(); });
+      var confirmBtn = el("button", "acp-import-modal-action is-primary", t("next.import.modal.action.confirm"));
+      confirmBtn.type = "button";
+      confirmBtn.setAttribute("data-acp-import-action", "confirm");
+      confirmBtn.disabled = true;
+      confirmBtn.addEventListener("click", function () { confirm(); });
+      footer.appendChild(cancel);
+      footer.appendChild(previewBtn);
+      footer.appendChild(confirmBtn);
+      dialog.appendChild(footer);
+
+      overlay.appendChild(dialog);
+      ui = {
+        overlay: overlay, dialog: dialog, tabs: tabNodes, panes: panes,
+        previewBox: previewBox, status: status, fileName: fileName,
+        previewBtn: previewBtn, confirmBtn: confirmBtn, textArea: textArea
+      };
+      if (bodyHost && bodyHost.appendChild) bodyHost.appendChild(overlay);
+      // Move focus INTO the dialog. Leaving it on the opener is a trap hole,
+      // and the shell panel title's Esc ladder stops propagation: Escape then
+      // cannot reach this dialog's own document handler.
+      dialog.setAttribute("tabindex", "-1");
+      if (typeof dialog.focus === "function") {
+        try { dialog.focus(); } catch (error) { /* host without focus */ }
+      }
+      onKeyDown = function (event) {
+        if (!event || disposed) return;
+        if (event.key === "Escape") {
+          if (event.preventDefault) event.preventDefault();
+          close("escape");
+          return;
+        }
+        trapFocus(event);
+      };
+      if (doc && typeof doc.addEventListener === "function") doc.addEventListener("keydown", onKeyDown);
+      showSource(state.source);
+      if (ui.previewBtn) ui.previewBtn.disabled = true;
+      if (ui.confirmBtn) ui.confirmBtn.disabled = true;
+    }
+
+    function loadTaskFile(jobInput, pathInput) {
+      var jobId = jobInput && jobInput.value != null ? String(jobInput.value).trim() : "";
+      var path = pathInput && pathInput.value != null ? String(pathInput.value).trim() : "";
+      if (!jobId || !path) {
+        setStatus(t("next.import.modal.task.failed", { message: "任务 ID 与文件路径都必填" }), true);
+        return Promise.resolve({ ok: false, code: "E_FIELDS" });
+      }
+      setStatus(t("next.import.modal.task.loading"), false);
+      var segments = path.split("/").filter(function (part) { return part.length > 0; })
+        .map(function (part) { return encodeURIComponent(part); }).join("/");
+      return Promise.resolve(request("/jobs/" + encodeURIComponent(jobId) + "/files/" + segments, {
+        method: "GET", timeoutMs: 0
+      })).then(function (body) {
+        if (disposed) return { ok: false, code: "E_DISPOSED" };
+        var text = typeof body === "string" ? body : (body && typeof body.content === "string" ? body.content : "");
+        if (!text) {
+          setStatus(t("next.import.modal.task.failed", { message: "响应没有文件内容" }), true);
+          return { ok: false, code: "E_EMPTY" };
+        }
+        setCandidate(candidateFromText(text, path.split("/").pop() || path, "task"));
+        setStatus(t("next.import.modal.preview.choose"), false);
+        return { ok: true };
+      }, function (error) {
+        if (disposed) return { ok: false, code: "E_DISPOSED" };
+        var message = error && error.message ? String(error.message) : String(error);
+        setStatus(t("next.import.modal.task.failed", { message: message }), true);
+        return { ok: false, code: "E_REQUEST", message: message };
+      });
+    }
+
+    build();
+
+    return {
+      close: close,
+      dispose: function () { close("dispose"); },
+      // Test seams (pure reads + explicit actions).
+      _state: function () { return state; },
+      _ui: function () { return ui; },
+      _showSource: showSource,
+      _setText: function (text) {
+        if (ui.textArea) ui.textArea.value = String(text == null ? "" : text);
+        setCandidate(candidateFromText(text, "", "text"));
+        return state.candidate;
+      },
+      _preview: preview,
+      _confirm: confirm,
+      _setCandidateFile: function (file) { noteFile(file); return state.candidate; }
+    };
+  }
+
   window.ACPNextModules = window.ACPNextModules || {};
-  window.ACPNextModules["structure-import"] = { descriptor: { id: "structure-import", interfaceVersion: 1, version: "0.3.0", provides: ["structure.import"], binds: [], hosts: ["acp-web"], supportedInstancing: "single" }, factory: create };
+  window.ACPNextModules["structure-import"] = {
+    descriptor: { id: "structure-import", interfaceVersion: 1, version: "0.4.0", provides: ["structure.import"], binds: [], hosts: ["acp-web"], supportedInstancing: "single" },
+    factory: create,
+    /*
+     * Module-level surface other surfaces consume:
+     *   api.openModal(opts)  — the ONLY application import entry (canvas/viewer);
+     *   api.importSource / api.readIrFact / api.shortDigest — the single closed
+     *   source-kind mapping and IR scalar readers (never re-implemented).
+     */
+    api: {
+      openModal: createImportModal,
+      importSource: importSource,
+      readIrFact: readIrFact,
+      shortDigest: shortDigest
+    }
+  };
 })();
 

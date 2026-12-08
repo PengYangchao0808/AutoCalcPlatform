@@ -1,27 +1,35 @@
 /* file: js/modules/research-canvas/module.js */
 /*
- * ACP3 A-PR7 / UI-05a — Research Canvas shell.
+ * ACP3 A-PR7 / UI-05a (P2) — Research Canvas shell: the 2D drawing workspace.
  *
- * Authority: ACP_Frontend_DSH_Pluginization_Plan_20261102.md
- *   §13.16.5  Canvas 外壳接入现有 structure-import: the BROWSER keeps only the
- *             edit document, the undo history, the layout and the dirty flag;
- *             「解析研究内容」 asks the SERVER for the authoritative
- *             import → Chemical IR result and displays it; a project-less draft
- *             stays local (save / export) because the preview API requires a
- *             real project_id and a placeholder id must never be sent; the
- *             object-save protocol (ChemicalDocument) is a C0 open item, so
- *             「保存到项目」/「确认并进入网络」 stay DISABLED with the reason
- *             and the UI never claims the project network was updated;
- *             the semantic confirmation panel is 540px wide (never wider than
- *             the container − 24px), at most 80% tall, with a summary row, a
- *             scrollable diagnostics region and a ≥60px action area; rows
- *             auto-height; closing keeps the draft; a 422 shows the field
- *             locator from `params.where` and a 409 keeps the local edits and
- *             asks for a re-read; unknown values may be KEPT AS HYPOTHESES
- *             (only computations depending on them are blocked) and several
- *             competing hypotheses may coexist — no either/or arbitration.
- *   §13.16.2  the Canvas is the `drawing` surface route, hosting the existing
- *             structure-import panel (no Ketcher, nothing faked).
+ * Authority: docs/reference/next-change/ACP_NEXT_Molecule_Workspace_Implementation_20261203.md
+ *   §4 2D 工作区 / §0 boundaries:
+ *   - the drawing route hosts ONE chemical module — `structure-editor` — which
+ *     owns the real Ketcher canvas (white paper, 44x44 touch toolbar, 320px
+ *     properties sidebar, narrow Drawer). The shell keeps only the edit
+ *     document, its history, the layout and the dirty flag;
+ *   - the edit document is exchanged as plain SMILES / MOL TEXT. The browser
+ *     never recomputes valence, aromaticity or molecular identity: 「解析研究内容」
+ *     delegates the closed parse→source.kind mapping to the structure-import
+ *     module's single implementation, posts to the shipped `/structures/parse`
+ *     seam and then to `POST /api/v2/chemistry/import` through the existing
+ *     facade, and renders the server's IR / diagnostics / provenance as received;
+ *   - a project-less draft stays local: no placeholder project id is ever sent;
+ *   - 「保存到项目」/「确认并进入网络」 stay DISABLED (the ChemicalDocument object
+ *     save protocol is a C0 open item) and the copy says the network was NOT
+ *     updated;
+ *   - imports happen ONLY in the structure-import MODAL (文件 / 粘贴文本 / 任务 /
+ *     RPH-P), preview first, confirm second. Closing the modal keeps the current
+ *     object and draft. An XYZ document carries coordinates only: it is refused
+ *     for the 2D paper with 「二维拓扑未感知」 and offered to the 3D viewer
+ *     instead of guessed into a sketch;
+ *   - the semantic confirmation panel is 540px wide (never wider than the
+ *     container − 24px), at most 80% tall, with a summary row, a scrollable
+ *     diagnostics region and a ≥60px action area; rows auto-height; closing keeps
+ *     the draft; a 422 shows the field locator from `params.where`; a 409 keeps
+ *     the local edits and asks for a re-read; unknown values may be KEPT AS
+ *     HYPOTHESES (only computations depending on them are blocked) and several
+ *     competing hypotheses may coexist — no either/or arbitration.
  *
  * WHAT THIS MODULE DELIBERATELY DOES NOT DO (ANTI-UI-02)
  *   - it never recomputes molecule identity: kind, digest, bonds, index map and
@@ -32,11 +40,11 @@
  *     as facts — those rows come from the IR the server built, and an unknown
  *     stays an unknown (`{unknown_reason}`);
  *   - it never calls the preview/import facade without a real project;
- *   - it never writes to the project: 保存到项目 and 确认并进入网络 are disabled
- *     while `ChemicalDocument` is undelivered, and no navigation is performed;
+ *   - it never writes to the project and performs no navigation from the
+ *     disabled actions;
  *   - the closed parse → import `source.kind` mapping is NOT re-implemented
- *     here: it is delegated to the hosted structure-import panel's own
- *     `_importSource` seam, and the IR scalar reader to its `_readIrFact`, so
+ *     here: it is delegated to the registered structure-import module's
+ *     `api.importSource`, and the IR scalar reader to `api.readIrFact`, so
  *     there is exactly one implementation of each.
  */
 (function () {
@@ -44,8 +52,8 @@
 
   var MODULE_ID = "research-canvas";
   var DRAFT_KEY = "acp-next-canvas-draft-v1";
-  var HOST_MODULE_ID = "structure-import";
-  var TEXT_INPUT_ID = "acp-structure-import-text";
+  var EDITOR_MODULE_ID = "structure-editor";
+  var IMPORT_MODULE_ID = "structure-import";
   var UNDO_LIMIT = 50;
   // Roles whose unknown value blocks only the computations that depend on it.
   var HYPOTHESIS_ROLES = ["charge", "multiplicity", "mechanism"];
@@ -53,8 +61,8 @@
   var DESCRIPTOR = {
     id: MODULE_ID,
     interfaceVersion: 1,
-    version: "0.5.0",
-    provides: ["structure.import", "research.canvas"],
+    version: "0.6.0",
+    provides: ["structure.import", "structure.edit", "research.canvas"],
     binds: [],
     hosts: ["acp-web"],
     supportedInstancing: "single",
@@ -67,19 +75,19 @@
     mechanism: "next.confirm.role.mechanism"
   };
 
-  // Fallback copy for the keys this module adds. Every key above already exists
-  // in js/shell/i18n.js (zh-CN + en-US, same batch); this table only keeps an
-  // isolated panel readable.
+  // Fallback copy for the keys this module adds. Every shared key above already
+  // exists in js/shell/i18n.js; this table only keeps an isolated panel readable.
   var ZH = {
-    "next.canvas.kicker": "机理绘图 · 本地草稿",
-    "next.canvas.title": "记录结构与假设",
-    "next.canvas.lead": "导入分子结构，或整理已有计算文件。解析不会启动计算。",
-    "next.canvas.doc.clean": "草稿未修改",
-    "next.canvas.doc.dirty": "草稿已修改（尚未保存到本地）",
+    "next.canvas.kicker": "2D 分子结构 · 绘制工作区",
+    "next.canvas.title": "分子草稿",
+    "next.canvas.lead": "在结构纸上绘制分子；编辑文档以 SMILES / MOL 文本与 ACP 交换。解析不会启动计算，浏览器不重算价态或分子身份。",
+    "next.canvas.doc.clean": "未修改",
+    "next.canvas.doc.dirty": "已修改",
+    "next.canvas.action.import": "导入结构…",
     "next.canvas.action.analyse": "解析研究内容",
     "next.canvas.action.undo": "撤销上一处编辑",
-    "next.canvas.action.save_local": "保存本地草稿",
-    "next.canvas.action.export": "导出草稿",
+    "next.canvas.action.save_local": "保存草稿",
+    "next.canvas.action.export": "导出",
     "next.canvas.action.save_project": "保存到项目",
     "next.canvas.action.confirm_network": "确认并进入网络",
     "next.canvas.state.parsing": "正在由服务端解析结构…",
@@ -89,14 +97,21 @@
     "next.canvas.state.exported": "已导出草稿文件。",
     "next.canvas.state.export_failed": "导出失败：当前浏览器不支持下载；草稿仍在编辑器中。",
     "next.canvas.state.kept": "导航前保留了本地草稿。",
+    "next.canvas.state.editor_loading": "正在准备二维编辑工作区…",
+    "next.canvas.state.imported": "已把结构载入二维画布：{format}。修改后请解析研究内容。",
+    "next.canvas.state.import_cancelled": "已关闭导入窗口：当前对象与草稿都保留。",
     "next.canvas.blocked.project": "未选择项目：草稿只保存在本地（保存/导出）。服务端解析与 IR 需要真实的 project_id，界面不会用占位项目发送请求。",
-    "next.canvas.blocked.no_document": "还没有可解析的内容：先粘贴或导入结构。",
+    "next.canvas.blocked.no_document": "还没有可解析的内容：先在画布上绘制，或导入结构。",
     "next.canvas.blocked.save_project": "当前可保存本地草稿或导出；暂不支持将草稿加入网络。",
     "next.canvas.blocked.confirm_network": "草稿尚未加入项目网络，请先保存到本地。",
     "next.canvas.blocked.unavailable": "导入接口不可用：HTTP {status}。草稿仍保存在本地。",
     "next.canvas.blocked.failed": "解析/导入失败：{message}。草稿仍保存在本地。",
-    "next.canvas.blocked.module": "结构导入面板不可用：模块未注册。草稿仍可保存/导出。",
-    "next.canvas.hosted_label": "真实结构导入（现有面板）",
+    "next.canvas.blocked.module": "二维绘制模块未注册：草稿仍可保存/导出，但还没有可用的画布。",
+    "next.canvas.blocked.import_module": "导入模块不可用：structure-import 未注册。",
+    "next.canvas.blocked.editor": "二维编辑器尚未就绪：{reason}。可先保存/导出本地草稿。",
+    "next.canvas.blocked.xyz": "二维拓扑未感知：XYZ 只有原子坐标，未载入 2D 画布。",
+    "next.canvas.state.xyz_3d": "二维拓扑未感知：已把该 XYZ 几何交给 3D 视图。",
+    "next.canvas.hosted_label": "二维绘制工作区（本地 Ketcher）",
     "next.canvas.question": "预置问题：{text}（没有选择路径，也没有预填机理）",
     "next.canvas.reasons_title": "为什么这两个动作是禁用的",
     "next.confirm.title": "语义确认",
@@ -133,33 +148,33 @@
     "next.confirm.action.kept": "已关闭确认面板：草稿仍然保留。",
     "next.confirm.readonly": "保存接口尚未交付：这里只显示服务端的只读结果。",
     "next.confirm.not_updated": "项目网络没有被更新。",
-    "next.canvas.errorTitle": "机理绘图外壳不可用",
-    "next.canvas.errorMessage": "研究绘图外壳加载失败；请查看控制台。"
+    "next.canvas.errorTitle": "二维绘制工作区不可用",
+    "next.canvas.errorMessage": "研究绘图工作区加载失败；请查看控制台。"
   };
 
   function create(deps) {
     deps = deps || {};
     var disposed = false;
-    var generation = 0;
     var root = null;
     var ui = { actions: [] };
     var docRef = null;
-    var hosted = null;
-    var hostedHostEl = null;
+    var editor = null;
+    var editorHostEl = null;
     var unregisterDirty = null;
-    var lastProjectId = null;
+    var syncing = null;
 
     /*
-     * Browser state ONLY: the edit document, its undo history, the layout and
-     * the dirty flag. `result` is the server's receipt (displayed, never
-     * recomputed) and `error` is a transport/server answer.
+     * Browser state ONLY: the edit document (a mirror of the editor's exported
+     * text), its history, the layout and the dirty flag. `result` is the
+     * server's receipt (displayed, never recomputed) and `error` is a
+     * transport/server answer.
      */
     var state = {
       projectId: "",
       questionRef: null,
       document: "",
+      format: "smiles",
       filename: "",
-      format: "",
       parseInfo: null,        // {formula, atomCount} exactly as the parse reported
       undo: [],
       dirty: false,
@@ -173,6 +188,8 @@
       status: "",
       statusKey: null,
       lastAction: null,
+      editorReady: false,
+      editorError: null,
       token: 0
     };
 
@@ -270,116 +287,151 @@
       return env && env.storage ? env.storage : null;
     }
 
-    /* ── the hosted structure-import panel ──────────────────────────────── */
-
-    function hostModule() {
+    function moduleEntry(id) {
       var table = window.ACPNextModules;
-      var entry = table && table[HOST_MODULE_ID];
+      var entry = table && table[id];
       return entry && typeof entry.factory === "function" ? entry : null;
     }
 
-    /**
-     * The edit document lives in the hosted panel's textarea — the canvas keeps
-     * a mirror for the dirty flag and the undo history, and reads the live value
-     * again at action time so a keystroke can never be lost.
-     */
-    function readTextInput() {
-      var d = doc();
-      var input = d && d.getElementById ? d.getElementById(TEXT_INPUT_ID) : null;
-      return input && typeof input.value === "string" ? input.value : null;
-    }
+    /* ── the structure-import module's single source/IR implementation ──── */
 
-    function currentDocument() {
-      var live = readTextInput();
-      if (live != null) return live;
-      return state.document || "";
-    }
-
-    function hasDraft() { return !!String(currentDocument()).trim(); }
-
-    function noteDocument(text) {
-      var next = String(text == null ? "" : text);
-      if (next === state.document) return false;
-      state.undo.push({ text: state.document, at: Date.now() });
-      if (state.undo.length > UNDO_LIMIT) state.undo.shift();
-      state.document = next;
-      state.dirty = true;
-      renderBar();
-      return true;
-    }
-
-    function undoDocument() {
-      if (!state.undo.length) return { ok: false, code: "E_NO_HISTORY" };
-      var previous = state.undo.pop();
-      state.document = previous.text;
-      var input = doc().getElementById ? doc().getElementById(TEXT_INPUT_ID) : null;
-      if (input) input.value = previous.text;
-      state.dirty = true;
-      renderBar();
-      return { ok: true, text: previous.text, remaining: state.undo.length };
-    }
-
-    /** Mount the real import panel. Without it the canvas still saves/exports. */
-    function mountHosted() {
-      if (hosted || !ui.host) return hosted;
-      var entry = hostModule();
-      if (!entry) {
-        state.statusKey = "next.canvas.blocked.module";
-        setStatus(t("next.canvas.blocked.module"));
-        return null;
-      }
-      try {
-        hosted = entry.factory({
-          context: deps.context || (window.ACPShell && ACPShell.context) || null,
-          i18n: deps.i18n || (window.ACPShell && ACPShell.i18n) || null,
-          request: deps.request || undefined,
-          commands: commands()
-        });
-        if (hosted && typeof hosted.mount === "function") hosted.mount(ui.host);
-      } catch (error) {
-        hosted = null;
-        setStatus(t("next.canvas.blocked.module"));
-        return null;
-      }
-      applyHostedContext();
-      bindHostedInput();
-      return hosted;
-    }
-
-    function applyHostedContext() {
-      if (!hosted || typeof hosted.updateContext !== "function") return;
-      try {
-        hosted.updateContext({ projectId: state.projectId || null, structureRef: null, taskRef: null });
-      } catch (error) { /* the panel is gone; the draft is unaffected */ }
-    }
-
-    function bindHostedInput() {
-      var input = doc().getElementById ? doc().getElementById(TEXT_INPUT_ID) : null;
-      if (!input || typeof input.addEventListener !== "function" || input.__acpCanvasBound) return;
-      input.__acpCanvasBound = true;
-      input.addEventListener("input", function () { noteDocument(input.value); });
-      input.addEventListener("change", function () { noteDocument(input.value); });
+    function importBridge() {
+      var entry = moduleEntry(IMPORT_MODULE_ID);
+      return entry && entry.api ? entry.api : null;
     }
 
     /** The closed parse → import `source.kind` mapping: ONE implementation. */
     function importSource(asset, inputText, detectedFormat) {
-      if (hosted && typeof hosted._importSource === "function") {
-        return hosted._importSource(asset, inputText, detectedFormat);
+      var bridge = importBridge();
+      if (bridge && typeof bridge.importSource === "function") {
+        return bridge.importSource(asset, inputText, detectedFormat);
       }
-      // No hosted panel: the mapping is NOT re-implemented here (that would be
+      // No import module: the mapping is NOT re-implemented here (that would be
       // a second closed-kind authority). The canvas reports it as unavailable.
       return { ok: false, reason: "module-missing" };
     }
 
     /** One IR scalar in the frozen integer-or-unknown shape — the panel's reader. */
     function readFact(value) {
-      if (hosted && typeof hosted._readIrFact === "function") return hosted._readIrFact(value);
+      var bridge = importBridge();
+      if (bridge && typeof bridge.readIrFact === "function") return bridge.readIrFact(value);
       return { state: "missing", text: t("next.ir.missing"), value: null };
     }
 
     function shortDigest(digest) {
-      if (hosted && typeof hosted._shortDigest === "function") return hosted._shortDigest(digest);
+      var bridge = importBridge();
+      if (bridge && typeof bridge.shortDigest === "function") return bridge.shortDigest(digest);
       return String(digest == null ? "" : digest);
+    }
+
+    /* ── the 2D editor (real Ketcher workspace) ─────────────────────────── */
+
+    function mountEditor() {
+      if (editor || !ui.host || disposed) return editor;
+      var entry = moduleEntry(EDITOR_MODULE_ID);
+      if (!entry) {
+        state.editorError = "module-missing";
+        state.phase = "blocked";
+        setStatus(t("next.canvas.blocked.module"));
+        renderBar();
+        return null;
+      }
+      try {
+        editor = entry.factory({
+          context: deps.context || (window.ACPShell && ACPShell.context) || null,
+          i18n: deps.i18n || (window.ACPShell && ACPShell.i18n) || null,
+          request: deps.request || undefined,
+          commands: commands(),
+          ketcher: deps.ketcher,
+          toolbar: ui.toolbar,
+          onChange: onEditorChange
+        });
+        if (editor && typeof editor.mount === "function") editor.mount(ui.host);
+      } catch (error) {
+        editor = null;
+        state.editorError = error && error.message ? String(error.message) : String(error);
+        state.phase = "blocked";
+        setStatus(t("next.canvas.blocked.editor", { reason: state.editorError }));
+        renderBar();
+        return null;
+      }
+      state.editorReady = true;
+      state.editorError = null;
+      // Mount succeeded: the editor reports its own ready state, so the
+      // pre-mount "准备二维编辑工作区…" line is stale. Clear it; never leave a
+      // loading sentence under a ready canvas.
+      if (state.phase === "idle") setStatus("");
+      renderBar();
+      return editor;
+    }
+
+    function onEditorChange(info) {
+      if (disposed) return;
+      state.dirty = true;
+      state.phase = state.phase === "ready" ? "ready" : state.phase;
+      var format = info && info.format ? String(info.format) : state.format;
+      state.format = format === "molfile" ? "molfile" : "smiles";
+      renderBar();
+      // Snapshot the exchanged text for the local draft mirror and history. The
+      // export is async (Ketcher), so a stale result is dropped by the token.
+      syncEditorDocument({ kind: info && info.kind ? info.kind : "edit" });
+    }
+
+    function syncEditorDocument(options) {
+      if (!editor || typeof editor.getDocument !== "function") return Promise.resolve({ ok: false, code: "E_NO_EDITOR" });
+      var format = state.format === "molfile" ? "molfile" : "smiles";
+      var promise;
+      try {
+        promise = Promise.resolve(editor.getDocument(format));
+      } catch (error) {
+        return Promise.resolve({ ok: false, code: "E_EDITOR_THROW", message: String(error && error.message || error) });
+      }
+      return promise.then(function (result) {
+        if (disposed || !result || result.ok !== true) return result || { ok: false };
+        applyEditorDocument(result, options);
+        return result;
+      });
+    }
+
+    function applyEditorDocument(result, options) {
+      var text = String(result.text == null ? "" : result.text);
+      var format = result.format === "molfile" ? "molfile" : "smiles";
+      if (text === state.document && format === state.format) return false;
+      state.undo.push({ text: state.document, format: state.format, at: Date.now() });
+      if (state.undo.length > UNDO_LIMIT) state.undo.shift();
+      state.document = text;
+      state.format = format;
+      state.dirty = true;
+      renderBar();
+      return true;
+    }
+
+    function hasDraft() {
+      return !!String(state.document || "").trim() || state.dirty;
+    }
+
+    function currentDocument() { return state.document; }
+
+    /** Undo: the editor owns drawing undo; the document history is the fallback. */
+    function undoDocument() {
+      if (editor && typeof editor.undo === "function") {
+        var result = editor.undo();
+        if (result && result.ok) {
+          syncEditorDocument({ kind: "undo" });
+          renderBar();
+          return { ok: true, via: "editor" };
+        }
+      }
+      if (!state.undo.length) return { ok: false, code: "E_NO_HISTORY" };
+      var previous = state.undo.pop();
+      state.document = previous.text;
+      state.format = previous.format;
+      if (editor && typeof editor.setDocument === "function") {
+        try { editor.setDocument(previous.text, previous.format); } catch (error) { /* editor gone */ }
+      }
+      state.dirty = true;
+      renderBar();
+      return { ok: true, via: "history", text: previous.text, remaining: state.undo.length };
     }
 
     /* ── status line ────────────────────────────────────────────────────── */
@@ -398,91 +450,102 @@
 
     /**
      * 「解析研究内容」. SERVER authority only:
-     *   POST /structures/parse  (the same seam structure-import uses)
-     *   → the hosted panel's `_importSource` maps the document to the closed
-     *     `source.kind`
-     *   → POST /api/v2/chemistry/import via the existing facade
-     * A project-less draft never reaches the second call: no placeholder
-     * project id is ever sent.
+     *   1. the editor exports its current SMILES/MOL text (the browser's edit
+     *      document — no chemistry is derived from it here);
+     *   2. POST /structures/parse (the same seam structure-import uses);
+     *   3. the structure-import module's `importSource` maps the document to the
+     *      closed `source.kind`;
+     *   4. POST /api/v2/chemistry/import via the existing facade.
+     * A project-less draft never reaches step 2: no placeholder id is sent.
      */
     function analyse() {
       if (disposed) return Promise.resolve({ ok: false, code: "E_DISPOSED" });
-      var text = String(currentDocument() || "");
-      noteDocument(text);
-      if (!text.trim()) {
-        state.phase = "blocked";
-        state.lastAction = "analyse-blocked-empty";
-        setStatus(t("next.canvas.blocked.no_document"));
-        renderBar();
-        return Promise.resolve({ ok: false, code: "E_NO_DOCUMENT" });
-      }
-      if (!state.projectId) {
-        // Draft-only path: no project, no preview call, no invented id.
-        state.phase = "blocked";
-        state.lastAction = "analyse-blocked-project";
-        setStatus(t("next.canvas.blocked.project"));
-        renderBar();
-        return Promise.resolve({ ok: false, code: "E_PROJECT" });
-      }
-      var run = importApi();
-      if (!run) {
-        state.phase = "failed";
-        setStatus(t("next.canvas.blocked.module"));
-        renderBar();
-        return Promise.resolve({ ok: false, code: "E_CLIENT" });
-      }
-      state.error = null;
-      state.unavailable = null;
-      state.phase = "parsing";
-      state.lastAction = "analyse";
-      setStatus(t("next.canvas.state.parsing"));
-      renderBar();
       var token = state.token + 1;
       state.token = token;
-      return Promise.resolve(request("/structures/parse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text, format: "auto", filename: state.filename || "" }),
-        timeoutMs: 0
-      })).then(function (body) {
+      var fetchDoc = editor && typeof editor.getDocument === "function"
+        ? Promise.resolve(editor.getDocument(state.format)).then(function (result) {
+          if (result && result.ok) applyEditorDocument(result, { kind: "analyse" });
+          return result;
+        })
+        : Promise.resolve({ ok: false, code: "E_NO_EDITOR" });
+      return fetchDoc.then(function (exported) {
         if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
-        var asset = body && Array.isArray(body.structures) && body.structures.length ? body.structures[0] : null;
-        if (!asset || !asset.xyz) {
-          state.phase = "failed";
-          setStatus(t("next.canvas.blocked.failed", { message: firstError(body) || t("next.ir.blocked.unknown") }));
+        var text = String(currentDocument() || "");
+        if (!text.trim()) {
+          state.phase = "blocked";
+          state.lastAction = "analyse-blocked-empty";
+          setStatus(t("next.canvas.blocked.no_document"));
           renderBar();
-          return { ok: false, code: "E_PARSE" };
+          return { ok: false, code: "E_NO_DOCUMENT" };
         }
-        state.format = typeof body.detected_format === "string" ? body.detected_format : "";
-        state.parseInfo = { formula: asset.formula || null, atomCount: asset.atom_count == null ? null : asset.atom_count };
-        var source = importSource(asset, text, state.format);
-        if (!source.ok) {
-          state.phase = "failed";
-          setStatus(t("next.canvas.blocked.failed", {
-            message: source.reason === "format"
-              ? fill(t("next.ir.blocked.format"), { format: source.format || "unknown" })
-              : t("next.ir.blocked.input")
-          }));
+        if (!state.projectId) {
+          // Draft-only path: no project, no preview call, no invented id.
+          state.phase = "blocked";
+          state.lastAction = "analyse-blocked-project";
+          setStatus(t("next.canvas.blocked.project"));
           renderBar();
-          return { ok: false, code: "E_IMPORT_SOURCE" };
+          return { ok: false, code: "E_PROJECT" };
         }
-        state.phase = "importing";
-        setStatus(t("next.canvas.state.importing"));
+        var run = importApi();
+        if (!run) {
+          state.phase = "failed";
+          setStatus(t("next.canvas.blocked.module"));
+          renderBar();
+          return { ok: false, code: "E_CLIENT" };
+        }
+        state.error = null;
+        state.unavailable = null;
+        state.phase = "parsing";
+        state.lastAction = "analyse";
+        setStatus(t("next.canvas.state.parsing"));
         renderBar();
-        // charge / multiplicity are sent as null: the parse response's 0/1 are
-        // silent defaults, and only the server may state them.
-        return run({
-          projectId: state.projectId,
-          source: { kind: source.kind, value: source.value, relativePath: null, charge: null, multiplicity: null },
-          formatHint: null
+        var format = state.format === "molfile" ? "molfile" : "smiles";
+        return Promise.resolve(request("/structures/parse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: text, format: "auto", filename: state.filename || "" }),
+          timeoutMs: 0
+        })).then(function (body) {
+          if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
+          var asset = body && Array.isArray(body.structures) && body.structures.length ? body.structures[0] : null;
+          if (!asset || !asset.xyz) {
+            state.phase = "failed";
+            setStatus(t("next.canvas.blocked.failed", { message: firstError(body) || t("next.ir.blocked.unknown") }));
+            renderBar();
+            return { ok: false, code: "E_PARSE" };
+          }
+          state.format = typeof body.detected_format === "string" && body.detected_format
+            ? String(body.detected_format).toLowerCase() : format;
+          state.parseInfo = { formula: asset.formula || null, atomCount: asset.atom_count == null ? null : asset.atom_count };
+          var source = importSource(asset, text, state.format);
+          if (!source.ok) {
+            state.phase = "failed";
+            setStatus(t("next.canvas.blocked.failed", {
+              message: source.reason === "format"
+                ? fill(t("next.ir.blocked.format"), { format: source.format || "unknown" })
+                : t("next.ir.blocked.input")
+            }));
+            renderBar();
+            return { ok: false, code: "E_IMPORT_SOURCE" };
+          }
+          state.phase = "importing";
+          setStatus(t("next.canvas.state.importing"));
+          renderBar();
+          // charge / multiplicity are sent as null: the parse response's 0/1 are
+          // silent defaults, and only the server may state them.
+          return run({
+            projectId: state.projectId,
+            source: { kind: source.kind, value: source.value, relativePath: null, charge: null, multiplicity: null },
+            formatHint: null
+          });
+        }).then(function (result) {
+          if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
+          if (!result || result.ok === false) return result;
+          return applyImport(result, token);
+        }).catch(function (error) {
+          if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
+          return applyServerError(error);
         });
-      }).then(function (result) {
-        if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
-        if (!result || result.ok === false) return result;
-        return applyImport(result, token);
-      }).catch(function (error) {
-        if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
-        return applyServerError(error);
       });
     }
 
@@ -589,6 +652,85 @@
       return { ok: false, code: state.error.code || "E_SERVER", status: state.error.status, error: state.error };
     }
 
+    /* ── import modal (file / text / task / RPH-P, preview then confirm) ── */
+
+    function openImportModal() {
+      var bridge = importBridge();
+      if (!bridge || typeof bridge.openModal !== "function") {
+        state.phase = "blocked";
+        setStatus(t("next.canvas.blocked.import_module"));
+        return { ok: false, code: "E_NO_IMPORT_MODULE" };
+      }
+      if (typeof deps.importModal === "function") {
+        // Test seam: a deterministic modal double.
+        var doubled = deps.importModal({ onConfirm: onModalConfirm, onClose: onModalClose });
+        return { ok: !!doubled, modal: doubled };
+      }
+      var modal = bridge.openModal({
+        request: request,
+        context: deps.context || (window.ACPShell && ACPShell.context) || null,
+        triggerEl: ui.importButton || null,
+        onConfirm: onModalConfirm,
+        onClose: onModalClose
+      });
+      return { ok: true, modal: modal };
+    }
+
+    /** The modal never writes: confirming hands a candidate to the canvas. */
+    function onModalConfirm(ref) {
+      if (disposed || !ref) return { ok: false, code: "E_NO_REF" };
+      var format = String(ref.format || ref.detection || "auto").toLowerCase();
+      var content = String(ref.content == null ? "" : ref.content);
+      var asset = ref.asset && typeof ref.asset === "object" ? ref.asset : {};
+      if (!content.trim()) {
+        setStatus(t("next.canvas.blocked.no_document"));
+        return { ok: false, code: "E_NO_CONTENT" };
+      }
+      if (format === "xyz" || (!asset.molfile && format !== "smiles" && format !== "smi" && format !== "mol" && format !== "sdf" && format !== "molfile")) {
+        if (format === "xyz") {
+          // XYZ is coordinates only. Never sketch it: route to the 3D viewer.
+          setStatus(t("next.canvas.state.xyz_3d"));
+          var cmds = commands();
+          if (cmds && typeof cmds.openStructure === "function" && asset.xyz) {
+            try { cmds.openStructure({ kind: "inline-xyz", text: String(asset.xyz), source: "structure-import-modal" }); } catch (error) { /* command unavailable */ }
+          }
+          return { ok: false, code: "E_XYZ_NO_2D", reason: t("next.canvas.blocked.xyz") };
+        }
+      }
+      var editorFormat = /^mol|sdf/.test(format) || asset.molfile ? "molfile" : "smiles";
+      if (!editor || typeof editor.setDocument !== "function") {
+        setStatus(t("next.canvas.blocked.module"));
+        return { ok: false, code: "E_NO_EDITOR" };
+      }
+      state.filename = ref.filename || "";
+      var loaded;
+      try {
+        loaded = Promise.resolve(editor.setDocument(content, editorFormat, state.filename));
+      } catch (error) {
+        loaded = Promise.resolve({ ok: false, code: "E_EDITOR_THROW", message: String(error && error.message || error) });
+      }
+      return loaded.then(function (result) {
+        if (disposed) return { ok: false, code: "E_DISPOSED" };
+        if (!result || result.ok !== true) {
+          setStatus(result && result.message ? String(result.message) : t("next.canvas.blocked.no_document"));
+          return result || { ok: false };
+        }
+        state.dirty = true;
+        state.format = editorFormat;
+        setStatus(t("next.canvas.state.imported", { format: editorFormat === "molfile" ? "MOL" : "SMILES" }));
+        renderBar();
+        return { ok: true, format: editorFormat };
+      });
+    }
+
+    function onModalClose(info) {
+      if (disposed) return;
+      // Closing NEVER replaces the current object or the draft.
+      setStatus(t("next.canvas.state.import_cancelled"));
+      renderBar();
+      return { ok: true, kept: true, reason: info && info.reason ? info.reason : "cancel" };
+    }
+
     /* ── hypotheses (unknown values may be KEPT, never arbitrated) ──────── */
 
     function addHypothesis(role, value) {
@@ -634,43 +776,56 @@
 
     /* ── draft-only actions ─────────────────────────────────────────────── */
 
-    function saveLocalDraft() {
-      var text = currentDocument();
-      noteDocument(text);
-      state.dirty = false;
-      var store = storage();
-      var saved = false;
-      if (store && typeof store.set === "function") {
-        store.set(DRAFT_KEY, JSON.stringify({
-          text: text,
-          format: state.format || "",
-          filename: state.filename || "",
-          savedAt: Date.now(),
-          source: "research-canvas"
-        }));
-        saved = true;
+    function exportDocument() {
+      if (editor && typeof editor.getDocument === "function") {
+        var format = state.format === "molfile" ? "molfile" : "smiles";
+        return Promise.resolve(editor.getDocument(format)).then(function (result) {
+          if (result && result.ok) applyEditorDocument(result, { kind: "export" });
+          return result || { ok: false };
+        });
       }
-      setStatus(t("next.canvas.state.saved"));
-      renderBar();
-      return { ok: true, saved: saved, draftOnly: true, networkUpdated: false };
+      return Promise.resolve({ ok: false, code: "E_NO_EDITOR" });
+    }
+
+    function saveLocalDraft() {
+      return exportDocument().then(function () {
+        var text = currentDocument();
+        state.dirty = false;
+        var store = storage();
+        var saved = false;
+        if (store && typeof store.set === "function") {
+          store.set(DRAFT_KEY, JSON.stringify({
+            text: text,
+            format: state.format || "",
+            filename: state.filename || "",
+            savedAt: Date.now(),
+            source: "research-canvas"
+          }));
+          saved = true;
+        }
+        setStatus(t("next.canvas.state.saved"));
+        renderBar();
+        return { ok: true, saved: saved, draftOnly: true, networkUpdated: false };
+      });
     }
 
     function exportDraft() {
-      var text = currentDocument();
-      noteDocument(text);
-      var ok = false;
-      try {
-        var d = doc();
-        var anchor = d.createElement("a");
-        anchor.setAttribute("href", "data:text/plain;charset=utf-8," + encodeURIComponent(text));
-        anchor.setAttribute("download", draftFilename());
-        if (typeof anchor.click === "function") { anchor.click(); ok = true; }
-      } catch (error) {
-        ok = false;
-      }
-      setStatus(ok ? t("next.canvas.state.exported") : t("next.canvas.state.export_failed"));
-      renderBar();
-      return { ok: ok, draftOnly: true };
+      return exportDocument().then(function () {
+        var text = currentDocument();
+        var ok = false;
+        try {
+          var d = doc();
+          var anchor = d.createElement("a");
+          anchor.setAttribute("href", "data:text/plain;charset=utf-8," + encodeURIComponent(text));
+          anchor.setAttribute("download", draftFilename());
+          if (typeof anchor.click === "function") { anchor.click(); ok = true; }
+        } catch (error) {
+          ok = false;
+        }
+        setStatus(ok ? t("next.canvas.state.exported") : t("next.canvas.state.export_failed"));
+        renderBar();
+        return { ok: ok, draftOnly: true };
+      });
     }
 
     function draftFilename() {
@@ -729,13 +884,18 @@
 
       var bar = el("div", "acp-canvas-bar", null);
       var head = el("div", "acp-canvas-head", null);
-      head.appendChild(i18nNode("p", "acp-canvas-kicker", "next.canvas.kicker"));
-      head.appendChild(i18nNode("h2", "acp-canvas-title", "next.canvas.title"));
-      head.appendChild(i18nNode("p", "acp-canvas-lead", "next.canvas.lead"));
+      var heading = el("div", "acp-canvas-heading", null);
+      heading.appendChild(i18nNode("h2", "acp-canvas-title", "next.canvas.title"));
+      var docState = el("p", "acp-canvas-doc-state", "");
+      docState.setAttribute("role", "status");
+      docState.setAttribute("aria-live", "polite");
+      heading.appendChild(docState);
+      head.appendChild(heading);
 
       var actions = el("div", "acp-canvas-actions", null);
       actions.setAttribute("role", "group");
-      actions.appendChild(actionButton("analyse", "next.canvas.action.analyse", "primary"));
+      actions.appendChild(actionButton("import", "next.canvas.action.import", "primary"));
+      actions.appendChild(actionButton("analyse", "next.canvas.action.analyse", "secondary"));
       actions.appendChild(actionButton("undo", "next.canvas.action.undo", "ghost"));
       actions.appendChild(actionButton("save-local", "next.canvas.action.save_local", "secondary"));
       actions.appendChild(actionButton("export", "next.canvas.action.export", "secondary"));
@@ -743,11 +903,6 @@
       actions.appendChild(actionButton("save-project", "next.canvas.action.save_project", "secondary", "acp-canvas-reason-save"));
       actions.appendChild(actionButton("confirm-network", "next.canvas.action.confirm_network", "secondary", "acp-canvas-reason-confirm"));
       head.appendChild(actions);
-
-      var docState = el("p", "acp-canvas-doc-state", t("next.canvas.doc.clean"));
-      docState.setAttribute("role", "status");
-      docState.setAttribute("aria-live", "polite");
-      head.appendChild(docState);
 
       var reasons = el("ul", "acp-canvas-reasons", null);
       reasons.setAttribute("aria-label", t("next.canvas.reasons_title"));
@@ -774,40 +929,6 @@
 
       bar.appendChild(head);
       root.appendChild(bar);
-      var intake = el("section", "acp-canvas-intake"), entries = el("div", "acp-segmented acp-canvas-modes");
-      entries.setAttribute("role", "group"); entries.setAttribute("aria-label", "节点来源");
-      var structures = el("button", "", "分子结构 / 绘制"), results = el("button", "", "导入计算任务节点");
-      structures.type = results.type = "button";
-      structures.setAttribute("aria-pressed", "true"); results.setAttribute("aria-pressed", "false");
-      var inventory = el("section", "acp-result-inventory"); inventory.hidden = true;
-      var queue = el("div", "acp-result-queue"), drop = el("button", "acp-file-drop", "选择或拖入计算文件"), pick = el("input");
-      pick.type = "file"; pick.multiple = true; pick.hidden = true; pick.accept = ".out,.hess,.log,.fchk,.xyz,.xtb,.engrad"; pick.setAttribute("aria-label", "选择已有计算结果文件");
-      drop.type = "button"; drop.appendChild(el("small", "", "ORCA · Gaussian · xTB · XYZ / 每个文件最多 20 MiB"));
-      var table = el("div", "acp-result-inventory-list"), notice = el("p", "acp-result-note", "文件清单仅保留在本页。驻点性质、能量与网络关联需完成结果解析后确认。");
-      queue.appendChild(drop); queue.appendChild(pick); queue.appendChild(notice); queue.appendChild(table);
-      var preview = el("aside", "acp-result-preview"); preview.appendChild(el("h3", "", "构型与网络挂载")); preview.appendChild(el("div", "acp-result-empty", "尚无可预览构型")); preview.appendChild(el("p", "", "当前支持整理文件清单。计算结果解析与入网暂不可用；结构坐标可通过分子结构入口解析并查看三维构型。"));
-      var confirm = el("button", "acp-primary", "引入选中节点至化学网络"); confirm.type = "button"; confirm.disabled = true; confirm.title = "请等待计算结果解析与入网功能可用"; preview.appendChild(confirm);
-      inventory.appendChild(queue); inventory.appendChild(preview);
-      function setMode(resultMode) { inventory.hidden = !resultMode; bodyWrap.hidden = resultMode; structures.setAttribute("aria-pressed", String(!resultMode)); results.setAttribute("aria-pressed", String(resultMode)); root.setAttribute("data-intake-mode", resultMode ? "results" : "structure"); }
-      results.addEventListener("click", function() { setMode(true); }); structures.addEventListener("click", function() { setMode(false); });
-      drop.addEventListener("click", function() { pick.click(); });
-      function addFiles(files) {
-        Array.prototype.forEach.call(files || [], function(file) {
-          var row = el("article", "acp-result-inventory-row"); row.appendChild(el("strong", "", file.name));
-          var summary = el("p", "", "正在识别来源…"), badge = el("span", "acp-badge", "待解析"); row.appendChild(badge); row.appendChild(summary); table.appendChild(row);
-          if (file.size > 20 * 1024 * 1024) { summary.textContent = "文件超过 20 MiB，请选择更小的文件。"; return; }
-          file.text().then(function(text) {
-            if (disposed) return;
-            var software = /O\s+R\s+C\s+A|ORCA TERMINATED|Program Version.*ORCA/i.test(text) ? "ORCA" : /Gaussian, Inc|Entering Gaussian System|Gaussian \d+|Normal termination of Gaussian/i.test(text) ? "Gaussian" : /xtb version|x T B|GFN[12]-xTB/i.test(text) ? "xTB" : /\.xyz$/i.test(file.name) ? "XYZ" : "未知来源";
-            summary.textContent = software + " · " + (file.size / 1024).toFixed(1) + " KB · 尚未上传";
-          }).catch(function(err) { summary.textContent = "读取失败：" + err.message; });
-        });
-      }
-      pick.addEventListener("change", function() { addFiles(pick.files); pick.value = ""; });
-      drop.addEventListener("dragover", function(e) { e.preventDefault(); drop.classList.add("is-dragging"); });
-      drop.addEventListener("dragleave", function() { drop.classList.remove("is-dragging"); });
-      drop.addEventListener("drop", function(e) { e.preventDefault(); drop.classList.remove("is-dragging"); addFiles(e.dataTransfer.files); });
-      entries.appendChild(structures); entries.appendChild(results); intake.appendChild(entries); intake.appendChild(inventory); root.appendChild(intake);
 
       var bodyWrap = el("div", "acp-canvas-body", null);
       var host = el("div", "acp-canvas-host", null);
@@ -849,10 +970,12 @@
       panel.appendChild(footer);
       root.appendChild(panel);
 
+      var importButton = null;
       ui = {
         root: root, bar: bar, actions: ui.actions, host: host, status: status,
-        docState: docState, reasons: reasons, question: question,
-        panel: panel, summary: summary, counts: counts, panelBody: panelBody, footer: footer
+        docState: docState, reasons: reasons, question: question, toolbar: actions,
+        panel: panel, summary: summary, counts: counts, panelBody: panelBody, footer: footer,
+        importButton: importButton
       };
 
       // One delegated handler: the panel and the bar share action ids.
@@ -862,7 +985,8 @@
         if (!node || node === root) return;
         var id = node.getAttribute("data-canvas-action");
         if (node.disabled) return;                       // disabled is disabled
-        if (id === "analyse" || id === "retry") analyse();
+        if (id === "import") openImportModal();
+        else if (id === "analyse" || id === "retry") analyse();
         else if (id === "undo") undoDocument();
         else if (id === "save-local") saveLocalDraft();
         else if (id === "export") exportDraft();
@@ -881,7 +1005,7 @@
       root.setAttribute("data-canvas-phase", state.phase);
       root.setAttribute("data-canvas-dirty", state.dirty ? "true" : "false");
       if (ui.docState) {
-        ui.docState.textContent = state.dirty ? t("next.canvas.doc.dirty") : t("next.canvas.doc.clean");
+        ui.docState.textContent = state.dirty ? t("next.canvas.doc.dirty") : "";
         ui.docState.setAttribute("data-canvas-doc-state", state.dirty ? "dirty" : "clean");
       }
       if (ui.question) {
@@ -898,8 +1022,9 @@
       var draft = hasDraft();
       ui.actions.forEach(function (action) {
         var disabled = false;
-        if (action.id === "analyse") disabled = busy || !draft;
-        else if (action.id === "undo") disabled = !state.undo.length;
+        if (action.id === "import") disabled = busy || !state.editorReady && !!state.editorError;
+        else if (action.id === "analyse") disabled = busy || !draft;
+        else if (action.id === "undo") disabled = !state.undo.length && !(editor && state.editorReady);
         else if (action.id === "save-local" || action.id === "export") disabled = !draft;
         // C0: the object-save protocol is not delivered → these stay disabled,
         // and the reason sits next to them (aria-describedby).
@@ -1228,11 +1353,11 @@
       if (!target || disposed) return null;
       build();
       target.appendChild(root);
-      mountHosted();
+      mountEditor();
       registerDirty();
       applyContext(deps.context ? deps.context.getSnapshot() : null, true);
       render();
-      return { ok: true, moduleId: MODULE_ID, hosted: !!hosted };
+      return { ok: true, moduleId: MODULE_ID, editor: !!editor };
     }
 
     function registerDirty() {
@@ -1247,10 +1372,11 @@
         flush: function (decision) {
           if (decision === "save-copy") { saveLocalDraft(); return; }
           if (decision === "discard") {
+            if (editor && typeof editor.clear === "function") {
+              try { editor.clear(); } catch (error) { /* editor gone */ }
+            }
             state.undo = [];
             state.document = "";
-            var input = doc().getElementById ? doc().getElementById(TEXT_INPUT_ID) : null;
-            if (input) input.value = "";
             state.dirty = false;
             renderBar();
             return;
@@ -1273,9 +1399,15 @@
         state.phase = "idle";
         state.confirmOpen = false;
       }
-      lastProjectId = state.projectId;
-      applyHostedContext();
+      applyEditorContext();
       render();
+    }
+
+    function applyEditorContext() {
+      if (!editor || typeof editor.updateContext !== "function") return;
+      try {
+        editor.updateContext({ projectId: state.projectId || null, structureRef: null, taskRef: null });
+      } catch (error) { /* the editor is gone; the draft is unaffected */ }
     }
 
     function updateContext(snapshot) {
@@ -1285,16 +1417,15 @@
 
     function dispose() {
       disposed = true;
-      generation += 1;
       state.token += 1;
       if (typeof unregisterDirty === "function") {
         try { unregisterDirty(); } catch (error) { /* provider already gone */ }
       }
       unregisterDirty = null;
-      if (hosted && typeof hosted.dispose === "function") {
-        try { hosted.dispose(); } catch (error) { /* panel already gone */ }
+      if (editor && typeof editor.dispose === "function") {
+        try { editor.dispose(); } catch (error) { /* editor already gone */ }
       }
-      hosted = null;
+      editor = null;
       if (root && root.parentNode && root.parentNode.removeChild) {
         try { root.parentNode.removeChild(root); } catch (error) { /* host already gone */ }
       }
@@ -1328,7 +1459,22 @@
       _importSource: importSource,
       _readFact: readFact,
       _shortDigest: shortDigest,
-      _noteDocument: noteDocument,
+      _openImportModal: openImportModal,
+      _onModalConfirm: onModalConfirm,
+      _onModalClose: onModalClose,
+      _syncDocument: syncEditorDocument,
+      _setDocument: function (text, format) {
+        state.document = String(text == null ? "" : text);
+        state.format = format === "molfile" ? "molfile" : "smiles";
+        state.dirty = true;
+        renderBar();
+        return state.document;
+      },
+      _getEditor: function () { return editor; },
+      _getDocument: function (format) {
+        if (editor && typeof editor.getDocument === "function") return Promise.resolve(editor.getDocument(format || state.format));
+        return Promise.resolve({ ok: false, code: "E_NO_EDITOR" });
+      },
       _setDecision: function (decision) { state.decide = String(decision || "keep-draft"); return state.decide; },
       _setProject: function (projectId) { applyContext({ projectId: projectId || null, questionRef: state.questionRef }, false); return state.projectId; },
       _projectImport: projectImport

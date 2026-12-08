@@ -12,6 +12,7 @@
 .acp-platform-host { flex: 1; min-height: 0; overflow: auto; padding: 12px; }
 .acp-platform-module { min-height: 100%; }
 .acp-next-research-tools { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 12px; border-bottom: 1px solid #24303b; background: #111821; font-size: 12px; color: #93a5b5; }
+.acp-next-research-tools[hidden] { display: none !important; }
 .acp-next-research-tools button { min-height: 28px; padding: 3px 8px; border: 1px solid #24303b; border-radius: 4px; background: #1a2332; color: #e5edf5; }
 .acp-config-workspace { height: 100%; min-height: 0; display: flex; flex-direction: column; }
 .acp-config-routebar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 4px 12px; border-bottom: 1px solid #24303b; background: #111821; color: #93a5b5; font-size: 12px; }
@@ -23,3 +24,10 @@
   .acp-next-research-tools span { display: none; }
   .acp-platform-panel { width: 100vw; top: 48px; }
 }
+/* ACP-NEXT §4 弹层: under 480 px the overlay owner turns this side sheet into a
+ * bottom sheet (js/shell/overlay-manager.js sets data-acp-overlay-mode). The
+ * narrow-pane geometry lives in next-layout.css; only the panel's own chrome
+ * is adjusted here, with --next-* roles instead of new literals. */
+.acp-platform-panel[data-acp-overlay-mode="sheet"] { max-height: min(70dvh, 560px); }
+.acp-platform-panel[data-acp-overlay-mode="sheet"] > header { border-radius: var(--next-radius-panel) var(--next-radius-panel) 0 0; }
+

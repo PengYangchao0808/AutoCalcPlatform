@@ -2,9 +2,7 @@
  * ACP3 A-PR7 / UI-05a — Research Canvas shell styles (plan §13.16.5).
  *
  * Two things live here:
- *   1. the canvas frame around the HOSTED structure-import panel (kicker, the
- *      action bar, the two disabled actions with their reason list, the status
- *      line and the seeded-question line);
+ *   1. the draft bar and the hosted structure editor;
  *   2. the semantic confirmation panel — 540px target, never wider than
  *      `calc(100% - 24px)`, at most 80% of the container, with a summary row, a
  *      SCROLLABLE diagnostics region and a ≥60px action area. Rows are
@@ -19,8 +17,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
+  background: var(--next-bg-canvas);
 }
 
 /* ── frame ─────────────────────────────────────────────────────────────── */
@@ -29,59 +29,54 @@
   flex: 0 0 auto;
   display: grid;
   gap: var(--next-space-2);
-  padding: var(--next-space-3) var(--next-space-4);
+  padding: 8px 14px;
   border-bottom: 1px solid var(--next-border);
   background: var(--next-bg-panel);
 }
 
 .acp-canvas-head {
-  display: grid;
-  gap: var(--next-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   min-width: 0;
 }
 
-.acp-canvas-kicker {
-  margin: 0;
-  color: var(--next-fg-secondary);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.acp-canvas-heading {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
 }
 
 .acp-canvas-title {
   margin: 0;
   color: var(--next-fg);
-  font-size: 18px;
-  line-height: 26px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
-}
-
-.acp-canvas-lead {
-  margin: 0;
-  max-width: 84ch;
-  color: var(--next-fg-secondary);
-  font-size: 12px;
-  line-height: 18px;
 }
 
 .acp-canvas-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--next-space-2);
+  gap: 6px;
   align-items: center;
 }
 
 .acp-canvas-action {
-  min-height: var(--next-control-secondary-h);
-  padding: 0 var(--next-space-3);
-  border: 1px solid var(--next-border-strong);
-  border-radius: var(--next-radius-control);
-  background: var(--next-bg-inset);
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--next-border);
+  border-radius: 6px;
+  background: transparent;
   color: var(--next-fg);
   font: inherit;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
   cursor: pointer;
   transition: background var(--next-motion), border-color var(--next-motion), color var(--next-motion);
 }
@@ -92,14 +87,12 @@
 }
 
 .acp-canvas-action--primary {
-  min-height: var(--next-control-primary-h);
   border-color: var(--next-accent-border);
   background: var(--next-accent-soft);
-  color: var(--next-fg);
+  color: var(--next-accent);
 }
 
 .acp-canvas-action--ghost {
-  min-height: var(--next-control-ghost-h);
   border-color: transparent;
   background: transparent;
   color: var(--next-fg-secondary);
@@ -117,13 +110,20 @@
 
 .acp-canvas-doc-state {
   margin: 0;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--next-wash);
   color: var(--next-fg-secondary);
   font-size: 11px;
   line-height: 16px;
 }
 
+.acp-canvas-doc-state:empty {
+  display: none;
+}
+
 .acp-canvas-doc-state[data-canvas-doc-state="dirty"] {
-  color: var(--next-fg);
+  color: var(--next-warn);
 }
 
 /* Why 保存到项目 / 确认并进入网络 are disabled, right next to them. */
@@ -139,6 +139,14 @@
 
 .acp-canvas-reasons li {
   overflow-wrap: anywhere;
+}
+
+.acp-canvas-head .acp-canvas-reasons,
+.acp-canvas-head [data-canvas-action="undo"],
+.acp-canvas-head [data-canvas-action="analyse"],
+.acp-canvas-head [data-canvas-action="save-project"],
+.acp-canvas-head [data-canvas-action="confirm-network"] {
+  display: none;
 }
 
 .acp-canvas-question {
@@ -164,13 +172,14 @@
   display: none;
 }
 
-/* ── hosted structure-import panel ─────────────────────────────────────── */
+/* ── hosted structure editor ───────────────────────────────────────────── */
 
 .acp-canvas-body {
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
   display: flex;
+  padding: 12px 14px;
 }
 
 .acp-canvas-host {
@@ -596,11 +605,13 @@
 
 @media (max-width: 720px) {
   .acp-canvas-bar {
-    padding: var(--next-space-2) var(--next-space-3);
+    padding-inline: 8px;
   }
-  .acp-canvas-actions {
-    flex-direction: column;
-    align-items: stretch;
+  .acp-canvas-head {
+    gap: 6px 12px;
+  }
+  .acp-canvas-body {
+    padding: 6px 8px 8px;
   }
   .acp-canvas-confirm {
     right: var(--next-space-2);
@@ -615,6 +626,12 @@
   }
   .acp-canvas-confirm-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .acp-canvas-action {
+    min-height: 44px;
   }
 }
 

@@ -91,6 +91,18 @@
   --next-danger: var(--red);
   --next-warn: var(--amber);
 
+  /* recursive chemical space (network canvas V1.0 palette). The canvas is a
+     deep plate inside the panel; it lives here as one more role group so the
+     module aliases it instead of declaring a second :root palette (A-62). */
+  --next-rcs-canvas-bg: #02050b;
+  --next-rcs-toolbar-bg: #0b1220;
+  --next-rcs-node-bg: #111c30;
+  --next-rcs-border: #1e2e48;
+  --next-rcs-text: #e2ecf8;
+  --next-rcs-text-muted: #8ba2be;
+  --next-rcs-selected: #60a5fa;
+  --next-rcs-paper: #e5eaf0;
+
   /* elevation (floating layers only — no decorative shadows) */
   --next-shadow-pop: 0 14px 38px rgba(2, 6, 23, 0.65);
   --next-shadow-drawer: -16px 0 40px rgba(2, 6, 23, 0.55);
@@ -140,6 +152,9 @@
   --next-z-canvas: 0;
   --next-z-controls: 10;
   --next-z-detail: 20;
+  /* chrome (the topbar) sits above in-panel detail plates and below the dock,
+     so a task drawer or rail still covers the chrome it belongs to. */
+  --next-z-chrome: 25;
   --next-z-dock: 30;
   --next-z-config: 40;
   --next-z-confirm: 50;
@@ -816,4 +831,65 @@
   .acp-layout-dialog label { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .acp-layout-dialog select { grid-column: 1 / -1; width: 100%; }
   .acp-layout-actions > * { flex: 1 1 140px; }
+}
+
+/* ── Recursive Chemical Space V1.0 / Deep Space Nebula V1.2 Theme Roles ── */
+.acp-shell {
+  --next-topbar-h: 44px;
+  --next-footer-h: 24px;
+  --next-bg-canvas: #02050B;
+  --next-bg-panel: #0B1220;
+  --next-bg-inset: #111C30;
+  --next-border: #1E2E48;
+  --next-border-strong: #2C4164;
+  --next-fg: #E2ECF8;
+  --next-fg-secondary: #8BA2BE;
+  --next-accent: #60A5FA;
+}
+
+html[data-theme="light"] {
+  --bg-base: #F3F5F8;
+  --bg-panel: #FFFFFF;
+  --bg-elevated: #E8EEF5;
+  --bg-canvas: #F3F5F8;
+  --border-subtle: #DCE3EC;
+  --border-default: #CDD7E2;
+  --text-primary: #243240;
+  --text-secondary: #64748B;
+  --text-tertiary: #64748B;
+  --accent: #3979CE;
+  --accent-rgb: 57, 121, 206;
+  --white-rgb: 15, 23, 42;
+}
+
+html[data-theme="light"] .acp-shell {
+  --next-bg-canvas: #F3F5F8;
+  --next-bg-panel: #FFFFFF;
+  --next-bg-inset: #E8EEF5;
+  --next-bg-structure: #FAFBFC;
+  --next-border: #CDD7E2;
+  --next-border-strong: #B6C3D1;
+  --next-fg: #243240;
+  --next-fg-secondary: #64748B;
+  --next-fg-tertiary: #64748B;
+  --next-accent: #3979CE;
+  --next-wash: rgba(15, 23, 42, 0.06);
+  --next-rcs-canvas-bg: #f3f5f8;
+  --next-rcs-toolbar-bg: #ffffff;
+  --next-rcs-node-bg: #e8eef5;
+  --next-rcs-border: #cdd7e2;
+  --next-rcs-text: #243240;
+  --next-rcs-text-muted: #64748b;
+  --next-rcs-selected: #3979ce;
+  --next-rcs-paper: #fafbfc;
+}
+
+html[data-theme="light"] .acp-shell-topbar {
+  background: #FFFFFF;
+  border-bottom-color: #CDD7E2;
+}
+
+html[data-theme="light"] .acp-shell .acp-primary {
+  background: #243240;
+  color: #FFFFFF;
 }

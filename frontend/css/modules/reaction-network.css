@@ -690,6 +690,258 @@
   font-size: 10px;
 }
 
+/* ── ACP-NEXT P3 hover card: identity line, key conformers, pinning ───── */
+
+/* A pinned card is the user's explicit choice: the border says so, and it is
+   never dismissed by a mouse-out (Esc / × / blank tap close it). */
+.acp-net-hover[data-net-hover-pinned="true"] {
+  border-color: var(--net-focus);
+  box-shadow: 0 10px 28px rgba(var(--black-rgb), 0.36), inset 0 0 0 1px var(--net-focus);
+}
+
+.acp-net-hover-close {
+  flex: 0 0 auto;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--net-fg-tertiary);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.acp-net-hover-close:hover {
+  color: var(--net-fg);
+  border-color: var(--border-default);
+}
+
+.acp-net-hover-close:focus-visible,
+.acp-net-hover-conformer:focus-visible,
+.acp-net-conformer-close:focus-visible,
+.acp-net-conformer-open:focus-visible,
+.acp-net-tech-summary:focus-visible {
+  outline: 2px solid var(--net-focus);
+  outline-offset: 2px;
+}
+
+/* Contract-A identity facts: formula · charge · multiplicity, missing = 未登记. */
+.acp-net-hover-identity {
+  margin: 0;
+  color: var(--net-fg-secondary);
+  font-size: 11px;
+  font-family: var(--net-font-number);
+  overflow-wrap: anywhere;
+}
+
+.acp-net-hover-conformers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.acp-net-hover-conformers-title {
+  margin: 0;
+  color: var(--net-fg-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.acp-net-hover-no-conformers {
+  margin: 0;
+  color: var(--net-fg-tertiary);
+  font-size: 11px;
+}
+
+.acp-net-hover-conformer {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--net-fg-secondary);
+  font: 500 11px/1.35 var(--net-font-number);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.acp-net-hover-conformer:hover {
+  border-color: var(--net-focus);
+  color: var(--net-fg);
+}
+
+/* ── conformer mini window: metadata only, never a second 3D scene ─────── */
+
+.acp-net-conformer {
+  position: absolute;
+  z-index: 22;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(320px, calc(100% - 24px));
+  max-height: min(70%, 420px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--net-bg-panel);
+  box-shadow: 0 14px 34px rgba(var(--black-rgb), 0.4);
+}
+
+.acp-net-conformer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acp-net-conformer-title {
+  margin: 0;
+  color: var(--net-fg);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-conformer-close {
+  flex: 0 0 auto;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--net-fg-tertiary);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.acp-net-conformer-close:hover {
+  color: var(--net-fg);
+  border-color: var(--border-default);
+}
+
+.acp-net-conformer-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.acp-net-conformer-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.acp-net-conformer-label {
+  flex: 0 0 auto;
+  color: var(--net-fg-tertiary);
+}
+
+.acp-net-conformer-value {
+  color: var(--net-fg-secondary);
+  font-family: var(--net-font-number);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-conformer-note,
+.acp-net-conformer-warning {
+  margin: 0;
+  color: var(--net-fg-tertiary);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.acp-net-conformer-warning {
+  color: var(--net-sci-inconclusive);
+}
+
+.acp-net-conformer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.acp-net-conformer-open {
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--net-fg);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.acp-net-conformer-open:hover:not(:disabled) {
+  border-color: var(--net-focus);
+}
+
+.acp-net-conformer-open:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── empty state: collapsed technical details ─────────────────────────── */
+
+.acp-net-tech {
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.acp-net-tech-summary {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.acp-net-tech-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 4px;
+}
+
+.acp-net-tech-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.acp-net-tech-label {
+  color: var(--text-tertiary);
+}
+
+.acp-net-tech-value {
+  color: var(--text-secondary);
+  font-family: var(--net-font-number);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
 /* ── accessible tree view (same data, keyboard traversable) ──────────── */
 
 .acp-net-list {
@@ -1376,4 +1628,95 @@
 .acp-net-control:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* ── Recursive Chemical Space V1.0 role aliases ─────────────────────────── */
+/* The palette itself is the shell role table (css/shell/shell.css, once per
+   scheme). This module only aliases it under its own --net-* namespace, on the
+   canvas host that consumes it — never on :root, never as a second palette. */
+
+.rcs-canvas-host {
+  --net-rcs-canvas-bg: var(--next-rcs-canvas-bg);
+  --net-rcs-toolbar-bg: var(--next-rcs-toolbar-bg);
+  --net-rcs-node-bg: var(--next-rcs-node-bg);
+  --net-rcs-border: var(--next-rcs-border);
+  --net-rcs-text: var(--next-rcs-text);
+  --net-rcs-text-muted: var(--next-rcs-text-muted);
+  --net-rcs-selected: var(--next-rcs-selected);
+  --net-rcs-paper: var(--next-rcs-paper);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+  background: var(--net-rcs-canvas-bg);
+  color: var(--net-rcs-text);
+  overflow: hidden;
+}
+
+.rcs-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.rcs-canvas-host canvas:active {
+  cursor: grabbing;
+}
+
+.rcs-metric-select {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--next-border);
+  border-radius: 6px;
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.rcs-unified-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  min-width: 260px;
+}
+
+.rcs-help-popover {
+  padding: 10px 12px;
+  min-width: 260px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rcs-status-counts {
+  font-size: 11px;
+  color: var(--next-fg-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.acp-net[data-net-renderer="recursive-space"] .acp-net-controls {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--next-border);
+  background: var(--next-bg-panel);
+}
+
+.acp-net[data-net-renderer="recursive-space"] .acp-net-summary,
+.acp-net[data-net-renderer="recursive-space"] .acp-net-legend {
+  display: none;
+}
+
+.acp-net[data-net-renderer="recursive-space"] .acp-net-viewport {
+  border: 0;
+  border-radius: 0;
+  background-image: none !important;
+}
+
+.acp-net[data-net-renderer="recursive-space"] .acp-net-head,
+.acp-net[data-net-renderer="recursive-space"] .acp-net-source,
+.acp-net[data-net-renderer="recursive-space"] .acp-net-discovery,
+.acp-net[data-net-renderer="recursive-space"] .acp-net-hint,
+.acp-net[data-net-renderer="recursive-space"] .acp-net-hover {
+  display: none !important;
 }

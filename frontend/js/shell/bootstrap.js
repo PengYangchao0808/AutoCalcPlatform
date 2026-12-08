@@ -23,6 +23,31 @@ ACPShell.bootstrap = (function () {
   var started = false;
   var startupPlan = null;   // the result of the landing-navigation decision (test seam)
 
+  // P0 (§4 弹层/诊断): the diagnostics ring buffer must be installed as early as
+  // possible, and the overlay owner must exist before any popover/panel opens.
+  // Both files are optional script tags — when one is missing the shell still
+  // boots, but the gap is diagnosable instead of silently dead code.
+  var warned = {};
+  function warnMissing(name, file) {
+    if (warned[name]) return;
+    warned[name] = true;
+    try {
+      if (typeof console !== "undefined" && console && console.warn) {
+        console.warn("[ACP shell] " + name + " is not loaded (expected " + file +
+          "); the guarded integration is inert. Add its <script> tag to frontend/next/index.html.");
+      }
+    } catch (error) { /* no console in this host */ }
+  }
+  function initDiagnostics() {
+    if (window.ACPDiagnostics && typeof window.ACPDiagnostics.init === "function") window.ACPDiagnostics.init();
+    else if (ACPShell.diagnostics && typeof ACPShell.diagnostics.init === "function") ACPShell.diagnostics.init();
+    else warnMissing("window.ACPDiagnostics", "/js/shell/diagnostics.js");
+  }
+  function initOverlays() {
+    if (ACPShell.overlayManager && typeof ACPShell.overlayManager.init === "function") ACPShell.overlayManager.init();
+    else warnMissing("ACPShell.overlayManager", "/js/shell/overlay-manager.js");
+  }
+
   // Host seam (js/shell/host-env.js). Without it the shell keeps the literals
   // it always used, so the standalone Workbench is byte-for-byte unchanged.
   function env() {
@@ -224,6 +249,7 @@ ACPShell.bootstrap = (function () {
    * re-applied on every call.
    */
   function start() {
+    initOverlays();
     ACPShell.i18n.applyI18n(document);
     initClient();
     if (ACPShell.connection) ACPShell.connection.init({ request: api });
@@ -252,6 +278,7 @@ ACPShell.bootstrap = (function () {
     if (ACPShell.projectSwitcher) ACPShell.projectSwitcher.init({ context: ACPShell.context, request: api, i18n: ACPShell.i18n });
     if (ACPShell.topbar) ACPShell.topbar.init({ layout: ACPShell.layout, i18n: ACPShell.i18n });
     bindLangToggle();
+    bindThemeToggle();
     if (ACPShell.layoutEditor) ACPShell.layoutEditor.init();
     // The persisted value is a ROUTE; `restoreTarget()` normalizes it to a
     // surface/mode pair (a legacy id never becomes a fourth primary view, a mode
@@ -285,16 +312,45 @@ ACPShell.bootstrap = (function () {
    * and the rail drops its own context subscription while hidden, so the footer
    * cannot ride on the rail's lifecycle.
    */
+  function toggleTheme() {
+    var root = doc().documentElement;
+    var current = root && root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    var next = current === "light" ? "dark" : "light";
+    if (root) root.setAttribute("data-theme", next);
+    var btn = doc().getElementById("acp-theme-toggle");
+    if (btn) btn.setAttribute("aria-pressed", next === "light" ? "true" : "false");
+    try {
+      doc().dispatchEvent(new CustomEvent("acp:themechange", { detail: { theme: next } }));
+    } catch (e) { /* event fallback */ }
+    return next;
+  }
+
+  function bindThemeToggle() {
+    var btn = doc().getElementById("acp-theme-toggle");
+    if (!btn) return;
+    btn.disabled = false;
+    btn.removeAttribute("disabled");
+    btn.removeAttribute("aria-disabled");
+    btn.style.pointerEvents = "auto";
+    btn.style.cursor = "pointer";
+    btn.addEventListener("click", function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      toggleTheme();
+    });
+  }
+
   function bindStatusbar() {
     var status = doc().getElementById("acp-next-status");
     var edit = doc().getElementById("acp-next-job-edit");
     if (!status || !ACPShell.context || typeof ACPShell.context.subscribe !== "function") return null;
     function apply(snapshot) {
       var ref = snapshot && snapshot.taskRef;
-      status.textContent = ref && ref.jobId
+      var hasTask = !!(ref && ref.jobId);
+      status.textContent = hasTask
         ? ref.jobId + (ref.attempt != null ? " · attempt " + ref.attempt : "")
         : "未选择任务";
-      if (edit) edit.hidden = !(ref && ref.jobId);
+      status.hidden = !hasTask;
+      if (edit) edit.hidden = !hasTask;
     }
     var unsubscribe = ACPShell.context.subscribe(apply);
     apply(ACPShell.context.getSnapshot());
@@ -303,6 +359,8 @@ ACPShell.bootstrap = (function () {
 
   /** Entry: wrap start in the whole-page fatal boundary. */
   function boot() {
+    // Earliest safe point: capture window errors that happen during start().
+    initDiagnostics();
     try {
       return start();
     } catch (error) {
@@ -314,6 +372,7 @@ ACPShell.bootstrap = (function () {
   return {
     boot: boot,
     start: start,
+    toggleTheme: toggleTheme,
     showFatal: showFatal,
     isStarted: function () { return started; },
     startupPlan: function () { return startupPlan; },

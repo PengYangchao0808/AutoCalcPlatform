@@ -293,11 +293,6 @@ ACPShell.researchNavigation = (function () {
     var kind = null;
     if (notice && notice.key) kind = "notice";
     else if (mode === "normal" && state.primaryView === "validation" && state.returnToken) kind = "return-network";
-    else if (mode === "normal" && state.primaryView === "chemical-network" && snap && snap.projectId && !snap.objectFocus && !snap.networkNodeId) {
-      // "first object" is about what the USER has not chosen yet — it never
-      // claims the project is empty (that fact belongs to the network view).
-      kind = "first-object";
-    }
     if (!kind) { stripEl.hidden = true; return; }
     stripEl.hidden = false;
     if (kind === "notice") {
@@ -313,13 +308,7 @@ ACPShell.researchNavigation = (function () {
       stripEl.appendChild(actionButton("acp-strip-back-network", t("shell.nav.back_to_network"), "return-network"));
       return;
     }
-    stripEl.setAttribute("data-strip-kind", "first-object");
-    var label = el("p", { "class": "acp-context-strip-text" });
-    label.textContent = t("shell.network.first_object_hint");
-    stripEl.appendChild(label);
-    // ONE action, one honest phrase: the canvas is where a first object is
-    // recorded (import today; the 2D editor is UI-05a/05b and is NOT faked).
-    stripEl.appendChild(actionButton("acp-strip-first-object", t("shell.network.first_object"), "start-research"));
+    stripEl.hidden = true;
   }
 
   function actionButton(id, label, action) {

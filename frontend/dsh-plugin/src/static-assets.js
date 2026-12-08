@@ -28,8 +28,17 @@ export const MEDIA_TYPES = Object.freeze({
   '.svg': 'image/svg+xml',
   '.html': 'text/html; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
+  /* Ketcher's standalone build: keep the real types for the editor tree. A
+   * WebAssembly payload must be served as application/wasm (streaming compile
+   * rejects the generic octet-stream), and fonts must not be sniffed as CSS. */
+  '.wasm': 'application/wasm',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
 });
 
 const PORTABLE_PATH_RE = /^[A-Za-z0-9._/-]+$/;

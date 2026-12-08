@@ -673,6 +673,10 @@ ACPView.model = (function () {
       return ["structure-entry", String(ref.jobId || ""), String(ref.entryId || ""),
         String(ref.frameIndex == null ? 0 : ref.frameIndex)].join("|");
     }
+    if (kind === "project-file") {
+      return ["project-file", String(ref.projectId || ""), String(ref.path || ""),
+        String(ref.frameIndex == null ? 0 : ref.frameIndex)].join("|");
+    }
     return [
       kind,
       String(ref.jobId || ""),
@@ -732,6 +736,21 @@ ACPView.model = (function () {
         entryId: ref.entryId,
         frameIndex: frameIndex,
         storeEntryId: ref.jobId + ":entry:" + ref.entryId
+      };
+    }
+    if (kind === "project-file") {
+      if (typeof ref.projectId !== "string" || !ref.projectId) {
+        return { kind: "invalid", reason: "project-file 需要非空 projectId" };
+      }
+      if (typeof ref.path !== "string" || !ref.path) {
+        return { kind: "invalid", reason: "project-file 需要非空 path" };
+      }
+      return {
+        kind: kind,
+        projectId: ref.projectId,
+        path: ref.path,
+        frameIndex: frameIndex,
+        entryId: "project:" + ref.projectId + ":" + ref.path
       };
     }
     return { kind: "invalid", reason: "未知 structureRef.kind: " + (kind || "(空)") };

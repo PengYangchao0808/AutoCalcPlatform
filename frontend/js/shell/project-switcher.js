@@ -221,6 +221,9 @@ ACPShell.projectSwitcher = (function () {
     return true;
   }
   function openProject(id, drawing) {
+    if (ACPShell.rphPSnapshot && ACPShell.rphPSnapshot.source && ACPShell.rphPSnapshot.source.isActive()) {
+      ACPShell.rphPSnapshot.source.deactivate();
+    }
     var nav = ACPShell.researchNavigation;
     var result = nav.requestProjectSwitch(id, {source: "project-page"});
     if (result && !result.ok) return;
@@ -231,15 +234,21 @@ ACPShell.projectSwitcher = (function () {
     ACPShell.commands.switchSurface(drawing ? "research-canvas" : "chemical-network");
   }
   function managementPage() {
-    var page = el("section", "acp-project-page"), heading = el("h1", "", "项目管理"), tools = el("div", "acp-project-page-tools"), query = el("input"), add = el("button", "acp-primary", "+ 新建项目"), home = el("button", "acp-ghost", "← 返回首页"), filters = el("div", "acp-segmented"), status = el("p"), list = el("div", "acp-project-page-list"), showArchived = false;
+    var page = el("section", "acp-project-page"), heading = el("h1", "", "项目管理"), tools = el("div", "acp-project-page-tools"), query = el("input"), add = el("button", "acp-primary", "+ 新建项目"), importRph = el("button", "acp-ghost", "导入 RPH 结果"), home = el("button", "acp-ghost", "← 返回首页"), filters = el("div", "acp-segmented"), status = el("p"), list = el("div", "acp-project-page-list"), showArchived = false;
     query.type = "search"; query.placeholder = "搜索项目名称或备注"; query.setAttribute("aria-label", "搜索项目"); status.setAttribute("role", "status");
     filters.setAttribute("role", "group"); filters.setAttribute("aria-label", "项目状态");
     var active = el("button", "", "活跃项目"), archived = el("button", "", "已归档");
     [active, archived].forEach(function(b, i) { b.type = "button"; filters.appendChild(b); b.addEventListener("click", function() { showArchived = !!i; draw(); }); });
-    page.appendChild(home); page.appendChild(heading); page.appendChild(tools); [query, filters, add].forEach(function(n) { tools.appendChild(n); }); page.appendChild(status); page.appendChild(list);
+    page.appendChild(home); page.appendChild(heading); page.appendChild(tools); [query, filters, importRph, add].forEach(function(n) { tools.appendChild(n); }); page.appendChild(status); page.appendChild(list);
     if (!attachPage(page)) return;
     page.parentNode.setAttribute("data-project-page", "true");
     home.addEventListener("click", function() { if (pageCleanup) pageCleanup(); }); add.addEventListener("click", createPage);
+    importRph.type = "button";
+    importRph.addEventListener("click", function() {
+      if (window.ACPRphPSnapshotSource && typeof window.ACPRphPSnapshotSource.openPicker === "function") {
+        window.ACPRphPSnapshotSource.openPicker();
+      }
+    });
     readVisits();
     function reload() { status.textContent = "正在读取项目…"; return refresh().then(function() { if (state === "error") status.textContent = error.message; else draw(); }); }
     function edit(project) {
@@ -255,14 +264,18 @@ ACPShell.projectSwitcher = (function () {
       var matches = projects.filter(function(p) { return !!(p.settings || {}).archived === showArchived && (!q || [p.name, p.description].join(" ").toLowerCase().indexOf(q) >= 0); });
       matches.sort(function(a,b) { return (visits[b.project_id] || 0) - (visits[a.project_id] || 0) || String(b.updated_at || "").localeCompare(String(a.updated_at || "")); });
       matches.forEach(function(p) {
-        var row = el("div", "acp-project-page-row"), open = el("button", "acp-project-open", p.name), copy = el("div", "acp-project-copy"), summary = el("span", "acp-badge", showArchived ? "已归档" : "项目工作区"), updated = el("time", "", formatProjectTime(visits[p.project_id] || p.updated_at)), editButton = el("button", "acp-icon-button", "✎"), archive = el("button", "acp-icon-button", showArchived ? "↶" : "▣");
+        var rphMeta = p.settings && p.settings.rph ? p.settings.rph : null;
+        var isRph = (Array.isArray(p.tags) && p.tags.indexOf("rph") !== -1) || !!rphMeta;
+        var badgeLabel = showArchived ? "已归档"
+          : (rphMeta && rphMeta.species_count ? ("RPH · " + rphMeta.species_count + " 物种") : (isRph ? "RPH 项目" : "项目工作区"));
+        var row = el("div", "acp-project-page-row"), open = el("button", "acp-project-open", p.name), copy = el("div", "acp-project-copy"), summary = el("span", "acp-badge", badgeLabel), updated = el("time", "", formatProjectTime(visits[p.project_id] || p.updated_at)), editButton = el("button", "acp-icon-button", "✎"), archive = el("button", "acp-icon-button", showArchived ? "↶" : "▣");
         updated.setAttribute("datetime", new Date(visits[p.project_id] || p.updated_at).toJSON() || "");
         editButton.setAttribute("aria-label", "重命名或编辑备注：" + p.name); archive.setAttribute("aria-label", (showArchived ? "取消归档：" : "归档：") + p.name); editButton.title = "重命名 / 编辑备注"; archive.title = showArchived ? "取消归档" : "归档";
         copy.appendChild(open); copy.appendChild(summary); if (p.description) copy.appendChild(el("small", "", p.description));
         [copy, updated, editButton, archive].forEach(function(n) { row.appendChild(n); }); list.appendChild(row);
         row.addEventListener("click", function() { openProject(p.project_id, false); });
         editButton.addEventListener("click", function(e) { e.stopPropagation(); edit(p); });
-        archive.addEventListener("click", function(e) { e.stopPropagation(); archive.disabled = true; writeProject("/projects/" + encodeURIComponent(p.project_id), "PATCH", {settings: {archived: !showArchived}}).then(reload).catch(function(err) { status.textContent = err.message; archive.disabled = false; }); });
+        archive.addEventListener("click", function(e) { e.stopPropagation(); archive.disabled = true; writeProject("/projects/" + encodeURIComponent(p.project_id), "PATCH", {settings: Object.assign({}, p.settings || {}, {archived: !showArchived})}).then(reload).catch(function(err) { status.textContent = err.message; archive.disabled = false; }); });
       }); status.textContent = matches.length ? matches.length + " 个项目 · 最近访问优先" : "没有匹配的项目";
     }
     query.addEventListener("input", draw); reload(); query.focus();

@@ -93,7 +93,13 @@ module.exports.register = async function (h) {
   await test("B import uses the real parse seam and contains no drawing/submit facade", function () {
     const source = fs.readFileSync(path.join(root, "js/modules/structure-import/module.js"), "utf8");
     assert(source.includes('/structures/parse')); assert(source.includes("ACPClient.transport.request"));
-    assert(!source.includes("fetch(") && !source.includes("/jobs") && !source.includes("<svg"));
+    // P2 (2026-12-03): the import MODAL has a 任务 source that READS an existing
+    // task file (GET /jobs/{id}/files/{path}); that is a read-only intake, not a
+    // job submission. The pin is therefore: no submit facade and no drawing.
+    assert(!source.includes("fetch(") && !source.includes("<svg"));
+    assert(!source.includes("jobCommands") && !source.includes("submitJob") && !source.includes("/structure-assets"));
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    assert(!/getSmiles|setMolecule|ketcher/i.test(code), "no drawing engine inside the import module");
     const s = makeSandbox(); loadScript("js/modules/structure-import/module.js", s);
     assertEq(s.ACPNextModules["structure-import"].descriptor.id, "structure-import");
   });

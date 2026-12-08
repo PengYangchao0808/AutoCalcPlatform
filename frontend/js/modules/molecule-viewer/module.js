@@ -908,6 +908,15 @@
     var canvasEl = null;
     var resultSource = null;
     var energyReturn = null;
+    // P2: the ONE 3D main interface toolbar (current molecule / conformer +
+    // 绘制分子 / 导入结构 / 测量 / 2D 视图). Appended AFTER the existing root
+    // children so the frozen children[0]=canvas / [1]=overlay contract holds.
+    var topbar = null;
+    var topbarContext = null;
+    var topbarStatus = null;
+    var view2d = null;
+    var view2dBody = null;
+    var view2dStatus = null;
     var overlayEl = null;
     var msgEl = null;
     var detailEl = null;
@@ -3227,8 +3236,235 @@
       return row;
     }
 
-    function buildDom() {
+    /* ── P2: the ONE 3D main-interface toolbar ─────────────────────────── */
+
+    function shellCommands() {
+      if (deps.commands) return deps.commands;
+      return (window.ACPShell && window.ACPShell.commands) || null;
+    }
+
+    function topbarButton(doc, id, label, glyph) {
+      var node = doc.createElement("button");
+      node.type = "button";
+      node.className = "acp-mod-viewer-topbar-btn" + (glyph ? " acp-mod-viewer-topbar-btn--icon" : "");
+      node.setAttribute("data-acp-topbar", id);
+      node.setAttribute("aria-label", label);
+      node.title = label;
+      node.textContent = glyph || label;
+      node.addEventListener("click", function () { onTopbarAction(id); });
+      return node;
+    }
+
+    /** Current molecule / conformer label, fed by the same currentRef as the
+     *  source line; it never invents a name. */
+    function updateTopbarContext() {
+      if (!topbarContext) return;
+      var ref = currentRef;
+      var label = ref ? String(ref.name || ref.label || ref.entryId || ref.structureId || "") : "";
+      if (!label && ref && ref.jobId) label = String(ref.jobId);
+      if (!label && structureSourceKind) label = String(structureSourceKind);
+      topbarContext.textContent = label ? "当前结构：" + label : "当前分子 / 构象：未选择结构";
+      topbarContext.setAttribute("data-acp-topbar-context", label ? "structure" : "empty");
+    }
+
+    function setTopbarStatus(text, isError) {
+      if (!topbarStatus) return;
+      topbarStatus.textContent = text || "";
+      topbarStatus.hidden = !text;
+      topbarStatus.className = "acp-mod-viewer-topbar-status" + (isError ? " is-error" : "");
+    }
+
+    /**
+     * 导入结构 opens the ONE structure-import modal (file / paste / task /
+     * RPH-P, preview then confirm). The viewer never replaces the current
+     * molecule from a closed dialog.
+     */
+    function openImportModalFromViewer(triggerEl) {
+      var table = window.ACPNextModules;
+      var entry = table && table["structure-import"];
+      var api = entry && entry.api ? entry.api : null;
+      if (!api || typeof api.openModal !== "function") {
+        setTopbarStatus("导入模块不可用：structure-import 未注册", true);
+        return null;
+      }
+      return api.openModal({
+        // Reuse the viewer's injected request seam when present (tests / hosts).
+        request: typeof deps.request === "function" ? deps.request : undefined,
+        context: context,
+        triggerEl: triggerEl || null,
+        onConfirm: function (ref) { onImportModalConfirm(ref); },
+        onClose: function (info) {
+          setTopbarStatus("已关闭导入窗口：当前结构未改变。", false);
+          return info;
+        }
+      });
+    }
+
+    function onImportModalConfirm(ref) {
+      if (!alive || !ref) return { ok: false, code: "E_NO_REF" };
+      var format = String(ref.format || ref.detection || "auto").toLowerCase();
+      var asset = ref.asset && typeof ref.asset === "object" ? ref.asset : {};
+      var content = String(ref.content == null ? "" : ref.content);
+      if (format === "smiles" || format === "smi" || format === "mol" || format === "sdf" || format === "molfile") {
+        // 3D needs coordinates. A SMILES/MOL document has none in the viewer;
+        // say so and keep the 2D workspace as the place that accepts it.
+        setTopbarStatus("二维文档（" + format + "）不含三维坐标：请到 2D 绘制工作区编辑，或提供 XYZ。", true);
+        return { ok: false, code: "E_NO_GEOMETRY" };
+      }
+      var xyz = asset.xyz ? String(asset.xyz) : "";
+      if (!xyz) {
+        setTopbarStatus("导入内容没有几何数据：未替换当前结构。", true);
+        return { ok: false, code: "E_NO_GEOMETRY" };
+      }
+      var refOut = { kind: "inline-xyz", text: xyz, source: "structure-import-modal", name: ref.filename || "导入结构" };
+      var cmds = shellCommands();
+      if (cmds && typeof cmds.openStructure === "function") {
+        try { cmds.openStructure(refOut); } catch (error) { loadRef(refOut); }
+      } else {
+        loadRef(refOut);
+      }
+      setTopbarStatus("已导入结构并预览：" + (ref.filename || "导入结构"), false);
+      return { ok: true, ref: refOut };
+    }
+
+    /* 2D 视图: a read-only depiction drawer. The 2D shown here is the SERVER's
+     * depiction when the reference carries one; otherwise the drawer says so and
+     * points at the drawing workspace. No client-side structure rendering. */
+    function toggle2dView(force) {
+      if (!view2d) return null;
+      var next = typeof force === "boolean" ? force : view2d.hidden;
+      view2d.hidden = !next;
+      if (next) render2dView();
+      return next;
+    }
+
+    function render2dView() {
+      if (!view2dBody) return;
+      var clear = typeof view2dBody.replaceChildren === "function"
+        ? function () { view2dBody.replaceChildren(); }
+        : function () { view2dBody.textContent = ""; };
+      clear();
       var doc = window.document;
+      var depiction = currentRef && typeof currentRef.depiction === "string" ? currentRef.depiction : "";
+      if (depiction) {
+        // Server-generated depiction (contract §4: 网络中的 2D 来自服务端 depiction).
+        var holder = doc.createElement("div");
+        holder.className = "acp-mod-viewer-2d-depiction";
+        holder.setAttribute("data-acp-2d-depiction", "server");
+        holder.innerHTML = depiction;
+        view2dBody.appendChild(holder);
+        if (view2dStatus) {
+          view2dStatus.textContent = "二维结构来自服务端 depiction（只读）。";
+          view2dStatus.hidden = false;
+        }
+        return;
+      }
+      var empty = doc.createElement("p");
+      empty.className = "acp-mod-viewer-2d-empty";
+      empty.setAttribute("data-acp-2d-depiction", "absent");
+      empty.textContent = "暂无服务端二维结构（depiction）：此视图不自行推断二维结构。二维编辑请使用绘制工作区。";
+      view2dBody.appendChild(empty);
+      var openBtn = doc.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "acp-mod-viewer-2d-open";
+      openBtn.setAttribute("data-acp-2d-open", "drawing");
+      openBtn.textContent = "在 2D 绘制工作区打开";
+      openBtn.addEventListener("click", function () {
+        var cmds = shellCommands();
+        if (cmds && typeof cmds.startResearch === "function") {
+          cmds.startResearch({ source: "molecule-viewer:2d-view", structureRef: currentRef || null });
+        }
+      });
+      view2dBody.appendChild(openBtn);
+      if (view2dStatus) {
+        view2dStatus.textContent = "";
+        view2dStatus.hidden = true;
+      }
+    }
+
+    function onTopbarAction(id) {
+      if (!alive) return;
+      var cmds = shellCommands();
+      if (id === "draw") {
+        if (cmds && typeof cmds.startResearch === "function") {
+          cmds.startResearch({ source: "molecule-viewer:draw" });
+        } else {
+          setTopbarStatus("绘制入口不可用：shell commands.startResearch 未注入。", true);
+        }
+        return;
+      }
+      if (id === "import") {
+        openImportModalFromViewer(topbar ? topbar.querySelector("[data-acp-topbar='import']") : null);
+        return;
+      }
+      if (id === "measure") {
+        if (typeof onMeasurementToggle === "function") onMeasurementToggle();
+        return;
+      }
+      if (id === "view2d") {
+        toggle2dView();
+        return;
+      }
+    }
+
+    function buildTopbar(doc) {
+      topbar = doc.createElement("div");
+      topbar.className = "acp-mod-viewer-topbar";
+      topbar.setAttribute("data-acp-viewer-topbar", "1");
+      topbar.setAttribute("role", "toolbar");
+      topbar.setAttribute("aria-label", "当前分子 / 构象与结构操作");
+
+      topbarContext = doc.createElement("p");
+      topbarContext.className = "acp-mod-viewer-topbar-context";
+      topbarContext.setAttribute("data-acp-topbar-context", "empty");
+      topbarContext.setAttribute("role", "status");
+      topbarContext.setAttribute("aria-live", "polite");
+      topbarContext.textContent = "当前分子 / 构象：未选择结构";
+      topbar.appendChild(topbarContext);
+
+      topbar.appendChild(topbarButton(doc, "draw", "绘制分子", "✎"));
+      topbar.appendChild(topbarButton(doc, "import", "导入结构", "⇪"));
+      topbar.appendChild(topbarButton(doc, "measure", "测量", "↔"));
+      topbar.appendChild(topbarButton(doc, "view2d", "2D 视图", "▦"));
+
+      topbarStatus = doc.createElement("p");
+      topbarStatus.className = "acp-mod-viewer-topbar-status";
+      topbarStatus.setAttribute("role", "status");
+      topbarStatus.hidden = true;
+      topbar.appendChild(topbarStatus);
+      root.appendChild(topbar);
+
+      // 2D read-only drawer (server depiction only; never a second 3D scene).
+      view2d = doc.createElement("aside");
+      view2d.className = "acp-mod-viewer-2d";
+      view2d.setAttribute("data-acp-viewer-2d", "1");
+      view2d.setAttribute("aria-label", "二维视图");
+      view2d.hidden = true;
+      var head = doc.createElement("div");
+      head.className = "acp-mod-viewer-2d-head";
+      var title = doc.createElement("span");
+      title.textContent = "2D 视图（只读）";
+      var close = doc.createElement("button");
+      close.type = "button";
+      close.className = "acp-mod-viewer-2d-close";
+      close.setAttribute("aria-label", "关闭二维视图");
+      close.textContent = "×";
+      close.addEventListener("click", function () { toggle2dView(false); });
+      head.appendChild(title);
+      head.appendChild(close);
+      view2d.appendChild(head);
+      view2dStatus = doc.createElement("p");
+      view2dStatus.className = "acp-mod-viewer-2d-status";
+      view2dStatus.setAttribute("role", "status");
+      view2dStatus.hidden = true;
+      view2d.appendChild(view2dStatus);
+      view2dBody = doc.createElement("div");
+      view2dBody.className = "acp-mod-viewer-2d-body";
+      view2d.appendChild(view2dBody);
+      root.appendChild(view2d);
+    }
+
+    function buildDom() {      var doc = window.document;
       if (!doc || typeof doc.createElement !== "function") {
         throw new Error("molecule-viewer: document 不可用");
       }
@@ -3721,8 +3957,9 @@
         if (currentRef && currentRef.jobId) window.ACPShell.commands.openTask({ jobId: currentRef.jobId, attempt: currentRef.attempt });
       }); root.appendChild(energyReturn);
 
-
-
+      // P2: the 3D main-interface toolbar is the LAST root child on purpose —
+      // the frozen children[0]=canvas / [1]=overlay / ... contract is unchanged.
+      buildTopbar(doc);
 
       host.appendChild(root);
       renderMeasurementPanel();
@@ -3735,6 +3972,26 @@
       error: { text: "结构加载失败", i18n: "next.viewer.errorTitle" },
     };
 
+    /**
+     * P2: the three failure states are DISTINCT (design plan §三):
+     *   webgl    — the environment cannot provide a WebGL context;
+     *   geometry — the document loaded but carries no usable geometry;
+     *   load     — the fetch/parse of the structure itself failed.
+     * The root attribute is the machine-readable state; the copy follows it.
+     */
+    function failureKind(detail) {
+      var text = String(detail == null ? "" : detail);
+      if (/webgl|web gl|context lost|no gl|3dmol/i.test(text)) return "webgl";
+      if (/no geometry|没有几何|几何|atoms?|原子|empty structure|结构为空|未解析到/i.test(text)) return "geometry";
+      return "load";
+    }
+
+    var FAILURE_COPY = {
+      webgl: { text: "当前环境不支持 WebGL，无法显示三维结构", i18n: "next.viewer.errorWebgl" },
+      geometry: { text: "结构没有可显示的几何数据", i18n: "next.viewer.errorGeometry" },
+      load: { text: "结构加载失败", i18n: "next.viewer.errorTitle" }
+    };
+
     function setState(name, detail) {
       if (!root) return;
       ready = name === "ready";
@@ -3743,9 +4000,18 @@
         resultSource.textContent = currentRef ? String(currentRef.name || currentRef.label || currentRef.entryId || currentRef.structureId || "结构") + (currentRef.jobId ? " · 来源 " + currentRef.jobId : "") : "";
         resultSource.title = JSON.stringify(currentRef || {});
       }
+      updateTopbarContext();
+
+      var failure = "";
+      if (name === "error") {
+        failure = failureKind(detail);
+        root.setAttribute("data-acp-viewer-failure", failure);
+      } else {
+        root.setAttribute("data-acp-viewer-failure", "");
+      }
 
       root.setAttribute("data-acp-module-state", name);
-      var copy = COPY[name] || COPY.empty;
+      var copy = name === "error" ? (FAILURE_COPY[failure] || COPY.error) : (COPY[name] || COPY.empty);
       msgEl.textContent = copy.text;
       msgEl.setAttribute("data-i18n", copy.i18n);
       if (detail) {
@@ -3974,6 +4240,21 @@
 
     /* --------------------------- scene ownership ------------------------- */
 
+    /** P2: an explicit capability probe so "no WebGL" is not reported as a
+     *  generic load failure. Never throws. */
+    function webglAvailable() {
+      try {
+        var probeDoc = window.document;
+        if (!probeDoc || typeof probeDoc.createElement !== "function") return false;
+        var probe = probeDoc.createElement("canvas");
+        if (!probe || typeof probe.getContext !== "function") return false;
+        var gl = probe.getContext("webgl2") || probe.getContext("webgl") || probe.getContext("experimental-webgl");
+        return !!gl;
+      } catch (error) {
+        return false;
+      }
+    }
+
     function ensureScene() {
       if (scene) return scene;
       var viz = window.ACPVisualization;
@@ -3987,6 +4268,7 @@
       if (!scene) {
         var lib = viz.mol3d;
         var libReady = lib && typeof lib.isAvailable === "function" && lib.isAvailable();
+        if (!libReady && !webglAvailable()) throw new Error("WebGL 不可用：当前环境无法创建 3D 画布");
         throw new Error(libReady ? "3D 场景创建失败" : "3D 组件尚未就绪，请稍后重试");
       }
       return scene;
@@ -4040,6 +4322,13 @@
       try {
         resetMeasurements();
         measurementGeometryStale = false;
+        if (!frame || !Array.isArray(frame.atoms) || !frame.atoms.length) {
+          // A document without usable geometry is its OWN state (P2): it is not
+          // a WebGL failure and not a transport failure.
+          currentFrame = null;
+          setState("error", "结构没有几何数据（atoms 为空）");
+          return;
+        }
         currentFrame = frame;
         ensureScene();
         scene.clearScene();
@@ -4199,6 +4488,8 @@
       var hadLocalEdits = hasLocalEditGeometry();
       resetVibration();
       resetMeasurements();
+      if (view2d && !view2d.hidden) toggle2dView(false);
+      setTopbarStatus("");
       if (hadLocalEdits) rebuildOriginalFrameGeometry();
       if (overlayState.active || overlayState.loading || overlayModelToken) clearOverlay(false);
       generation += 1;
@@ -4582,6 +4873,19 @@
         cleanupMount();
         removeDom();
         host = null;
+      },
+
+      // P2 test seams: explicit actions plus pure reads (no state leaks).
+      _onImportModalConfirm: onImportModalConfirm,
+      _toggle2dView: function (force) { return toggle2dView(force); },
+      _failureKind: failureKind,
+      _topbar: function () {
+        return { topbar: topbar, context: topbarContext, status: topbarStatus, view2d: view2d };
+      },
+      _setView2dDepiction: function (svg) {
+        if (currentRef) currentRef.depiction = svg == null ? "" : String(svg);
+        if (view2d && !view2d.hidden) render2dView();
+        return currentRef ? currentRef.depiction : "";
       },
     };
 

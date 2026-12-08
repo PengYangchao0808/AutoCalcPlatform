@@ -3,7 +3,9 @@
  * Deterministic asset build for @acp/dsh-panels — no bundler, no deps.
  *
  * Input : <repo>/frontend/next/index.html (the classic entry) + the files it
- *         references + <plugin>/client/ (mount.js, optional adapters/).
+ *         references + <repo>/frontend/js/vendor/ketcher/** (the 2D editor SPA,
+ *         copied verbatim under vendor/ketcher/) + <plugin>/client/. 3Dmol is
+ *         copied verbatim as well; other /js/vendor/ scripts are skipped.
  * Output: <plugin>/assets/  (committed build product)
  *
  * Determinism rules: LF line endings everywhere, no timestamps, no absolute
@@ -39,6 +41,13 @@ const GENERATED_BY = 'frontend/dsh-plugin/scripts/build.mjs';
 const VENDOR_SOURCE = 'js/vendor/3Dmol-2.5.5.min.js';
 const VENDOR_TARGET = 'vendor/3Dmol-2.5.5.min.js';
 
+/* Ketcher (2D editor) is a vendored static SPA: its iframe entry and every
+ * relative ./static/** asset it loads must be served from the plugin asset
+ * route. The whole tree is copied verbatim under vendor/ketcher/, preserving
+ * the relative layout index.html depends on. */
+const KETCHER_SOURCE = 'js/vendor/ketcher';
+const KETCHER_TARGET = 'vendor/ketcher';
+
 // The network renderer needs Cytoscape in each private mount scope. Keep the
 // separately injected 3Dmol out of core and omit the unused ELK engine here.
 const SCOPED_NETWORK_VENDOR = '/js/vendor/cytoscape-3.34.4.min.js';
@@ -48,8 +57,37 @@ const SCOPED_NETWORK_VENDOR = '/js/vendor/cytoscape-3.34.4.min.js';
 const toLf = (text) => text.replace(/\r\n?/g, '\n');
 const sha256 = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
 
+/** Locale-independent string order (`<`), for deterministic file lists. */
+const comparePaths = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
 function readText(absPath) {
   return toLf(fs.readFileSync(absPath, 'utf8'));
+}
+
+/**
+ * Every regular file under `root` as POSIX-style paths, relative to `root` and
+ * sorted, so two runs (and two machines) enumerate the same list. Directory
+ * symlinks are not followed; nested directories are walked.
+ * @param {string} root
+ * @returns {string[]}
+ */
+function listFiles(root) {
+  const found = [];
+  const walk = (current) => {
+    const entries = fs.readdirSync(current, { withFileTypes: true })
+      .sort((a, b) => comparePaths(a.name, b.name));
+    for (const entry of entries) {
+      const absolute = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        walk(absolute);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      found.push(path.relative(root, absolute).split(path.sep).join('/'));
+    }
+  };
+  walk(root);
+  return found.sort(comparePaths);
 }
 
 function mediaTypeFor(relPath) {
@@ -322,6 +360,26 @@ function buildAssets(options) {
   if (!fs.existsSync(vendorSource)) throw new Error(`build: missing vendor source ${VENDOR_SOURCE}`);
   files.set(VENDOR_TARGET, fs.readFileSync(vendorSource));
 
+  /* Ketcher 2D editor: the standalone build is a static SPA. Copy the whole
+   * tree byte-for-byte so the iframe entry (vendor/ketcher/index.html) and the
+   * ./static/js/**.js + ./static/css/**.css it loads all resolve under the same
+   * asset base. Files are read as Buffer: the largest chunks are >20 MB and
+   * must never be decoded as text. Only the file list is normalised (sorted,
+   * POSIX separators); the bytes are the third-party artifact. */
+  const ketcherSource = path.join(FRONTEND_ROOT, KETCHER_SOURCE);
+  if (!fs.existsSync(ketcherSource)) throw new Error(`build: missing Ketcher vendor tree ${KETCHER_SOURCE}`);
+  const ketcherFiles = listFiles(ketcherSource);
+  if (ketcherFiles.length === 0) throw new Error(`build: Ketcher vendor tree is empty (${KETCHER_SOURCE})`);
+  let ketcherBytes = 0;
+  for (const rel of ketcherFiles) {
+    const buffer = fs.readFileSync(path.join(ketcherSource, rel));
+    ketcherBytes += buffer.length;
+    files.set(`${KETCHER_TARGET}/${rel}`, buffer);
+  }
+  if (!files.has(`${KETCHER_TARGET}/index.html`)) {
+    throw new Error(`build: Ketcher vendor tree has no index.html (${KETCHER_SOURCE})`);
+  }
+
   /* Client half: copied verbatim when present, stubbed when a sibling
    * workstream has not landed it yet — a missing mount must not fail the build,
    * but it must be visible in the manifest. */
@@ -365,6 +423,14 @@ function buildAssets(options) {
     css: cssRels,
     mount: mountState,
     vendor: [{ path: VENDOR_SOURCE, target: VENDOR_TARGET }],
+    /* Bundled 2D editor tree: a summary only — every file is also a normal
+     * manifest entry above, so per-file size/hash/media_type stay authoritative. */
+    ketcher: {
+      source: KETCHER_SOURCE,
+      target: KETCHER_TARGET,
+      file_count: ketcherFiles.length,
+      bytes: ketcherBytes,
+    },
     adapters: adapterRels,
     skipped,
   };
@@ -465,7 +531,8 @@ function main(argv) {
     writeTree(options.out, files);
     process.stdout.write(
       `built ${files.size} files -> ${path.relative(FRONTEND_ROOT, options.out) || options.out} `
-        + `(digest ${manifest.digest.slice(0, 16)}, mount: ${manifest.mount})\n`,
+        + `(digest ${manifest.digest.slice(0, 16)}, mount: ${manifest.mount}, `
+        + `ketcher: ${manifest.ketcher.file_count} files/${manifest.ketcher.bytes} bytes)\n`,
     );
     return 0;
   }

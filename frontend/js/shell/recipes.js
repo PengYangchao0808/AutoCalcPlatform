@@ -33,12 +33,12 @@ ACPShell.recipes = (function () {
   function recipe(id, panels) { return { id: id, workspaceId: id, panels: panels }; }
   var RECIPES = {
     research: recipe("research", [{ instanceId: "research-network", moduleId: "reaction-network", slot: "main", titleKey: "shell.module.reaction_network", loading: "canvas", binding: "follow-focus", flush: true }]),
-    // ACP3 A-PR7 / UI-05a (§13.16.5): the Canvas surface hosts the REAL import
-    // panel inside the `research-canvas` shell. The shell therefore has ONE
-    // panel for this route — the canvas — and the canvas mounts
-    // structure-import itself, so the draft/undo/dirty state it keeps belongs to
-    // the surface instead of to a sibling panel. `structure.import` stays
-    // provided so `commands.startResearch` still resolves this route.
+    // ACP3 A-PR7 / UI-05a (§13.16.5) + P2 (2026-12-03): the Canvas surface hosts
+    // the REAL 2D drawing workspace — the canvas mounts `structure-editor` (the
+    // local fixed Ketcher build) and keeps the draft/undo/dirty state plus the
+    // parse → `POST /api/v2/chemistry/import` seam. `structure.import` and
+    // `structure.edit` stay provided so `commands.startResearch` still resolves
+    // this route.
     drawing: recipe("drawing", [{ instanceId: "research-canvas", moduleId: "research-canvas", slot: "main", titleKey: "shell.module.research_canvas", loading: "card", binding: "follow-focus", flush: true }]),
     molecular: recipe("molecular", [Object.assign({}, VIEWER, { slot: "main" })]),
     /*

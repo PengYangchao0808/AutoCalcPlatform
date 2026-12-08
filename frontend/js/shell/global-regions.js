@@ -203,6 +203,12 @@ ACPShell.globalRegions = (function () {
     var open = openBtn(); if (open && open.focus) open.focus();
   }
   function openTasks() {
+    // Single-layer rule (ACP-NEXT §4 弹层): a menu/dialog/panel and the task
+    // drawer never stack. Opening the drawer dismisses the shell overlay.
+    var mgr = window.ACPShell && ACPShell.overlayManager;
+    if (mgr && typeof mgr.isOpen === "function" && typeof mgr.closeAll === "function" && mgr.isOpen()) {
+      mgr.closeAll({ restoreFocus: false, reason: "task-drawer" });
+    }
     // An explicit open is the user's wish and outranks a policy default; the
     // next surface change re-applies that surface's own policy.
     userOverride = true;

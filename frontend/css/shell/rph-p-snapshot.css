@@ -1,0 +1,350 @@
+/*
+ * ACP Next Shell — external RPH-P snapshot source chrome (ACP-NEXT P4).
+ *
+ * The picker modal and the provenance banner only. Every colour comes from a
+ * `--next-*` role (or from a base palette channel through rgba()), so the light
+ * theme reaches this layer without a second stylesheet; no literal colour is
+ * declared here. Layout is a plain fixed layer: the banner sits below the
+ * topbar (height measured by JS, `--next-topbar-h` as the no-JS fallback) and
+ * the modal is centred, becoming a bottom sheet on a narrow pane.
+ */
+
+/* ── external-snapshot banner ───────────────────────────────────────────── */
+
+.acp-rph-p-banner {
+  position: fixed;
+  top: var(--next-topbar-h);
+  left: 0;
+  right: 0;
+  z-index: var(--next-z-dock);
+  display: flex;
+  align-items: center;
+  gap: var(--next-space-3);
+  min-height: var(--next-control-secondary-h);
+  padding: var(--next-space-1) var(--next-space-4);
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  border-bottom: 1px solid var(--next-warn);
+  border-left: 3px solid var(--next-warn);
+  box-shadow: var(--next-shadow-pop);
+  font-family: var(--next-font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.acp-rph-p-banner-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.acp-rph-p-banner-close,
+.acp-rph-p-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--next-control-ghost-h);
+  height: var(--next-control-ghost-h);
+  padding: 0;
+  border: 1px solid var(--next-border);
+  border-radius: var(--next-radius-control);
+  background: transparent;
+  color: var(--next-fg-secondary);
+  font-size: var(--next-icon-size);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.acp-rph-p-banner-close:hover,
+.acp-rph-p-close:hover {
+  color: var(--next-fg);
+  border-color: var(--next-accent-border);
+  background: var(--next-wash);
+}
+
+.acp-rph-p-banner-close:focus-visible,
+.acp-rph-p-close:focus-visible,
+.acp-rph-p-btn:focus-visible,
+.acp-rph-p-item:focus-visible,
+.acp-rph-p-root-input:focus-visible {
+  outline: 2px solid var(--next-focus);
+  outline-offset: 2px;
+}
+
+/* ── picker modal ───────────────────────────────────────────────────────── */
+
+.acp-rph-p-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--next-z-confirm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--next-space-4);
+  background: rgba(var(--black-rgb), 0.62);
+}
+
+.acp-rph-p-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--next-space-3);
+  width: min(620px, 100%);
+  max-height: calc(100vh - var(--next-space-6));
+  overflow: auto;
+  padding: var(--next-space-5);
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-panel);
+  box-shadow: var(--next-shadow-pop);
+  font-family: var(--next-font-ui);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.acp-rph-p-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--next-space-3);
+}
+
+.acp-rph-p-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.acp-rph-p-note {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+}
+
+.acp-rph-p-root {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--next-space-2);
+  min-width: 0;
+}
+
+.acp-rph-p-root-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--next-space-1);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.acp-rph-p-root-caption {
+  color: var(--next-fg-secondary);
+  font-size: 11px;
+}
+
+.acp-rph-p-root-input {
+  width: 100%;
+  height: var(--next-control-secondary-h);
+  padding: 0 var(--next-space-2);
+  background: var(--next-bg-canvas);
+  color: var(--next-fg);
+  border: 1px solid var(--next-border);
+  border-radius: var(--next-radius-control);
+  font-family: var(--next-font-number);
+  font-size: 12px;
+}
+
+.acp-rph-p-btn {
+  flex: none;
+  height: var(--next-control-secondary-h);
+  padding: 0 var(--next-space-3);
+  border: 1px solid var(--next-border);
+  border-radius: var(--next-radius-control);
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  font-family: var(--next-font-ui);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.acp-rph-p-btn:hover {
+  border-color: var(--next-accent-border);
+}
+
+.acp-rph-p-btn--primary {
+  background: var(--next-accent-soft);
+  border-color: var(--next-accent-border);
+}
+
+.acp-rph-p-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.acp-rph-p-status {
+  min-height: var(--next-space-4);
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+}
+
+.acp-rph-p-status.is-loading {
+  color: var(--next-fg);
+}
+
+.acp-rph-p-status.is-error {
+  color: var(--next-danger);
+}
+
+.acp-rph-p-status.is-empty {
+  color: var(--next-fg-tertiary);
+}
+
+.acp-rph-p-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--next-space-2);
+  max-height: 44vh;
+  overflow: auto;
+}
+
+.acp-rph-p-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--next-space-3);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--next-space-2) var(--next-space-3);
+  text-align: left;
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  border: 1px solid var(--next-border);
+  border-radius: var(--next-radius-object);
+  font-family: var(--next-font-ui);
+}
+
+.acp-rph-p-item:hover {
+  border-color: var(--next-accent-border);
+  background: var(--next-wash);
+}
+
+.acp-rph-p-item:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.acp-rph-p-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.acp-rph-p-item-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--next-space-2);
+}
+
+.acp-rph-p-item-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.acp-rph-p-item-meta {
+  color: var(--next-fg-secondary);
+  font-family: var(--next-font-number);
+  font-size: 11px;
+}
+
+.acp-rph-p-item-path {
+  color: var(--next-fg-tertiary);
+  font-family: var(--next-font-number);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acp-rph-p-item-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--next-space-1);
+  flex: 0 0 auto;
+}
+
+.acp-rph-p-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--next-space-2);
+}
+
+/* ── narrow pane: the dialog becomes a bottom sheet ─────────────────────── */
+
+@media (max-width: 520px) {
+  .acp-rph-p-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .acp-rph-p-dialog {
+    width: 100%;
+    max-height: 88vh;
+    border-radius: var(--next-radius-panel) var(--next-radius-panel) 0 0;
+    border-bottom: 0;
+    padding: var(--next-space-4);
+  }
+
+  .acp-rph-p-root {
+    flex-wrap: wrap;
+  }
+
+  .acp-rph-p-root-label {
+    flex-basis: 100%;
+  }
+
+  .acp-rph-p-banner {
+    padding: var(--next-space-1) var(--next-space-2);
+    font-size: 12px;
+  }
+}
+
+/* Compact footer placement for external RPH-P read-only badge */
+.rcs-status-rphp {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+.rcs-status-rphp[hidden] {
+  display: none !important;
+}
+.rcs-status-rphp .acp-rph-p-banner {
+  position: static;
+  min-height: 20px;
+  padding: 0 8px;
+  gap: 6px;
+  border: 1px solid var(--next-warn);
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: 11px;
+  line-height: 18px;
+  background: transparent;
+}
+.rcs-status-rphp .acp-rph-p-banner-text::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--next-warn);
+  vertical-align: middle;
+}
+.rcs-status-rphp .acp-rph-p-banner-close {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  font-size: 13px;
+}

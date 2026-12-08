@@ -513,13 +513,10 @@ module.exports.register = async function (h) {
     assertEq(P.layout.getCurrentWorkspace(), "research", "a project always lands on Network");
     assertEq(P.researchNavigation.isGuide(), false, "an empty project does not bounce back to Guide");
     assertEq(P.researchNavigation.getState().primaryView, "chemical-network");
-    // The empty-project affordance lives INSIDE Network (shell strip), and it
-    // never claims the project is empty — that fact belongs to the network view.
-    assertEq(projectRun.dom.strip.hidden, false);
-    assertEq(projectRun.dom.strip.getAttribute("data-strip-kind"), "first-object");
-    const stripText = projectRun.dom.strip.children[1].textContent;
-    assertEq(stripText, "绘制/导入第一项研究对象");
-    assert(projectRun.dom.strip.children[0].textContent.indexOf("该项目暂无结构") === -1, "the shell never claims project emptiness");
+    // Empty project stays in Network without a redundant "first object" strip
+    // duplicating the empty workspace hub inside Network.
+    assertEq(projectRun.dom.strip.hidden, true);
+    assertEq(projectRun.dom.strip.getAttribute("data-strip-kind"), null);
 
     // Selecting a project later leaves the Guide and lands on Network.
     const later = setup({});

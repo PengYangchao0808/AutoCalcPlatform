@@ -5,6 +5,7 @@ var setInterval = window.setInterval, clearInterval = window.clearInterval;
 var fetch = function () { return window.fetch.apply(window, arguments); };
 var ACPAdapters = window.ACPAdapters = {};
 var ACPClient = window.ACPClient = {};
+var ACPDiagnostics = window.ACPDiagnostics = {};
 var ACPGeometryStore = window.ACPGeometryStore = {};
 var ACPNetworkCache = window.ACPNetworkCache = {};
 var ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics = {};
@@ -14,6 +15,7 @@ var ACPNextPlanPreview = window.ACPNextPlanPreview = {};
 var ACPNextReactionNetwork = window.ACPNextReactionNetwork = {};
 var ACPNextTaskConfigModel = window.ACPNextTaskConfigModel = {};
 var ACPResultTools = window.ACPResultTools = {};
+var ACPRphPSnapshotSource = window.ACPRphPSnapshotSource = {};
 var ACPShell = window.ACPShell = {};
 var ACPView = window.ACPView = {};
 var ACPViewFixtures = window.ACPViewFixtures = {};
@@ -130,6 +132,7 @@ ACPAdapters.dsh.env = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -139,6 +142,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -397,6 +401,7 @@ ACPAdapters.dsh.baseUrl = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -406,6 +411,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -559,6 +565,7 @@ ACPAdapters.dsh.restrictedClient = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -568,6 +575,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -1036,6 +1044,7 @@ ACPAdapters.dsh.theme = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -1045,6 +1054,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -1330,6 +1340,7 @@ ACPAdapters.dsh.focusBridge = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -1339,6 +1350,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -1503,6 +1515,7 @@ ACPShell.env = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -1512,6 +1525,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -1663,6 +1677,7 @@ ACPClient.transport = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -1672,6 +1687,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -1826,6 +1842,7 @@ ACPClient.store = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -1835,6 +1852,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -1988,6 +2006,7 @@ ACPWorkbench.contracts.taskView = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -1997,6 +2016,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -2444,6 +2464,7 @@ ACPWorkbench.contracts.experience = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -2453,6 +2474,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -2637,6 +2659,7 @@ ACPClient.taskView = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -2646,6 +2669,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -2875,6 +2899,7 @@ ACPClient.jobDetail = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -2884,6 +2909,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -3150,6 +3176,7 @@ ACPClient.events = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -3159,6 +3186,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -3578,6 +3606,7 @@ ACPClient.eventInvalidation = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -3587,6 +3616,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -3836,6 +3866,7 @@ ACPClient.polling = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -3845,6 +3876,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -4040,6 +4072,7 @@ ACPClient.jobCommands = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -4049,6 +4082,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -4122,6 +4156,7 @@ ACPClient.frameCandidates = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -4131,6 +4166,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -4400,6 +4436,7 @@ ACPClient.wizardEndpoints = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -4409,6 +4446,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -4913,6 +4951,7 @@ ACPClient.science = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -4922,6 +4961,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -5677,6 +5717,7 @@ ACPClient.chemistryGraph = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -5686,6 +5727,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -6137,6 +6179,7 @@ ACPClient.chemistryPreview = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -6146,6 +6189,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -6532,6 +6576,7 @@ ACPClient.research = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -6541,6 +6586,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -7017,6 +7063,7 @@ ACPClient.researchCommands = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -7026,6 +7073,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -7127,6 +7175,7 @@ ACPClient.systemEndpoints = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -7136,6 +7185,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -7207,6 +7257,7 @@ ACPClient.projectFiles = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -7216,6 +7267,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -7317,6 +7369,42 @@ ACPShell.i18n = (function () {
       "shell.project.load_failed": "项目列表加载失败：{message}",
       "shell.project.refresh": "刷新项目列表",
       "shell.project.retry": "重试项目列表",
+      // ACP-NEXT P4 (2026-12-03): external RPH-P snapshot source. The read-only
+      // projection is not an ACP project; the banner states that boundary.
+      "rph_p.picker.title": "导入 RPH 结果",
+      "rph_p.picker.root": "结果目录",
+      "rph_p.picker.root_hint": "扫描 RPH 快照、批次目录或机理图，登记为独立的 ACP 项目",
+      "rph_p.picker.root_placeholder": "留空扫描默认全部 RPH 目录，或输入本地目录路径…",
+      "rph_p.picker.refresh": "扫描",
+      "rph_p.picker.close": "关闭",
+      "rph_p.picker.loading": "正在扫描 RPH 结果…",
+      "rph_p.picker.projecting": "正在登记独立项目…",
+      "rph_p.picker.empty": "该目录下未发现 RPH 结果。",
+      "rph_p.picker.count": "共发现 {count} 项 RPH 结果",
+      "rph_p.picker.error": "RPH 扫描失败：{message}",
+      "rph_p.picker.project_error": "RPH 登记失败：{message}",
+      "rph_p.picker.batch": "记录 {records} · 体系 {systems}",
+      "rph_p.picker.generated": "更新于 {time}",
+      "rph_p.picker.open": "登记并打开",
+      "rph_p.picker.open_existing": "打开已登记项目",
+      "rph_p.picker.register_all": "全部登记为独立项目",
+      "rph_p.picker.mode_batch": "整批建独立项目",
+      "rph_p.picker.mode_system": "按体系拆分建项目",
+      "rph_p.picker.registered_count": "已登记 {count} 个项目",
+      "rph_p.picker.register_done": "已登记 {created} 个新项目（已存在 {existing}，更新 {updated}）",
+      "rph_p.picker.preset_all": "全部默认目录",
+      "rph_p.picker.preset_snapshot": "RPH-P 快照",
+      "rph_p.picker.preset_v5": "RPH .v5_local",
+      "rph_p.picker.kind.rphp_snapshot": "RPH-P 快照",
+      "rph_p.picker.kind.rph_batch": "RPH 批次",
+      "rph_p.picker.kind.rph_m0_graph": "RPH 机理图",
+      "rph_p.banner.text": "外部 RPH-P 快照 · 未写入 ACP 项目 · 非实时任务数据",
+      "rph_p.banner.close": "关闭外部快照",
+      "rph_p.source.name": "RPH-P 快照",
+      "rph_p.error.transport": "ACP 传输层不可用，无法读取 RPH 结果。",
+      "rph_p.error.not_active": "RPH-P 快照未激活，无法读取图。",
+      "rph_p.error.project_mismatch": "当前激活的是外部 RPH-P 快照（{id}）；请先关闭快照横幅再打开 ACP 项目。",
+      "rph_p.error.invalid": "RPH-P 投影响应不符合 acp3.rph-p.projection.v1。",
       "next.files.title": "文件",
       "next.files.crumb_root": "项目根目录",
       "next.files.pick_project": "请先在顶栏选择项目。",
@@ -7388,7 +7476,7 @@ ACPShell.i18n = (function () {
       "shell.surface.none": "未选择界面",
       "shell.surface.canvas": "绘图与导入",
       "shell.surface.canvas.short": "绘图",
-      "shell.surface.canvas.desc": "记录结构与假设；绘制器未接入时先导入真实结构",
+      "shell.surface.canvas.desc": "绘制分子结构或从文件 / RPH 导入",
       "shell.surface.network": "化学网络",
       "shell.surface.network.short": "网络",
       "shell.surface.network.desc": "项目里的对象、假设与证据缺口（已选项目的默认研究主页）",
@@ -7415,7 +7503,7 @@ ACPShell.i18n = (function () {
       "shell.conn.online": "已连接",
       "shell.conn.offline": "异常",
       "shell.conn.retry": "重试连接",
-      "shell.theme.dark_only": "仅深色可用",
+      "shell.theme.toggle": "切换明暗主题",
       // shell — panels / slots
       "shell.panel.reload": "重新加载",
       "shell.panel.close": "关闭面板",
@@ -7628,6 +7716,12 @@ ACPShell.i18n = (function () {
       "next.network.empty": "选择项目后查看项目化学网络。",
       "next.network.empty_hint": "反应网络来自历史 mechanism 研究；现役工作流不产出该数据。",
       "next.network.empty.import": "绘制 / 导入研究对象",
+      "next.network.empty.import_structure": "导入结构",
+      "next.network.empty.import_rph": "导入 RPH 结果",
+      "next.network.empty.draw_hint": "在 2D 编辑器中绘制",
+      "next.network.empty.import_hint": "SMILES · MOL · XYZ · 任务",
+      "next.network.empty.rph_hint": "扫描并登记为独立项目",
+      "next.network.empty.projects_label": "已登记项目",
       "next.network.empty.project": "尚无可展示的网络节点",
       "next.network.loading": "正在读取反应网络…",
       "next.network.disconnected": "未连接：{message}",
@@ -7792,7 +7886,7 @@ ACPShell.i18n = (function () {
       "next.network.renderer.list_only": "画布不可用，已切换为列表视图。",
       "next.network.empty.refresh": "重新读取",
       "next.network.empty.task": "打开当前任务",
-      "next.network.empty.next": "可绘制或导入研究对象；已有历史任务时，请检查项目数据源和结构索引，无需重新计算。",
+      "next.network.empty.next": "绘制分子、导入结构，或将 RPH 结果登记为独立项目。",
       "next.network.aria.graph": "化学网络画布",
       "next.network.aria.list": "化学网络列表",
       "next.network.aria.selected_node": "已选择{layer}：{label}",
@@ -7944,6 +8038,8 @@ ACPShell.i18n = (function () {
       "next.viewer.ready": "",
       "next.viewer.errorTitle": "结构加载失败",
       "next.viewer.errorMessage": "molecule-viewer 模块加载失败，请查看控制台。",
+      "next.viewer.errorGeometry": "结构没有可显示的几何数据",
+      "next.viewer.errorWebgl": "当前环境不支持 WebGL，无法显示三维结构",
       "next.viewer.retry": "重试",
       "next.viewer.catalog_toggle": "结构目录",
       "next.viewer.catalog_loading": "结构目录加载中…",
@@ -9608,14 +9704,23 @@ ACPShell.i18n = (function () {
       "next.guide.errorMessage": "研究引导模块加载失败；请查看控制台。",
       // ── research-canvas (ACP3 UI-05a: the Canvas shell + semantic confirm) ──
       "next.canvas.kicker": "机理绘图 · 本地草稿",
-      "next.canvas.title": "记录结构与假设",
+      "next.canvas.title": "分子草稿",
+      "next.editor.props.title": "文本交换",
+      "next.editor.props.expand": "文本交换",
+      "next.editor.props.collapse": "收起文本交换面板",
+      "next.editor.props.format": "读取格式",
+      "next.editor.props.exchange": "SMILES / MOL 文本",
+      "next.editor.props.placeholder": "输入 SMILES 或 MOL 文本…",
+      "next.editor.action.load_text": "载入画布",
+      "next.editor.action.read_text": "从画布读取",
+      "next.editor.state.read": "已读取 {format}",
       "next.canvas.lead": "导入分子结构，或整理已有计算文件。解析不会启动计算。",
-      "next.canvas.doc.clean": "草稿未修改",
-      "next.canvas.doc.dirty": "草稿已修改（尚未保存到本地）",
+      "next.canvas.doc.clean": "未修改",
+      "next.canvas.doc.dirty": "已修改",
       "next.canvas.action.analyse": "解析研究内容",
       "next.canvas.action.undo": "撤销上一处编辑",
-      "next.canvas.action.save_local": "保存本地草稿",
-      "next.canvas.action.export": "导出草稿",
+      "next.canvas.action.save_local": "保存草稿",
+      "next.canvas.action.export": "导出",
       "next.canvas.action.save_project": "保存到项目",
       "next.canvas.action.confirm_network": "确认并进入网络",
       "next.canvas.state.parsing": "正在由服务端解析结构…",
@@ -9998,6 +10103,42 @@ ACPShell.i18n = (function () {
       "shell.project.load_failed": "Could not load projects: {message}",
       "shell.project.refresh": "Refresh projects",
       "shell.project.retry": "Retry project list",
+      // ACP-NEXT P4 (2026-12-03): external RPH-P snapshot source. Mirrors the
+      // zh-CN block above: same keys, same order, same {vars}.
+      "rph_p.picker.title": "Import RPH results",
+      "rph_p.picker.root": "Result directory",
+      "rph_p.picker.root_hint": "Scan RPH snapshots, batch runs, or mechanism graphs and register them as independent ACP projects",
+      "rph_p.picker.root_placeholder": "Leave blank to scan default RPH locations, or enter a local directory path…",
+      "rph_p.picker.refresh": "Scan",
+      "rph_p.picker.close": "Close",
+      "rph_p.picker.loading": "Scanning RPH results…",
+      "rph_p.picker.projecting": "Registering independent project(s)…",
+      "rph_p.picker.empty": "No RPH results found in this directory.",
+      "rph_p.picker.count": "Found {count} RPH result set(s)",
+      "rph_p.picker.error": "RPH scan failed: {message}",
+      "rph_p.picker.project_error": "RPH registration failed: {message}",
+      "rph_p.picker.batch": "{records} records · {systems} systems",
+      "rph_p.picker.generated": "updated {time}",
+      "rph_p.picker.open": "Register & open",
+      "rph_p.picker.open_existing": "Open project",
+      "rph_p.picker.register_all": "Register all as projects",
+      "rph_p.picker.mode_batch": "1 project per batch",
+      "rph_p.picker.mode_system": "Split by system",
+      "rph_p.picker.registered_count": "{count} registered",
+      "rph_p.picker.register_done": "Registered {created} new project(s) ({existing} existing, {updated} updated)",
+      "rph_p.picker.preset_all": "All defaults",
+      "rph_p.picker.preset_snapshot": "RPH-P snapshots",
+      "rph_p.picker.preset_v5": "RPH .v5_local",
+      "rph_p.picker.kind.rphp_snapshot": "RPH-P Snapshot",
+      "rph_p.picker.kind.rph_batch": "RPH Batch",
+      "rph_p.picker.kind.rph_m0_graph": "RPH Mechanism",
+      "rph_p.banner.text": "External RPH-P snapshot · not written to an ACP project · not live task data",
+      "rph_p.banner.close": "Close external snapshot",
+      "rph_p.source.name": "RPH-P snapshot",
+      "rph_p.error.transport": "The ACP transport is unavailable, so RPH results cannot be read.",
+      "rph_p.error.not_active": "No RPH-P snapshot is active, so the graph cannot be read.",
+      "rph_p.error.project_mismatch": "The active graph is an external RPH-P snapshot ({id}); close the snapshot banner before opening an ACP project.",
+      "rph_p.error.invalid": "The RPH-P projection response is not acp3.rph-p.projection.v1.",
       "next.files.title": "Files",
       "next.files.crumb_root": "Project root",
       "next.files.pick_project": "Select a project in the top bar first.",
@@ -10069,7 +10210,7 @@ ACPShell.i18n = (function () {
       "shell.surface.none": "No surface selected",
       "shell.surface.canvas": "Mechanism canvas",
       "shell.surface.canvas.short": "Canvas",
-      "shell.surface.canvas.desc": "Record structures and hypotheses; import a real structure while the editor is not wired",
+      "shell.surface.canvas.desc": "Draw a molecular structure or import from file / RPH",
       "shell.surface.network": "Chemistry network",
       "shell.surface.network.short": "Network",
       "shell.surface.network.desc": "Objects, hypotheses and evidence gaps in the project (the default study home)",
@@ -10096,7 +10237,7 @@ ACPShell.i18n = (function () {
       "shell.conn.online": "Connected",
       "shell.conn.offline": "Error",
       "shell.conn.retry": "Retry connection",
-      "shell.theme.dark_only": "Dark theme only",
+      "shell.theme.toggle": "Toggle light and dark theme",
       "shell.panel.reload": "Reload",
       "shell.panel.close": "Close panel",
       "shell.panel.follow_focus": "Follows global focus",
@@ -10307,6 +10448,12 @@ ACPShell.i18n = (function () {
       "next.network.empty": "Select a project to inspect its chemistry network.",
       "next.network.empty_hint": "Reaction networks come from legacy mechanism studies; active workflows do not produce them.",
       "next.network.empty.import": "Draw / import a research object",
+      "next.network.empty.import_structure": "Import structure",
+      "next.network.empty.import_rph": "Import RPH results",
+      "next.network.empty.draw_hint": "Draw in 2D editor",
+      "next.network.empty.import_hint": "SMILES · MOL · XYZ · Task",
+      "next.network.empty.rph_hint": "Register batches or systems as projects",
+      "next.network.empty.projects_label": "Registered projects",
       "next.network.empty.project": "No network nodes available",
       "next.network.loading": "Loading reaction network…",
       "next.network.disconnected": "Not connected: {message}",
@@ -10522,7 +10669,7 @@ ACPShell.i18n = (function () {
       "next.network.renderer.list_only": "Canvas unavailable — showing the list view.",
       "next.network.empty.refresh": "Read again",
       "next.network.empty.task": "Open the current task",
-      "next.network.empty.next": "Draw or import a research object. For historical tasks, check the project data source and structure index; no recalculation is needed.",
+      "next.network.empty.next": "Draw a molecule, import a structure, or register RPH results as independent projects.",
       "next.network.aria.graph": "Chemistry network canvas",
       "next.network.aria.list": "Chemistry network list",
       "next.network.aria.selected_node": "Selected {layer}: {label}",
@@ -10619,6 +10766,8 @@ ACPShell.i18n = (function () {
       "next.viewer.ready": "",
       "next.viewer.errorTitle": "Structure failed to load",
       "next.viewer.errorMessage": "molecule-viewer module failed to load — see the console.",
+      "next.viewer.errorGeometry": "The structure has no displayable geometry data",
+      "next.viewer.errorWebgl": "WebGL is not available in this environment — cannot display the 3D structure",
       "next.viewer.retry": "Retry",
       "next.viewer.catalog_toggle": "Structure catalog",
       "next.viewer.catalog_loading": "Loading structure catalog…",
@@ -12275,14 +12424,23 @@ ACPShell.i18n = (function () {
       "next.guide.errorMessage": "The research-guide module failed to load; see the console.",
       // ── research-canvas (ACP3 UI-05a: the Canvas shell + semantic confirm) ──
       "next.canvas.kicker": "Mechanism canvas · local draft",
-      "next.canvas.title": "Record the structure and the hypothesis",
+      "next.canvas.title": "Structure draft",
+      "next.editor.props.title": "Text exchange",
+      "next.editor.props.expand": "Text exchange",
+      "next.editor.props.collapse": "Close text exchange",
+      "next.editor.props.format": "Read format",
+      "next.editor.props.exchange": "SMILES / MOL text",
+      "next.editor.props.placeholder": "Enter SMILES or MOL text…",
+      "next.editor.action.load_text": "Load drawing",
+      "next.editor.action.read_text": "Read drawing",
+      "next.editor.state.read": "Read {format}",
       "next.canvas.lead": "Import a molecular structure or organize calculation files. Parsing does not start a calculation.",
-      "next.canvas.doc.clean": "Draft unmodified",
-      "next.canvas.doc.dirty": "Draft modified (not saved locally yet)",
+      "next.canvas.doc.clean": "Unmodified",
+      "next.canvas.doc.dirty": "Modified",
       "next.canvas.action.analyse": "Parse the research content",
       "next.canvas.action.undo": "Undo the last edit",
-      "next.canvas.action.save_local": "Save the local draft",
-      "next.canvas.action.export": "Export the draft",
+      "next.canvas.action.save_local": "Save draft",
+      "next.canvas.action.export": "Export",
       "next.canvas.action.save_project": "Save to project",
       "next.canvas.action.confirm_network": "Confirm and enter the network",
       "next.canvas.state.parsing": "The server is parsing the structure…",
@@ -12726,6 +12884,7 @@ ACPShell.i18n = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -12735,6 +12894,816 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/shell/diagnostics.js */
+(function () {
+/* ACP Next Shell — host diagnostics ring buffer (ACP-NEXT §4 / P0).
+ *
+ * A read-only record of the two error channels the browser gives a page:
+ * `window.onerror` (`error`) and `unhandledrejection`. The last 50 entries are
+ * kept so a user can open Settings → 诊断 and see what actually failed instead
+ * of guessing whether a layout glitch is a CSS problem or a JS exception.
+ *
+ * The buffer NEVER changes app behaviour: it does not preventDefault, does not
+ * swallow the event, does not retry, and stores only text/metadata (no DOM).
+ * The public object is `window.ACPDiagnostics = {list, count, clear,
+ * subscribe}`; `init()` is called as early as possible from bootstrap.js (and
+ * once more lazily from the Settings section, so a late script load still
+ * captures the next error).
+ *
+ * This file is additive: shell modules never require it, so the shell boots
+ * unchanged when the script tag is absent.
+ */
+window.ACPShell = window.ACPShell || {};
+(function () {
+  "use strict";
+
+  var LIMIT = 50;
+  var MAX_LISTED = 5;
+  var MAX_MESSAGE = 220;
+
+  var entries = [];
+  var nextId = 0;
+  var subscribers = [];
+  var initialized = false;
+  var warnCount = 0;
+  var sections = [];   // { menu, node, unsubscribe } — one mounted Settings section
+
+  function winRoot() {
+    if (window.ACPShell && ACPShell.env) return ACPShell.env.win();
+    return typeof window !== "undefined" ? window : null;
+  }
+  function docRoot() {
+    if (window.ACPShell && ACPShell.env) return ACPShell.env.doc();
+    return typeof document !== "undefined" ? document : null;
+  }
+  function warn(message) {
+    if (warnCount >= 2) return;
+    warnCount += 1;
+    try { if (typeof console !== "undefined" && console && console.warn) console.warn("[ACP diagnostics] " + message); } catch (error) { /* no console */ }
+  }
+  /** i18n first (a later round may add the keys), a local fallback second. */
+  function t(key, fallback) {
+    try {
+      var value = window.ACPShell && ACPShell.i18n && typeof ACPShell.i18n.t === "function"
+        ? ACPShell.i18n.t(key) : key;
+      return value && value !== key ? value : fallback;
+    } catch (error) { return fallback; }
+  }
+  function text(value) {
+    if (value == null) return "";
+    var string = String(value).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    if (string.length > MAX_MESSAGE) string = string.slice(0, MAX_MESSAGE) + "…";
+    return string;
+  }
+  function messageOf(error) {
+    if (error == null) return "unknown error";
+    if (typeof error === "string") return text(error) || "unknown error";
+    var message = text(error.message);
+    if (message) return message;
+    if (error.reason != null) return messageOf(error.reason);
+    try { return text(JSON.stringify(error)) || "unknown error"; } catch (e) { return "unknown error"; }
+  }
+  function timestamp() {
+    try { return new Date().toISOString(); } catch (error) { return ""; }
+  }
+  function notify() {
+    var snapshot = api.list();
+    subscribers.slice().forEach(function (fn) {
+      try { fn(snapshot); } catch (error) { /* a subscriber never breaks capture */ }
+    });
+    sections.slice().forEach(function (section) { renderSection(section); });
+  }
+  function record(kind, payload) {
+    payload = payload || {};
+    var entry = {
+      id: ++nextId,
+      kind: kind === "unhandledrejection" ? "unhandledrejection" : "error",
+      message: messageOf(payload.message != null ? payload.message : payload.error),
+      source: text(payload.source) || null,
+      line: payload.line == null ? null : Number(payload.line),
+      column: payload.column == null ? null : Number(payload.column),
+      stack: text(payload.stack) || null,
+      at: timestamp()
+    };
+    entries.push(entry);
+    while (entries.length > LIMIT) entries.shift();
+    notify();
+    return entry;
+  }
+
+  function onWindowError(event) {
+    if (!event) return;
+    var error = event.error;
+    var message = error && (error.message || String(error));
+    if (!message) message = event.message;
+    if (!message && event.target && event.target !== winRoot() && event.target.src) {
+      message = "resource failed: " + event.target.src;
+    }
+    record("error", {
+      message: message,
+      error: error,
+      source: event.filename || (event.target && (event.target.src || event.target.href)) || null,
+      line: event.lineno,
+      column: event.colno,
+      stack: error && error.stack
+    });
+  }
+  function onUnhandledRejection(event) {
+    if (!event) return;
+    record("unhandledrejection", { message: event.reason, error: event.reason, stack: event.reason && event.reason.stack });
+  }
+
+  function init() {
+    if (initialized) return api;
+    initialized = true;
+    var w = winRoot();
+    if (!w || typeof w.addEventListener !== "function") {
+      warn("window.addEventListener is unavailable; error capture is not installed");
+      return api;
+    }
+    w.addEventListener("error", onWindowError, true);
+    w.addEventListener("unhandledrejection", onUnhandledRejection);
+    return api;
+  }
+
+  function list() {
+    // Newest first: the UI always shows the latest failure at the top.
+    return entries.slice().reverse();
+  }
+  function count() { return entries.length; }
+  function clear() { entries = []; notify(); return api; }
+  function subscribe(fn) {
+    if (typeof fn !== "function") return function () {};
+    subscribers.push(fn);
+    return function unsubscribe() {
+      var index = subscribers.indexOf(fn);
+      if (index >= 0) subscribers.splice(index, 1);
+    };
+  }
+
+  /* ── Settings menu section (read-only) ─────────────────────────────── */
+
+  function itemLabel(entry) {
+    return entry.kind === "unhandledrejection"
+      ? t("shell.diagnostics.kind.rejection", "未处理的 Promise")
+      : t("shell.diagnostics.kind.error", "脚本错误");
+  }
+  function renderSection(section) {
+    if (!section || !section.node) return;
+    var d = section.doc;
+    var countNow = entries.length;
+    var status = section.status;
+    if (status) {
+      status.textContent = countNow === 0
+        ? t("shell.diagnostics.none", "正常 · 未记录到错误")
+        : t("shell.diagnostics.count", "{n} 条最近错误").replace("{n}", String(countNow));
+      if (status.className != null) status.className = "acp-settings-diag-status" + (countNow === 0 ? " is-ok" : " is-error");
+    }
+    var host = section.list;
+    if (!host) return;
+    if (typeof host.replaceChildren === "function") host.replaceChildren();
+    else if (host.children) host.children = [];
+    var recent = api.list().slice(0, MAX_LISTED);
+    if (!recent.length) return;
+    recent.forEach(function (entry) {
+      var row = d.createElement("p");
+      row.className = "acp-settings-diag-item";
+      row.setAttribute("role", "listitem");
+      row.setAttribute("title", itemLabel(entry) + " · " + entry.message);
+      var kind = d.createElement("strong");
+      kind.textContent = itemLabel(entry);
+      var message = d.createElement("span");
+      message.textContent = entry.message;
+      row.appendChild(kind);
+      row.appendChild(message);
+      host.appendChild(row);
+    });
+  }
+  function unmountSection(section) {
+    if (!section) return;
+    if (section.unsubscribe) { try { section.unsubscribe(); } catch (error) { /* gone */ } }
+    if (section.node && section.node.parentNode && section.node.parentNode.removeChild) {
+      try { section.node.parentNode.removeChild(section.node); } catch (error) { /* gone */ }
+    }
+  }
+  /**
+   * Mount (or re-mount) the read-only diagnostics block at the bottom of the
+   * Settings popover. The section shows the error count and the latest entries;
+   * an empty buffer says 正常, so "no errors" is a fact, not an empty box.
+   */
+  function mountSettingsSection(menu) {
+    if (!menu || typeof menu.appendChild !== "function") return null;
+    var existing = null;
+    sections = sections.filter(function (section) {
+      if (section.menu !== menu) return true;
+      existing = section;
+      return false;
+    });
+    if (existing) unmountSection(existing);
+    var d = (menu.ownerDocument && typeof menu.ownerDocument.createElement === "function")
+      ? menu.ownerDocument : docRoot();
+    if (!d || typeof d.createElement !== "function") return null;
+    var node = d.createElement("div");
+    node.className = "acp-settings-diag";
+    node.setAttribute("data-acp-diagnostics", "1");
+    node.setAttribute("role", "group");
+    node.setAttribute("aria-label", t("shell.diagnostics.title", "诊断"));
+    var label = d.createElement("p");
+    label.className = "acp-settings-label";
+    label.textContent = t("shell.diagnostics.title", "诊断");
+    node.appendChild(label);
+    var status = d.createElement("p");
+    status.className = "acp-settings-diag-status is-ok";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    node.appendChild(status);
+    var items = d.createElement("div");
+    items.className = "acp-settings-diag-list";
+    items.setAttribute("role", "list");
+    node.appendChild(items);
+    menu.appendChild(node);
+    var section = { menu: menu, node: node, status: status, list: items, doc: d, unsubscribe: subscribe(function () { renderSection(section); }) };
+    sections.push(section);
+    renderSection(section);
+    return node;
+  }
+
+  var api = {
+    list: list,
+    count: count,
+    clear: clear,
+    subscribe: subscribe,
+    init: init,
+    // host-side hooks
+    record: record,
+    mountSettingsSection: mountSettingsSection,
+    // test seams
+    _limit: LIMIT,
+    _entries: function () { return entries.slice(); }
+  };
+
+  window.ACPDiagnostics = api;
+  if (window.ACPShell) ACPShell.diagnostics = api;
+})();
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/shell/overlay-manager.js */
+(function () {
+/* ACP Next Shell — unified overlay owner (ACP-NEXT §4 弹层).
+ *
+ * ONE owner for the shell popovers and panels: the settings menu, the current
+ * view menu, the layout editor dialog and the platform panels. The rules are
+ * the same for every owner, so no button invents its own positioning, focus or
+ * escape handling:
+ *
+ *   - MUTUAL EXCLUSION: opening one overlay closes whichever one was open. The
+ *     shell never stacks a menu on top of a dialog or a panel.
+ *   - COLLISION FIT: a popover is placed against the trigger's viewport rect
+ *     and clamped inside the `.acp-shell` container with at least 8 px on both
+ *     sides, never above the container's top edge. Its height is capped at
+ *     `min(70dvh, 560px)` and the overflow scrolls inside the popover.
+ *   - NARROW PANE: below 480 px (container OR window) a popover/panel becomes a
+ *     bottom sheet and a modal stays a centred dialog. No control is ever
+ *     clipped out of the pane.
+ *   - FOCUS: the trigger is remembered, Tab is trapped inside the active
+ *     overlay, and closing restores focus to the trigger (or to the trigger of
+ *     the menu the opener lived in).
+ *   - ESCAPE: one document-level handler closes the active overlay; a dirty
+ *     layout draft asks first.
+ *
+ * Owners register a spec instead of touching these rules:
+ *
+ *   overlayManager.register("settings-menu", {
+ *     kind: "menu", align: "right", width: 284,
+ *     trigger: function () { return settingsButton; },
+ *     element: function () { return settingsMenu; },
+ *     onOpen: function () { ... },       // owner applies its open state
+ *     onClose: function () { ... },      // owner applies its closed state
+ *     isDirty: function () { return false; } // optional: confirm before close
+ *   });
+ *
+ * Every hook is optional; the manager never reaches into an owner's markup.
+ * Without this file the shell modules keep their local fallbacks, so the file
+ * is additive and never a boot prerequisite.
+ */
+window.ACPShell = window.ACPShell || {};
+ACPShell.overlayManager = (function () {
+  "use strict";
+
+  var MIN_EDGE = 8;            // px between an overlay and the container edge
+  var GAP = 7;                 // px between the trigger and its popover
+  var NARROW_BREAKPOINT = 480; // container OR window width below this → sheet
+  var MAX_VIEWPORT_RATIO = 0.70;
+  var MAX_OVERLAY_HEIGHT = 560;
+
+  var registry = {};           // id -> registered spec
+  var active = null;           // { id, opener, placement }
+  var initialized = false;
+  var trapHandler = null, escHandler = null, resizeHandler = null;
+
+  function docRoot() {
+    return ACPShell.env ? ACPShell.env.doc() : (typeof document !== "undefined" ? document : null);
+  }
+  function winRoot() {
+    return ACPShell.env ? ACPShell.env.win() : (typeof window !== "undefined" ? window : null);
+  }
+  function byId(id) {
+    var d = docRoot();
+    return d && typeof d.getElementById === "function" ? d.getElementById(id) : null;
+  }
+  function toNumber(value, fallback) {
+    var number = Number(value);
+    return isFinite(number) ? number : fallback;
+  }
+  function clamp(value, min, max) {
+    if (max < min) return min;
+    if (value < min) return min;
+    if (value > max) return max;
+    return value;
+  }
+  function round(value) { return Math.round(toNumber(value, 0)); }
+
+  /* ── geometry ──────────────────────────────────────────────────────── */
+
+  function rectOf(node) {
+    if (!node || typeof node.getBoundingClientRect !== "function") return null;
+    var raw = null;
+    try { raw = node.getBoundingClientRect(); } catch (error) { return null; }
+    if (!raw) return null;
+    var left = toNumber(raw.left, 0), top = toNumber(raw.top, 0);
+    var width = toNumber(raw.width, toNumber(raw.right, left) - left);
+    var height = toNumber(raw.height, toNumber(raw.bottom, top) - top);
+    return { left: left, top: top, width: width, height: height, right: left + width, bottom: top + height };
+  }
+  function viewportRect() {
+    var w = winRoot(), d = docRoot();
+    var width = toNumber(w && w.innerWidth, 0);
+    var height = toNumber(w && w.innerHeight, 0);
+    if (!width && d && d.documentElement) width = toNumber(d.documentElement.clientWidth, 0);
+    if (!height && d && d.documentElement) height = toNumber(d.documentElement.clientHeight, 0);
+    if (!width) width = 1024;
+    if (!height) height = 768;
+    return { left: 0, top: 0, width: width, height: height, right: width, bottom: height };
+  }
+  function containerRect() {
+    var rect = rectOf(byId("acp-shell"));
+    if (rect && rect.width > 0 && rect.height > 0) return rect;
+    return viewportRect();
+  }
+
+  /**
+   * Pure placement decision (the test seam): no DOM writes, deterministic.
+   * `spec` = { viewport, container, trigger, width, kind, align, margin, gap }.
+   * Returns { mode: "popover"|"sheet"|"dialog", left, top, width, maxHeight }.
+   * In sheet/dialog mode `left`/`width` describe the overlays inside the
+   * container and `bottom` is the sheet's offset; popover mode has `top`.
+   */
+  function computePlacement(spec) {
+    spec = spec || {};
+    var viewport = spec.viewport || viewportRect();
+    var container = spec.container || viewport;
+    var trigger = spec.trigger || { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
+    var margin = spec.margin != null ? toNumber(spec.margin, MIN_EDGE) : MIN_EDGE;
+    var gap = spec.gap != null ? toNumber(spec.gap, GAP) : GAP;
+    var kind = spec.kind === "dialog" || spec.kind === "panel" ? spec.kind : "popover";
+    var align = spec.align === "left" ? "left" : "right";
+    var innerWidth = Math.max(0, container.width - margin * 2);
+    var innerHeight = Math.max(0, container.height - margin * 2);
+    var heightCap = Math.min(Math.round(viewport.height * MAX_VIEWPORT_RATIO), MAX_OVERLAY_HEIGHT);
+    var narrow = viewport.width < NARROW_BREAKPOINT || container.width < NARROW_BREAKPOINT;
+    var wanted = toNumber(spec.width, kind === "popover" ? 284 : 400);
+    var width = Math.max(0, Math.min(wanted, innerWidth));
+
+    if (narrow && kind === "dialog") {
+      // A modal never turns into a bottom sheet: it stays a centred dialog
+      // that fits the pane.
+      return {
+        mode: "dialog", kind: kind,
+        left: container.left + margin,
+        top: container.top + margin,
+        width: width,
+        maxHeight: Math.min(heightCap, innerHeight)
+      };
+    }
+    if (narrow) {
+      // Menu/panel → bottom sheet pinned to the container's lower edge.
+      return {
+        mode: "sheet", kind: kind,
+        left: container.left + margin,
+        width: innerWidth,
+        bottom: margin,
+        maxHeight: Math.min(heightCap, innerHeight)
+      };
+    }
+    if (kind === "dialog") {
+      // A modal is always a centred dialog (wide and narrow alike); only its
+      // height is capped so it fits the pane.
+      return {
+        mode: "dialog", kind: kind,
+        left: container.left + margin,
+        top: container.top + margin,
+        width: Math.min(width, innerWidth),
+        maxHeight: Math.min(heightCap, innerHeight)
+      };
+    }
+    if (kind === "panel") {
+      // The platform panel has its own (wide) side-sheet geometry in CSS; the
+      // owner only has to know it is not an anchored popover.
+      return { mode: "panel", kind: kind, width: innerWidth, maxHeight: Math.min(heightCap, innerHeight) };
+    }
+
+    // Desktop popover: right-aligned to the trigger for settings-style menus,
+    // left-aligned for the current-view menu. Then clamp inside the container.
+    var left = align === "right" ? trigger.right - width : trigger.left;
+    var minLeft = container.left + margin;
+    var maxLeft = container.left + container.width - margin - width;
+    left = clamp(left, minLeft, Math.max(minLeft, maxLeft));
+
+    var minTop = container.top + margin;
+    var bottomLimit = container.top + container.height - margin;
+    var top = Math.max(trigger.bottom + gap, minTop);
+    var spaceBelow = bottomLimit - top;
+    var spaceAbove = trigger.top - gap - minTop;
+    if (spaceBelow < Math.min(160, heightCap) && spaceAbove > spaceBelow) {
+      // Flip above the trigger when there is no usable room below (a topbar
+      // button near the bottom of a very short pane still opens upward).
+      top = Math.max(minTop, trigger.top - gap - Math.min(heightCap, spaceAbove));
+      spaceBelow = trigger.top - gap - top;
+    }
+    var maxHeight = Math.max(0, Math.min(heightCap, spaceBelow));
+    return {
+      mode: "popover", kind: kind,
+      left: left,
+      top: Math.max(top, minTop),
+      width: width,
+      maxHeight: maxHeight,
+      align: align
+    };
+  }
+
+  /**
+   * Write a placement onto an element. `originRect` is the offset parent's
+   * rect, used to translate viewport coordinates into absolute coordinates for
+   * anchored popovers. Sheet/dialog modes are pure CSS: only the mode flag is
+   * written, so the stylesheet owns the responsive geometry.
+   */
+  function applyPlacement(el, placement, originRect) {
+    if (!el) return placement;
+    if (el.setAttribute) {
+      el.setAttribute("data-acp-overlay-mode", placement.mode);
+      el.setAttribute("data-acp-overlay-kind", placement.kind || "popover");
+    }
+    var style = el.style;
+    if (!style) return placement;
+    if (placement.mode === "popover") {
+      var originLeft = originRect ? toNumber(originRect.left, 0) : 0;
+      var originTop = originRect ? toNumber(originRect.top, 0) : 0;
+      style.position = "absolute";
+      style.right = "auto";
+      style.left = round(placement.left - originLeft) + "px";
+      style.top = round(placement.top - originTop) + "px";
+      style.width = round(placement.width) + "px";
+      style.maxHeight = round(placement.maxHeight) + "px";
+      style.overflowY = "auto";
+    } else {
+      // Responsive CSS owns sheet/dialog geometry; clear any anchored inline
+      // geometry a previous (wide) pass may have left behind.
+      style.position = "";
+      style.left = "";
+      style.right = "";
+      style.top = "";
+      style.bottom = "";
+      style.width = "";
+      style.maxHeight = "";
+      style.overflowY = "";
+    }
+    return placement;
+  }
+
+  /* ── focus helpers ─────────────────────────────────────────────────── */
+
+  function isHidden(node) {
+    var current = node, guard = 0;
+    while (current && guard < 200) {
+      if (current.hidden) return true;
+      if (current.getAttribute && current.getAttribute("aria-hidden") === "true") return true;
+      current = current.parentNode;
+      guard += 1;
+    }
+    return false;
+  }
+  function contains(root, node) {
+    var current = node, guard = 0;
+    while (current && guard < 400) {
+      if (current === root) return true;
+      current = current.parentNode;
+      guard += 1;
+    }
+    return false;
+  }
+  function focusNode(node) {
+    if (!node || typeof node.focus !== "function" || isHidden(node)) return false;
+    try { node.focus(); return true; } catch (error) { return false; }
+  }
+  function focusableSelector() {
+    return "button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex='0']";
+  }
+  function focusables(root) {
+    if (!root || typeof root.querySelectorAll !== "function") return [];
+    var list = [];
+    try { list = Array.prototype.slice.call(root.querySelectorAll(focusableSelector())); } catch (error) { list = []; }
+    return list.filter(function (node) { return !isHidden(node); });
+  }
+  /**
+   * Resolve the element focus should return to. If the opener lived inside a
+   * registered overlay that is now closed (a settings-menu item, for instance),
+   * the overlay's own trigger is the visible place to land instead.
+   */
+  function restoreTarget(opener) {
+    if (!opener) return null;
+    var node = opener;
+    Object.keys(registry).forEach(function (id) {
+      var spec = registry[id];
+      if (!spec || typeof spec.element !== "function") return;
+      var element = null;
+      try { element = spec.element(); } catch (error) { element = null; }
+      if (!element || !contains(element, node)) return;
+      var trigger = null;
+      try { trigger = spec.trigger ? spec.trigger() : null; } catch (error) { trigger = null; }
+      if (trigger) node = trigger;
+    });
+    return isHidden(node) ? null : node;
+  }
+  function restoreFocus(opener) {
+    var target = restoreTarget(opener);
+    if (target) return focusNode(target);
+    return false;
+  }
+
+  /* ── registry / lifecycle ──────────────────────────────────────────── */
+
+  function overlayElement(id) {
+    var spec = registry[id];
+    if (!spec) return null;
+    try { return typeof spec.element === "function" ? spec.element() : spec.element || null; } catch (error) { return null; }
+  }
+  function overlayTrigger(id) {
+    var spec = registry[id];
+    if (!spec) return null;
+    try { return typeof spec.trigger === "function" ? spec.trigger() : spec.trigger || null; } catch (error) { return null; }
+  }
+  function openOverlay(id, options) {
+    options = options || {};
+    // Single-layer rule: an open task drawer is an overlay too, so it yields to
+    // the menu/dialog/panel the user just asked for.
+    var regions = window.ACPShell && ACPShell.globalRegions;
+    if (regions && typeof regions.isVisible === "function" && typeof regions.setTasks === "function"
+      && regions.isVisible() && typeof regions.mode === "function" && regions.mode() === "drawer") {
+      regions.setTasks(false);
+    }
+    if (active && active.id !== id) close(active.id, { force: true, restoreFocus: false });
+    var spec = registry[id];
+    if (!spec) return false;
+    var element = overlayElement(id);
+    if (!element) return false;
+    var placement = null;
+    if (typeof spec.onOpen === "function") {
+      try { spec.onOpen({ id: id, trigger: options.trigger || null }); } catch (error) { /* owner state only */ }
+    }
+    // The owner may (re)create its element inside onOpen.
+    element = overlayElement(id) || element;
+    if (spec.position !== false && element) {
+      var trigger = options.trigger || overlayTrigger(id);
+      var triggerRect = rectOf(trigger);
+      var container = containerRect();
+      var origin = rectOf(element.parentNode);
+      placement = computePlacement({
+        viewport: viewportRect(),
+        container: container,
+        trigger: triggerRect || { left: container.left, top: container.top, right: container.left, bottom: container.top },
+        width: spec.width,
+        kind: spec.kind,
+        align: spec.align,
+        margin: spec.margin,
+        gap: spec.gap
+      });
+      applyPlacement(element, placement, origin);
+    }
+    active = { id: id, opener: options.trigger || overlayTrigger(id), placement: placement };
+    if (options.focus !== false) trapFocus(element);
+    return true;
+  }
+
+  function close(id, options) {
+    options = options || {};
+    if (!active || (id && active.id !== id)) {
+      // Closing an owner that the manager is not tracking: let the owner put
+      // its own state back without stealing the active overlay.
+      var spec = registry[id];
+      if (spec && !options.viaManager && typeof spec.onClose === "function") {
+        try { spec.onClose({ id: id, reason: options.reason || "close" }); } catch (error) { /* owner state only */ }
+      }
+      return false;
+    }
+    var current = active;
+    var spec = registry[current.id];
+    if (spec && typeof spec.isDirty === "function" && !options.force) {
+      var dirty = false;
+      try { dirty = !!spec.isDirty(); } catch (error) { dirty = false; }
+      if (dirty) {
+        var w = winRoot();
+        var confirm = w && typeof w.confirm === "function" ? w.confirm : null;
+        var question = (spec.dirtyMessage && spec.dirtyMessage()) || "Discard unsaved changes?";
+        var proceed = confirm ? !!confirm(question) : true;
+        if (!proceed) return false;
+      }
+    }
+    releaseTrap();
+    active = null;
+    if (spec && typeof spec.onClose === "function") {
+      try { spec.onClose({ id: current.id, reason: options.reason || "close" }); } catch (error) { /* owner state only */ }
+    }
+    if (options.restoreFocus !== false) restoreFocus(current.opener);
+    return true;
+  }
+
+  function toggle(id, trigger) {
+    if (active && active.id === id) return close(id);
+    return openOverlay(id, { trigger: trigger || overlayTrigger(id) });
+  }
+
+  function closeAll(options) {
+    if (!active) return false;
+    return close(active.id, options);
+  }
+
+  function repristinate(id) {
+    // Re-place an overlay after a resize: geometry is a read, never a relayout.
+    if (!active || active.id !== id) return null;
+    var element = overlayElement(id);
+    var spec = registry[id];
+    if (!element || !spec) return null;
+    var placement = computePlacement({
+      viewport: viewportRect(),
+      container: containerRect(),
+      trigger: rectOf(active.opener) || { left: 0, top: 0, right: 0, bottom: 0 },
+      width: spec.width,
+      kind: spec.kind,
+      align: spec.align,
+      margin: spec.margin,
+      gap: spec.gap
+    });
+    applyPlacement(element, placement, rectOf(element.parentNode));
+    active.placement = placement;
+    return placement;
+  }
+
+  /* ── focus trap + Escape ───────────────────────────────────────────── */
+
+  function releaseTrap() {
+    var d = docRoot();
+    if (d) {
+      if (trapHandler && typeof d.removeEventListener === "function") d.removeEventListener("keydown", trapHandler);
+      if (escHandler && typeof d.removeEventListener === "function") d.removeEventListener("keydown", escHandler);
+    }
+    trapHandler = null;
+    escHandler = null;
+  }
+  function trapFocus(element) {
+    releaseTrap();
+    var d = docRoot();
+    if (!element || !d || typeof d.addEventListener !== "function") return;
+    trapHandler = function (event) {
+      if (!event || !active) return;
+      if (event.key !== "Tab") return;
+      if (event.defaultPrevented) return; // an owner-level trap already handled it
+      var target = overlayElement(active.id);
+      if (!target) return;
+      var list = focusables(target);
+      if (!list.length) return;
+      var activeElement = d.activeElement;
+      var first = list[0], last = list[list.length - 1];
+      var inside = contains(target, activeElement);
+      if (event.shiftKey) {
+        if (!inside || activeElement === first) {
+          if (typeof event.preventDefault === "function") event.preventDefault();
+          focusNode(last);
+        }
+      } else if (!inside || activeElement === last) {
+        if (typeof event.preventDefault === "function") event.preventDefault();
+        focusNode(first);
+      }
+    };
+    escHandler = function (event) {
+      if (!event || event.key !== "Escape" || !active) return;
+      if (event.defaultPrevented) return;
+      if (typeof event.preventDefault === "function") event.preventDefault();
+      if (typeof event.stopPropagation === "function") event.stopPropagation();
+      closeAll({ restoreFocus: true, reason: "escape" });
+    };
+    d.addEventListener("keydown", trapHandler);
+    d.addEventListener("keydown", escHandler);
+  }
+
+  function onResize() {
+    if (!active) return;
+    repristinate(active.id);
+  }
+
+  /* ── public API ────────────────────────────────────────────────────── */
+
+  function register(id, spec) {
+    if (!id || !spec) return null;
+    registry[id] = spec;
+    return function unregister() {
+      if (active && active.id === id) close(id, { force: true, restoreFocus: false });
+      delete registry[id];
+    };
+  }
+  function init() {
+    if (initialized) return api;
+    initialized = true;
+    var w = winRoot();
+    if (w && typeof w.addEventListener === "function") w.addEventListener("resize", onResize);
+    return api;
+  }
+  function dispose() {
+    closeAll({ force: true, restoreFocus: false });
+    releaseTrap();
+    var w = winRoot();
+    if (w && typeof w.removeEventListener === "function") w.removeEventListener("resize", onResize);
+    registry = {};
+    initialized = false;
+  }
+
+  var api = {
+    init: init,
+    dispose: dispose,
+    register: register,
+    open: openOverlay,
+    close: close,
+    toggle: toggle,
+    closeAll: closeAll,
+    isOpen: function (id) { return !!active && (!id || active.id === id); },
+    activeId: function () { return active ? active.id : null; },
+    placement: function () { return active ? active.placement : null; },
+    reposition: function (id) { return repristinate(id || (active && active.id)); },
+    // pure seams (tests + owners)
+    _computePlacement: computePlacement,
+    _applyPlacement: applyPlacement,
+    _geometry: function () { return { viewport: viewportRect(), container: containerRect() }; },
+    _constants: Object.freeze({
+      MIN_EDGE: MIN_EDGE,
+      NARROW_BREAKPOINT: NARROW_BREAKPOINT,
+      MAX_OVERLAY_HEIGHT: MAX_OVERLAY_HEIGHT,
+      MAX_VIEWPORT_RATIO: MAX_VIEWPORT_RATIO
+    })
+  };
+  return api;
+})();
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -12962,6 +13931,7 @@ ACPShell.context = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -12971,6 +13941,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -13251,6 +14222,7 @@ ACPShell.registry = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -13260,6 +14232,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -13442,6 +14415,7 @@ ACPShell.loader = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -13451,6 +14425,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -13969,6 +14944,7 @@ ACPShell.commands = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -13978,6 +14954,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -15397,6 +16374,7 @@ ACPShell.layout = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -15406,6 +16384,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -15450,12 +16429,12 @@ ACPShell.recipes = (function () {
   function recipe(id, panels) { return { id: id, workspaceId: id, panels: panels }; }
   var RECIPES = {
     research: recipe("research", [{ instanceId: "research-network", moduleId: "reaction-network", slot: "main", titleKey: "shell.module.reaction_network", loading: "canvas", binding: "follow-focus", flush: true }]),
-    // ACP3 A-PR7 / UI-05a (§13.16.5): the Canvas surface hosts the REAL import
-    // panel inside the `research-canvas` shell. The shell therefore has ONE
-    // panel for this route — the canvas — and the canvas mounts
-    // structure-import itself, so the draft/undo/dirty state it keeps belongs to
-    // the surface instead of to a sibling panel. `structure.import` stays
-    // provided so `commands.startResearch` still resolves this route.
+    // ACP3 A-PR7 / UI-05a (§13.16.5) + P2 (2026-12-03): the Canvas surface hosts
+    // the REAL 2D drawing workspace — the canvas mounts `structure-editor` (the
+    // local fixed Ketcher build) and keeps the draft/undo/dirty state plus the
+    // parse → `POST /api/v2/chemistry/import` seam. `structure.import` and
+    // `structure.edit` stay provided so `commands.startResearch` still resolves
+    // this route.
     drawing: recipe("drawing", [{ instanceId: "research-canvas", moduleId: "research-canvas", slot: "main", titleKey: "shell.module.research_canvas", loading: "card", binding: "follow-focus", flush: true }]),
     molecular: recipe("molecular", [Object.assign({}, VIEWER, { slot: "main" })]),
     /*
@@ -15538,6 +16517,7 @@ ACPShell.recipes = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -15547,6 +16527,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -15851,11 +16832,6 @@ ACPShell.researchNavigation = (function () {
     var kind = null;
     if (notice && notice.key) kind = "notice";
     else if (mode === "normal" && state.primaryView === "validation" && state.returnToken) kind = "return-network";
-    else if (mode === "normal" && state.primaryView === "chemical-network" && snap && snap.projectId && !snap.objectFocus && !snap.networkNodeId) {
-      // "first object" is about what the USER has not chosen yet — it never
-      // claims the project is empty (that fact belongs to the network view).
-      kind = "first-object";
-    }
     if (!kind) { stripEl.hidden = true; return; }
     stripEl.hidden = false;
     if (kind === "notice") {
@@ -15871,13 +16847,7 @@ ACPShell.researchNavigation = (function () {
       stripEl.appendChild(actionButton("acp-strip-back-network", t("shell.nav.back_to_network"), "return-network"));
       return;
     }
-    stripEl.setAttribute("data-strip-kind", "first-object");
-    var label = el("p", { "class": "acp-context-strip-text" });
-    label.textContent = t("shell.network.first_object_hint");
-    stripEl.appendChild(label);
-    // ONE action, one honest phrase: the canvas is where a first object is
-    // recorded (import today; the 2D editor is UI-05a/05b and is NOT faked).
-    stripEl.appendChild(actionButton("acp-strip-first-object", t("shell.network.first_object"), "start-research"));
+    stripEl.hidden = true;
   }
 
   function actionButton(id, label, action) {
@@ -16788,6 +17758,7 @@ ACPShell.researchNavigation = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -16797,6 +17768,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -17083,6 +18055,7 @@ ACPShell.preferences = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -17092,6 +18065,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -17116,8 +18090,24 @@ window.ACPShell = window.ACPShell || {};
 ACPShell.layoutEditor = (function () {
   "use strict";
   var FOCUSABLE_TAGS = { A: true, BUTTON: true, SELECT: true, INPUT: true, TEXTAREA: true };
-  var dialog, opener, returnFocus, workspace, draft, controls, status, preview;
+  var dialog, opener, returnFocus, workspace, draft, controls, status, preview, savedDraft;
   function t(key) { return ACPShell.i18n.t("layout." + key); }
+  function win() { return ACPShell.env ? ACPShell.env.win() : window; }
+  /* ONE overlay owner (js/shell/overlay-manager.js). The dialog keeps its A-63
+   * modal contract and hands exclusivity/positioning/Esc to the owner when it
+   * is present; without the file the local behaviour below is unchanged. */
+  function overlays() { return window.ACPShell && ACPShell.overlayManager && typeof ACPShell.overlayManager.open === "function" ? ACPShell.overlayManager : null; }
+  function isDirty() {
+    if (!dialog || !isOpen() || !draft || !savedDraft) return false;
+    try { return JSON.stringify(draft) !== JSON.stringify(savedDraft); } catch (error) { return false; }
+  }
+  function discardMessage() {
+    try {
+      var message = ACPShell.i18n.t("layout.discard");
+      if (message && message !== "layout.discard") return message;
+    } catch (error) { /* fallback below */ }
+    return "布局尚未应用，确定放弃修改？";
+  }
   function node(tag, text) { var e = document.createElement(tag); if (text) e.textContent = text; return e; }
   function focusNode(target) {
     if (!target || typeof target.focus !== "function") return false;
@@ -17162,13 +18152,40 @@ ACPShell.layoutEditor = (function () {
   function isOpen() {
     return !!(dialog && dialog.getAttribute && dialog.getAttribute("data-acp-dialog-open") === "true");
   }
-  function close() {
-    if (!dialog || !isOpen()) { restoreFocus(); return; }
+  function closeNow() {
+    if (!dialog || !isOpen()) return;
     if (dialog.open !== false && typeof dialog.close === "function") {
       try { dialog.close(); } catch (error) { /* not open in this environment */ }
     }
     dialog.open = false;
     dialog.setAttribute("data-acp-dialog-open", "false");
+    // When the overlay owner is present it restores focus (it also knows how to
+    // fall back to the Settings trigger when the opener was a menu item).
+    if (!overlays()) restoreFocus();
+  }
+  /** User-initiated close: an unapplied draft asks first (owner or local path). */
+  function close() {
+    if (!dialog || !isOpen()) { restoreFocus(); return false; }
+    var mgr = overlays();
+    if (mgr && typeof mgr.isOpen === "function" && mgr.isOpen("layout-editor")) {
+      return mgr.close("layout-editor", { restoreFocus: true }) !== false;
+    }
+    if (isDirty()) {
+      var w = win();
+      if (w && typeof w.confirm === "function" && !w.confirm(discardMessage())) return false;
+    }
+    closeNow();
+    restoreFocus();
+    return true;
+  }
+  /** Applied/declined path: close without asking about the draft. */
+  function forceClose() {
+    var mgr = overlays();
+    if (mgr && typeof mgr.isOpen === "function" && mgr.isOpen("layout-editor")) {
+      mgr.close("layout-editor", { force: true, restoreFocus: true });
+      return;
+    }
+    closeNow();
     restoreFocus();
   }
   /** A-63 modal keyboard contract: Escape closes, Tab cycles inside the dialog. */
@@ -17222,6 +18239,7 @@ ACPShell.layoutEditor = (function () {
   function open() {
     workspace = ACPShell.layout.getCurrentWorkspace();
     draft = ACPShell.preferences.get(workspace);
+    savedDraft = JSON.parse(JSON.stringify(draft));
     returnFocus = document.activeElement &&
       document.activeElement !== document.body &&
       !isInside(dialog, document.activeElement)
@@ -17295,7 +18313,7 @@ ACPShell.layoutEditor = (function () {
         // A-63: never let the re-render steal focus out of the modal; focus is
         // restored to the opener by close() on the persisted path.
         ACPShell.layout.applyRecipe(workspace, { focus: "none" });
-        if (saved.persisted) close();
+        if (saved.persisted) forceClose();
         else status.textContent = t("sessionOnly");
       } catch (error) { status.textContent = t("invalid"); }
     });
@@ -17314,20 +18332,37 @@ ACPShell.layoutEditor = (function () {
       dialog.open = true;
     }
     focusNode(controls.main || focusables()[0]);
+    // Hand the open dialog to the shell's overlay owner: it closes any other
+    // overlay, applies the collision-fit/dialog mode and owns Esc + focus return.
+    var mgr = overlays();
+    if (mgr && typeof mgr.open === "function") mgr.open("layout-editor", { trigger: opener });
   }
   function init() {
     opener = document.getElementById("acp-layout-edit");
     if (!opener || typeof opener.addEventListener !== "function") return;
+    var mgr = overlays();
+    if (mgr && typeof mgr.register === "function") {
+      mgr.register("layout-editor", {
+        kind: "dialog",
+        trigger: function () { return opener; },
+        element: function () { return dialog; },
+        isDirty: isDirty,
+        dirtyMessage: discardMessage,
+        onOpen: function () { /* open() already built and showed the dialog */ },
+        onClose: closeNow
+      });
+    }
     if (opener.getAttribute && opener.getAttribute("data-acp-bound") === "true") return;
     if (opener.setAttribute) opener.setAttribute("data-acp-bound", "true");
     opener.addEventListener("click", open);
   }
-  return { init: init, open: open, close: close, _isOpen: isOpen };
+  return { init: init, open: open, close: close, forceClose: forceClose, _isOpen: isOpen, _isDirty: isDirty };
 })();
 
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -17337,6 +18372,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -17569,6 +18605,9 @@ ACPShell.projectSwitcher = (function () {
     return true;
   }
   function openProject(id, drawing) {
+    if (ACPShell.rphPSnapshot && ACPShell.rphPSnapshot.source && ACPShell.rphPSnapshot.source.isActive()) {
+      ACPShell.rphPSnapshot.source.deactivate();
+    }
     var nav = ACPShell.researchNavigation;
     var result = nav.requestProjectSwitch(id, {source: "project-page"});
     if (result && !result.ok) return;
@@ -17579,15 +18618,21 @@ ACPShell.projectSwitcher = (function () {
     ACPShell.commands.switchSurface(drawing ? "research-canvas" : "chemical-network");
   }
   function managementPage() {
-    var page = el("section", "acp-project-page"), heading = el("h1", "", "项目管理"), tools = el("div", "acp-project-page-tools"), query = el("input"), add = el("button", "acp-primary", "+ 新建项目"), home = el("button", "acp-ghost", "← 返回首页"), filters = el("div", "acp-segmented"), status = el("p"), list = el("div", "acp-project-page-list"), showArchived = false;
+    var page = el("section", "acp-project-page"), heading = el("h1", "", "项目管理"), tools = el("div", "acp-project-page-tools"), query = el("input"), add = el("button", "acp-primary", "+ 新建项目"), importRph = el("button", "acp-ghost", "导入 RPH 结果"), home = el("button", "acp-ghost", "← 返回首页"), filters = el("div", "acp-segmented"), status = el("p"), list = el("div", "acp-project-page-list"), showArchived = false;
     query.type = "search"; query.placeholder = "搜索项目名称或备注"; query.setAttribute("aria-label", "搜索项目"); status.setAttribute("role", "status");
     filters.setAttribute("role", "group"); filters.setAttribute("aria-label", "项目状态");
     var active = el("button", "", "活跃项目"), archived = el("button", "", "已归档");
     [active, archived].forEach(function(b, i) { b.type = "button"; filters.appendChild(b); b.addEventListener("click", function() { showArchived = !!i; draw(); }); });
-    page.appendChild(home); page.appendChild(heading); page.appendChild(tools); [query, filters, add].forEach(function(n) { tools.appendChild(n); }); page.appendChild(status); page.appendChild(list);
+    page.appendChild(home); page.appendChild(heading); page.appendChild(tools); [query, filters, importRph, add].forEach(function(n) { tools.appendChild(n); }); page.appendChild(status); page.appendChild(list);
     if (!attachPage(page)) return;
     page.parentNode.setAttribute("data-project-page", "true");
     home.addEventListener("click", function() { if (pageCleanup) pageCleanup(); }); add.addEventListener("click", createPage);
+    importRph.type = "button";
+    importRph.addEventListener("click", function() {
+      if (window.ACPRphPSnapshotSource && typeof window.ACPRphPSnapshotSource.openPicker === "function") {
+        window.ACPRphPSnapshotSource.openPicker();
+      }
+    });
     readVisits();
     function reload() { status.textContent = "正在读取项目…"; return refresh().then(function() { if (state === "error") status.textContent = error.message; else draw(); }); }
     function edit(project) {
@@ -17603,14 +18648,18 @@ ACPShell.projectSwitcher = (function () {
       var matches = projects.filter(function(p) { return !!(p.settings || {}).archived === showArchived && (!q || [p.name, p.description].join(" ").toLowerCase().indexOf(q) >= 0); });
       matches.sort(function(a,b) { return (visits[b.project_id] || 0) - (visits[a.project_id] || 0) || String(b.updated_at || "").localeCompare(String(a.updated_at || "")); });
       matches.forEach(function(p) {
-        var row = el("div", "acp-project-page-row"), open = el("button", "acp-project-open", p.name), copy = el("div", "acp-project-copy"), summary = el("span", "acp-badge", showArchived ? "已归档" : "项目工作区"), updated = el("time", "", formatProjectTime(visits[p.project_id] || p.updated_at)), editButton = el("button", "acp-icon-button", "✎"), archive = el("button", "acp-icon-button", showArchived ? "↶" : "▣");
+        var rphMeta = p.settings && p.settings.rph ? p.settings.rph : null;
+        var isRph = (Array.isArray(p.tags) && p.tags.indexOf("rph") !== -1) || !!rphMeta;
+        var badgeLabel = showArchived ? "已归档"
+          : (rphMeta && rphMeta.species_count ? ("RPH · " + rphMeta.species_count + " 物种") : (isRph ? "RPH 项目" : "项目工作区"));
+        var row = el("div", "acp-project-page-row"), open = el("button", "acp-project-open", p.name), copy = el("div", "acp-project-copy"), summary = el("span", "acp-badge", badgeLabel), updated = el("time", "", formatProjectTime(visits[p.project_id] || p.updated_at)), editButton = el("button", "acp-icon-button", "✎"), archive = el("button", "acp-icon-button", showArchived ? "↶" : "▣");
         updated.setAttribute("datetime", new Date(visits[p.project_id] || p.updated_at).toJSON() || "");
         editButton.setAttribute("aria-label", "重命名或编辑备注：" + p.name); archive.setAttribute("aria-label", (showArchived ? "取消归档：" : "归档：") + p.name); editButton.title = "重命名 / 编辑备注"; archive.title = showArchived ? "取消归档" : "归档";
         copy.appendChild(open); copy.appendChild(summary); if (p.description) copy.appendChild(el("small", "", p.description));
         [copy, updated, editButton, archive].forEach(function(n) { row.appendChild(n); }); list.appendChild(row);
         row.addEventListener("click", function() { openProject(p.project_id, false); });
         editButton.addEventListener("click", function(e) { e.stopPropagation(); edit(p); });
-        archive.addEventListener("click", function(e) { e.stopPropagation(); archive.disabled = true; writeProject("/projects/" + encodeURIComponent(p.project_id), "PATCH", {settings: {archived: !showArchived}}).then(reload).catch(function(err) { status.textContent = err.message; archive.disabled = false; }); });
+        archive.addEventListener("click", function(e) { e.stopPropagation(); archive.disabled = true; writeProject("/projects/" + encodeURIComponent(p.project_id), "PATCH", {settings: Object.assign({}, p.settings || {}, {archived: !showArchived})}).then(reload).catch(function(err) { status.textContent = err.message; archive.disabled = false; }); });
       }); status.textContent = matches.length ? matches.length + " 个项目 · 最近访问优先" : "没有匹配的项目";
     }
     query.addEventListener("input", draw); reload(); query.focus();
@@ -17655,6 +18704,7 @@ ACPShell.projectSwitcher = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -17664,6 +18714,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -17704,6 +18755,15 @@ ACPShell.topbar = (function () {
   function recipes() { return window.ACPShell && ACPShell.recipes ? ACPShell.recipes : null; }
   function commands() { return window.ACPShell && ACPShell.commands ? ACPShell.commands : null; }
   function navigation() { return window.ACPShell && ACPShell.researchNavigation ? ACPShell.researchNavigation : null; }
+  /* The shell's ONE overlay owner (js/shell/overlay-manager.js). When the file
+   * is absent the menus keep the historical local behaviour below, so this
+   * module never depends on load order. */
+  function overlays() { return window.ACPShell && ACPShell.overlayManager && typeof ACPShell.overlayManager.open === "function" ? ACPShell.overlayManager : null; }
+  function menuId(menu) {
+    if (menu && menu === viewMenu) return "view-menu";
+    if (menu && menu === settingsMenu) return "settings-menu";
+    return null;
+  }
   function setOpen(menu, button, open) {
     if (!menu || !button) return;
     menu.hidden = !open;
@@ -17719,8 +18779,28 @@ ACPShell.topbar = (function () {
     if (!root || !root.querySelectorAll) return [];
     return Array.prototype.slice.call(root.querySelectorAll("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex='0']"));
   }
+  function focusMenuEntry(menu) {
+    var list = focusables(menu);
+    var selected = menu.querySelector ? menu.querySelector("[aria-current='page']") : null;
+    if (selected && selected.focus) selected.focus();
+    else if (list[0] && list[0].focus) list[0].focus();
+  }
   function closeMenus(restore) {
     var viewWas = isOpen(viewMenu), settingsWas = isOpen(settingsMenu);
+    var mgr = overlays();
+    if (mgr) {
+      // Route both menus through the owner; it is the authority on which one is
+      // actually open, and it restores focus to the same trigger as below.
+      if (viewWas) mgr.close("view-menu", { restoreFocus: false });
+      if (settingsWas) mgr.close("settings-menu", { restoreFocus: false });
+      setOpen(viewMenu, viewButton, false);
+      setOpen(settingsMenu, settingsButton, false);
+      if (restore && (viewWas || settingsWas)) {
+        var managed = viewWas ? viewButton : settingsButton;
+        if (managed && managed.focus) managed.focus();
+      }
+      return;
+    }
     setOpen(viewMenu, viewButton, false);
     setOpen(settingsMenu, settingsButton, false);
     if (restore && (viewWas || settingsWas)) {
@@ -17728,21 +18808,36 @@ ACPShell.topbar = (function () {
       if (target && target.focus) target.focus();
     }
   }
-  function toggle(menu, button, otherMenu, otherButton) {
+  function toggle(menu, button) {
     var open = !isOpen(menu);
+    var otherMenu = menu === viewMenu ? settingsMenu : viewMenu;
+    var otherButton = menu === viewMenu ? settingsButton : viewButton;
+    var mgr = overlays(), id = menuId(menu);
+    if (mgr && id) {
+      if (open) {
+        if (ACPShell.projectSwitcher && ACPShell.projectSwitcher.close) ACPShell.projectSwitcher.close(false);
+        mgr.open(id, { trigger: button });
+      } else {
+        mgr.close(id, { restoreFocus: true });
+      }
+      return;
+    }
     setOpen(otherMenu, otherButton, false);
     setOpen(menu, button, open);
     if (open) {
       if (ACPShell.projectSwitcher && ACPShell.projectSwitcher.close) ACPShell.projectSwitcher.close(false);
-      var list = focusables(menu);
-      var selected = menu.querySelector && menu.querySelector("[aria-current='page']");
-      if (selected && selected.focus) selected.focus();
-      else if (list[0] && list[0].focus) list[0].focus();
+      focusMenuEntry(menu);
     }
   }
   function menuKeys(event, menu, button, deferArrows) {
     if (!event) return;
-    if (event.key === "Escape") { event.preventDefault(); setOpen(menu, button, false); if (button.focus) button.focus(); return; }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      var mgr = overlays(), id = menuId(menu);
+      if (mgr && id) mgr.close(id, { restoreFocus: true });
+      else { setOpen(menu, button, false); if (button.focus) button.focus(); }
+      return;
+    }
     if (deferArrows && event.key !== "Tab") return;
     var items = Array.prototype.slice.call(menu.querySelectorAll("[role='menuitem'], [role='menuitemradio']"));
     if (!items.length) return;
@@ -17917,6 +19012,8 @@ ACPShell.topbar = (function () {
 
   function openSurfaceMenu() {
     if (!surfaceMenu || !surfaceSelectBtn) return;
+    var mgr = overlays();
+    if (mgr && typeof mgr.open === "function" && mgr.open("surface-menu", { trigger: surfaceSelectBtn })) return;
     surfaceMenu.hidden = false;
     surfaceMenuOpen = true;
     surfaceSelectBtn.setAttribute("aria-expanded", "true");
@@ -17926,6 +19023,11 @@ ACPShell.topbar = (function () {
 
   function closeSurfaceMenu(restoreFocus) {
     if (!surfaceMenu || !surfaceSelectBtn) return;
+    var mgr = overlays();
+    if (mgr && typeof mgr.isOpen === "function" && mgr.isOpen("surface-menu")) {
+      mgr.close("surface-menu", { restoreFocus: !!restoreFocus });
+      return;
+    }
     var was = surfaceMenuOpen;
     surfaceMenu.hidden = true;
     surfaceMenuOpen = false;
@@ -18035,8 +19137,40 @@ ACPShell.topbar = (function () {
     if (!viewButton || !viewMenu || !settingsButton || !settingsMenu) return;
     setOpen(viewMenu, viewButton, false);
     setOpen(settingsMenu, settingsButton, false);
-    viewButton.addEventListener("click", function (e) { e.stopPropagation(); toggle(viewMenu, viewButton, settingsMenu, settingsButton); });
-    settingsButton.addEventListener("click", function (e) { e.stopPropagation(); toggle(settingsMenu, settingsButton, viewMenu, viewButton); });
+    // ONE overlay owner (§4 弹层): register the two topbar menus so opening one
+    // closes the other, the geometry is collision-fit and Esc/focus are shared.
+    var mgr = overlays();
+    if (mgr && typeof mgr.register === "function") {
+      mgr.register("view-menu", {
+        kind: "popover", align: "left", width: 380,
+        trigger: function () { return viewButton; },
+        element: function () { return viewMenu; },
+        onOpen: function () { setOpen(viewMenu, viewButton, true); focusMenuEntry(viewMenu); },
+        onClose: function () { setOpen(viewMenu, viewButton, false); }
+      });
+      mgr.register("settings-menu", {
+        kind: "popover", align: "right", width: 284,
+        trigger: function () { return settingsButton; },
+        element: function () { return settingsMenu; },
+        onOpen: function () { setOpen(settingsMenu, settingsButton, true); focusMenuEntry(settingsMenu); },
+        onClose: function () { setOpen(settingsMenu, settingsButton, false); }
+      });
+      if (surfaceMenu && surfaceSelectBtn) {
+        mgr.register("surface-menu", {
+          kind: "popover", align: "left", width: 300,
+          trigger: function () { return surfaceSelectBtn; },
+          element: function () { return surfaceMenu; },
+          onOpen: function () { surfaceMenu.hidden = false; surfaceMenuOpen = true; surfaceSelectBtn.setAttribute("aria-expanded", "true"); },
+          onClose: function () { surfaceMenu.hidden = true; surfaceMenuOpen = false; surfaceSelectBtn.setAttribute("aria-expanded", "false"); }
+        });
+      }
+    }
+    // Read-only host diagnostics at the bottom of Settings (js/shell/diagnostics.js).
+    if (ACPShell.diagnostics && typeof ACPShell.diagnostics.mountSettingsSection === "function") {
+      try { ACPShell.diagnostics.mountSettingsSection(settingsMenu); } catch (e) { /* diagnostics are additive */ }
+    }
+    viewButton.addEventListener("click", function (e) { e.stopPropagation(); toggle(viewMenu, viewButton); });
+    settingsButton.addEventListener("click", function (e) { e.stopPropagation(); toggle(settingsMenu, settingsButton); });
     viewMenu.addEventListener("keydown", function (e) { menuKeys(e, viewMenu, viewButton, true); });
     settingsMenu.addEventListener("keydown", function (e) { menuKeys(e, settingsMenu, settingsButton); });
     viewMenu.addEventListener("click", function (e) {
@@ -18083,6 +19217,11 @@ ACPShell.topbar = (function () {
     }
     renderSurfaces();
     syncView(currentView);
+    // The diagnostics block is built DOM: re-mount it so its fallback copy is
+    // repainted (no i18n.js edit this round; the section re-reads t()).
+    if (ACPShell.diagnostics && typeof ACPShell.diagnostics.mountSettingsSection === "function" && settingsMenu) {
+      try { ACPShell.diagnostics.mountSettingsSection(settingsMenu); } catch (e) { /* additive */ }
+    }
   }
   return {
     init: init,
@@ -18102,6 +19241,7 @@ ACPShell.topbar = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -18111,6 +19251,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -18325,6 +19466,12 @@ ACPShell.globalRegions = (function () {
     var open = openBtn(); if (open && open.focus) open.focus();
   }
   function openTasks() {
+    // Single-layer rule (ACP-NEXT §4 弹层): a menu/dialog/panel and the task
+    // drawer never stack. Opening the drawer dismisses the shell overlay.
+    var mgr = window.ACPShell && ACPShell.overlayManager;
+    if (mgr && typeof mgr.isOpen === "function" && typeof mgr.closeAll === "function" && mgr.isOpen()) {
+      mgr.closeAll({ restoreFocus: false, reason: "task-drawer" });
+    }
     // An explicit open is the user's wish and outranks a policy default; the
     // next surface change re-applies that surface's own policy.
     userOverride = true;
@@ -18501,6 +19648,7 @@ ACPShell.globalRegions = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -18510,6 +19658,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -18606,6 +19755,7 @@ ACPShell.connection = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -18615,6 +19765,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -18635,6 +19786,10 @@ ACPShell.platformPanels = (function () {
   };
   var initialized = false, openType = null, instance = null, opener = null, panel = null, title = null, host = null;
   function doc() { return ACPShell.env ? ACPShell.env.doc() : document; }
+  /* ONE overlay owner (js/shell/overlay-manager.js): a platform panel is an
+   * overlay, so opening it closes any menu/dialog and Esc/focus follow the
+   * shared contract. Without the file the panel keeps its local behaviour. */
+  function overlays() { return window.ACPShell && ACPShell.overlayManager && typeof ACPShell.overlayManager.open === "function" ? ACPShell.overlayManager : null; }
   function api(h) { return { setState: function (s) { h.setAttribute("data-acp-module-state", s || "ready"); }, reportError: function (e) { h.setAttribute("data-acp-module-state", "error"); var p = doc().createElement("p"); p.className = "acp-next-error"; p.setAttribute("role", "alert"); p.textContent = (e && e.message) || String(e); h.replaceChildren(p); }, el: h, bodyEl: h, statusEl: null }; }
   function deps(h, type) {
     var base = { context: ACPShell.context, commands: ACPShell.commands, i18n: ACPShell.i18n, client: window.ACPClient || null, panel: api(h) };
@@ -18653,31 +19808,72 @@ ACPShell.platformPanels = (function () {
     }
     return !!(node && node.focus);
   }
+  /** Hide the panel and drop its mounted module — no focus decision here: the
+   * overlay owner (or close() when unmanaged) restores the opener. */
+  function hidePanel() {
+    dispose();
+    if (panel) panel.hidden = true;
+    openType = null;
+    var main = doc().getElementById("acp-shell-main");
+    if (main) main.removeAttribute("inert");
+    ["acp-approvals-btn", "acp-system-btn", "acp-capability-btn"].forEach(function (id) {
+      var b = doc().getElementById(id); if (b) b.setAttribute("aria-expanded", "false");
+    });
+  }
+  /** Mount the open type's real module into the panel host. */
+  function showPanel() {
+    if (!openType) return;
+    var entry = ACPShell.registry && ACPShell.registry.resolve ? ACPShell.registry.resolve(TYPES[openType].moduleId) : null;
+    panel.hidden = false;
+    title.textContent = TYPES[openType].title;
+    var main = doc().getElementById("acp-shell-main");
+    if (main) main.setAttribute("inert", "");
+    var b = doc().getElementById(openType === "system" ? "acp-system-btn" : openType === "approvals" ? "acp-approvals-btn" : "acp-capability-btn");
+    if (b) b.setAttribute("aria-expanded", "true");
+    var h = doc().createElement("div"); h.className = "acp-platform-module"; h.setAttribute("data-acp-platform-module", openType); host.replaceChildren(h);
+    if (!entry || entry.ok === false || typeof entry.factory !== "function") { api(h).reportError(new Error("平台模块不可用：" + TYPES[openType].moduleId)); return; }
+    try {
+      instance = entry.factory(deps(h, openType));
+      Promise.resolve(instance.mount(h, ACPShell.context.getSnapshot())).then(function () { if (instance && instance.updateContext) instance.updateContext(ACPShell.context.getSnapshot()); }).catch(function (e) { api(h).reportError(e); });
+    } catch (e) { api(h).reportError(e); }
+    var closeBtn = doc().getElementById("acp-platform-close");
+    if (closeBtn && closeBtn.focus) closeBtn.focus();
+  }
   function close() {
     if (!openType) return;
-    dispose(); panel.hidden = true; openType = null; doc().getElementById("acp-shell-main").removeAttribute("inert");
-    var buttons = ["acp-approvals-btn", "acp-system-btn", "acp-capability-btn"];
-    buttons.forEach(function (id) { var b = doc().getElementById(id); if (b) b.setAttribute("aria-expanded", "false"); });
+    var mgr = overlays();
+    if (mgr && typeof mgr.isOpen === "function" && mgr.isOpen("platform-panel")) {
+      if (mgr.close("platform-panel", { restoreFocus: true })) return;
+    }
     var target = visible(opener) ? opener : doc().getElementById("acp-settings-btn");
-    opener = null; if (target && target.focus) target.focus();
+    hidePanel(); opener = null;
+    if (target && target.focus) target.focus();
   }
   function open(type, trigger) {
     if (!TYPES[type]) return;
     if (openType) close();
     if (ACPShell.topbar && ACPShell.topbar.closeMenus) ACPShell.topbar.closeMenus(false);
-    var entry = ACPShell.registry && ACPShell.registry.resolve ? ACPShell.registry.resolve(TYPES[type].moduleId) : null;
-    opener = trigger || null; openType = type; panel.hidden = false; title.textContent = TYPES[type].title;
-    doc().getElementById("acp-shell-main").setAttribute("inert", "");
-    var b = doc().getElementById(type === "system" ? "acp-system-btn" : type === "approvals" ? "acp-approvals-btn" : "acp-capability-btn"); if (b) b.setAttribute("aria-expanded", "true");
-    var h = doc().createElement("div"); h.className = "acp-platform-module"; h.setAttribute("data-acp-platform-module", type); host.replaceChildren(h);
-    if (!entry || entry.ok === false || typeof entry.factory !== "function") { api(h).reportError(new Error("平台模块不可用：" + TYPES[type].moduleId)); return; }
-    try { instance = entry.factory(deps(h, type)); Promise.resolve(instance.mount(h, ACPShell.context.getSnapshot())).then(function () { if (instance && instance.updateContext) instance.updateContext(ACPShell.context.getSnapshot()); }).catch(function (e) { api(h).reportError(e); }); } catch (e) { api(h).reportError(e); }
-    var closeBtn = doc().getElementById("acp-platform-close"); if (closeBtn) closeBtn.focus();
+    opener = trigger || null; openType = type;
+    var mgr = overlays();
+    if (mgr && typeof mgr.open === "function" && mgr.register && mgr.isOpen && !mgr.isOpen("platform-panel")) {
+      if (mgr.open("platform-panel", { trigger: trigger || null })) return;
+    }
+    showPanel();
   }
   function init() {
     if (initialized) return; initialized = true;
     panel = doc().getElementById("acp-platform-panel"); title = doc().getElementById("acp-platform-title"); host = doc().getElementById("acp-platform-host");
     if (!panel || !title || !host) return;
+    var mgr = overlays();
+    if (mgr && typeof mgr.register === "function") {
+      mgr.register("platform-panel", {
+        kind: "panel",
+        trigger: function () { return opener || doc().getElementById("acp-settings-btn"); },
+        element: function () { return panel; },
+        onOpen: showPanel,
+        onClose: hidePanel
+      });
+    }
     [["approvals", "acp-approvals-btn"], ["system", "acp-system-btn"], ["capability", "acp-capability-btn"]].forEach(function (pair) {
       var b = doc().getElementById(pair[1]); if (b) b.addEventListener("click", function () { open(pair[0], b); });
     });
@@ -18698,6 +19894,7 @@ ACPShell.platformPanels = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -18707,6 +19904,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -18740,6 +19938,31 @@ ACPShell.bootstrap = (function () {
 
   var started = false;
   var startupPlan = null;   // the result of the landing-navigation decision (test seam)
+
+  // P0 (§4 弹层/诊断): the diagnostics ring buffer must be installed as early as
+  // possible, and the overlay owner must exist before any popover/panel opens.
+  // Both files are optional script tags — when one is missing the shell still
+  // boots, but the gap is diagnosable instead of silently dead code.
+  var warned = {};
+  function warnMissing(name, file) {
+    if (warned[name]) return;
+    warned[name] = true;
+    try {
+      if (typeof console !== "undefined" && console && console.warn) {
+        console.warn("[ACP shell] " + name + " is not loaded (expected " + file +
+          "); the guarded integration is inert. Add its <script> tag to frontend/next/index.html.");
+      }
+    } catch (error) { /* no console in this host */ }
+  }
+  function initDiagnostics() {
+    if (window.ACPDiagnostics && typeof window.ACPDiagnostics.init === "function") window.ACPDiagnostics.init();
+    else if (ACPShell.diagnostics && typeof ACPShell.diagnostics.init === "function") ACPShell.diagnostics.init();
+    else warnMissing("window.ACPDiagnostics", "/js/shell/diagnostics.js");
+  }
+  function initOverlays() {
+    if (ACPShell.overlayManager && typeof ACPShell.overlayManager.init === "function") ACPShell.overlayManager.init();
+    else warnMissing("ACPShell.overlayManager", "/js/shell/overlay-manager.js");
+  }
 
   // Host seam (js/shell/host-env.js). Without it the shell keeps the literals
   // it always used, so the standalone Workbench is byte-for-byte unchanged.
@@ -18942,6 +20165,7 @@ ACPShell.bootstrap = (function () {
    * re-applied on every call.
    */
   function start() {
+    initOverlays();
     ACPShell.i18n.applyI18n(document);
     initClient();
     if (ACPShell.connection) ACPShell.connection.init({ request: api });
@@ -18970,6 +20194,7 @@ ACPShell.bootstrap = (function () {
     if (ACPShell.projectSwitcher) ACPShell.projectSwitcher.init({ context: ACPShell.context, request: api, i18n: ACPShell.i18n });
     if (ACPShell.topbar) ACPShell.topbar.init({ layout: ACPShell.layout, i18n: ACPShell.i18n });
     bindLangToggle();
+    bindThemeToggle();
     if (ACPShell.layoutEditor) ACPShell.layoutEditor.init();
     // The persisted value is a ROUTE; `restoreTarget()` normalizes it to a
     // surface/mode pair (a legacy id never becomes a fourth primary view, a mode
@@ -19003,16 +20228,45 @@ ACPShell.bootstrap = (function () {
    * and the rail drops its own context subscription while hidden, so the footer
    * cannot ride on the rail's lifecycle.
    */
+  function toggleTheme() {
+    var root = doc().documentElement;
+    var current = root && root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    var next = current === "light" ? "dark" : "light";
+    if (root) root.setAttribute("data-theme", next);
+    var btn = doc().getElementById("acp-theme-toggle");
+    if (btn) btn.setAttribute("aria-pressed", next === "light" ? "true" : "false");
+    try {
+      doc().dispatchEvent(new CustomEvent("acp:themechange", { detail: { theme: next } }));
+    } catch (e) { /* event fallback */ }
+    return next;
+  }
+
+  function bindThemeToggle() {
+    var btn = doc().getElementById("acp-theme-toggle");
+    if (!btn) return;
+    btn.disabled = false;
+    btn.removeAttribute("disabled");
+    btn.removeAttribute("aria-disabled");
+    btn.style.pointerEvents = "auto";
+    btn.style.cursor = "pointer";
+    btn.addEventListener("click", function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      toggleTheme();
+    });
+  }
+
   function bindStatusbar() {
     var status = doc().getElementById("acp-next-status");
     var edit = doc().getElementById("acp-next-job-edit");
     if (!status || !ACPShell.context || typeof ACPShell.context.subscribe !== "function") return null;
     function apply(snapshot) {
       var ref = snapshot && snapshot.taskRef;
-      status.textContent = ref && ref.jobId
+      var hasTask = !!(ref && ref.jobId);
+      status.textContent = hasTask
         ? ref.jobId + (ref.attempt != null ? " · attempt " + ref.attempt : "")
         : "未选择任务";
-      if (edit) edit.hidden = !(ref && ref.jobId);
+      status.hidden = !hasTask;
+      if (edit) edit.hidden = !hasTask;
     }
     var unsubscribe = ACPShell.context.subscribe(apply);
     apply(ACPShell.context.getSnapshot());
@@ -19021,6 +20275,8 @@ ACPShell.bootstrap = (function () {
 
   /** Entry: wrap start in the whole-page fatal boundary. */
   function boot() {
+    // Earliest safe point: capture window errors that happen during start().
+    initDiagnostics();
     try {
       return start();
     } catch (error) {
@@ -19032,6 +20288,7 @@ ACPShell.bootstrap = (function () {
   return {
     boot: boot,
     start: start,
+    toggleTheme: toggleTheme,
     showFatal: showFatal,
     isStarted: function () { return started; },
     startupPlan: function () { return startupPlan; },
@@ -19046,6 +20303,7 @@ ACPShell.bootstrap = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -19055,6 +20313,872 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/shell/rph-p-snapshot.js */
+(function () {
+/*
+ * ACP Next Shell — external RPH-P snapshot source (ACP-NEXT P4).
+ *
+ * Authority: docs/reference/next-change/ACP_NEXT_Molecule_Workspace_Implementation_20261203.md
+ * §3 (data contract C, the read-only projection endpoint) and §4 (the frontend
+ * seam table: "RPH 前端适配 → 新增 frontend/js/client/rph-p-snapshot-source.js
+ * — 只做 DTO 绑定；调用契约 C；外部快照横幅；不写 ACPNetworkCache").
+ *
+ * This file is that seam, kept in the shell layer because it is shell chrome
+ * (a picker modal + a provenance banner), not a chemistry client. It owns:
+ *
+ *   - GET  /api/v2/rph-p/snapshots?root=<dir>  (list real snapshots only)
+ *   - POST /api/v2/rph-p/project {path}        (server-side projection; the
+ *     frontend never parses RPH SMILES and never computes identity/energy)
+ *   - the ONLY write in this module is a display binding: the server-supplied
+ *     `depictions[<species_node_id>]` SVG is copied onto
+ *     `species.metadata.depiction = {svg, version: "rph-1"}`, which is the
+ *     existing read-only depiction path of reaction-network. Nothing is
+ *     fetched or prepared here.
+ *
+ * It is NOT a second graph source: reaction-network's graphSourceRef() returns
+ * this object only while it is active, and fetchGraph() answers from the
+ * already-projected snapshot. It never writes ACPNetworkCache and never writes
+ * an ACP project/network database. The projection's own payload `project_id`
+ * ("rph-p:<snapshot>") deliberately differs from the shell project id
+ * ("rph-snapshot:<snapshot>"), so reaction-network's existing publishScope()
+ * refuses to publish the external graph into the ACP mini-network cache.
+ *
+ * The banner states the provenance boundary in one fixed sentence and closes
+ * the snapshot (deactivate → the project context is cleared) — the real task
+ * data is never mixed with external, non-live snapshot data.
+ */
+window.ACPShell = window.ACPShell || {};
+(function () {
+  "use strict";
+
+  var PROJECTION_SCHEMA = "acp3.rph-p.projection.v1";
+  var GRAPH_SCHEMA = "acp3.chemistry.graph.v2";
+  var PROJECT_PREFIX = "rph-snapshot:";
+  var DEPICTION_VERSION = "rph-1";
+  var SOURCE_NAME_KEY = "rph_p.source.name";
+  var LIST_TIMEOUT_MS = 20000;
+  var PROJECT_TIMEOUT_MS = 90000;
+  // Default empty root asks the backend to scan all configured RPH result roots;
+  // callers/tests can pass any explicit directory path.
+  var DEFAULT_ROOT = "";
+
+  // zh-CN fallbacks only for hosts without the shell dictionary (module tests).
+  // The shipped copy lives in js/shell/i18n.js, zh-CN + en-US, mirrored.
+  var FALLBACK = {
+    "rph_p.picker.title": "导入 RPH 结果",
+    "rph_p.picker.root": "结果目录",
+    "rph_p.picker.root_hint": "扫描 RPH 快照、批次目录或机理图，登记为独立的 ACP 项目",
+    "rph_p.picker.root_placeholder": "留空扫描默认全部 RPH 目录，或输入本地目录路径…",
+    "rph_p.picker.refresh": "扫描",
+    "rph_p.picker.close": "关闭",
+    "rph_p.picker.loading": "正在扫描 RPH 结果…",
+    "rph_p.picker.projecting": "正在登记独立项目…",
+    "rph_p.picker.empty": "该目录下未发现 RPH 结果。",
+    "rph_p.picker.count": "共发现 {count} 项 RPH 结果",
+    "rph_p.picker.error": "RPH 扫描失败：{message}",
+    "rph_p.picker.project_error": "RPH 登记失败：{message}",
+    "rph_p.picker.batch": "记录 {records} · 体系 {systems}",
+    "rph_p.picker.generated": "更新于 {time}",
+    "rph_p.picker.open": "登记并打开",
+    "rph_p.picker.open_existing": "打开已登记项目",
+    "rph_p.picker.register_all": "全部登记为独立项目",
+    "rph_p.picker.mode_batch": "整批建独立项目",
+    "rph_p.picker.mode_system": "按体系拆分建项目",
+    "rph_p.picker.registered_count": "已登记 {count} 个项目",
+    "rph_p.picker.register_done": "已登记 {created} 个新项目（已存在 {existing}，更新 {updated}）",
+    "rph_p.picker.preset_all": "全部默认目录",
+    "rph_p.picker.preset_snapshot": "RPH-P 快照",
+    "rph_p.picker.preset_v5": "RPH .v5_local",
+    "rph_p.picker.kind.rphp_snapshot": "RPH-P 快照",
+    "rph_p.picker.kind.rph_batch": "RPH 批次",
+    "rph_p.picker.kind.rph_m0_graph": "RPH 机理图",
+    "rph_p.banner.text": "外部 RPH-P 快照 · 未写入 ACP 项目 · 非实时任务数据",
+    "rph_p.banner.close": "关闭外部快照",
+    "rph_p.source.name": "RPH-P 快照",
+    "rph_p.error.transport": "ACP 传输层不可用，无法读取 RPH 结果。",
+    "rph_p.error.not_active": "RPH-P 快照未激活，无法读取图。",
+    "rph_p.error.project_mismatch": "当前激活的是外部 RPH-P 快照（{id}）；请先关闭快照横幅再打开 ACP 项目。",
+    "rph_p.error.invalid": "RPH-P 投影响应不符合 acp3.rph-p.projection.v1。"
+  };
+
+  function createSource(overrides) {
+    var deps = overrides || {};
+    var state = {
+      active: null,       // {projectId, graph, snapshot, batch, systems, diagnostics, depictions, meta}
+      modal: null,        // {overlay, dialog, input, refresh, registerAll, status, list, closeButton, onKeydown}
+      banner: null,
+      bannerResize: null,
+      lastFocus: null,
+      root: DEFAULT_ROOT,
+      mode: "batch",      // "batch" | "per_system"
+      items: [],
+      busy: false
+    };
+
+    /* ── host seams (lazy: the shell may bootstrap after this file) ───────── */
+
+    function winRoot() {
+      if (deps.win) return deps.win;
+      if (window.ACPShell && window.ACPShell.env && typeof window.ACPShell.env.win === "function") {
+        return window.ACPShell.env.win();
+      }
+      return typeof window !== "undefined" ? window : null;
+    }
+
+    function docRoot() {
+      if (deps.doc) return deps.doc;
+      if (window.ACPShell && window.ACPShell.env && typeof window.ACPShell.env.doc === "function") {
+        return window.ACPShell.env.doc();
+      }
+      return typeof document !== "undefined" ? document : null;
+    }
+
+    function shellContext() {
+      if (deps.context) return deps.context;
+      return window.ACPShell && window.ACPShell.context ? window.ACPShell.context : null;
+    }
+
+    function shellCommands() {
+      if (deps.commands) return deps.commands;
+      return window.ACPShell && window.ACPShell.commands ? window.ACPShell.commands : null;
+    }
+
+    function t(key, vars) {
+      var text;
+      var dict = deps.i18n || (window.ACPShell && window.ACPShell.i18n) || null;
+      try {
+        text = dict && typeof dict.t === "function" ? dict.t(key) : key;
+      } catch (error) {
+        text = key;
+      }
+      if (!text || text === key) text = FALLBACK[key] || key;
+      if (vars) {
+        Object.keys(vars).forEach(function (name) {
+          text = text.split("{" + name + "}").join(String(vars[name]));
+        });
+      }
+      return text;
+    }
+
+    function apiV2Base() {
+      if (window.ACPShell && window.ACPShell.env && typeof window.ACPShell.env.apiV2Base === "function") {
+        return window.ACPShell.env.apiV2Base();
+      }
+      return "/api/v2";
+    }
+
+    /** One HTTP read through the shell transport. `path` is v2-relative. */
+    function requestV2(path, options) {
+      if (typeof deps.request === "function") return Promise.resolve(deps.request(path, options));
+      var win = winRoot();
+      var client = win && win.ACPClient;
+      if (!client || !client.transport || typeof client.transport.request !== "function") {
+        return Promise.reject(new Error(t("rph_p.error.transport")));
+      }
+      return Promise.resolve(client.transport.request(apiV2Base() + path, options));
+    }
+
+    function errorMessage(error) {
+      return error && error.message ? String(error.message) : String(error || "");
+    }
+
+    function el(tag, className, text) {
+      var d = docRoot();
+      var node = d.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function shellRoot() {
+      var d = docRoot();
+      if (!d) return null;
+      var shell = typeof d.getElementById === "function" ? d.getElementById("acp-shell") : null;
+      return shell || d.body || null;
+    }
+
+    function topbarNode() {
+      var d = docRoot();
+      if (!d) return null;
+      if (typeof d.querySelector === "function") {
+        try {
+          var found = d.querySelector(".acp-shell-topbar");
+          if (found) return found;
+        } catch (error) { /* stub document without selector support */ }
+      }
+      return null;
+    }
+
+    function dispatchEvent(name, detail) {
+      var d = docRoot();
+      if (!d || typeof d.dispatchEvent !== "function") return;
+      try {
+        var win = winRoot();
+        var Ctor = win && win.CustomEvent;
+        var event = Ctor ? new Ctor(name, { detail: detail || {} }) : { type: name, detail: detail || {} };
+        d.dispatchEvent(event);
+      } catch (error) { /* an event emitter failure must not break activation */ }
+    }
+
+    /* ── picker modal ────────────────────────────────────────────────────── */
+
+    function setStatus(text, kind) {
+      if (!state.modal) return;
+      var status = state.modal.status;
+      if (!status) return;
+      status.textContent = text || "";
+      status.className = "acp-rph-p-status" + (kind ? " is-" + kind : "");
+    }
+
+    function setBusy(busy) {
+      state.busy = !!busy;
+      if (!state.modal) return;
+      if (state.modal.refresh) state.modal.refresh.disabled = state.busy;
+      if (state.modal.registerAll) state.modal.registerAll.disabled = state.busy || !state.items.length;
+      if (state.modal.list) {
+        var buttons = state.modal.list.querySelectorAll ? state.modal.list.querySelectorAll("button") : [];
+        for (var i = 0; i < buttons.length; i += 1) buttons[i].disabled = state.busy;
+      }
+      if (state.modal.closeButton) state.modal.closeButton.disabled = false;
+    }
+
+    function clearList() {
+      if (!state.modal || !state.modal.list) return;
+      state.modal.list.replaceChildren();
+    }
+
+    function closePicker() {
+      if (!state.modal) return;
+      var overlay = state.modal.overlay;
+      var lastFocus = state.lastFocus;
+      if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      if (overlay && state.modal.onKeydown) overlay.removeEventListener("keydown", state.modal.onKeydown);
+      state.modal = null;
+      state.lastFocus = null;
+      if (lastFocus && typeof lastFocus.focus === "function") {
+        try { lastFocus.focus(); } catch (error) { /* the opener may be gone */ }
+      }
+    }
+
+    function trapFocus(event) {
+      if (!state.modal || !state.modal.overlay || !state.modal.overlay.querySelectorAll) return;
+      var focusable = [];
+      var candidates = state.modal.overlay.querySelectorAll("input, button");
+      for (var i = 0; i < candidates.length; i += 1) {
+        if (!candidates[i].disabled) focusable.push(candidates[i]);
+      }
+      if (!focusable.length) return;
+      var d = docRoot();
+      var active = d && d.activeElement ? d.activeElement : null;
+      var index = focusable.indexOf(active);
+      var next = index;
+      if (event.shiftKey) next = index <= 0 ? focusable.length - 1 : index - 1;
+      else next = index === -1 || index === focusable.length - 1 ? 0 : index + 1;
+      if (event.preventDefault) event.preventDefault();
+      try { focusable[next].focus(); } catch (error) { /* no focus in this host */ }
+    }
+
+    function buildModal() {
+      var d = docRoot();
+      var overlay = el("div", "acp-rph-p-overlay");
+      overlay.setAttribute("data-rphp-overlay", "true");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-labelledby", "acp-rph-p-title");
+      var dialog = el("div", "acp-rph-p-dialog");
+      overlay.appendChild(dialog);
+
+      var head = el("div", "acp-rph-p-head");
+      var title = el("h2", "acp-rph-p-title", t("rph_p.picker.title"));
+      title.setAttribute("id", "acp-rph-p-title");
+      var headClose = el("button", "acp-rph-p-close", "×");
+      headClose.type = "button";
+      headClose.setAttribute("aria-label", t("rph_p.picker.close"));
+      headClose.setAttribute("data-rphp-action", "close");
+      headClose.addEventListener("click", function () { closePicker(); });
+      head.appendChild(title);
+      head.appendChild(headClose);
+      dialog.appendChild(head);
+
+      var note = el("p", "acp-rph-p-note", t("rph_p.picker.root_hint"));
+      dialog.appendChild(note);
+
+      var rootRow = el("div", "acp-rph-p-root");
+      var rootLabel = el("label", "acp-rph-p-root-label");
+      var rootCaption = el("span", "acp-rph-p-root-caption", t("rph_p.picker.root"));
+      var input = el("input", "acp-rph-p-root-input");
+      input.type = "text";
+      input.value = state.root;
+      input.setAttribute("placeholder", t("rph_p.picker.root_placeholder"));
+      input.setAttribute("spellcheck", "false");
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("data-rphp-root", "true");
+      rootLabel.appendChild(rootCaption);
+      rootLabel.appendChild(input);
+      var refresh = el("button", "acp-rph-p-btn acp-rph-p-btn--primary", t("rph_p.picker.refresh"));
+      refresh.type = "button";
+      refresh.setAttribute("data-rphp-action", "refresh");
+      refresh.addEventListener("click", function () { loadSnapshots(input.value); });
+      rootRow.appendChild(rootLabel);
+      rootRow.appendChild(refresh);
+      dialog.appendChild(rootRow);
+
+      var toolbar = el("div", "acp-rph-p-toolbar");
+      var presets = el("div", "acp-rph-p-presets");
+      [
+        { label: t("rph_p.picker.preset_all"), path: "" },
+        { label: t("rph_p.picker.preset_snapshot"), path: "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\_scratch\\rph_p_snapshot" },
+        { label: t("rph_p.picker.preset_v5"), path: "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\RPH\\.v5_local" }
+      ].forEach(function (preset) {
+        var pbtn = el("button", "acp-rph-p-chip", preset.label);
+        pbtn.type = "button";
+        pbtn.addEventListener("click", function () {
+          input.value = preset.path;
+          loadSnapshots(preset.path);
+        });
+        presets.appendChild(pbtn);
+      });
+      toolbar.appendChild(presets);
+
+      var modeGroup = el("div", "acp-rph-p-modes");
+      modeGroup.setAttribute("role", "radiogroup");
+      var modeButtons = [];
+      [["batch", t("rph_p.picker.mode_batch")], ["per_system", t("rph_p.picker.mode_system")]].forEach(function (spec) {
+        var mbtn = el("button", "acp-rph-p-chip" + (state.mode === spec[0] ? " is-active" : ""), spec[1]);
+        mbtn.type = "button";
+        mbtn.setAttribute("role", "radio");
+        mbtn.setAttribute("aria-checked", state.mode === spec[0] ? "true" : "false");
+        mbtn.setAttribute("data-rphp-mode", spec[0]);
+        mbtn.addEventListener("click", function () {
+          state.mode = spec[0];
+          modeButtons.forEach(function (b) {
+            var active = b.getAttribute("data-rphp-mode") === state.mode;
+            b.className = "acp-rph-p-chip" + (active ? " is-active" : "");
+            b.setAttribute("aria-checked", active ? "true" : "false");
+          });
+        });
+        modeButtons.push(mbtn);
+        modeGroup.appendChild(mbtn);
+      });
+      toolbar.appendChild(modeGroup);
+      dialog.appendChild(toolbar);
+
+      var statusRow = el("div", "acp-rph-p-status-row");
+      var status = el("div", "acp-rph-p-status", "");
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      status.setAttribute("data-rphp-status", "true");
+      var registerAll = el("button", "acp-rph-p-btn", t("rph_p.picker.register_all"));
+      registerAll.type = "button";
+      registerAll.disabled = true;
+      registerAll.setAttribute("data-rphp-action", "register-all");
+      registerAll.addEventListener("click", function () {
+        var paths = state.items.map(function (it) { return it && it.path; }).filter(Boolean);
+        if (paths.length) registerPaths(paths);
+      });
+      statusRow.appendChild(status);
+      statusRow.appendChild(registerAll);
+      dialog.appendChild(statusRow);
+
+      var list = el("div", "acp-rph-p-list");
+      list.setAttribute("role", "list");
+      list.setAttribute("data-rphp-list", "true");
+      dialog.appendChild(list);
+
+      var footer = el("div", "acp-rph-p-footer");
+      var close = el("button", "acp-rph-p-btn", t("rph_p.picker.close"));
+      close.type = "button";
+      close.setAttribute("data-rphp-action", "cancel");
+      close.addEventListener("click", function () { closePicker(); });
+      footer.appendChild(close);
+      dialog.appendChild(footer);
+
+      var onKeydown = function (event) {
+        if (!event) return;
+        if (event.key === "Escape") {
+          if (event.preventDefault) event.preventDefault();
+          closePicker();
+          return;
+        }
+        if (event.key === "Tab") trapFocus(event);
+      };
+      overlay.addEventListener("keydown", onKeydown);
+
+      var root = shellRoot();
+      if (!root) return null;
+      state.lastFocus = d && d.activeElement ? d.activeElement : null;
+      root.appendChild(overlay);
+      state.modal = {
+        overlay: overlay, dialog: dialog, input: input, refresh: refresh, registerAll: registerAll,
+        status: status, list: list, closeButton: headClose, onKeydown: onKeydown
+      };
+      try { input.focus(); } catch (error) { /* no focus in this host */ }
+      return state.modal;
+    }
+
+    function openRegisteredProject(project) {
+      if (!project || !project.project_id) return;
+      if (state.active) deactivate();
+      var pid = String(project.project_id);
+      var pname = String(project.name || pid);
+      closePicker();
+      var switcher = window.ACPShell && window.ACPShell.projectSwitcher;
+      var ctx = shellContext();
+      var commands = shellCommands();
+      var afterFocus = function () {
+        if (ctx && typeof ctx.setFocus === "function") {
+          try { ctx.setFocus({ projectId: pid, projectName: pname }, "rph-register"); } catch (error) { /* context closed */ }
+        }
+        if (commands && typeof commands.switchSurface === "function") {
+          try { commands.switchSurface("chemical-network", { source: "rph-register" }); } catch (error) { /* best-effort */ }
+        }
+      };
+      if (switcher && typeof switcher.refresh === "function") {
+        Promise.resolve(switcher.refresh()).then(afterFocus, afterFocus);
+      } else {
+        afterFocus();
+      }
+    }
+
+    function snapshotButton(snapshot) {
+      var path = snapshot && snapshot.path ? String(snapshot.path) : "";
+      var id = snapshot && snapshot.id ? String(snapshot.id) : "";
+      var kind = snapshot && snapshot.kind ? String(snapshot.kind) : "rphp_snapshot";
+      var batch = snapshot && snapshot.batch && typeof snapshot.batch === "object" ? snapshot.batch : {};
+      var regList = Array.isArray(snapshot && snapshot.registered_projects) ? snapshot.registered_projects : [];
+
+      var card = el("div", "acp-rph-p-item");
+      card.setAttribute("role", "listitem");
+      card.setAttribute("data-rphp-snapshot-path", path);
+      card.setAttribute("data-rphp-snapshot-id", id);
+
+      var info = el("div", "acp-rph-p-item-info");
+      var topLine = el("div", "acp-rph-p-item-top");
+      var displayName = snapshot && snapshot.name ? String(snapshot.name) : (path ? path.split(/[\\/]/).pop() : (id || t("rph_p.picker.open")));
+      topLine.appendChild(el("strong", "acp-rph-p-item-name", displayName));
+      topLine.appendChild(el("span", "acp-badge", t("rph_p.picker.kind." + kind)));
+      if (regList.length) {
+        topLine.appendChild(el("span", "acp-badge is-registered", t("rph_p.picker.registered_count", { count: regList.length })));
+      }
+      info.appendChild(topLine);
+
+      var small = el("small", "acp-rph-p-item-meta");
+      var bits = [];
+      if (batch.records != null || batch.systems != null) {
+        bits.push(t("rph_p.picker.batch", {
+          records: batch.records == null ? "—" : batch.records,
+          systems: batch.systems == null ? "—" : batch.systems
+        }));
+      }
+      if (snapshot && snapshot.generated_at) {
+        bits.push(t("rph_p.picker.generated", { time: String(snapshot.generated_at).slice(0, 10) }));
+      }
+      small.textContent = bits.join(" · ");
+      if (bits.length) info.appendChild(small);
+      if (path) {
+        var pathEl = el("div", "acp-rph-p-item-path", path);
+        pathEl.title = path;
+        info.appendChild(pathEl);
+      }
+      card.appendChild(info);
+
+      var rowActions = el("div", "acp-rph-p-item-actions");
+      if (regList.length && regList[0] && regList[0].project_id) {
+        var openExistingBtn = el("button", "acp-rph-p-btn", t("rph_p.picker.open_existing"));
+        openExistingBtn.type = "button";
+        openExistingBtn.setAttribute("data-rphp-action", "open-existing");
+        openExistingBtn.addEventListener("click", function () { openRegisteredProject(regList[0]); });
+        rowActions.appendChild(openExistingBtn);
+      }
+      var regBtn = el("button", "acp-rph-p-btn acp-rph-p-btn--primary", t("rph_p.picker.open"));
+      regBtn.type = "button";
+      regBtn.setAttribute("data-rphp-action", "register-one");
+      regBtn.addEventListener("click", function () { registerPaths([path]); });
+      rowActions.appendChild(regBtn);
+      card.appendChild(rowActions);
+      return card;
+    }
+
+    function renderSnapshots(list) {
+      if (!state.modal || !state.modal.list) return;
+      state.items = Array.isArray(list) ? list.slice() : [];
+      var box = state.modal.list;
+      box.replaceChildren();
+      state.items.forEach(function (snapshot) {
+        if (!snapshot || typeof snapshot !== "object") return;
+        box.appendChild(snapshotButton(snapshot));
+      });
+    }
+
+    function loadSnapshots(rootValue) {
+      if (!state.modal) return Promise.resolve([]);
+      var value = rootValue == null ? state.root : String(rootValue).trim();
+      state.root = value;
+      if (state.modal.input) state.modal.input.value = value;
+      clearList();
+      state.items = [];
+      setBusy(true);
+      setStatus(t("rph_p.picker.loading"), "loading");
+      var url = value
+        ? "/rph-p/sources?root=" + encodeURIComponent(value)
+        : "/rph-p/sources";
+      return requestV2(url, {
+        method: "GET",
+        timeoutMs: LIST_TIMEOUT_MS
+      }).then(function (body) {
+        if (!state.modal) return [];
+        var list = (body && Array.isArray(body.sources)) ? body.sources
+          : (body && Array.isArray(body.snapshots) ? body.snapshots : null);
+        if (!list) throw new Error("sources[]");
+        renderSnapshots(list);
+        setBusy(false);
+        setStatus(list.length ? t("rph_p.picker.count", { count: list.length }) : t("rph_p.picker.empty"),
+          list.length ? "" : "empty");
+        return list;
+      }).catch(function (error) {
+        if (!state.modal) return [];
+        setBusy(false);
+        setStatus(t("rph_p.picker.error", { message: errorMessage(error) }), "error");
+        return [];
+      });
+    }
+
+    function registerPaths(paths) {
+      if (state.busy || !Array.isArray(paths) || !paths.length) return Promise.resolve(null);
+      setBusy(true);
+      setStatus(t("rph_p.picker.projecting"), "loading");
+      return requestV2("/rph-p/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          paths: paths.map(String),
+          mode: state.mode === "per_system" ? "per_system" : "batch",
+          if_exists: "reuse"
+        }),
+        timeoutMs: PROJECT_TIMEOUT_MS
+      }).then(function (resp) {
+        setBusy(false);
+        var primary = resp && resp.primary_project;
+        if (primary && primary.project_id) {
+          openRegisteredProject(primary);
+          return resp;
+        }
+        var c = (resp && resp.counts) || {};
+        setStatus(t("rph_p.picker.register_done", {
+          created: c.created || 0, existing: c.existing || 0, updated: c.updated || 0
+        }), "");
+        loadSnapshots(state.root);
+        return resp;
+      }).catch(function (error) {
+        if (!state.modal) return null;
+        setBusy(false);
+        setStatus(t("rph_p.picker.project_error", { message: errorMessage(error) }), "error");
+        return null;
+      });
+    }
+
+    function openPicker() {
+      if (state.modal) {
+        try { state.modal.input.focus(); } catch (error) { /* already open */ }
+        return state.modal;
+      }
+      buildModal();
+      if (state.modal) loadSnapshots(state.root);
+      return state.modal;
+    }
+
+    /* ── projection activation ───────────────────────────────────────────── */
+
+    function depictionSvg(depictions, node) {
+      if (!depictions || !node) return null;
+      var direct = depictions[node.node_id];
+      if (typeof direct === "string" && direct) return direct;
+      // Defensive second key: some producers key by the RPH species id.
+      var ids = node.metadata && Array.isArray(node.metadata.rph_species_ids) ? node.metadata.rph_species_ids : [];
+      for (var i = 0; i < ids.length; i += 1) {
+        var candidate = depictions[ids[i]];
+        if (typeof candidate === "string" && candidate) return candidate;
+      }
+      return null;
+    }
+
+    /**
+     * Bind one real projection into the shell. Read-only: the only write is
+     * `species.metadata.depiction` (an already-prepared server SVG), so the
+     * existing reaction-network depiction path renders it without a new
+     * endpoint, a new fetch or a chemistry computation.
+     */
+    function activate(projection, meta) {
+      if (!projection || projection.schema !== PROJECTION_SCHEMA) {
+        throw new Error(t("rph_p.error.invalid"));
+      }
+      var graph = projection.graph;
+      if (!graph || typeof graph !== "object" || Array.isArray(graph) || !Array.isArray(graph.nodes)) {
+        throw new Error(t("rph_p.error.invalid"));
+      }
+      var snapshot = projection.snapshot && typeof projection.snapshot === "object" && !Array.isArray(projection.snapshot)
+        ? projection.snapshot : {};
+      var snapshotId = snapshot.id == null || snapshot.id === "" ? "" : String(snapshot.id);
+      if (!snapshotId) throw new Error(t("rph_p.error.invalid"));
+
+      var depictions = projection.depictions && typeof projection.depictions === "object" && !Array.isArray(projection.depictions)
+        ? projection.depictions : {};
+      var injected = 0;
+      var graphCopy = Object.assign({}, graph);
+      graphCopy.nodes = graph.nodes.map(function (node) {
+        if (!node || typeof node !== "object" || Array.isArray(node)) return node;
+        if (node.layer !== "species") return node;
+        var svg = depictionSvg(depictions, node);
+        if (!svg) return node;
+        var copy = Object.assign({}, node);
+        var metadata = node.metadata && typeof node.metadata === "object" && !Array.isArray(node.metadata)
+          ? Object.assign({}, node.metadata) : {};
+        metadata.depiction = { svg: svg, version: DEPICTION_VERSION };
+        copy.metadata = metadata;
+        injected += 1;
+        return copy;
+      });
+      graphCopy.edges = Array.isArray(graph.edges) ? graph.edges.slice() : [];
+
+      state.active = {
+        projectId: PROJECT_PREFIX + snapshotId,
+        // The projection's own project_id stays untouched on the payload; the
+        // shell project id differs on purpose (see the file header).
+        graph: graphCopy,
+        chemicalSpace: projection.chemical_space && typeof projection.chemical_space === "object"
+          ? projection.chemical_space : null,
+        snapshot: Object.assign({}, snapshot),
+        batch: snapshot.batch && typeof snapshot.batch === "object" ? Object.assign({}, snapshot.batch) : null,
+        systems: Array.isArray(projection.systems) ? projection.systems : [],
+        diagnostics: Array.isArray(projection.diagnostics) ? projection.diagnostics : [],
+        depictions: injected,
+        meta: meta && typeof meta === "object" ? Object.assign({}, meta) : {}
+      };
+      showBanner();
+      focusSnapshot();
+      dispatchEvent("acp:rph-p-activated", {
+        projectId: state.active.projectId,
+        snapshotId: snapshotId,
+        nodes: graphCopy.nodes.length,
+        depictions: injected
+      });
+      return state.active;
+    }
+
+    function focusSnapshot() {
+      var ctx = shellContext();
+      if (!ctx || typeof ctx.setFocus !== "function" || !state.active) return;
+      var projectId = state.active.projectId;
+      var current = null;
+      try { current = ctx.getSnapshot ? ctx.getSnapshot().projectId : null; } catch (error) { current = null; }
+      // reaction-network re-reads only on a projectId CHANGE. Re-activating the
+      // same snapshot therefore clears first — one real reload, never a stale
+      // graph. (The two writes are synchronous, so no empty paint is shown.)
+      if (current != null && String(current) === projectId) {
+        try { ctx.setFocus({ projectId: null }, "rph-p-snapshot"); } catch (error) { /* context closed */ }
+      }
+      try {
+        ctx.setFocus({ projectId: projectId, projectName: t(SOURCE_NAME_KEY) }, "rph-p-snapshot");
+      } catch (error) { /* a failing context write must not break activation */ }
+      var commands = shellCommands();
+      if (commands && typeof commands.switchSurface === "function") {
+        try { commands.switchSurface("chemical-network", { source: "rph-p-snapshot" }); } catch (error) { /* best-effort */ }
+      }
+    }
+
+    /* ── provenance banner ───────────────────────────────────────────────── */
+
+    function positionBanner() {
+      if (!state.banner || !state.banner.style) return;
+      var topbar = topbarNode();
+      if (!topbar || typeof topbar.getBoundingClientRect !== "function") return;
+      var rect = null;
+      try { rect = topbar.getBoundingClientRect(); } catch (error) { rect = null; }
+      var height = rect ? Number(rect.height) : 0;
+      if (height > 0) state.banner.style.top = height + "px";
+    }
+
+    function removeBanner() {
+      var win = winRoot();
+      if (state.bannerResize && win && typeof win.removeEventListener === "function") {
+        try { win.removeEventListener("resize", state.bannerResize); } catch (error) { /* no window listener */ }
+      }
+      state.bannerResize = null;
+      if (state.banner && state.banner.parentNode) state.banner.parentNode.removeChild(state.banner);
+      state.banner = null;
+      var d = docRoot();
+      var slot = d && typeof d.getElementById === "function" ? d.getElementById("acp-next-rphp-slot") : null;
+      if (slot) slot.hidden = true;
+    }
+
+    function showBanner() {
+      removeBanner();
+      if (!state.active) return;
+      var d = docRoot();
+      var root = shellRoot();
+      if (!d || !root) return;
+      var slot = typeof d.getElementById === "function" ? d.getElementById("acp-next-rphp-slot") : null;
+      var banner = el("div", "acp-rph-p-banner");
+      banner.setAttribute("data-rphp-banner", "true");
+      banner.setAttribute("role", "note");
+      var text = el("span", "acp-rph-p-banner-text", slot ? "只读快照" : t("rph_p.banner.text"));
+      text.setAttribute("data-rphp-banner-text", "true");
+      var close = el("button", "acp-rph-p-banner-close", "×");
+      close.type = "button";
+      close.setAttribute("aria-label", t("rph_p.banner.close"));
+      close.setAttribute("data-rphp-action", "banner-close");
+      close.addEventListener("click", function () { deactivate(); });
+      banner.appendChild(text);
+      banner.appendChild(close);
+      var batch = state.active.batch || {};
+      if (batch.records != null) banner.setAttribute("data-rphp-records", String(batch.records));
+      if (batch.systems != null) banner.setAttribute("data-rphp-systems", String(batch.systems));
+      banner.title = t("rph_p.banner.text") + (
+        (batch.records != null || batch.systems != null)
+          ? " · " + t("rph_p.picker.batch", {
+              records: batch.records == null ? "—" : batch.records,
+              systems: batch.systems == null ? "—" : batch.systems
+            })
+          : ""
+      );
+      if (slot) {
+        slot.replaceChildren(banner);
+        slot.hidden = false;
+        state.banner = banner;
+      } else {
+        var topbar = topbarNode();
+        if (topbar && topbar.parentNode) topbar.parentNode.insertBefore(banner, topbar.nextSibling);
+        else root.appendChild(banner);
+        state.banner = banner;
+        positionBanner();
+        var win = winRoot();
+        if (win && typeof win.addEventListener === "function") {
+          state.bannerResize = positionBanner;
+          win.addEventListener("resize", state.bannerResize);
+        }
+      }
+    }
+
+    /* ── public seam ─────────────────────────────────────────────────────── */
+
+    function isActive() {
+      return !!state.active;
+    }
+
+    function activeProjectId() {
+      return state.active ? state.active.projectId : null;
+    }
+
+    function activeSnapshot() {
+      return state.active ? Object.assign({}, state.active.snapshot) : null;
+    }
+
+    /**
+     * True for the synthetic shell project id of an external snapshot. Exposed
+     * so a shell consumer that must NOT treat it as an ACP project (e.g. the
+     * hidden task rail's task-view read) can branch on the provenance prefix
+     * instead of matching a string by hand.
+     */
+    function isExternalProjectId(id) {
+      return typeof id === "string" && id.indexOf(PROJECT_PREFIX) === 0;
+    }
+
+    /**
+     * Graph-source adapter (same `{schema, payload}` contract as
+     * ACPClient.chemistryGraph). Rejects a foreign project id instead of
+     * answering with the external snapshot's graph.
+     */
+    function fetchGraph(query) {
+      if (!state.active) return Promise.reject(new Error(t("rph_p.error.not_active")));
+      var wanted = query && query.projectId != null ? String(query.projectId) : "";
+      if (wanted && wanted !== state.active.projectId) {
+        return Promise.reject(new Error(t("rph_p.error.project_mismatch", { id: state.active.projectId })));
+      }
+      return Promise.resolve({
+        schema: GRAPH_SCHEMA,
+        payload: state.active.graph,
+        chemical_space: state.active.chemicalSpace || null,
+        systems: state.active.systems || []
+      });
+    }
+
+    function deactivate() {
+      var had = !!state.active;
+      var projectId = state.active ? state.active.projectId : "";
+      var snapshotId = state.active && state.active.snapshot ? state.active.snapshot.id : null;
+      state.active = null;
+      removeBanner();
+      if (state.modal) closePicker();
+      var ctx = shellContext();
+      if (ctx && typeof ctx.setFocus === "function") {
+        var current = null;
+        try { current = ctx.getSnapshot ? ctx.getSnapshot().projectId : null; } catch (error) { current = null; }
+        // Only clear a project context this module opened; never a real one.
+        if (current != null && String(current) === projectId) {
+          try { ctx.setFocus({ projectId: null }, "rph-p-snapshot"); } catch (error) { /* context closed */ }
+        }
+      }
+      dispatchEvent("acp:rph-p-deactivated", { projectId: projectId || null, snapshotId: snapshotId });
+      return had;
+    }
+
+    function init(options) {
+      options = options || {};
+      ["request", "i18n", "context", "commands", "doc", "win"].forEach(function (name) {
+        if (options[name] !== undefined) deps[name] = options[name];
+      });
+      return api;
+    }
+
+    var api = {
+      init: init,
+      openPicker: openPicker,
+      closePicker: closePicker,
+      loadSnapshots: loadSnapshots,
+      activate: activate,
+      isActive: isActive,
+      activeProjectId: activeProjectId,
+      activeSnapshot: activeSnapshot,
+      isExternalProjectId: isExternalProjectId,
+      fetchGraph: fetchGraph,
+      deactivate: deactivate
+    };
+    return api;
+  }
+
+  var singleton = createSource();
+  window.ACPRphPSnapshotSource = singleton;
+  ACPShell.rphPSnapshot = {
+    create: createSource,
+    source: singleton,
+    DEFAULT_ROOT: DEFAULT_ROOT,
+    PROJECT_PREFIX: PROJECT_PREFIX,
+    DEPICTION_VERSION: DEPICTION_VERSION
+  };
+})();
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -19469,6 +21593,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -19478,6 +21603,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -19550,6 +21676,7 @@ ACPVisualization.mol3d = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -19559,6 +21686,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -19702,6 +21830,7 @@ ACPVisualization.framing = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -19711,6 +21840,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -20418,6 +22548,7 @@ ACPVisualization.scene = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -20427,6 +22558,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -21470,6 +23602,7 @@ function energyGraphLegendMarkup(data) {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -21479,6 +23612,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -22163,6 +24297,10 @@ ACPView.model = (function () {
       return ["structure-entry", String(ref.jobId || ""), String(ref.entryId || ""),
         String(ref.frameIndex == null ? 0 : ref.frameIndex)].join("|");
     }
+    if (kind === "project-file") {
+      return ["project-file", String(ref.projectId || ""), String(ref.path || ""),
+        String(ref.frameIndex == null ? 0 : ref.frameIndex)].join("|");
+    }
     return [
       kind,
       String(ref.jobId || ""),
@@ -22224,6 +24362,21 @@ ACPView.model = (function () {
         storeEntryId: ref.jobId + ":entry:" + ref.entryId
       };
     }
+    if (kind === "project-file") {
+      if (typeof ref.projectId !== "string" || !ref.projectId) {
+        return { kind: "invalid", reason: "project-file 需要非空 projectId" };
+      }
+      if (typeof ref.path !== "string" || !ref.path) {
+        return { kind: "invalid", reason: "project-file 需要非空 path" };
+      }
+      return {
+        kind: kind,
+        projectId: ref.projectId,
+        path: ref.path,
+        frameIndex: frameIndex,
+        entryId: "project:" + ref.projectId + ":" + ref.path
+      };
+    }
     return { kind: "invalid", reason: "未知 structureRef.kind: " + (kind || "(空)") };
   }
 
@@ -22247,6 +24400,7 @@ ACPView.model = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -22256,6 +24410,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -22338,8 +24493,20 @@ ACPView.source = (function () {
     return String(path).split("/").map(encodeURIComponent).join("/");
   }
 
+  function v2BaseUrl(baseUrl) {
+    var base = String(baseUrl || DEFAULT_API_BASE);
+    if (/\/api\/v1\/?$/.test(base)) return base.replace(/\/api\/v1\/?$/, "/api/v2");
+    if (/\/v1\/?$/.test(base)) return base.replace(/\/v1\/?$/, "/v2");
+    if (/\/api\/v2\/?$/.test(base)) return base.replace(/\/+$/, "");
+    return "/api/v2";
+  }
+
   function buildStructureUrl(req, baseUrl) {
     var base = baseUrl || DEFAULT_API_BASE;
+    if (req.kind === "project-file") {
+      return v2BaseUrl(base) + "/projects/" + encodeURIComponent(req.projectId) +
+        "/file?path=" + encodeURIComponent(req.path);
+    }
     var jobId = encodeURIComponent(req.jobId);
     if (req.kind === "structure-entry") {
       return base + "/jobs/" + jobId + "/structure-viewer/entries/" +
@@ -22372,7 +24539,7 @@ ACPView.source = (function () {
     if (isObject(resp) && resp.ok === false) {
       throw new Error("HTTP " + (resp.status || "") + (resp.statusText ? " " + resp.statusText : ""));
     }
-    if (kind === "job-remote-file") {
+    if (kind === "job-remote-file" || kind === "project-file") {
       if (typeof resp.json === "function") return Promise.resolve(resp.json()).then(unwrapRemoteContent);
       return Promise.resolve(unwrapRemoteContent(resp));
     }
@@ -22963,6 +25130,7 @@ ACPView.source = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -22972,6 +25140,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -23030,6 +25199,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -23039,6 +25209,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -23121,6 +25292,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -23130,6 +25302,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -23210,6 +25383,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -23219,6 +25393,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -23353,6 +25528,7 @@ ACPWorkbench.controllers.jobDetail = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -23362,6 +25538,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -23540,6 +25717,7 @@ ACPWorkbench.controllers.taskSession = ACPWorkbench.controllers.createTaskSessio
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -23549,6 +25727,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -23703,6 +25882,7 @@ ACPWorkbench.controllers.taskList = ACPWorkbench.controllers.createTaskListContr
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -23712,6 +25892,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -24490,6 +26671,7 @@ ACPWorkbench.contracts.uiSubset = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -24499,6 +26681,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -24573,6 +26756,7 @@ window.ACPResultTools = {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -24582,6 +26766,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -24626,6 +26811,7 @@ var Yr=function(e){if(!(this instanceof Yr))return new Yr(e);this.id="Thenable/1
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -24635,6 +26821,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -25554,6 +27741,15 @@ ACPWorkbench = window.ACPWorkbench;
     var canvasEl = null;
     var resultSource = null;
     var energyReturn = null;
+    // P2: the ONE 3D main interface toolbar (current molecule / conformer +
+    // 绘制分子 / 导入结构 / 测量 / 2D 视图). Appended AFTER the existing root
+    // children so the frozen children[0]=canvas / [1]=overlay contract holds.
+    var topbar = null;
+    var topbarContext = null;
+    var topbarStatus = null;
+    var view2d = null;
+    var view2dBody = null;
+    var view2dStatus = null;
     var overlayEl = null;
     var msgEl = null;
     var detailEl = null;
@@ -27873,8 +30069,235 @@ ACPWorkbench = window.ACPWorkbench;
       return row;
     }
 
-    function buildDom() {
+    /* ── P2: the ONE 3D main-interface toolbar ─────────────────────────── */
+
+    function shellCommands() {
+      if (deps.commands) return deps.commands;
+      return (window.ACPShell && window.ACPShell.commands) || null;
+    }
+
+    function topbarButton(doc, id, label, glyph) {
+      var node = doc.createElement("button");
+      node.type = "button";
+      node.className = "acp-mod-viewer-topbar-btn" + (glyph ? " acp-mod-viewer-topbar-btn--icon" : "");
+      node.setAttribute("data-acp-topbar", id);
+      node.setAttribute("aria-label", label);
+      node.title = label;
+      node.textContent = glyph || label;
+      node.addEventListener("click", function () { onTopbarAction(id); });
+      return node;
+    }
+
+    /** Current molecule / conformer label, fed by the same currentRef as the
+     *  source line; it never invents a name. */
+    function updateTopbarContext() {
+      if (!topbarContext) return;
+      var ref = currentRef;
+      var label = ref ? String(ref.name || ref.label || ref.entryId || ref.structureId || "") : "";
+      if (!label && ref && ref.jobId) label = String(ref.jobId);
+      if (!label && structureSourceKind) label = String(structureSourceKind);
+      topbarContext.textContent = label ? "当前结构：" + label : "当前分子 / 构象：未选择结构";
+      topbarContext.setAttribute("data-acp-topbar-context", label ? "structure" : "empty");
+    }
+
+    function setTopbarStatus(text, isError) {
+      if (!topbarStatus) return;
+      topbarStatus.textContent = text || "";
+      topbarStatus.hidden = !text;
+      topbarStatus.className = "acp-mod-viewer-topbar-status" + (isError ? " is-error" : "");
+    }
+
+    /**
+     * 导入结构 opens the ONE structure-import modal (file / paste / task /
+     * RPH-P, preview then confirm). The viewer never replaces the current
+     * molecule from a closed dialog.
+     */
+    function openImportModalFromViewer(triggerEl) {
+      var table = window.ACPNextModules;
+      var entry = table && table["structure-import"];
+      var api = entry && entry.api ? entry.api : null;
+      if (!api || typeof api.openModal !== "function") {
+        setTopbarStatus("导入模块不可用：structure-import 未注册", true);
+        return null;
+      }
+      return api.openModal({
+        // Reuse the viewer's injected request seam when present (tests / hosts).
+        request: typeof deps.request === "function" ? deps.request : undefined,
+        context: context,
+        triggerEl: triggerEl || null,
+        onConfirm: function (ref) { onImportModalConfirm(ref); },
+        onClose: function (info) {
+          setTopbarStatus("已关闭导入窗口：当前结构未改变。", false);
+          return info;
+        }
+      });
+    }
+
+    function onImportModalConfirm(ref) {
+      if (!alive || !ref) return { ok: false, code: "E_NO_REF" };
+      var format = String(ref.format || ref.detection || "auto").toLowerCase();
+      var asset = ref.asset && typeof ref.asset === "object" ? ref.asset : {};
+      var content = String(ref.content == null ? "" : ref.content);
+      if (format === "smiles" || format === "smi" || format === "mol" || format === "sdf" || format === "molfile") {
+        // 3D needs coordinates. A SMILES/MOL document has none in the viewer;
+        // say so and keep the 2D workspace as the place that accepts it.
+        setTopbarStatus("二维文档（" + format + "）不含三维坐标：请到 2D 绘制工作区编辑，或提供 XYZ。", true);
+        return { ok: false, code: "E_NO_GEOMETRY" };
+      }
+      var xyz = asset.xyz ? String(asset.xyz) : "";
+      if (!xyz) {
+        setTopbarStatus("导入内容没有几何数据：未替换当前结构。", true);
+        return { ok: false, code: "E_NO_GEOMETRY" };
+      }
+      var refOut = { kind: "inline-xyz", text: xyz, source: "structure-import-modal", name: ref.filename || "导入结构" };
+      var cmds = shellCommands();
+      if (cmds && typeof cmds.openStructure === "function") {
+        try { cmds.openStructure(refOut); } catch (error) { loadRef(refOut); }
+      } else {
+        loadRef(refOut);
+      }
+      setTopbarStatus("已导入结构并预览：" + (ref.filename || "导入结构"), false);
+      return { ok: true, ref: refOut };
+    }
+
+    /* 2D 视图: a read-only depiction drawer. The 2D shown here is the SERVER's
+     * depiction when the reference carries one; otherwise the drawer says so and
+     * points at the drawing workspace. No client-side structure rendering. */
+    function toggle2dView(force) {
+      if (!view2d) return null;
+      var next = typeof force === "boolean" ? force : view2d.hidden;
+      view2d.hidden = !next;
+      if (next) render2dView();
+      return next;
+    }
+
+    function render2dView() {
+      if (!view2dBody) return;
+      var clear = typeof view2dBody.replaceChildren === "function"
+        ? function () { view2dBody.replaceChildren(); }
+        : function () { view2dBody.textContent = ""; };
+      clear();
       var doc = window.document;
+      var depiction = currentRef && typeof currentRef.depiction === "string" ? currentRef.depiction : "";
+      if (depiction) {
+        // Server-generated depiction (contract §4: 网络中的 2D 来自服务端 depiction).
+        var holder = doc.createElement("div");
+        holder.className = "acp-mod-viewer-2d-depiction";
+        holder.setAttribute("data-acp-2d-depiction", "server");
+        holder.innerHTML = depiction;
+        view2dBody.appendChild(holder);
+        if (view2dStatus) {
+          view2dStatus.textContent = "二维结构来自服务端 depiction（只读）。";
+          view2dStatus.hidden = false;
+        }
+        return;
+      }
+      var empty = doc.createElement("p");
+      empty.className = "acp-mod-viewer-2d-empty";
+      empty.setAttribute("data-acp-2d-depiction", "absent");
+      empty.textContent = "暂无服务端二维结构（depiction）：此视图不自行推断二维结构。二维编辑请使用绘制工作区。";
+      view2dBody.appendChild(empty);
+      var openBtn = doc.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "acp-mod-viewer-2d-open";
+      openBtn.setAttribute("data-acp-2d-open", "drawing");
+      openBtn.textContent = "在 2D 绘制工作区打开";
+      openBtn.addEventListener("click", function () {
+        var cmds = shellCommands();
+        if (cmds && typeof cmds.startResearch === "function") {
+          cmds.startResearch({ source: "molecule-viewer:2d-view", structureRef: currentRef || null });
+        }
+      });
+      view2dBody.appendChild(openBtn);
+      if (view2dStatus) {
+        view2dStatus.textContent = "";
+        view2dStatus.hidden = true;
+      }
+    }
+
+    function onTopbarAction(id) {
+      if (!alive) return;
+      var cmds = shellCommands();
+      if (id === "draw") {
+        if (cmds && typeof cmds.startResearch === "function") {
+          cmds.startResearch({ source: "molecule-viewer:draw" });
+        } else {
+          setTopbarStatus("绘制入口不可用：shell commands.startResearch 未注入。", true);
+        }
+        return;
+      }
+      if (id === "import") {
+        openImportModalFromViewer(topbar ? topbar.querySelector("[data-acp-topbar='import']") : null);
+        return;
+      }
+      if (id === "measure") {
+        if (typeof onMeasurementToggle === "function") onMeasurementToggle();
+        return;
+      }
+      if (id === "view2d") {
+        toggle2dView();
+        return;
+      }
+    }
+
+    function buildTopbar(doc) {
+      topbar = doc.createElement("div");
+      topbar.className = "acp-mod-viewer-topbar";
+      topbar.setAttribute("data-acp-viewer-topbar", "1");
+      topbar.setAttribute("role", "toolbar");
+      topbar.setAttribute("aria-label", "当前分子 / 构象与结构操作");
+
+      topbarContext = doc.createElement("p");
+      topbarContext.className = "acp-mod-viewer-topbar-context";
+      topbarContext.setAttribute("data-acp-topbar-context", "empty");
+      topbarContext.setAttribute("role", "status");
+      topbarContext.setAttribute("aria-live", "polite");
+      topbarContext.textContent = "当前分子 / 构象：未选择结构";
+      topbar.appendChild(topbarContext);
+
+      topbar.appendChild(topbarButton(doc, "draw", "绘制分子", "✎"));
+      topbar.appendChild(topbarButton(doc, "import", "导入结构", "⇪"));
+      topbar.appendChild(topbarButton(doc, "measure", "测量", "↔"));
+      topbar.appendChild(topbarButton(doc, "view2d", "2D 视图", "▦"));
+
+      topbarStatus = doc.createElement("p");
+      topbarStatus.className = "acp-mod-viewer-topbar-status";
+      topbarStatus.setAttribute("role", "status");
+      topbarStatus.hidden = true;
+      topbar.appendChild(topbarStatus);
+      root.appendChild(topbar);
+
+      // 2D read-only drawer (server depiction only; never a second 3D scene).
+      view2d = doc.createElement("aside");
+      view2d.className = "acp-mod-viewer-2d";
+      view2d.setAttribute("data-acp-viewer-2d", "1");
+      view2d.setAttribute("aria-label", "二维视图");
+      view2d.hidden = true;
+      var head = doc.createElement("div");
+      head.className = "acp-mod-viewer-2d-head";
+      var title = doc.createElement("span");
+      title.textContent = "2D 视图（只读）";
+      var close = doc.createElement("button");
+      close.type = "button";
+      close.className = "acp-mod-viewer-2d-close";
+      close.setAttribute("aria-label", "关闭二维视图");
+      close.textContent = "×";
+      close.addEventListener("click", function () { toggle2dView(false); });
+      head.appendChild(title);
+      head.appendChild(close);
+      view2d.appendChild(head);
+      view2dStatus = doc.createElement("p");
+      view2dStatus.className = "acp-mod-viewer-2d-status";
+      view2dStatus.setAttribute("role", "status");
+      view2dStatus.hidden = true;
+      view2d.appendChild(view2dStatus);
+      view2dBody = doc.createElement("div");
+      view2dBody.className = "acp-mod-viewer-2d-body";
+      view2d.appendChild(view2dBody);
+      root.appendChild(view2d);
+    }
+
+    function buildDom() {      var doc = window.document;
       if (!doc || typeof doc.createElement !== "function") {
         throw new Error("molecule-viewer: document 不可用");
       }
@@ -28367,8 +30790,9 @@ ACPWorkbench = window.ACPWorkbench;
         if (currentRef && currentRef.jobId) window.ACPShell.commands.openTask({ jobId: currentRef.jobId, attempt: currentRef.attempt });
       }); root.appendChild(energyReturn);
 
-
-
+      // P2: the 3D main-interface toolbar is the LAST root child on purpose —
+      // the frozen children[0]=canvas / [1]=overlay / ... contract is unchanged.
+      buildTopbar(doc);
 
       host.appendChild(root);
       renderMeasurementPanel();
@@ -28381,6 +30805,26 @@ ACPWorkbench = window.ACPWorkbench;
       error: { text: "结构加载失败", i18n: "next.viewer.errorTitle" },
     };
 
+    /**
+     * P2: the three failure states are DISTINCT (design plan §三):
+     *   webgl    — the environment cannot provide a WebGL context;
+     *   geometry — the document loaded but carries no usable geometry;
+     *   load     — the fetch/parse of the structure itself failed.
+     * The root attribute is the machine-readable state; the copy follows it.
+     */
+    function failureKind(detail) {
+      var text = String(detail == null ? "" : detail);
+      if (/webgl|web gl|context lost|no gl|3dmol/i.test(text)) return "webgl";
+      if (/no geometry|没有几何|几何|atoms?|原子|empty structure|结构为空|未解析到/i.test(text)) return "geometry";
+      return "load";
+    }
+
+    var FAILURE_COPY = {
+      webgl: { text: "当前环境不支持 WebGL，无法显示三维结构", i18n: "next.viewer.errorWebgl" },
+      geometry: { text: "结构没有可显示的几何数据", i18n: "next.viewer.errorGeometry" },
+      load: { text: "结构加载失败", i18n: "next.viewer.errorTitle" }
+    };
+
     function setState(name, detail) {
       if (!root) return;
       ready = name === "ready";
@@ -28389,9 +30833,18 @@ ACPWorkbench = window.ACPWorkbench;
         resultSource.textContent = currentRef ? String(currentRef.name || currentRef.label || currentRef.entryId || currentRef.structureId || "结构") + (currentRef.jobId ? " · 来源 " + currentRef.jobId : "") : "";
         resultSource.title = JSON.stringify(currentRef || {});
       }
+      updateTopbarContext();
+
+      var failure = "";
+      if (name === "error") {
+        failure = failureKind(detail);
+        root.setAttribute("data-acp-viewer-failure", failure);
+      } else {
+        root.setAttribute("data-acp-viewer-failure", "");
+      }
 
       root.setAttribute("data-acp-module-state", name);
-      var copy = COPY[name] || COPY.empty;
+      var copy = name === "error" ? (FAILURE_COPY[failure] || COPY.error) : (COPY[name] || COPY.empty);
       msgEl.textContent = copy.text;
       msgEl.setAttribute("data-i18n", copy.i18n);
       if (detail) {
@@ -28620,6 +31073,21 @@ ACPWorkbench = window.ACPWorkbench;
 
     /* --------------------------- scene ownership ------------------------- */
 
+    /** P2: an explicit capability probe so "no WebGL" is not reported as a
+     *  generic load failure. Never throws. */
+    function webglAvailable() {
+      try {
+        var probeDoc = window.document;
+        if (!probeDoc || typeof probeDoc.createElement !== "function") return false;
+        var probe = probeDoc.createElement("canvas");
+        if (!probe || typeof probe.getContext !== "function") return false;
+        var gl = probe.getContext("webgl2") || probe.getContext("webgl") || probe.getContext("experimental-webgl");
+        return !!gl;
+      } catch (error) {
+        return false;
+      }
+    }
+
     function ensureScene() {
       if (scene) return scene;
       var viz = window.ACPVisualization;
@@ -28633,6 +31101,7 @@ ACPWorkbench = window.ACPWorkbench;
       if (!scene) {
         var lib = viz.mol3d;
         var libReady = lib && typeof lib.isAvailable === "function" && lib.isAvailable();
+        if (!libReady && !webglAvailable()) throw new Error("WebGL 不可用：当前环境无法创建 3D 画布");
         throw new Error(libReady ? "3D 场景创建失败" : "3D 组件尚未就绪，请稍后重试");
       }
       return scene;
@@ -28686,6 +31155,13 @@ ACPWorkbench = window.ACPWorkbench;
       try {
         resetMeasurements();
         measurementGeometryStale = false;
+        if (!frame || !Array.isArray(frame.atoms) || !frame.atoms.length) {
+          // A document without usable geometry is its OWN state (P2): it is not
+          // a WebGL failure and not a transport failure.
+          currentFrame = null;
+          setState("error", "结构没有几何数据（atoms 为空）");
+          return;
+        }
         currentFrame = frame;
         ensureScene();
         scene.clearScene();
@@ -28845,6 +31321,8 @@ ACPWorkbench = window.ACPWorkbench;
       var hadLocalEdits = hasLocalEditGeometry();
       resetVibration();
       resetMeasurements();
+      if (view2d && !view2d.hidden) toggle2dView(false);
+      setTopbarStatus("");
       if (hadLocalEdits) rebuildOriginalFrameGeometry();
       if (overlayState.active || overlayState.loading || overlayModelToken) clearOverlay(false);
       generation += 1;
@@ -29229,6 +31707,19 @@ ACPWorkbench = window.ACPWorkbench;
         removeDom();
         host = null;
       },
+
+      // P2 test seams: explicit actions plus pure reads (no state leaks).
+      _onImportModalConfirm: onImportModalConfirm,
+      _toggle2dView: function (force) { return toggle2dView(force); },
+      _failureKind: failureKind,
+      _topbar: function () {
+        return { topbar: topbar, context: topbarContext, status: topbarStatus, view2d: view2d };
+      },
+      _setView2dDepiction: function (svg) {
+        if (currentRef) currentRef.depiction = svg == null ? "" : String(svg);
+        if (view2d && !view2d.hidden) render2dView();
+        return currentRef ? currentRef.depiction : "";
+      },
     };
 
     return instance;
@@ -29291,6 +31782,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -29300,6 +31792,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -30530,6 +33023,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -30539,6 +33033,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -31111,6 +33606,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -31120,6 +33616,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -34995,12 +37492,24 @@ ACPWorkbench = window.ACPWorkbench;
 
     // -------------------------------------------------------------- context --
 
+    /**
+     * An external RPH-P snapshot's synthetic project id is not an ACP project:
+     * GET /api/v2/task-view for it is a guaranteed 404. Such a scope is read as
+     * the project-less list instead of querying an id the server cannot know.
+     */
+    function projectScope(pid) {
+      pid = pid ? String(pid) : "";
+      var ext = (typeof window !== "undefined" ? window : null) && window.ACPRphPSnapshotSource;
+      if (pid && ext && typeof ext.isExternalProjectId === "function" && ext.isExternalProjectId(pid)) return "";
+      return pid;
+    }
+
     function applySnapshot(next) {
       if (!next || state.disposed) return;
       state.snapshot = next;
       renderTaskScope();
       if (state.sourceBody) applyBody(state.sourceBody);
-      var pid = next.projectId ? String(next.projectId) : "";
+      var pid = projectScope(next.projectId);
       if (pid !== state.projectId) applyProjectId(pid);
       // External focus from another module: read-only row highlight, no fetch
       // (contract: unrelated focus → silent; relevant taskRef → just mark it).
@@ -35311,7 +37820,7 @@ ACPWorkbench = window.ACPWorkbench;
         state.snapshot = initial || null;
         restoreTaskScope();
         restoreViewPreferences();
-        state.projectId = initial && initial.projectId ? String(initial.projectId) : "";
+        state.projectId = projectScope(initial && initial.projectId);
         buildDom();
         if (state.doc && typeof state.doc.addEventListener === "function") {
           track(state.doc, "acp:langchange", function () {
@@ -35409,6 +37918,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -35418,6 +37928,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -36384,6 +38895,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -36393,6 +38905,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -37047,6 +39560,7 @@ window.ACPNextTaskConfigModel = (function () {
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -37056,6 +39570,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -39638,6 +42153,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -39647,6 +42163,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -41883,6 +44400,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -41892,6 +44410,2242 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/modules/reaction-network/cluster-model.js */
+(function () {
+/*
+ * ACP Studio — Recursive Chemical Space V1.0: Cluster Data Model
+ *
+ * Manages the 4-level recursive cluster hierarchy (L4 Project -> L3 Mechanism ->
+ * L2 Reaction -> L1 Molecular -> L0 Geometry), scientific object references,
+ * statistics aggregation, and search without mutating underlying identities.
+ */
+(function (global) {
+  "use strict";
+
+  var CLUSTER_COLORS = {
+    blue: "#3B82F6",
+    sage: "#2DD4BF",
+    lavender: "#A78BFA",
+    sand: "#F59E0B",
+    rose: "#A78BFA",
+    cyan: "#2DD4BF",
+    olive: "#2DD4BF",
+    slate: "#3B82F6"
+  };
+
+  var COLOR_KEYS = Object.keys(CLUSTER_COLORS);
+
+  function resolveNebulaKey(cluster, parentCluster) {
+    var fam = String((cluster && cluster.metrics && cluster.metrics.family) ||
+      (cluster && cluster.label) ||
+      (parentCluster && parentCluster.label) || "").toLowerCase();
+    if (fam.indexOf("oxyallyl") !== -1) return "oxyallyl";
+    if (fam.indexOf("nitrone") !== -1) return "nitrone";
+    var ck = (cluster && cluster.colorKey) || (parentCluster && parentCluster.colorKey) || "blue";
+    if (ck === "sage" || ck === "cyan" || ck === "olive") return "oxyallyl";
+    if (ck === "lavender" || ck === "rose") return "violet";
+    if (ck === "sand") return "amber";
+    return "nitrone";
+  }
+
+  function createClusterModel(snapshot, graphData) {
+    var clusters = Array.isArray(snapshot && snapshot.clusters) ? snapshot.clusters.slice() : [];
+    var connections = Array.isArray(snapshot && snapshot.connections) ? snapshot.connections.slice() : [];
+    var byId = Object.create(null);
+    var byEntityId = Object.create(null);
+    var childrenById = Object.create(null);
+    var connectionsByOwner = Object.create(null);
+
+    // Build lookup for raw graph nodes (depictions, conformers, claims, smiles)
+    var graphNodesById = Object.create(null);
+    if (graphData && graphData.byId) {
+      graphNodesById = graphData.byId;
+    } else if (graphData && Array.isArray(graphData.nodes)) {
+      for (var g = 0; g < graphData.nodes.length; g++) {
+        var gn = graphData.nodes[g];
+        if (gn && gn.node_id) graphNodesById[gn.node_id] = gn;
+      }
+    }
+
+    for (var i = 0; i < clusters.length; i++) {
+      var c = clusters[i];
+      if (!c || !c.id) continue;
+      // Enrich display node with read-only scientific metadata references
+      var raw = c.entityRef ? graphNodesById[c.entityRef] : null;
+      if (raw) {
+        var rMeta = raw.metadata || {};
+        c.sciMeta = {
+          depictionSvg: (rMeta.depiction && rMeta.depiction.svg) || null,
+          smiles: rMeta.canonical_smiles || rMeta.smiles || (c.metrics && c.metrics.smiles) || "",
+          formula: rMeta.formula || (c.metrics && c.metrics.formula) || "",
+          role: rMeta.role || (c.metrics && c.metrics.role) || "",
+          conformerStatus: rMeta.conformer_status || "not_registered",
+          keyConformers: Array.isArray(rMeta.key_conformers) ? rMeta.key_conformers : [],
+          dft: rMeta.dft || null,
+          claimStatus: raw.claim_status || (c.metrics && c.metrics.claimStatus) || null
+        };
+      } else if (!c.sciMeta) {
+        c.sciMeta = {
+          depictionSvg: null,
+          smiles: (c.metrics && c.metrics.smiles) || "",
+          formula: (c.metrics && c.metrics.formula) || "",
+          role: (c.metrics && c.metrics.role) || "",
+          conformerStatus: "not_registered",
+          keyConformers: [],
+          dft: null,
+          claimStatus: (c.metrics && c.metrics.claimStatus) || null
+        };
+      }
+      byId[c.id] = c;
+      childrenById[c.id] = Array.isArray(c.children) ? c.children.slice() : [];
+      if (c.entityRef) {
+        if (!byEntityId[c.entityRef]) byEntityId[c.entityRef] = [];
+        byEntityId[c.entityRef].push(c.id);
+      }
+    }
+
+    // Attach L0 Geometry conformers from raw graph metadata if backend snapshot didn't include them
+    for (var idx = 0; idx < clusters.length; idx++) {
+      var l1 = clusters[idx];
+      if (!l1 || l1.level !== 1 || (l1.children && l1.children.length > 0)) continue;
+      var confs = l1.sciMeta && l1.sciMeta.keyConformers;
+      if (!confs || !confs.length) continue;
+      var gIds = [];
+      var minE = null;
+      for (var eIdx = 0; eIdx < confs.length; eIdx++) {
+        var ev = Number(confs[eIdx] && (confs[eIdx].energy_hartree != null ? confs[eIdx].energy_hartree : confs[eIdx].energy));
+        if (isFinite(ev) && (minE === null || ev < minE)) minE = ev;
+      }
+      for (var k = 0; k < confs.length; k++) {
+        var cf = confs[k] || {};
+        var gId = String(cf.conformer_id || cf.id || (l1.id + ":geom:" + k));
+        var rawE = cf.energy_hartree != null ? cf.energy_hartree : cf.energy;
+        var relE = (minE !== null && rawE != null && isFinite(Number(rawE)))
+          ? (Number(rawE) - minE) * 627.5095 : null;
+        var gNode = {
+          id: gId,
+          level: 0,
+          parentId: l1.id,
+          label: String(cf.label || cf.conformer_id || ("Conf " + (k + 1))),
+          entityRef: gId,
+          children: [],
+          representativeId: null,
+          position: null,
+          radius: 7,
+          localScale: 1,
+          bounds: null,
+          colorKey: l1.colorKey,
+          metrics: {
+            energy: rawE != null ? Number(rawE) : null,
+            relativeEnergy: relE,
+            isLowestEnergy: relE === 0,
+            coordinates: cf.coordinates || null,
+            symbols: cf.symbols || null,
+            source: cf.source || "Confsearch"
+          },
+          sciMeta: { conformer: cf },
+          statisticsRef: null,
+          status: "ready"
+        };
+        gIds.push(gId);
+        clusters.push(gNode);
+        byId[gId] = gNode;
+        childrenById[gId] = [];
+      }
+      l1.children = gIds;
+      childrenById[l1.id] = gIds.slice();
+      l1.representativeId = gIds[0] || null;
+      l1.status = "ready";
+      if (l1.metrics) {
+        l1.metrics.conformerCount = gIds.length;
+        l1.metrics.coverage = 1.0;
+      }
+    }
+
+    for (var j = 0; j < connections.length; j++) {
+      var conn = connections[j];
+      if (!conn || !conn.id) continue;
+      var owner = conn.ownerClusterId || (snapshot && snapshot.rootClusterId) || "";
+      if (!connectionsByOwner[owner]) connectionsByOwner[owner] = [];
+      connectionsByOwner[owner].push(conn);
+    }
+
+    // Assign semantic nebula palette key, topological degree, and reaction cluster index
+    var degreeByViewId = Object.create(null);
+    var relatedViewsByViewId = Object.create(null);
+    var relatedConnsByViewId = Object.create(null);
+
+    function linkRelated(a, b, connId) {
+      if (!relatedViewsByViewId[a]) relatedViewsByViewId[a] = Object.create(null);
+      if (!relatedViewsByViewId[b]) relatedViewsByViewId[b] = Object.create(null);
+      relatedViewsByViewId[a][a] = true;
+      relatedViewsByViewId[a][b] = true;
+      relatedViewsByViewId[b][b] = true;
+      relatedViewsByViewId[b][a] = true;
+      if (connId) {
+        if (!relatedConnsByViewId[a]) relatedConnsByViewId[a] = Object.create(null);
+        if (!relatedConnsByViewId[b]) relatedConnsByViewId[b] = Object.create(null);
+        relatedConnsByViewId[a][connId] = true;
+        relatedConnsByViewId[b][connId] = true;
+      }
+    }
+
+    for (var cIdx = 0; cIdx < clusters.length; cIdx++) {
+      var cl = clusters[cIdx];
+      if (!cl || !cl.id) continue;
+      var parentCl = cl.parentId ? byId[cl.parentId] : null;
+      cl.nebulaKey = resolveNebulaKey(cl, parentCl);
+      if (cl.level === 2 && Array.isArray(cl.children) && cl.children.length > 0) {
+        // Every species sharing an L2 reaction system forms a subtle reaction constellation
+        for (var pA = 0; pA < cl.children.length; pA++) {
+          for (var pB = pA; pB < cl.children.length; pB++) {
+            linkRelated(cl.children[pA], cl.children[pB], null);
+          }
+        }
+      }
+    }
+
+    for (var cj = 0; cj < connections.length; cj++) {
+      var cn = connections[cj];
+      if (!cn || !cn.id) continue;
+      var pv = cn.participantViewIds || [];
+      for (var va = 0; va < pv.length; va++) {
+        degreeByViewId[pv[va]] = (degreeByViewId[pv[va]] || 0) + 1;
+        for (var vb = 0; vb < pv.length; vb++) {
+          linkRelated(pv[va], pv[vb], cn.id);
+        }
+      }
+    }
+
+    return {
+      schemaVersion: (snapshot && snapshot.schemaVersion) || "acp.chemical-space.v1",
+      projectId: (snapshot && snapshot.projectId) || "default",
+      analysisId: (snapshot && snapshot.analysisId) || "",
+      rootClusterId: (snapshot && snapshot.rootClusterId) || null,
+      clusters: clusters,
+      connections: connections,
+      byId: byId,
+      byEntityId: byEntityId,
+      childrenById: childrenById,
+      connectionsByOwner: connectionsByOwner,
+      degreeByViewId: degreeByViewId,
+      relatedViewsByViewId: relatedViewsByViewId,
+      relatedConnsByViewId: relatedConnsByViewId,
+      excludedEntities: Array.isArray(snapshot && snapshot.excludedEntities) ? snapshot.excludedEntities : [],
+      status: (snapshot && snapshot.status) || "ready",
+      getCluster: function (id) { return byId[id] || null; },
+      getDegree: function (id) { return degreeByViewId[id] || 0; },
+      getChildren: function (id) {
+        var ids = childrenById[id] || [];
+        var out = [];
+        for (var m = 0; m < ids.length; m++) {
+          if (byId[ids[m]]) out.push(byId[ids[m]]);
+        }
+        return out;
+      },
+      getConnectionsForOwner: function (ownerId) {
+        return connectionsByOwner[ownerId] || [];
+      },
+      findViewsForEntity: function (entityId) {
+        return byEntityId[entityId] || [];
+      }
+    };
+  }
+
+  /**
+   * Client fallback builder: constructs a 4-level ChemicalSpaceSnapshot from
+   * `acp3.chemistry.graph.v1/v2` when the backend did not supply `chemical_space`.
+   */
+  function buildSnapshotFromGraph(graph, projectId, systemsSummary) {
+    var nodes = Array.isArray(graph && graph.nodes) ? graph.nodes : [];
+    var edges = Array.isArray(graph && graph.edges) ? graph.edges : [];
+    var pid = projectId || (graph && graph.project_id) || "project";
+    var rootId = "l4:" + pid;
+
+    var speciesById = Object.create(null);
+    var stepById = Object.create(null);
+    var confBySpecies = Object.create(null);
+    var systems = Object.create(null);
+
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n || !n.node_id) continue;
+      if (n.layer === "species") {
+        speciesById[n.node_id] = n;
+        var sysList = (n.metadata && Array.isArray(n.metadata.systems) && n.metadata.systems.length)
+          ? n.metadata.systems
+          : [(n.metadata && n.metadata.system_id) || "sys:default"];
+        for (var s = 0; s < sysList.length; s++) {
+          var sysId = String(sysList[s] || "sys:default");
+          if (!systems[sysId]) {
+            systems[sysId] = { id: sysId, label: sysId, family: "", species: [], steps: [] };
+          }
+          systems[sysId].species.push(n);
+        }
+      } else if (n.layer === "reaction_step") {
+        stepById[n.node_id] = n;
+        var sSysId = String((n.metadata && n.metadata.system_id) || "sys:default");
+        if (!systems[sSysId]) {
+          systems[sSysId] = { id: sSysId, label: sSysId, family: "", species: [], steps: [] };
+        }
+        systems[sSysId].steps.push(n);
+      } else if (n.layer === "conformer" || n.layer === "structure") {
+        var parentRef = (n.metadata && (n.metadata.species_id || n.metadata.species_ref)) || n.parent_id;
+        if (parentRef) {
+          if (!confBySpecies[parentRef]) confBySpecies[parentRef] = [];
+          confBySpecies[parentRef].push(n);
+        }
+      }
+    }
+
+    if (Array.isArray(systemsSummary)) {
+      for (var si = 0; si < systemsSummary.length; si++) {
+        var sr = systemsSummary[si];
+        if (!sr || !sr.system_id) continue;
+        if (!systems[sr.system_id]) {
+          systems[sr.system_id] = { id: sr.system_id, label: sr.system_id, family: sr.family || "", species: [], steps: [] };
+        }
+        systems[sr.system_id].family = sr.family || "";
+        systems[sr.system_id].label = (sr.family ? sr.family + " · " : "") + sr.system_id;
+      }
+    }
+
+    var sysKeys = Object.keys(systems).sort();
+    if (sysKeys.length === 0) {
+      sysKeys = ["sys:default"];
+      systems["sys:default"] = { id: "sys:default", label: "Default System", family: "", species: [], steps: [] };
+    }
+
+    // Group L2 systems into L3 mechanism clusters by family (fallback deterministic grouping)
+    var mechGroups = Object.create(null);
+    for (var k = 0; k < sysKeys.length; k++) {
+      var sys = systems[sysKeys[k]];
+      var fam = sys.family || "default";
+      if (!mechGroups[fam]) mechGroups[fam] = [];
+      mechGroups[fam].push(sys);
+    }
+
+    var mechKeys = Object.keys(mechGroups).sort();
+    var clusters = [];
+    var connections = [];
+    var l3Ids = [];
+    var viewsBySpecies = Object.create(null);
+
+    // Map edges by step_id
+    var partsByStep = Object.create(null);
+    for (var eIdx = 0; eIdx < edges.length; eIdx++) {
+      var edge = edges[eIdx];
+      if (edge && edge.relation === "reaction_participant" && edge.from && edge.to) {
+        if (!partsByStep[edge.from]) partsByStep[edge.from] = [];
+        partsByStep[edge.from].push({ entityId: edge.to, role: edge.role || "other" });
+      }
+    }
+
+    for (var mIdx = 0; mIdx < mechKeys.length; mIdx++) {
+      var mKey = mechKeys[mIdx];
+      var mSystems = mechGroups[mKey];
+      var l3Id = "l3:mech:" + mIdx;
+      var colorKey = COLOR_KEYS[mIdx % COLOR_KEYS.length];
+      l3Ids.push(l3Id);
+      var l2Ids = [];
+
+      for (var sIdx = 0; sIdx < mSystems.length; sIdx++) {
+        var sysObj = mSystems[sIdx];
+        var l2Id = "l2:" + sysObj.id;
+        l2Ids.push(l2Id);
+        var l1Ids = [];
+        var viewBySpecies = Object.create(null);
+
+        for (var spIdx = 0; spIdx < sysObj.species.length; spIdx++) {
+          var sp = sysObj.species[spIdx];
+          var l1Id = "l1:" + sysObj.id + ":" + sp.node_id;
+          if (viewBySpecies[sp.node_id]) continue;
+          l1Ids.push(l1Id);
+          viewBySpecies[sp.node_id] = l1Id;
+          if (!viewsBySpecies[sp.node_id]) viewsBySpecies[sp.node_id] = [];
+          viewsBySpecies[sp.node_id].push(l1Id);
+
+          var confs = confBySpecies[sp.node_id] || [];
+          var geomIds = [];
+          for (var cIdx = 0; cIdx < confs.length; cIdx++) {
+            var gId = confs[cIdx].node_id;
+            geomIds.push(gId);
+            clusters.push({
+              id: gId,
+              level: 0,
+              parentId: l1Id,
+              label: confs[cIdx].label || gId,
+              entityRef: gId,
+              children: [],
+              representativeId: null,
+              position: null,
+              radius: 7,
+              localScale: 1,
+              bounds: null,
+              colorKey: colorKey,
+              metrics: { source: "ACP" },
+              statisticsRef: null,
+              status: "ready"
+            });
+          }
+
+          var spMeta = sp.metadata || {};
+          clusters.push({
+            id: l1Id,
+            level: 1,
+            parentId: l2Id,
+            label: sp.label || sp.node_id,
+            entityRef: sp.node_id,
+            children: geomIds,
+            representativeId: geomIds[0] || null,
+            position: null,
+            radius: 28,
+            localScale: 28,
+            bounds: null,
+            colorKey: colorKey,
+            metrics: {
+              smiles: spMeta.canonical_smiles || spMeta.smiles || "",
+              formula: spMeta.formula || "",
+              role: spMeta.role || "",
+              family: sysObj.family,
+              conformerCount: geomIds.length,
+              coverage: geomIds.length > 0 ? 1.0 : 0.0,
+              claimStatus: sp.claim_status || null
+            },
+            statisticsRef: null,
+            status: geomIds.length > 0 ? "ready" : "partial"
+          });
+        }
+
+        for (var stIdx = 0; stIdx < sysObj.steps.length; stIdx++) {
+          var st = sysObj.steps[stIdx];
+          var parts = partsByStep[st.node_id] || [];
+          var pViews = [];
+          for (var pIdx = 0; pIdx < parts.length; pIdx++) {
+            var vId = viewBySpecies[parts[pIdx].entityId];
+            if (vId) pViews.push(vId);
+          }
+          if (pViews.length > 0) {
+            connections.push({
+              id: "conn:" + st.node_id,
+              kind: "reaction",
+              ownerClusterId: l2Id,
+              participantViewIds: pViews,
+              reactionRefs: [st.node_id],
+              label: st.label || st.node_id,
+              participants: parts,
+              status: st.claim_status || "observed"
+            });
+          }
+        }
+
+        clusters.push({
+          id: l2Id,
+          level: 2,
+          parentId: l3Id,
+          label: sysObj.label,
+          entityRef: sysObj.id,
+          children: l1Ids,
+          representativeId: l1Ids[0] || null,
+          position: null,
+          radius: 140,
+          localScale: 140,
+          bounds: null,
+          colorKey: colorKey,
+          metrics: {
+            family: sysObj.family,
+            speciesCount: l1Ids.length,
+            reactionCount: sysObj.steps.length,
+            conformerCount: 0,
+            coverage: sysObj.steps.length > 0 ? 0.5 : 0.0
+          },
+          statisticsRef: null,
+          status: sysObj.steps.length > 0 ? "ready" : "partial"
+        });
+      }
+
+      clusters.push({
+        id: l3Id,
+        level: 3,
+        parentId: rootId,
+        label: "Mechanism Cluster " + (mIdx + 1) + (mKey !== "default" ? " (" + mKey + ")" : ""),
+        entityRef: mSystems[0] ? mSystems[0].id : null,
+        children: l2Ids,
+        representativeId: l2Ids[0] || null,
+        position: null,
+        radius: 420,
+        localScale: 420,
+        bounds: null,
+        colorKey: colorKey,
+        metrics: { systemCount: l2Ids.length, coverage: 0.5 },
+        statisticsRef: null,
+        status: "ready"
+      });
+    }
+
+    var spKeys = Object.keys(viewsBySpecies);
+    for (var vIdx = 0; vIdx < spKeys.length; vIdx++) {
+      var sid = spKeys[vIdx];
+      if (viewsBySpecies[sid].length > 1) {
+        connections.push({
+          id: "shared:" + sid,
+          kind: "shared_species",
+          ownerClusterId: rootId,
+          participantViewIds: viewsBySpecies[sid],
+          reactionRefs: [],
+          participants: [{ entityId: sid, role: "other" }],
+          status: "observed"
+        });
+      }
+    }
+
+    clusters.push({
+      id: rootId,
+      level: 4,
+      parentId: null,
+      label: "Project " + pid,
+      entityRef: pid,
+      children: l3Ids,
+      representativeId: l3Ids[0] || null,
+      position: { x: 0, y: 0 },
+      radius: 1200,
+      localScale: 1,
+      bounds: { xMin: -1200, xMax: 1200, yMin: -1200, yMax: 1200 },
+      colorKey: "slate",
+      statisticsRef: null,
+      status: "ready"
+    });
+
+    return {
+      schemaVersion: "acp.chemical-space.v1",
+      projectId: pid,
+      analysisId: "client-fallback",
+      inputDigest: "",
+      rootClusterId: rootId,
+      clusters: clusters,
+      connections: connections,
+      layoutConfig: {
+        algorithm: "mds",
+        randomSeed: 42,
+        fingerprintVersion: "morgan_r2_2048_chiral",
+        distanceVersion: "client_fallback_v1"
+      },
+      excludedEntities: [],
+      createdAt: new Date().toISOString(),
+      status: "ready"
+    };
+  }
+
+  function searchClusters(model, queryText) {
+    if (!model || !queryText) return [];
+    var q = String(queryText).trim().toLowerCase();
+    if (!q) return [];
+    var matches = [];
+    for (var i = 0; i < model.clusters.length; i++) {
+      var c = model.clusters[i];
+      if (!c || c.level === 4) continue;
+      var hay = [
+        c.label,
+        c.id,
+        c.entityRef,
+        c.sciMeta && c.sciMeta.formula,
+        c.sciMeta && c.sciMeta.smiles,
+        c.metrics && c.metrics.family
+      ].filter(Boolean).join(" ").toLowerCase();
+      if (hay.indexOf(q) !== -1) matches.push(c);
+    }
+    matches.sort(function (a, b) { return a.level - b.level; });
+    return matches;
+  }
+
+  function collectLeafSpecies(model, clusterId, seenEntities) {
+    var out = [];
+    var c = model.getCluster(clusterId);
+    if (!c) return out;
+    if (c.level === 1) {
+      var key = c.entityRef || c.id;
+      if (!seenEntities[key]) {
+        seenEntities[key] = true;
+        out.push(c);
+      }
+      return out;
+    }
+    var children = model.getChildren(clusterId);
+    for (var i = 0; i < children.length; i++) {
+      var sub = collectLeafSpecies(model, children[i].id, seenEntities);
+      for (var j = 0; j < sub.length; j++) out.push(sub[j]);
+    }
+    return out;
+  }
+
+  /**
+   * Compute ClusterStatistic on demand using unique scientific entities.
+   */
+  function computeClusterStatistic(model, clusterId, metricName) {
+    var c = model.getCluster(clusterId);
+    if (!c) return null;
+    var leaves = collectLeafSpecies(model, clusterId, Object.create(null));
+    var values = [];
+    for (var i = 0; i < leaves.length; i++) {
+      var m = leaves[i].metrics || {};
+      var val = null;
+      if (metricName === "coverage") val = m.coverage;
+      else if (metricName === "conformers") val = m.conformerCount;
+      else if (metricName === "energy") val = m.relativeEnergy != null ? m.relativeEnergy : m.energy;
+      if (val != null && isFinite(Number(val))) values.push(Number(val));
+    }
+    values.sort(function (a, b) { return a - b; });
+    var validCount = values.length;
+    var mean = null, median = null, std = null, q25 = null, q75 = null, min = null, max = null;
+    if (validCount > 0) {
+      var sum = 0;
+      for (var k = 0; k < validCount; k++) sum += values[k];
+      mean = sum / validCount;
+      median = validCount % 2 === 1
+        ? values[(validCount - 1) >> 1]
+        : 0.5 * (values[validCount / 2 - 1] + values[validCount / 2]);
+      var sq = 0;
+      for (var s = 0; s < validCount; s++) sq += (values[s] - mean) * (values[s] - mean);
+      std = Math.sqrt(sq / validCount);
+      q25 = values[Math.floor((validCount - 1) * 0.25)];
+      q75 = values[Math.floor((validCount - 1) * 0.75)];
+      min = values[0];
+      max = values[validCount - 1];
+    }
+    return {
+      metric: metricName,
+      unit: metricName === "energy" ? "kcal/mol" : null,
+      totalCount: leaves.length,
+      validCount: validCount,
+      mean: mean,
+      median: median,
+      std: std,
+      q25: q25,
+      q75: q75,
+      min: min,
+      max: max,
+      sourceRefs: leaves.map(function (l) { return l.entityRef || l.id; }),
+      comparableGroup: metricName === "energy" ? "relative_energy_kcal" : "default"
+    };
+  }
+
+  global.ACPClusterModel = {
+    CLUSTER_COLORS: CLUSTER_COLORS,
+    COLOR_KEYS: COLOR_KEYS,
+    createClusterModel: createClusterModel,
+    buildSnapshotFromGraph: buildSnapshotFromGraph,
+    searchClusters: searchClusters,
+    computeClusterStatistic: computeClusterStatistic
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/modules/reaction-network/cluster-layout.js */
+(function () {
+/*
+ * ACP Studio — Recursive Chemical Space V1.0: Cluster Layout
+ *
+ * Consumes precomputed world coordinates from the backend ChemicalSpaceSnapshot
+ * when present, or performs deterministic bottom-up recursive embedding with
+ * strict parent containment and finite overlap resolution, then freezes all
+ * coordinates + reaction event hub positions.
+ *
+ * Strictly forbidden to run on wheel, zoom, pan, hover, selection, themeChange,
+ * or colorMappingChange.
+ */
+(function (global) {
+  "use strict";
+
+  function clip(val, minVal, maxVal) {
+    return Math.max(minVal, Math.min(maxVal, val));
+  }
+
+  function adaptiveRadius(nChildren, r0, rMin, rMax) {
+    return clip(r0 * Math.sqrt(Math.max(1, nChildren)), rMin, rMax);
+  }
+
+  function resolveOverlap(items, minGap, maxIters) {
+    var n = items.length;
+    if (n <= 1) return;
+    var gap = typeof minGap === "number" ? minGap : 16;
+    var iters = typeof maxIters === "number" ? maxIters : 16;
+    for (var iter = 0; iter < iters; iter++) {
+      var moved = false;
+      for (var i = 0; i < n; i++) {
+        for (var j = i + 1; j < n; j++) {
+          var dx = items[j].x - items[i].x;
+          var dy = items[j].y - items[i].y;
+          var dist = Math.hypot(dx, dy);
+          var req = items[i].r + items[j].r + gap;
+          if (dist < req) {
+            var ux, uy;
+            if (dist < 1e-6) {
+              var angle = ((i * 137.5 + j * 43.0) % 360) * Math.PI / 180;
+              ux = Math.cos(angle);
+              uy = Math.sin(angle);
+            } else {
+              ux = dx / dist;
+              uy = dy / dist;
+            }
+            var push = 0.5 * (req - dist);
+            items[i].x -= ux * push;
+            items[i].y -= uy * push;
+            items[j].x += ux * push;
+            items[j].y += uy * push;
+            moved = true;
+          }
+        }
+      }
+      if (!moved) break;
+    }
+  }
+
+  /**
+   * Bottom-up local layout for clusters missing precomputed positions.
+   * Ensures every child cluster fits strictly inside its parent's radius.
+   */
+  function layoutBottomUp(model, cluster) {
+    var children = model.getChildren(cluster.id);
+    if (!children.length) {
+      if (!cluster.radius) {
+        cluster.radius = cluster.level === 0 ? 7 : cluster.level === 1 ? 28 : 120;
+      }
+      return { r: cluster.radius, localOffsets: [] };
+    }
+
+    // Check if all children already carry frozen backend world coordinates
+    var hasAllWorld = true;
+    for (var i = 0; i < children.length; i++) {
+      if (!children[i].position || typeof children[i].position.x !== "number") {
+        hasAllWorld = false;
+        break;
+      }
+    }
+    if (hasAllWorld && cluster.position && typeof cluster.position.x === "number") {
+      for (var c = 0; c < children.length; c++) {
+        layoutBottomUp(model, children[c]);
+      }
+      return { r: cluster.radius, localOffsets: null };
+    }
+
+    // Compute child subtrees first
+    var subPlans = [];
+    for (var j = 0; j < children.length; j++) {
+      subPlans.push(layoutBottomUp(model, children[j]));
+    }
+
+    var n = children.length;
+    var baseR = cluster.level === 4
+      ? adaptiveRadius(n, 420, 480, 1800)
+      : cluster.level === 3
+      ? adaptiveRadius(n, 280, 240, 1100)
+      : cluster.level === 2
+      ? adaptiveRadius(n, 95, 110, 340)
+      : adaptiveRadius(n, 22, 26, 58);
+
+    var spread = baseR * 0.62;
+    var items = [];
+    for (var k = 0; k < n; k++) {
+      var child = children[k];
+      var rChild = subPlans[k].r || child.radius || 28;
+      var angle = (2 * Math.PI * k) / Math.max(1, n);
+      var ring = n === 1 ? 0 : spread * (0.45 + 0.35 * ((k % 3) / 2));
+      items.push({
+        ref: child,
+        sub: subPlans[k],
+        x: ring * Math.cos(angle),
+        y: ring * Math.sin(angle),
+        r: rChild
+      });
+    }
+
+    var minGap = cluster.level === 4 ? 120 : cluster.level === 3 ? 44 : cluster.level === 2 ? 18 : 4;
+    resolveOverlap(items, minGap, 20);
+
+    // Center centroid and compute strict enclosing radius
+    var cx = 0, cy = 0;
+    for (var m = 0; m < items.length; m++) { cx += items[m].x; cy += items[m].y; }
+    cx /= items.length; cy /= items.length;
+    var maxExtent = 0;
+    for (var p = 0; p < items.length; p++) {
+      items[p].x -= cx;
+      items[p].y -= cy;
+      var ext = Math.hypot(items[p].x, items[p].y) + items[p].r;
+      if (ext > maxExtent) maxExtent = ext;
+    }
+    var enclosingR = Math.max(baseR, maxExtent * 1.12);
+    cluster.radius = enclosingR;
+    return { r: enclosingR, localOffsets: items };
+  }
+
+  function applyWorldPositions(model, cluster, wx, wy, plan) {
+    cluster.position = { x: wx, y: wy };
+    cluster.radius = plan.r || cluster.radius;
+    cluster.bounds = {
+      xMin: wx - cluster.radius,
+      xMax: wx + cluster.radius,
+      yMin: wy - cluster.radius,
+      yMax: wy + cluster.radius
+    };
+    if (plan.localOffsets) {
+      for (var i = 0; i < plan.localOffsets.length; i++) {
+        var item = plan.localOffsets[i];
+        applyWorldPositions(model, item.ref, wx + item.x, wy + item.y, item.sub);
+      }
+    }
+  }
+
+  /**
+   * Position reaction event hubs at the weighted centroid of participant
+   * species without ever moving species positions.
+   */
+  function computeConnectionHubs(model) {
+    if (!model || !Array.isArray(model.connections)) return;
+    for (var i = 0; i < model.connections.length; i++) {
+      var conn = model.connections[i];
+      var pViews = conn.participantViewIds || [];
+      if (pViews.length === 0) continue;
+      var sx = 0, sy = 0, count = 0;
+      var pts = [];
+      for (var j = 0; j < pViews.length; j++) {
+        var node = model.getCluster(pViews[j]);
+        if (node && node.position) {
+          sx += node.position.x;
+          sy += node.position.y;
+          pts.push(node);
+          count += 1;
+        }
+      }
+      if (!count) continue;
+      var hx = sx / count;
+      var hy = sy / count;
+      // Nudge hub slightly perpendicular if it overlaps any participant circle
+      for (var k = 0; k < pts.length; k++) {
+        var n = pts[k];
+        var d = Math.hypot(hx - n.position.x, hy - n.position.y);
+        if (d < (n.radius || 26) * 0.85) {
+          hy -= (n.radius || 26) * 0.95;
+          break;
+        }
+      }
+      conn.eventPosition = { x: hx, y: hy };
+    }
+  }
+
+  /**
+   * Freeze all world coordinates once for a ClusterModel.
+   */
+  function freezeLayout(model) {
+    if (!model || !model.rootClusterId) return model;
+    var root = model.getCluster(model.rootClusterId);
+    if (!root) return model;
+    var rootPlan = layoutBottomUp(model, root);
+    if (rootPlan.localOffsets) {
+      applyWorldPositions(model, root, 0, 0, rootPlan);
+    }
+    computeConnectionHubs(model);
+    model.frozen = true;
+    return model;
+  }
+
+  global.ACPClusterLayout = {
+    adaptiveRadius: adaptiveRadius,
+    resolveOverlap: resolveOverlap,
+    freezeLayout: freezeLayout
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/modules/reaction-network/cluster-renderer.js */
+(function () {
+/*
+ * ACP Studio — Deep Space Nebula V1.2: Emissive Star & Nebula Renderer
+ *
+ * Replaces opaque sphere/card circles with cached multi-layer emissive star
+ * sprites, pre-rendered organic nebula cloud textures, fine reaction filaments
+ * with linear end-to-center gradients, parallax dust starfield, and continuous
+ * LOD material evolution (2-8px core -> 8-24px halo -> 24-64px atmospheric
+ * transition -> 64-140px 2D structure -> 140-240+px L0 conformers).
+ *
+ * Zero layout recomputation on zoom/pan/hover/selection/theme/metric.
+ */
+(function (global) {
+  "use strict";
+
+  var NEBULA_PALETTES = {
+    oxyallyl: {
+      coreHex: "#F0FDFA", coreRgb: "240,253,250",
+      innerRgb: "153,246,228",
+      mainHex: "#2DD4BF", mainRgb: "45,212,191",
+      coronaRgb: "15,118,110",
+      mistRgb: "5,47,48"
+    },
+    nitrone: {
+      coreHex: "#EFF6FF", coreRgb: "239,246,255",
+      innerRgb: "191,219,254",
+      mainHex: "#3B82F6", mainRgb: "59,130,246",
+      coronaRgb: "29,78,216",
+      mistRgb: "16,31,80"
+    },
+    violet: {
+      coreHex: "#F5F3FF", coreRgb: "245,243,255",
+      innerRgb: "221,214,254",
+      mainHex: "#A78BFA", mainRgb: "167,139,250",
+      coronaRgb: "109,40,217",
+      mistRgb: "40,19,75"
+    },
+    amber: {
+      coreHex: "#FFFBEB", coreRgb: "255,251,235",
+      innerRgb: "253,230,138",
+      mainHex: "#F59E0B", mainRgb: "245,158,11",
+      coronaRgb: "180,83,9",
+      mistRgb: "61,38,11"
+    }
+  };
+
+  var METRIC_RGB = {
+    coverage_high: "45,212,191",
+    coverage_mid: "245,158,11",
+    coverage_low: "100,116,139",
+    claim_ok: "45,212,191",
+    claim_bad: "244,114,182",
+    claim_part: "245,158,11",
+    claim_unk: "96,165,250"
+  };
+
+  var THEMES = {
+    dark: {
+      bgInner: "#0B1426",
+      bgOuter: "#02050B",
+      text: "#E2ECF8",
+      muted: "#8BA2BE",
+      selected: "#93C5FD",
+      minimapBg: "rgba(7, 13, 24, 0.82)",
+      minimapBorder: "rgba(148, 163, 184, 0.22)",
+      minimapViewport: "#60A5FA"
+    },
+    light: {
+      bgInner: "#F8FAFC",
+      bgOuter: "#EEF2F6",
+      text: "#1E293B",
+      muted: "#64748B",
+      selected: "#2563EB",
+      minimapBg: "rgba(255, 255, 255, 0.88)",
+      minimapBorder: "rgba(100, 116, 139, 0.28)",
+      minimapViewport: "#2563EB"
+    }
+  };
+
+  function smoothstep(d0, d1, d) {
+    if (d1 <= d0) return d >= d1 ? 1 : 0;
+    var t = Math.max(0, Math.min(1, (d - d0) / (d1 - d0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function hashStr(str) {
+    var h = 2166136261;
+    var s = String(str || "");
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function seededRand(seed) {
+    var x = (seed >>> 0) || 1;
+    return function () {
+      x ^= x << 13;
+      x ^= x >>> 17;
+      x ^= x << 5;
+      return (x >>> 0) / 4294967296;
+    };
+  }
+
+  function createViewport() {
+    return {
+      zoom: 0.25,
+      pan: { x: 0, y: 0 },
+      selectedViewId: null,
+      selectedConnectionId: null,
+      selectedEntityId: null,
+      colorMetric: "cluster",
+      theme: "dark",
+      noGlowMode: false,
+      filters: {
+        showConnections: true,
+        showShared: true,
+        text: ""
+      }
+    };
+  }
+
+  function worldToScreen(wx, wy, viewport, width, height) {
+    return {
+      x: (wx - viewport.pan.x) * viewport.zoom + width * 0.5,
+      y: (wy - viewport.pan.y) * viewport.zoom + height * 0.5
+    };
+  }
+
+  function screenToWorld(sx, sy, viewport, width, height) {
+    return {
+      x: (sx - width * 0.5) / viewport.zoom + viewport.pan.x,
+      y: (sy - height * 0.5) / viewport.zoom + viewport.pan.y
+    };
+  }
+
+  function recolorSvgForTheme(svgText, themeName) {
+    if (!svgText || typeof svgText !== "string") return "";
+    var out = svgText;
+    out = out.replace(/<rect[^>]*style=['"][^'"]*fill:#FFFFFF[^'"]*['"][^>]*\/?>/gi, "");
+    out = out.replace(/<rect[^>]*fill=['"]#ffffff['"][^>]*\/?>/gi, "");
+    if (themeName === "dark") {
+      out = out
+        .replace(/#000000/gi, "#E2ECF8")
+        .replace(/#000(?=[;'"\s])/gi, "#E2ECF8")
+        .replace(/#0000FF/gi, "#7DD3FC")
+        .replace(/#FF0000/gi, "#FB7185")
+        .replace(/#00CC00/gi, "#4ADE80")
+        .replace(/#CCCC00/gi, "#FACC15");
+    } else {
+      out = out
+        .replace(/#000000/gi, "#1E293B")
+        .replace(/#000(?=[;'"\s])/gi, "#1E293B");
+    }
+    return out;
+  }
+
+  function createOffscreenCanvas(w, h) {
+    if (typeof document !== "undefined" && typeof document.createElement === "function") {
+      var c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      return c;
+    }
+    return null;
+  }
+
+  function drawRadialGlow(ctx, x, y, radius, rgb, alpha) {
+    if (radius <= 0 || alpha <= 0) return;
+    var g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0.00, "rgba(" + rgb + "," + alpha + ")");
+    g.addColorStop(0.18, "rgba(" + rgb + "," + (alpha * 0.70) + ")");
+    g.addColorStop(0.43, "rgba(" + rgb + "," + (alpha * 0.25) + ")");
+    g.addColorStop(0.75, "rgba(" + rgb + "," + (alpha * 0.045) + ")");
+    g.addColorStop(1.00, "rgba(" + rgb + ",0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawAmbientHighlight(ctx, x, y, rx, ry, rgb, alpha) {
+    if (rx <= 0 || ry <= 0 || alpha <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, ry / Math.max(1, rx));
+    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0.00, "rgba(" + rgb + "," + alpha + ")");
+    g.addColorStop(0.45, "rgba(" + rgb + "," + (alpha * 0.82) + ")");
+    g.addColorStop(0.68, "rgba(" + rgb + "," + (alpha * 0.45) + ")");
+    g.addColorStop(0.86, "rgba(" + rgb + "," + (alpha * 0.14) + ")");
+    g.addColorStop(1.00, "rgba(" + rgb + ",0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function createRenderer(canvas, model, callbacks) {
+    var ctx = canvas.getContext("2d");
+    var viewport = createViewport();
+    var cb = callbacks || {};
+    var rafId = null;
+    var animRafId = null;
+    var isDragging = false;
+    var didDrag = false;
+    var dragStart = { x: 0, y: 0, panX: 0, panY: 0 };
+    var hoveredClusterId = null;
+    var hoveredConnId = null;
+    var svgImageCache = Object.create(null);
+    var starSpriteCache = Object.create(null);
+    var nebulaTextureCache = Object.create(null);
+    var userMovedCamera = false;
+    var resizeObserver = null;
+
+    // Subtle parallax dust starfield (deterministic, non-interactive)
+    var dustStars = (function () {
+      var rand = seededRand(42073);
+      var arr = [];
+      for (var i = 0; i < 150; i++) {
+        arr.push({
+          x: rand(),
+          y: rand(),
+          size: 0.45 + rand() * 0.65,
+          alpha: 0.08 + rand() * 0.16,
+          tint: i % 5 === 0 ? "191,219,254" : i % 7 === 0 ? "153,246,228" : "226,232,240"
+        });
+      }
+      return arr;
+    })();
+
+    function themePalette() {
+      return THEMES[viewport.theme] || THEMES.dark;
+    }
+
+    function paletteForCluster(cluster) {
+      var key = (cluster && cluster.nebulaKey) || "nitrone";
+      return NEBULA_PALETTES[key] || NEBULA_PALETTES.nitrone;
+    }
+
+    function metricRgbForCluster(cluster) {
+      var pal = paletteForCluster(cluster);
+      var metric = viewport.colorMetric || "cluster";
+      if (metric === "cluster") return pal.mainRgb;
+      var m = cluster.metrics || {};
+      if (metric === "coverage") {
+        var cov = m.coverage;
+        if (cov == null || !isFinite(Number(cov))) return METRIC_RGB.coverage_low;
+        return Number(cov) >= 0.8 ? METRIC_RGB.coverage_high : Number(cov) > 0 ? METRIC_RGB.coverage_mid : METRIC_RGB.coverage_low;
+      }
+      if (metric === "claim") {
+        var cs = String(m.claimStatus || (cluster.sciMeta && cluster.sciMeta.claimStatus) || "").toUpperCase();
+        if (cs === "READY" || cs === "SUPPORTED") return METRIC_RGB.claim_ok;
+        if (cs === "UNSUPPORTED" || cs === "REFUTED") return METRIC_RGB.claim_bad;
+        if (cs === "PARTIAL" || cs === "INCONCLUSIVE") return METRIC_RGB.claim_part;
+        return METRIC_RGB.claim_unk;
+      }
+      if (metric === "conformers") {
+        var cnt = m.conformerCount;
+        if (cnt == null || Number(cnt) === 0) return METRIC_RGB.coverage_low;
+        return Number(cnt) <= 3 ? METRIC_RGB.claim_unk : METRIC_RGB.coverage_high;
+      }
+      if (metric === "energy") {
+        var rel = m.relativeEnergy;
+        if (rel == null || !isFinite(Number(rel))) return METRIC_RGB.coverage_low;
+        var v = Math.min(1, Math.max(0, Number(rel) / 5.0));
+        return v < 0.3 ? METRIC_RGB.coverage_high : v < 0.7 ? METRIC_RGB.coverage_mid : METRIC_RGB.claim_bad;
+      }
+      return pal.mainRgb;
+    }
+
+    /**
+     * Star magnitude radius: R_i = clip(3.0 + 1.1 * sqrt(deg(v_i)), 3.0, 6.0)
+     */
+    function starMagnitudeRadius(cluster) {
+      var deg = (model.getDegree && model.getDegree(cluster.id)) || 0;
+      var r = 3.0 + 1.1 * Math.sqrt(Math.max(0, deg));
+      return Math.max(3.0, Math.min(6.0, r));
+    }
+
+    /**
+     * Pre-rendered multi-layer Emissive Star Sprite cache (zero per-frame gradient alloc).
+     */
+    function getStarSprite(mainRgb, coreRgb, tierRadius, boost, themeName, noGlow) {
+      var key = [mainRgb, coreRgb, tierRadius.toFixed(1), boost.toFixed(2), themeName, noGlow ? "1" : "0"].join("|");
+      if (starSpriteCache[key]) return starSpriteCache[key];
+
+      var dpr = 2;
+      var reach = noGlow ? tierRadius * 1.4 : tierRadius * 5.6;
+      var size = Math.ceil(reach * 2 + 4);
+      var off = createOffscreenCanvas(size * dpr, size * dpr);
+      if (!off) return null;
+      var octx = off.getContext("2d");
+      octx.scale(dpr, dpr);
+      var cx = size * 0.5;
+      var cy = size * 0.5;
+
+      if (themeName === "light") {
+        // Light Scientific Paper: crisp tinted ink core + gentle watercolor halo
+        if (!noGlow) {
+          drawRadialGlow(octx, cx, cy, tierRadius * 3.2, mainRgb, Math.min(0.45, 0.16 * boost));
+          drawRadialGlow(octx, cx, cy, tierRadius * 1.6, mainRgb, Math.min(0.75, 0.35 * boost));
+        }
+        drawRadialGlow(octx, cx, cy, tierRadius * 0.9, mainRgb, Math.min(0.95, 0.85 * boost));
+        octx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        octx.beginPath();
+        octx.arc(cx, cy, tierRadius * 0.38, 0, Math.PI * 2);
+        octx.fill();
+      } else if (noGlow) {
+        // High-contrast scientific no-glow mode
+        octx.fillStyle = "rgba(" + mainRgb + ", 0.85)";
+        octx.beginPath();
+        octx.arc(cx, cy, tierRadius * 0.72, 0, Math.PI * 2);
+        octx.fill();
+        octx.fillStyle = "rgba(" + coreRgb + ", 0.96)";
+        octx.beginPath();
+        octx.arc(cx, cy, tierRadius * 0.32, 0, Math.PI * 2);
+        octx.fill();
+      } else {
+        // Dark Deep Space Nebula: 4-layer emissive star decay (no hard edge, no sphere)
+        octx.globalCompositeOperation = "lighter";
+        drawRadialGlow(octx, cx, cy, tierRadius * 5.2, mainRgb, Math.min(0.14, 0.035 * boost));
+        drawRadialGlow(octx, cx, cy, tierRadius * 3.1, mainRgb, Math.min(0.32, 0.12 * boost));
+        drawRadialGlow(octx, cx, cy, tierRadius * 1.45, mainRgb, Math.min(0.85, 0.55 * boost));
+        drawRadialGlow(octx, cx, cy, tierRadius * 0.38, coreRgb, Math.min(1.0, 0.96 * boost));
+      }
+
+      var entry = { canvas: off, logicalSize: size };
+      starSpriteCache[key] = entry;
+      return entry;
+    }
+
+    /**
+     * Pre-rendered organic irregular nebula cloud texture per L3 mechanism cluster.
+     * Synthesized from overlapping rotated elliptical radial gradients anchored
+     * around the cluster's real internal L2 sub-cluster positions (never a hard circle).
+     */
+    function getNebulaTexture(l3Cluster, themeName) {
+      var key = l3Cluster.id + "::" + themeName;
+      if (nebulaTextureCache[key]) return nebulaTextureCache[key];
+
+      var texSize = 512;
+      var off = createOffscreenCanvas(texSize, texSize);
+      if (!off) return null;
+      var octx = off.getContext("2d");
+
+      var pal = paletteForCluster(l3Cluster);
+      var worldR = Math.max(200, l3Cluster.radius || 400);
+      var worldSpan = worldR * 3.0; // generous padding so cloud fades smoothly to 0
+      var scale = texSize / worldSpan;
+      var cx = texSize * 0.5;
+      var cy = texSize * 0.5;
+
+      var rand = seededRand(hashStr(l3Cluster.id));
+      var l2Children = model.getChildren(l3Cluster.id);
+      var seeds = [];
+      for (var i = 0; i < l2Children.length; i++) {
+        var ch = l2Children[i];
+        if (!ch.position) continue;
+        seeds.push({
+          dx: (ch.position.x - l3Cluster.position.x) * scale,
+          dy: (ch.position.y - l3Cluster.position.y) * scale,
+          r: Math.max(40, (ch.radius || 120) * scale * 1.55)
+        });
+      }
+      if (!seeds.length) {
+        seeds.push({ dx: 0, dy: 0, r: worldR * scale * 1.05 });
+      }
+
+      var isLight = themeName === "light";
+      // Add organic multi-lobe elliptical clouds around real sub-cluster density
+      for (var s = 0; s < seeds.length; s++) {
+        var sd = seeds[s];
+        var lobes = 3;
+        for (var l = 0; l < lobes; l++) {
+          var ox = sd.dx + (rand() - 0.5) * sd.r * 0.75;
+          var oy = sd.dy + (rand() - 0.5) * sd.r * 0.75;
+          var rx = sd.r * (0.9 + rand() * 0.85);
+          var ry = rx * (0.52 + rand() * 0.35);
+          var angle = rand() * Math.PI * 2;
+
+          octx.save();
+          octx.translate(cx + ox, cy + oy);
+          octx.rotate(angle);
+          octx.scale(1, ry / Math.max(1, rx));
+
+          var mistAlpha = isLight ? 0.045 : 0.085;
+          var coronaAlpha = isLight ? 0.032 : 0.068;
+          var useRgb = l === 0 ? pal.coronaRgb : pal.mistRgb;
+          var useAlpha = l === 0 ? coronaAlpha : mistAlpha;
+
+          var g = octx.createRadialGradient(0, 0, 0, 0, 0, rx);
+          g.addColorStop(0.0, "rgba(" + useRgb + "," + useAlpha + ")");
+          g.addColorStop(0.42, "rgba(" + pal.mistRgb + "," + (useAlpha * 0.52) + ")");
+          g.addColorStop(0.78, "rgba(" + pal.mistRgb + "," + (useAlpha * 0.14) + ")");
+          g.addColorStop(1.0, "rgba(" + pal.mistRgb + ",0)");
+          octx.fillStyle = g;
+          octx.beginPath();
+          octx.arc(0, 0, rx, 0, Math.PI * 2);
+          octx.fill();
+          octx.restore();
+        }
+      }
+
+      var entry = { canvas: off, worldSpan: worldSpan };
+      nebulaTextureCache[key] = entry;
+      return entry;
+    }
+
+    function getDepictionImage(entityId, svgText) {
+      if (!svgText || typeof global.Image !== "function") return null;
+      var key = viewport.theme + "::" + entityId;
+      var cached = svgImageCache[key];
+      if (cached) return cached.loaded ? cached.img : null;
+      var themed = recolorSvgForTheme(svgText, viewport.theme);
+      var img = new global.Image();
+      var entry = { img: img, loaded: false };
+      svgImageCache[key] = entry;
+      img.onload = function () {
+        entry.loaded = true;
+        scheduleDraw();
+      };
+      img.onerror = function () {
+        entry.loaded = false;
+      };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(themed);
+      return null;
+    }
+
+    function activeFocusSets() {
+      var focusView = hoveredClusterId || viewport.selectedViewId || null;
+      var focusConn = hoveredConnId || viewport.selectedConnectionId || null;
+      if (!focusView && !focusConn) return null;
+
+      var activeViews = Object.create(null);
+      var activeConns = Object.create(null);
+
+      if (focusConn) {
+        activeConns[focusConn] = true;
+        for (var i = 0; i < model.connections.length; i++) {
+          if (model.connections[i].id === focusConn) {
+            var pvs = model.connections[i].participantViewIds || [];
+            for (var k = 0; k < pvs.length; k++) activeViews[pvs[k]] = true;
+            break;
+          }
+        }
+        return { views: activeViews, conns: activeConns, hasFocus: true };
+      }
+
+      var cl = model.getCluster(focusView);
+      if (!cl) return null;
+
+      if (cl.level === 1) {
+        activeViews[cl.id] = true;
+        var relV = model.relatedViewsByViewId && model.relatedViewsByViewId[cl.id];
+        if (relV) {
+          var vk = Object.keys(relV);
+          for (var a = 0; a < vk.length; a++) activeViews[vk[a]] = true;
+        }
+        var relC = model.relatedConnsByViewId && model.relatedConnsByViewId[cl.id];
+        if (relC) {
+          var ck = Object.keys(relC);
+          for (var b = 0; b < ck.length; b++) activeConns[ck[b]] = true;
+        }
+      } else if (cl.level === 2 || cl.level === 3) {
+        // Highlight entire reaction system / mechanism constellation
+        var stack = [cl.id];
+        while (stack.length) {
+          var cur = stack.pop();
+          activeViews[cur] = true;
+          var chs = model.getChildren(cur);
+          for (var m = 0; m < chs.length; m++) stack.push(chs[m].id);
+          var cns = model.getConnectionsForOwner(cur);
+          for (var n = 0; n < cns.length; n++) activeConns[cns[n].id] = true;
+        }
+      } else {
+        activeViews[cl.id] = true;
+      }
+      return { views: activeViews, conns: activeConns, hasFocus: true };
+    }
+
+    function stopAnimation() {
+      if (animRafId !== null) {
+        global.cancelAnimationFrame(animRafId);
+        animRafId = null;
+      }
+    }
+
+    function animateCameraTo(targetX, targetY, targetZoom) {
+      stopAnimation();
+      var startX = viewport.pan.x;
+      var startY = viewport.pan.y;
+      var startZ = viewport.zoom;
+      var startTime = (global.performance && global.performance.now()) || Date.now();
+      var duration = 260;
+
+      function step() {
+        var now = (global.performance && global.performance.now()) || Date.now();
+        var t = Math.min(1, (now - startTime) / duration);
+        var ease = 1 - Math.pow(1 - t, 3);
+        viewport.pan.x = startX + (targetX - startX) * ease;
+        viewport.pan.y = startY + (targetY - startY) * ease;
+        viewport.zoom = startZ + (targetZoom - startZ) * ease;
+        scheduleDraw();
+        if (t < 1) {
+          animRafId = global.requestAnimationFrame(step);
+        } else {
+          animRafId = null;
+        }
+      }
+      animRafId = global.requestAnimationFrame(step);
+    }
+
+    function computeProjectBounds() {
+      var root = model.getCluster(model.rootClusterId);
+      if (!root) return null;
+      var l3s = model.getChildren(root.id);
+      if (!l3s.length) return root.bounds || null;
+      var xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+      for (var i = 0; i < l3s.length; i++) {
+        var c = l3s[i];
+        if (!c.position) continue;
+        var r = c.radius || 100;
+        if (c.position.x - r < xMin) xMin = c.position.x - r;
+        if (c.position.x + r > xMax) xMax = c.position.x + r;
+        if (c.position.y - r < yMin) yMin = c.position.y - r;
+        if (c.position.y + r > yMax) yMax = c.position.y + r;
+      }
+      if (!isFinite(xMin)) return root.bounds || null;
+      return { xMin: xMin, xMax: xMax, yMin: yMin, yMax: yMax };
+    }
+
+    function fitToProject(animate) {
+      var b = computeProjectBounds();
+      var w = canvas.clientWidth || canvas.width || 800;
+      var h = canvas.clientHeight || canvas.height || 600;
+      if (!b || w <= 0 || h <= 0) {
+        viewport.pan = { x: 0, y: 0 };
+        viewport.zoom = 0.25;
+        scheduleDraw();
+        return;
+      }
+      var bw = Math.max(120, b.xMax - b.xMin);
+      var bh = Math.max(120, b.yMax - b.yMin);
+      var tx = (b.xMin + b.xMax) * 0.5;
+      var ty = (b.yMin + b.yMax) * 0.5;
+      var tz = Math.max(0.03, Math.min((w * 0.82) / bw, (h * 0.82) / bh));
+      if (animate) animateCameraTo(tx, ty, tz);
+      else {
+        viewport.pan = { x: tx, y: ty };
+        viewport.zoom = tz;
+        scheduleDraw();
+      }
+    }
+
+    function focusCluster(clusterId, animate) {
+      var c = model.getCluster(clusterId);
+      if (!c || !c.position) return;
+      var w = canvas.clientWidth || canvas.width || 800;
+      var h = canvas.clientHeight || canvas.height || 600;
+      var targetDiameter = Math.min(w, h) * 0.56;
+      var tz = Math.max(0.04, Math.min(18, targetDiameter / Math.max(24, (c.radius || 32) * 2)));
+      if (animate !== false) animateCameraTo(c.position.x, c.position.y, tz);
+      else {
+        viewport.pan = { x: c.position.x, y: c.position.y };
+        viewport.zoom = tz;
+        scheduleDraw();
+      }
+    }
+
+    function intersectsViewport(sx, sy, sr, w, h) {
+      return sx + sr >= -48 && sx - sr <= w + 48 && sy + sr >= -48 && sy - sr <= h + 48;
+    }
+
+    function matchesSearch(cluster) {
+      var q = viewport.filters && viewport.filters.text ? String(viewport.filters.text).trim().toLowerCase() : "";
+      if (!q) return true;
+      var hay = [
+        cluster.label,
+        cluster.id,
+        cluster.entityRef,
+        cluster.sciMeta && cluster.sciMeta.formula,
+        cluster.metrics && cluster.metrics.family
+      ].filter(Boolean).join(" ").toLowerCase();
+      return hay.indexOf(q) !== -1;
+    }
+
+    /* ── 01 Deep Space Background & 02 Subtle Dust Starfield ─────────────── */
+
+    function drawDeepSpaceBackground(w, h, pal) {
+      var cx = w * 0.5;
+      var cy = h * 0.5;
+      var bgGrad = ctx.createRadialGradient(cx, cy * 0.85, 0, cx, cy, Math.max(w, h) * 0.78);
+      bgGrad.addColorStop(0.0, pal.bgInner);
+      bgGrad.addColorStop(1.0, pal.bgOuter);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (viewport.noGlowMode || viewport.theme === "light") return;
+
+      // Subtle parallax background micro-dust (non-interactive)
+      ctx.save();
+      var pxOff = -viewport.pan.x * viewport.zoom * 0.12;
+      var pyOff = -viewport.pan.y * viewport.zoom * 0.12;
+      for (var i = 0; i < dustStars.length; i++) {
+        var st = dustStars[i];
+        var sx = ((st.x * w + pxOff) % w + w) % w;
+        var sy = ((st.y * h + pyOff) % h + h) % h;
+        ctx.fillStyle = "rgba(" + st.tint + "," + st.alpha + ")";
+        ctx.beginPath();
+        ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /* ── 03 Nebula Cloud Textures (Organic Irregular Diffusion) ──────────── */
+
+    function drawNebulaClouds(root, w, h) {
+      if (viewport.noGlowMode) return;
+      var l3s = model.getChildren(root.id);
+      for (var i = 0; i < l3s.length; i++) {
+        var c = l3s[i];
+        if (!c.position) continue;
+        var pos = worldToScreen(c.position.x, c.position.y, viewport, w, h);
+        var tex = getNebulaTexture(c, viewport.theme);
+        if (!tex) continue;
+        var drawSpan = tex.worldSpan * viewport.zoom;
+        if (!intersectsViewport(pos.x, pos.y, drawSpan * 0.5, w, h)) continue;
+        ctx.save();
+        ctx.globalAlpha = 1.0;
+        ctx.drawImage(tex.canvas, pos.x - drawSpan * 0.5, pos.y - drawSpan * 0.5, drawSpan, drawSpan);
+        ctx.restore();
+      }
+    }
+
+    /* ── 04 Reaction Filaments (Curved End-to-Center Gradients) ──────────── */
+
+    function drawCurvedFilament(ax, ay, bx, by, rgb, endAlpha, midAlpha, width, dashed, seedKey) {
+      var dx = bx - ax;
+      var dy = by - ay;
+      var len = Math.hypot(dx, dy);
+      if (len < 1) return;
+      var sign = (hashStr(seedKey) % 2 === 0) ? 1 : -1;
+      var curve = Math.min(28, len * 0.14) * sign;
+      var cx = 0.5 * (ax + bx) - (dy / len) * curve;
+      var cy = 0.5 * (ay + by) + (dx / len) * curve;
+
+      var grad = ctx.createLinearGradient(ax, ay, bx, by);
+      grad.addColorStop(0.00, "rgba(" + rgb + "," + endAlpha + ")");
+      grad.addColorStop(0.50, "rgba(" + rgb + "," + midAlpha + ")");
+      grad.addColorStop(1.00, "rgba(" + rgb + "," + endAlpha + ")");
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.setLineDash(dashed ? [4, 4] : []);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.quadraticCurveTo(cx, cy, bx, by);
+      ctx.stroke();
+      return { cx: cx, cy: cy };
+    }
+
+    function drawReactionFilaments(w, h, focusSets) {
+      if (viewport.filters && viewport.filters.showConnections === false) return;
+      var isLight = viewport.theme === "light";
+
+      for (var i = 0; i < model.connections.length; i++) {
+        var conn = model.connections[i];
+        var isShared = conn.kind === "shared_species";
+        if (isShared && viewport.filters && viewport.filters.showShared === false) continue;
+
+        var isSelected = viewport.selectedConnectionId === conn.id;
+        var isHovered = hoveredConnId === conn.id;
+        var isRelated = focusSets && focusSets.conns[conn.id];
+        var isDimmed = focusSets && focusSets.hasFocus && !isRelated;
+
+        var owner = model.getCluster(conn.ownerClusterId);
+        var scaleFade = 1.0;
+        if (!isShared && owner && !isSelected && !isHovered && !isRelated) {
+          var ownerDiam = (owner.radius || 100) * 2 * viewport.zoom;
+          if (ownerDiam < 18) continue;
+          scaleFade = 0.38 + 0.62 * smoothstep(18, 68, ownerDiam);
+        }
+
+        var pViews = conn.participantViewIds || [];
+        if (pViews.length < 2) continue;
+        var pts = [];
+        for (var j = 0; j < pViews.length; j++) {
+          var node = model.getCluster(pViews[j]);
+          if (node && node.position) {
+            var sp = worldToScreen(node.position.x, node.position.y, viewport, w, h);
+            sp.node = node;
+            sp.role = (conn.participants && conn.participants[j] && conn.participants[j].role) || "other";
+            pts.push(sp);
+          }
+        }
+        if (pts.length < 2) continue;
+
+        var ownerPal = paletteForCluster(owner || pts[0].node);
+        var rgb = isLight ? "37,99,235" : ownerPal.mainRgb;
+        var endAlpha = (isSelected || isHovered ? 0.92 : isRelated ? 0.82 : isDimmed ? 0.08 : (isShared ? 0.35 : 0.56)) * scaleFade;
+        var midAlpha = (isSelected || isHovered ? 0.46 : isRelated ? 0.38 : isDimmed ? 0.03 : (isShared ? 0.12 : 0.18)) * scaleFade;
+        var lineW = (isSelected || isHovered || isRelated) ? 1.45 : (isShared ? 0.7 : 0.85);
+        var isCandidate = conn.status === "candidate" || conn.status === "unverified" || conn.status === "not_evaluated";
+
+        ctx.save();
+        if (!isLight && !viewport.noGlowMode && (isSelected || isHovered || isRelated)) {
+          ctx.globalCompositeOperation = "lighter";
+        }
+
+        if (isShared) {
+          for (var s = 1; s < pts.length; s++) {
+            drawCurvedFilament(pts[0].x, pts[0].y, pts[s].x, pts[s].y, isLight ? "100,116,139" : "148,163,184", endAlpha, midAlpha, lineW, true, conn.id + s);
+          }
+          ctx.restore();
+          continue;
+        }
+
+        var hub = conn.eventPosition
+          ? worldToScreen(conn.eventPosition.x, conn.eventPosition.y, viewport, w, h)
+          : { x: 0.5 * (pts[0].x + pts[1].x), y: 0.5 * (pts[0].y + pts[1].y) };
+
+        for (var m = 0; m < pts.length; m++) {
+          var curveInfo = drawCurvedFilament(pts[m].x, pts[m].y, hub.x, hub.y, rgb, endAlpha, midAlpha, lineW, isCandidate, conn.id + m);
+          // Optional subtle directional glow marker ONLY on selected reactions with known product role
+          if (isSelected && pts[m].role === "product" && curveInfo) {
+            var qx = 0.25 * pts[m].x + 0.5 * curveInfo.cx + 0.25 * hub.x;
+            var qy = 0.25 * pts[m].y + 0.5 * curveInfo.cy + 0.25 * hub.y;
+            drawRadialGlow(ctx, qx, qy, 4.5, ownerPal.coreRgb, 0.85);
+          }
+        }
+
+        // Subtle luminous reaction intersection stardust
+        if (!isDimmed) {
+          drawRadialGlow(ctx, hub.x, hub.y, (isSelected || isHovered) ? 5.5 : 3.0, isLight ? rgb : ownerPal.coreRgb, (isSelected || isHovered) ? 0.90 : 0.55);
+        }
+        ctx.restore();
+      }
+    }
+
+    /* ── 05-08 Emissive Star Sprites & Continuous Semantic Zoom Materials ─ */
+
+    function drawL1Molecule(cluster, w, h, pal, focusSets) {
+      var pos = worldToScreen(cluster.position.x, cluster.position.y, viewport, w, h);
+      var screenRadius = (cluster.radius || 26) * viewport.zoom;
+      var diameter = screenRadius * 2;
+      var isSelected = viewport.selectedViewId === cluster.id;
+      var isHovered = hoveredClusterId === cluster.id;
+      if (!intersectsViewport(pos.x, pos.y, Math.max(24, screenRadius * 1.6, (isSelected || isHovered) ? 240 : 0), w, h)) return;
+
+      var matched = matchesSearch(cluster);
+      var isRelated = focusSets && focusSets.views[cluster.id];
+      var isDimmed = (focusSets && focusSets.hasFocus && !isRelated && !isSelected && !isHovered) || !matched;
+
+      var cPal = paletteForCluster(cluster);
+      var mainRgb = metricRgbForCluster(cluster);
+      var baseR = starMagnitudeRadius(cluster);
+      var boost = isSelected ? 1.5 : (isHovered || isRelated) ? 1.25 : 1.0;
+
+      // Material evolution across screen diameter:
+      // 2-28px: pure emissive star; 28-64px: core softens + atmospheric halo;
+      // 64-140px: 2D molecular structure takes over; 140-240+px: conformers appear.
+      var hasChildren = cluster.children && cluster.children.length > 0;
+      var structIn = smoothstep(42, 86, diameter);
+      var confIn = hasChildren ? smoothstep(135, 220, diameter) : 0;
+      var starFadeOut = 1.0 - 0.78 * smoothstep(32, 92, diameter);
+      var alphaMult = isDimmed ? 0.18 : 1.0;
+
+      // Pre-resolve 2D depiction dimensions so the ambient highlight wraps the full molecular footprint
+      var svgAlpha = structIn * (hasChildren ? (1.0 - confIn * 0.85) : 1.0) * alphaMult;
+      var svgImg = null;
+      var drawW = 0;
+      var drawH = 0;
+      if (svgAlpha > 0.04) {
+        var svgText = cluster.sciMeta && cluster.sciMeta.depictionSvg;
+        if (svgText) {
+          svgImg = getDepictionImage(cluster.entityRef || cluster.id, svgText);
+          if (svgImg) {
+            var boxSize = Math.min(180, Math.max(36, screenRadius * 1.48));
+            var aspect = (svgImg.naturalWidth && svgImg.naturalHeight) ? (svgImg.naturalWidth / svgImg.naturalHeight) : 1.58;
+            drawW = aspect >= 1 ? boxSize : boxSize * aspect;
+            drawH = aspect >= 1 ? boxSize / aspect : boxSize;
+          }
+        }
+      }
+
+      // Soft ambient background highlight sized to envelop the whole molecule/node on hover or selection (no hard circle border)
+      if (isSelected || isHovered) {
+        var hlRx;
+        var hlRy;
+        if (drawW > 0 && confIn < 0.35) {
+          hlRx = Math.max(44, drawW * 0.94 + 42);
+          hlRy = Math.max(44, drawH * 1.08 + 42, hlRx * 0.60);
+        } else if (confIn >= 0.35 || (diameter >= 52 && !svgImg)) {
+          hlRx = Math.min(260, Math.max(42, screenRadius * 1.25));
+          hlRy = hlRx;
+        } else {
+          hlRx = Math.max(24, baseR * 5.2);
+          hlRy = hlRx;
+        }
+        var hlRgb = viewport.theme === "light" ? "37,99,235" : "147,197,253";
+        ctx.save();
+        if (viewport.theme !== "light" && !viewport.noGlowMode) ctx.globalCompositeOperation = "lighter";
+        var hlAlpha = isSelected ? (viewport.theme === "light" ? 0.17 : 0.25) : (viewport.theme === "light" ? 0.10 : 0.16);
+        drawAmbientHighlight(ctx, pos.x, pos.y, hlRx, hlRy, hlRgb, hlAlpha);
+        if (isSelected) {
+          drawAmbientHighlight(ctx, pos.x, pos.y, hlRx * 0.80, hlRy * 0.80, mainRgb, viewport.theme === "light" ? 0.08 : 0.11);
+        }
+        ctx.restore();
+      }
+
+      // 05-07 Emissive Star Sprite (additive in dark mode, attenuated on zoom)
+      if (starFadeOut > 0.04) {
+        var spriteRadius = baseR * (1.0 + 0.55 * smoothstep(8, 38, diameter));
+        var sprite = getStarSprite(mainRgb, cPal.coreRgb, spriteRadius, boost, viewport.theme, viewport.noGlowMode);
+        if (sprite) {
+          ctx.save();
+          if (viewport.theme !== "light" && !viewport.noGlowMode) {
+            ctx.globalCompositeOperation = "lighter";
+          }
+          ctx.globalAlpha = starFadeOut * alphaMult;
+          var s = sprite.logicalSize;
+          ctx.drawImage(sprite.canvas, pos.x - s * 0.5, pos.y - s * 0.5, s, s);
+          ctx.restore();
+        }
+      }
+
+      // Brief atmospheric transition veil (24-64px, soft radial glow — zero hard circles)
+      var atmosAlpha = smoothstep(24, 44, diameter) * (1.0 - smoothstep(75, 130, diameter));
+      if (atmosAlpha > 0.03 && !viewport.noGlowMode) {
+        ctx.save();
+        if (viewport.theme !== "light") ctx.globalCompositeOperation = "lighter";
+        drawRadialGlow(ctx, pos.x, pos.y, Math.max(14, screenRadius * 0.95), mainRgb, atmosAlpha * alphaMult * 0.14);
+        ctx.restore();
+      }
+
+      // 08 Molecular Structure (source-over, NO additive blending)
+      if (svgAlpha > 0.04) {
+        if (svgImg && drawW > 0 && drawH > 0) {
+          ctx.save();
+          ctx.globalAlpha = svgAlpha;
+          ctx.drawImage(svgImg, pos.x - drawW * 0.5, pos.y - drawH * 0.5, drawW, drawH);
+          ctx.restore();
+        }
+        if (!hasChildren && diameter >= 165) {
+          ctx.save();
+          ctx.globalAlpha = alphaMult * 0.62;
+          ctx.fillStyle = pal.muted;
+          ctx.font = "10px system-ui, -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("未登记三维构象", pos.x, pos.y + Math.min(95, screenRadius * 0.78));
+          ctx.restore();
+        }
+      }
+
+      // L0 Conformer stars & 3D thumbnails when zoomed > 140px
+      if (confIn > 0.04) {
+        drawL0Conformers(cluster, confIn * alphaMult, w, h, pal);
+      }
+
+      if (diameter >= 48 && !isDimmed) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, smoothstep(48, 72, diameter) * 0.92);
+        ctx.fillStyle = pal.text;
+        ctx.font = "500 11px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        var labelY = pos.y + Math.min(96, screenRadius * 0.85) + 14;
+        ctx.fillText(cluster.label || cluster.id, pos.x, labelY);
+        ctx.restore();
+      }
+    }
+
+    function drawL0Conformers(l1Cluster, alpha, w, h, pal) {
+      var children = model.getChildren(l1Cluster.id);
+      if (!children.length) return;
+      var cPal = paletteForCluster(l1Cluster);
+      for (var i = 0; i < children.length; i++) {
+        var g = children[i];
+        if (!g.position) continue;
+        var gp = worldToScreen(g.position.x, g.position.y, viewport, w, h);
+        var gr = Math.max(4, (g.radius || 7) * viewport.zoom);
+        var isLowest = g.metrics && g.metrics.isLowestEnergy;
+        var isSel = viewport.selectedViewId === g.id;
+        var rgb = isLowest ? METRIC_RGB.coverage_high : cPal.mainRgb;
+
+        var sprite = getStarSprite(rgb, cPal.coreRgb, 3.2, isSel ? 1.5 : 1.0, viewport.theme, viewport.noGlowMode);
+        if (sprite) {
+          ctx.save();
+          if (viewport.theme !== "light" && !viewport.noGlowMode) ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = alpha;
+          var s = sprite.logicalSize;
+          ctx.drawImage(sprite.canvas, gp.x - s * 0.5, gp.y - s * 0.5, s, s);
+          ctx.restore();
+        }
+
+        // Orthogonal 3D stick projection thumbnail if coordinates exist
+        var coords = g.metrics && g.metrics.coordinates;
+        if (Array.isArray(coords) && coords.length >= 2 && gr >= 12) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (var a = 0; a < coords.length; a++) {
+            if (coords[a][0] < minX) minX = coords[a][0];
+            if (coords[a][0] > maxX) maxX = coords[a][0];
+            if (coords[a][1] < minY) minY = coords[a][1];
+            if (coords[a][1] > maxY) maxY = coords[a][1];
+          }
+          var span = Math.max(0.5, maxX - minX, maxY - minY);
+          var sScale = (gr * 1.15) / span;
+          var midX = 0.5 * (minX + maxX);
+          var midY = 0.5 * (minY + maxY);
+          ctx.strokeStyle = pal.text;
+          ctx.lineWidth = 1.25;
+          for (var p = 0; p < coords.length; p++) {
+            for (var q = p + 1; q < coords.length; q++) {
+              var d3 = Math.hypot(coords[p][0] - coords[q][0], coords[p][1] - coords[q][1], coords[p][2] - coords[q][2]);
+              if (d3 < 1.85) {
+                ctx.beginPath();
+                ctx.moveTo(gp.x + (coords[p][0] - midX) * sScale, gp.y - (coords[p][1] - midY) * sScale);
+                ctx.lineTo(gp.x + (coords[q][0] - midX) * sScale, gp.y - (coords[q][1] - midY) * sScale);
+                ctx.stroke();
+              }
+            }
+          }
+          ctx.restore();
+        }
+
+        if (gr >= 13) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = pal.text;
+          ctx.font = "10px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          var eText = (g.metrics && g.metrics.relativeEnergy != null)
+            ? (isLowest ? "★ 0.0" : "+" + Number(g.metrics.relativeEnergy).toFixed(1)) + " kcal/mol"
+            : (g.label || "");
+          ctx.fillText(eText, gp.x, gp.y + Math.max(14, gr) + 10);
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawClusterLabels(root, w, h, pal, focusSets) {
+      var l3s = model.getChildren(root.id).slice().sort(function (a, b) {
+        return (b.children ? b.children.length : 0) - (a.children ? a.children.length : 0);
+      });
+      var placedBoxes = [];
+      function overlapsBox(box) {
+        for (var b = 0; b < placedBoxes.length; b++) {
+          var p = placedBoxes[b];
+          if (!(box.x2 < p.x1 || box.x1 > p.x2 || box.y2 < p.y1 || box.y1 > p.y2)) return true;
+        }
+        return false;
+      }
+
+      for (var i = 0; i < l3s.length; i++) {
+        var l3 = l3s[i];
+        if (!l3.position) continue;
+        var pos3 = worldToScreen(l3.position.x, l3.position.y, viewport, w, h);
+        var r3 = (l3.radius || 200) * viewport.zoom;
+        var d3 = r3 * 2;
+        if (!intersectsViewport(pos3.x, pos3.y, r3, w, h)) continue;
+
+        // L3 label subtly appears in macro/meso view without colliding with neighbors
+        var l3Alpha = smoothstep(42, 70, d3) * (1.0 - smoothstep(480, 760, d3));
+        if (l3Alpha > 0.05) {
+          var l3Text = l3.label || l3.id;
+          ctx.save();
+          ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+          var tw = ctx.measureText(l3Text).width;
+          var ly = pos3.y - r3 * 0.78;
+          var box = { x1: pos3.x - tw * 0.5 - 6, x2: pos3.x + tw * 0.5 + 6, y1: ly - 13, y2: ly + 4 };
+          if (!overlapsBox(box)) {
+            placedBoxes.push(box);
+            ctx.globalAlpha = l3Alpha * (focusSets && focusSets.hasFocus ? 0.55 : 0.85);
+            ctx.fillStyle = pal.text;
+            ctx.textAlign = "center";
+            ctx.fillText(l3Text, pos3.x, ly);
+          }
+          ctx.restore();
+        }
+
+        // L2 labels appear only when zoomed comfortably into the mechanism cluster
+        var l2s = model.getChildren(l3.id);
+        for (var j = 0; j < l2s.length; j++) {
+          var l2 = l2s[j];
+          if (!l2.position) continue;
+          var pos2 = worldToScreen(l2.position.x, l2.position.y, viewport, w, h);
+          var r2 = (l2.radius || 80) * viewport.zoom;
+          var d2 = r2 * 2;
+          if (d2 < 85 || !intersectsViewport(pos2.x, pos2.y, r2, w, h)) continue;
+          var l2Alpha = smoothstep(85, 130, d2) * (1.0 - smoothstep(460, 720, d2));
+          if (l2Alpha > 0.05) {
+            var lbl = l2.label || l2.id;
+            if (lbl.indexOf(" · ") !== -1) lbl = lbl.split(" · ").pop();
+            ctx.save();
+            ctx.globalAlpha = l2Alpha * 0.78;
+            ctx.fillStyle = pal.muted;
+            ctx.font = "500 11px system-ui, -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(lbl, pos2.x, pos2.y - r2 * 0.72);
+            ctx.restore();
+          }
+        }
+      }
+    }
+
+    /* ── 10 Floating Minimap ───────────────────────────────────────────── */
+
+    function drawMinimap(w, h, pal) {
+      if (w < 540 || h < 340) return;
+      var b = computeProjectBounds();
+      var root = model.getCluster(model.rootClusterId);
+      if (!b || !root) return;
+      var mw = 132;
+      var mh = 92;
+      var mx = w - mw - 14;
+      var my = h - mh - 14;
+      var bw = Math.max(100, b.xMax - b.xMin);
+      var bh = Math.max(100, b.yMax - b.yMin);
+      var mScale = Math.min((mw - 18) / bw, (mh - 18) / bh);
+      var cx = 0.5 * (b.xMin + b.xMax);
+      var cy = 0.5 * (b.yMin + b.yMax);
+
+      ctx.save();
+      ctx.fillStyle = pal.minimapBg;
+      ctx.strokeStyle = pal.minimapBorder;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(mx, my, mw, mh, 6);
+      else ctx.rect(mx, my, mw, mh);
+      ctx.fill();
+      ctx.stroke();
+
+      for (var i = 0; i < model.clusters.length; i++) {
+        var c = model.clusters[i];
+        if (c.level !== 1 || !c.position) continue;
+        var px = mx + mw * 0.5 + (c.position.x - cx) * mScale;
+        var py = my + mh * 0.5 + (c.position.y - cy) * mScale;
+        var p = paletteForCluster(c);
+        ctx.fillStyle = p.mainHex;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1.0;
+
+      var tl = screenToWorld(0, 0, viewport, w, h);
+      var br = screenToWorld(w, h, viewport, w, h);
+      var rx = mx + mw * 0.5 + (tl.x - cx) * mScale;
+      var ry = my + mh * 0.5 + (tl.y - cy) * mScale;
+      var rw = Math.max(6, (br.x - tl.x) * mScale);
+      var rh = Math.max(6, (br.y - tl.y) * mScale);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(mx + 1, my + 1, mw - 2, mh - 2);
+      ctx.clip();
+      ctx.strokeStyle = pal.minimapViewport;
+      ctx.lineWidth = 1.25;
+      ctx.strokeRect(rx, ry, rw, rh);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    /* ── Main 10-Layer Render Loop ─────────────────────────────────────── */
+
+    function draw() {
+      rafId = null;
+      var pal = themePalette();
+      var dpr = global.devicePixelRatio || 1;
+      var w = canvas.clientWidth || 800;
+      var h = canvas.clientHeight || 600;
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 01 Deep Space Background + 02 Subtle Dust Starfield
+      drawDeepSpaceBackground(w, h, pal);
+
+      var root = model.getCluster(model.rootClusterId);
+      if (root) {
+        var focusSets = activeFocusSets();
+
+        // 03 Nebula Cloud Textures (organic irregular gradients, zero hard borders)
+        drawNebulaClouds(root, w, h);
+
+        // 04 Reaction Filaments (end-to-center gradient filaments)
+        drawReactionFilaments(w, h, focusSets);
+
+        // 05-08 Emissive Star Sprites + Molecular Structures / Conformers
+        for (var i = 0; i < model.clusters.length; i++) {
+          var cl = model.clusters[i];
+          if (cl && cl.level === 1 && cl.position) {
+            drawL1Molecule(cl, w, h, pal, focusSets);
+          }
+        }
+
+        // 09 Labels
+        drawClusterLabels(root, w, h, pal, focusSets);
+      }
+
+      // 10 Floating Workbench UI (Minimap)
+      drawMinimap(w, h, pal);
+
+      ctx.restore();
+    }
+
+    function scheduleDraw() {
+      if (rafId === null) {
+        rafId = global.requestAnimationFrame(draw);
+      }
+    }
+
+    function hitTestConnection(sx, sy, w, h) {
+      if (!viewport.filters || viewport.filters.showConnections === false) return null;
+      for (var i = 0; i < model.connections.length; i++) {
+        var conn = model.connections[i];
+        if (!conn.eventPosition) continue;
+        var hp = worldToScreen(conn.eventPosition.x, conn.eventPosition.y, viewport, w, h);
+        if (Math.hypot(sx - hp.x, sy - hp.y) <= 10) return conn;
+      }
+      return null;
+    }
+
+    function hitTestCluster(sx, sy, w, h) {
+      var world = screenToWorld(sx, sy, viewport, w, h);
+      // Priority: L0 (when zoomed) -> L1 species -> L2 system -> L3 mechanism
+      var best = null;
+      var bestLevel = 99;
+      for (var i = 0; i < model.clusters.length; i++) {
+        var c = model.clusters[i];
+        if (!c.position || c.level === 4) continue;
+        if (c.level === 0) {
+          var p = model.getCluster(c.parentId);
+          if (!p || (p.radius * 2 * viewport.zoom) < 140) continue;
+        }
+        var dist = Math.hypot(world.x - c.position.x, world.y - c.position.y);
+        var hitR = c.level === 1
+          ? Math.max(c.radius || 20, 12 / viewport.zoom)
+          : (c.radius || 20);
+        if (dist <= hitR && c.level <= bestLevel) {
+          best = c;
+          bestLevel = c.level;
+        }
+      }
+      return best;
+    }
+
+    function onWheel(ev) {
+      ev.preventDefault();
+      userMovedCamera = true;
+      stopAnimation();
+      var rect = canvas.getBoundingClientRect();
+      var sx = ev.clientX - rect.left;
+      var sy = ev.clientY - rect.top;
+      var w = canvas.clientWidth || 800;
+      var h = canvas.clientHeight || 600;
+      var before = screenToWorld(sx, sy, viewport, w, h);
+      var factor = ev.deltaY < 0 ? 1.15 : 1 / 1.15;
+      viewport.zoom = Math.max(0.02, Math.min(40, viewport.zoom * factor));
+      var after = screenToWorld(sx, sy, viewport, w, h);
+      viewport.pan.x += before.x - after.x;
+      viewport.pan.y += before.y - after.y;
+      scheduleDraw();
+    }
+
+    function onMouseDown(ev) {
+      userMovedCamera = true;
+      stopAnimation();
+      isDragging = true;
+      didDrag = false;
+      dragStart = { x: ev.clientX, y: ev.clientY, panX: viewport.pan.x, panY: viewport.pan.y };
+    }
+
+    function onMouseMove(ev) {
+      if (isDragging) {
+        if (Math.hypot(ev.clientX - dragStart.x, ev.clientY - dragStart.y) > 3) didDrag = true;
+        viewport.pan.x = dragStart.panX - (ev.clientX - dragStart.x) / viewport.zoom;
+        viewport.pan.y = dragStart.panY - (ev.clientY - dragStart.y) / viewport.zoom;
+        scheduleDraw();
+        return;
+      }
+      var rect = canvas.getBoundingClientRect();
+      var sx = ev.clientX - rect.left;
+      var sy = ev.clientY - rect.top;
+      if (sx < 0 || sy < 0 || sx > rect.width || sy > rect.height) return;
+      var w = canvas.clientWidth || 800;
+      var h = canvas.clientHeight || 600;
+      var hitConn = hitTestConnection(sx, sy, w, h);
+      var hitCluster = hitConn ? null : hitTestCluster(sx, sy, w, h);
+      var nextHoverC = hitCluster ? hitCluster.id : null;
+      var nextHoverE = hitConn ? hitConn.id : null;
+      if (nextHoverC !== hoveredClusterId || nextHoverE !== hoveredConnId) {
+        hoveredClusterId = nextHoverC;
+        hoveredConnId = nextHoverE;
+        canvas.style.cursor = (hitCluster || hitConn) ? "pointer" : "grab";
+        if (cb.onHover) {
+          cb.onHover(hitCluster, hitConn, {
+            x: ev.clientX,
+            y: ev.clientY,
+            screenDiameter: hitCluster ? hitCluster.radius * 2 * viewport.zoom : 0
+          });
+        }
+        scheduleDraw();
+      }
+    }
+
+    function onMouseUp() {
+      isDragging = false;
+    }
+
+    function onClick(ev) {
+      if (didDrag) return;
+      var rect = canvas.getBoundingClientRect();
+      var sx = ev.clientX - rect.left;
+      var sy = ev.clientY - rect.top;
+      var w = canvas.clientWidth || 800;
+      var h = canvas.clientHeight || 600;
+      var hitConn = hitTestConnection(sx, sy, w, h);
+      if (hitConn) {
+        viewport.selectedConnectionId = hitConn.id;
+        viewport.selectedViewId = null;
+        viewport.selectedEntityId = (hitConn.reactionRefs && hitConn.reactionRefs[0]) || hitConn.id;
+        if (cb.onSelect) cb.onSelect(null, hitConn);
+        scheduleDraw();
+        return;
+      }
+      var hit = hitTestCluster(sx, sy, w, h);
+      viewport.selectedConnectionId = null;
+      viewport.selectedViewId = hit ? hit.id : null;
+      viewport.selectedEntityId = hit ? hit.entityRef : null;
+      if (cb.onSelect) cb.onSelect(hit, null);
+      scheduleDraw();
+    }
+
+    function onDblClick(ev) {
+      var rect = canvas.getBoundingClientRect();
+      var w = canvas.clientWidth || 800;
+      var h = canvas.clientHeight || 600;
+      var hit = hitTestCluster(ev.clientX - rect.left, ev.clientY - rect.top, w, h);
+      if (hit) {
+        userMovedCamera = true;
+        focusCluster(hit.id, true);
+      }
+    }
+
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    canvas.addEventListener("mousedown", onMouseDown);
+    global.addEventListener("mousemove", onMouseMove);
+    global.addEventListener("mouseup", onMouseUp);
+    canvas.addEventListener("click", onClick);
+    canvas.addEventListener("dblclick", onDblClick);
+
+    fitToProject(false);
+    if (typeof global.ResizeObserver === "function" && canvas.parentNode) {
+      resizeObserver = new global.ResizeObserver(function () {
+        if (!userMovedCamera) fitToProject(false);
+        else scheduleDraw();
+      });
+      resizeObserver.observe(canvas.parentNode);
+    }
+
+    return {
+      viewport: viewport,
+      fitToProject: function (animate) {
+        userMovedCamera = false;
+        fitToProject(animate);
+      },
+      focusCluster: function (clusterId, animate) {
+        userMovedCamera = true;
+        focusCluster(clusterId, animate);
+      },
+      setTheme: function (themeName) {
+        viewport.theme = themeName === "light" ? "light" : "dark";
+        scheduleDraw();
+      },
+      setNoGlowMode: function (flag) {
+        viewport.noGlowMode = !!flag;
+        scheduleDraw();
+      },
+      setColorMetric: function (metric) {
+        viewport.colorMetric = metric || "cluster";
+        scheduleDraw();
+      },
+      setFilter: function (key, val) {
+        viewport.filters[key] = val;
+        scheduleDraw();
+      },
+      zoomBy: function (factor) {
+        userMovedCamera = true;
+        viewport.zoom = Math.max(0.02, Math.min(40, viewport.zoom * factor));
+        scheduleDraw();
+      },
+      scheduleDraw: scheduleDraw,
+      destroy: function () {
+        stopAnimation();
+        if (resizeObserver) { try { resizeObserver.disconnect(); } catch (e) { /* ignored */ } }
+        if (rafId !== null) global.cancelAnimationFrame(rafId);
+        canvas.removeEventListener("wheel", onWheel);
+        canvas.removeEventListener("mousedown", onMouseDown);
+        global.removeEventListener("mousemove", onMouseMove);
+        global.removeEventListener("mouseup", onMouseUp);
+        canvas.removeEventListener("click", onClick);
+        canvas.removeEventListener("dblclick", onDblClick);
+      }
+    };
+  }
+
+  global.ACPClusterRenderer = {
+    THEMES: THEMES,
+    NEBULA_PALETTES: NEBULA_PALETTES,
+    smoothstep: smoothstep,
+    createViewport: createViewport,
+    createRenderer: createRenderer,
+    recolorSvgForTheme: recolorSvgForTheme
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -42015,6 +46769,22 @@ ACPWorkbench = window.ACPWorkbench;
   var DEPICTION_W = 216;
   var DEPICTION_H = 136;
   var HOVER_CACHE_MAX = 64;
+  /* ── ACP-NEXT P3: molecule balls + hover card + conformer window ──────── */
+  // Main-graph species are a FIXED-diameter circle: size never encodes energy,
+  // charge or any other scientific quantity. 60 px sits inside the 56—64 px
+  // spec range (§四 "一个分子一个圆球").
+  var SPECIES_BALL_D = 60;
+  // A reaction step is a small diamond / rounded square, never a molecule ball.
+  var STEP_GLYPH_D = 46;
+  // Hover card: 180—250 ms pointer rest, then a 240 px card. The card is placed
+  // from the node's rendered box with viewport collision detection; `HOVER_EST_H`
+  // is only the fallback height when the host cannot measure the card.
+  var HOVER_GAP = 12;
+  var HOVER_MARGIN = 8;
+  var HOVER_EST_H = 300;
+  var HOVER_HIDE_GRACE_MS = 160;
+  // Contract A: at most three key conformers; the frontend never adds one.
+  var MAX_KEY_CONFORMERS = 3;
   // Presentation transform. Expert-only layers/relations are hidden in the main
   // graph — the model and the accessible tree keep every record regardless.
   var PRESENTATIONS = ["main", "expert"];
@@ -42078,6 +46848,11 @@ ACPWorkbench = window.ACPWorkbench;
   var DESCRIPTOR = {
     id: MODULE_ID,
     interfaceVersion: 1,
+    // 0.6.0 (ACP-NEXT P3): fixed-diameter molecule balls in the main graph,
+    // expert card retained, TS asset gate, contract-A hover card (formula/charge/
+    // spin + <=3 key conformers + cache-only 2D), pinned/Esc/keyboard/touch entry,
+    // conformer mini window that navigates the single Viewer, and the empty state
+    // with 绘制分子 / 导入结构 and collapsed technical details.
     // 0.5.0 (§13.16.7 mini network): publishes `window.ACPNetworkCache` so the
     // Validation surface can reuse the rendered graph — cache-only `peek`, no
     // second project-network request, no second layout. 0.4.0 (UI-03 / A-PR8):
@@ -42086,7 +46861,7 @@ ACPWorkbench = window.ACPWorkbench;
     // layers, TS capsules + reaction junctions, patch-only graph updates,
     // focus-only selection. The B0/B1 structure-version renderer is unchanged
     // behind the same contract.
-    version: "0.5.0",
+    version: "0.6.0",
     provides: ["network.read"],
     binds: ["networkNodeId"],
     capabilities: { requires: [], provides: ["network.read"] },
@@ -42326,9 +47101,6 @@ ACPWorkbench = window.ACPWorkbench;
     "next.network.partial.exhausted": "当前接口没有提供更多页。",
     "next.network.dropped": "已忽略 {nodes} 个节点、{edges} 条边（未知枚举或缺少标识）",
     "next.network.renderer.list_only": "画布不可用，已切换为列表视图。",
-    "next.network.empty.refresh": "重新读取",
-    "next.network.empty.task": "打开当前任务",
-    "next.network.empty.next": "可绘制或导入研究对象；已有历史任务时，请检查项目数据源和结构索引，无需重新计算。",
     "next.network.aria.graph": "化学网络画布",
     "next.network.aria.list": "化学网络列表",
     "next.network.aria.selected_node": "已选择{layer}：{label}",
@@ -42415,6 +47187,58 @@ ACPWorkbench = window.ACPWorkbench;
     "next.network.snapshot.snapshot_changed": "项目数据已变化",
     "next.network.snapshot.snapshot_expired": "游标已过期",
     "next.network.snapshot.snapshot_cursor_reset_required": "服务端需要重置游标",
+    // ACP-NEXT P3 — molecule balls, hover card, conformer window, empty actions.
+    // Local fallbacks only: frontend/js/shell/i18n.js is another owner's file.
+    "next.network.hover.identity": "分子式 {formula} · 电荷 {charge} · 多重度 {multiplicity}",
+    "next.network.hover.unregistered": "未登记",
+    "next.network.hover.conformers": "关键构象",
+    "next.network.hover.conformer": "{label} · rank {rank} · ΔE {energy} kJ/mol",
+    "next.network.hover.conformer_no_rank": "{label} · 来源顺序",
+    "next.network.hover.conformer_no_energy": "{label} · rank {rank} · 能量未登记",
+    "next.network.hover.conformer_no_energy_no_rank": "{label} · 能量未登记",
+    "next.network.hover.conformer_source": "{source} · {reason}",
+    "next.network.hover.conformer_open": "查看构象 {label}",
+    "next.network.hover.no_conformers": "未登记构象",
+    "next.network.hover.pinned": "已固定 · 点击空白或按 Esc 关闭",
+    "next.network.hover.close": "关闭悬停卡",
+    "next.network.hover.identity_source": "只读 metadata · 不预取 XYZ",
+    "next.network.conformer.title": "{name} / 构象 {label}",
+    "next.network.conformer.title_short": "构象详情",
+    "next.network.conformer.source": "来源",
+    "next.network.conformer.rank": "rank",
+    "next.network.conformer.status": "状态",
+    "next.network.conformer.status.available": "可用",
+    "next.network.conformer.status.pending": "待定",
+    "next.network.conformer.status.unreadable": "不可读",
+    "next.network.conformer.geometry": "几何引用",
+    "next.network.conformer.digest": "结构摘要",
+    "next.network.conformer.dft": "DFT",
+    "next.network.conformer.method": "方法",
+    "next.network.conformer.note": "小窗不创建 WebGL；三维只在唯一 Viewer 中打开。",
+    "next.network.conformer.open_3d": "在 3D VIEW 中打开",
+    "next.network.conformer.no_geometry": "未登记几何引用，无法在 3D VIEW 中定位该构象",
+    "next.network.conformer.external_unavailable": "外部 RPH-P 快照未提供 ACP 结构引用，无法进入 3D VIEW；请先在 ACP 项目登记结构",
+    "next.network.conformer.close": "关闭",
+    "next.network.dft.not_connected": "DFT 结果尚未接入",
+    "next.network.dft.not_planned": "DFT 未计划",
+    "next.network.dft.not_computed": "DFT 未计算",
+    "next.network.dft.failed": "DFT 计算失败",
+    "next.network.dft.partial": "DFT 部分可用",
+    "next.network.dft.synthetic": "合成演示，不是真实 DFT 结果",
+    "next.network.dft.available": "已登记 DFT 资产",
+    "next.network.dft.unknown": "DFT 状态未登记",
+    "next.network.ts.asset_missing": "未登记 TS 资产",
+    "next.network.empty.draw": "绘制分子",
+    "next.network.empty.import_structure": "导入结构",
+    "next.network.empty.import_rph": "导入 RPH 结果",
+    "next.network.empty.draw_hint": "在 2D 编辑器中绘制",
+    "next.network.empty.import_hint": "SMILES · MOL · XYZ · 任务",
+    "next.network.empty.rph_hint": "扫描并登记为独立项目",
+    "next.network.empty.projects_label": "已登记项目",
+    "next.network.empty.refresh": "重新读取",
+    "next.network.empty.task": "打开当前任务",
+    "next.network.empty.next": "绘制分子、导入结构，或将 RPH 结果登记为独立项目。",
+    "next.network.empty.project": "尚无可展示的网络节点",
   };
 
   function t(key, vars) {
@@ -43118,6 +47942,170 @@ ACPWorkbench = window.ACPWorkbench;
     task_attempts: "next.network.count.task_attempts",
     edges: "next.network.count.edges",
   };
+
+  /* ── ACP-NEXT P3 pure helpers (contract A consumption only) ───────────── */
+
+  /**
+   * Contract A `metadata.key_conformers` (with a compatibility read of the
+   * top-level `key_conformers`). This is a DISPLAY projection, not a chemical
+   * computation: values are copied verbatim, at most three survive, and the
+   * deterministic order is the contract's (source_task_id, rank, conformer_id).
+   * `relative_energy_kj` is never compared across methods and `rank` is never
+   * upgraded to "lowest energy".
+   */
+  function conformerList(node) {
+    if (!node) return [];
+    var metadata = node.metadata && typeof node.metadata === "object" && !Array.isArray(node.metadata)
+      ? node.metadata : {};
+    // Contract A keeps conformers in species.metadata; a few producers still put
+    // the array on the node itself, so read that as a fallback — never infer.
+    var raw = Array.isArray(metadata.key_conformers) ? metadata.key_conformers
+      : (Array.isArray(node.key_conformers) ? node.key_conformers : []);
+    var rows = [];
+    raw.forEach(function (item) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return;
+      rows.push({
+        conformer_id: text(item.conformer_id),
+        label: text(item.label) || text(item.conformer_id),
+        rank: typeof item.rank === "number" && isFinite(item.rank) ? item.rank : null,
+        relative_energy_kj: typeof item.relative_energy_kj === "number" && isFinite(item.relative_energy_kj)
+          ? item.relative_energy_kj : null,
+        boltzmann_weight: typeof item.boltzmann_weight === "number" && isFinite(item.boltzmann_weight)
+          ? item.boltzmann_weight : null,
+        geometry_ref: (item.geometry_ref && typeof item.geometry_ref === "object")
+          ? Object.assign({}, item.geometry_ref)
+          : (text(item.geometry_ref) || text(item.xyz_file)),
+        geometry_sha256: text(item.geometry_sha256),
+        source_task_id: text(item.source_task_id),
+        source_label: text(item.source_label),
+        method_label: text(item.method_label),
+        status: text(item.status),
+        selection_reason: text(item.selection_reason),
+      });
+    });
+    rows.sort(function (left, right) {
+      var leftTask = left.source_task_id, rightTask = right.source_task_id;
+      if (leftTask !== rightTask) return leftTask < rightTask ? -1 : 1;
+      var leftRank = left.rank == null ? Infinity : left.rank;
+      var rightRank = right.rank == null ? Infinity : right.rank;
+      if (leftRank !== rightRank) return leftRank - rightRank;
+      if (left.conformer_id !== right.conformer_id) return left.conformer_id < right.conformer_id ? -1 : 1;
+      return 0;
+    });
+    return rows.slice(0, MAX_KEY_CONFORMERS);
+  }
+
+  /** Formula / charge / multiplicity exactly as contract A carries them. A
+   *  missing value stays `null` (rendered as 未登记) — it is never 0 or 1. */
+  function speciesFacts(node) {
+    var metadata = node && node.metadata && typeof node.metadata === "object" && !Array.isArray(node.metadata)
+      ? node.metadata : {};
+    function present(value) {
+      return value === null || value === undefined || value === "" ? null : value;
+    }
+    return {
+      formula: text(metadata.formula),
+      charge: present(metadata.charge),
+      multiplicity: present(metadata.multiplicity),
+    };
+  }
+
+  /** Display text for a contract-A scalar; absent is named, never invented. */
+  function factText(value) {
+    if (value === null || value === undefined || value === "") return t("next.network.hover.unregistered");
+    return String(value);
+  }
+
+  /**
+   * DFT status. `not_connected` is the honest default when the adapter has not
+   * attached a `metadata.dft` block yet; NO energy / gradient is ever shown for
+   * an unavailable state.
+   */
+  function dftInfo(node) {
+    var metadata = node && node.metadata && typeof node.metadata === "object" && !Array.isArray(node.metadata)
+      ? node.metadata : {};
+    var dft = metadata.dft && typeof metadata.dft === "object" && !Array.isArray(metadata.dft)
+      ? metadata.dft : null;
+    var status = dft ? (text(dft.status) || "not_connected") : "not_connected";
+    var known = {
+      not_connected: true, not_planned: true, not_computed: true,
+      failed: true, partial: true, synthetic: true, available: true,
+    };
+    var key = "next.network.dft." + (known[status] ? status : "unknown");
+    var label = dft ? text(dft.label) : "";
+    return { status: status, label: label || t(key) };
+  }
+
+  /**
+   * Is a transition state a REAL asset the wire attests? A TS node alone is not
+   * proof of a computed TS: only an explicit geometry/asset reference makes it
+   * appear in the main graph. Anything else stays in the expert layers with an
+   * explicit 未登记 TS 资产 class — the frontend never invents the asset, and it
+   * never merges the TS into a species either.
+   */
+  function tsAssetPresent(node) {
+    if (!node) return false;
+    var metadata = node.metadata && typeof node.metadata === "object" && !Array.isArray(node.metadata)
+      ? node.metadata : {};
+    if (metadata.has_ts_asset === true || metadata.ts_asset_status === "available") return true;
+    if (text(metadata.geometry_ref) || text(metadata.geometry_sha256) || text(metadata.asset_id) ||
+        text(metadata.xyz_file)) return true;
+    if (metadata.geometry && typeof metadata.geometry === "object" &&
+        (text(metadata.geometry.geometry_ref) || text(metadata.geometry.asset_id))) return true;
+    var guesses = metadata.initial_guess_geometries;
+    if (Array.isArray(guesses) && guesses.some(function (g) { return !!(g && g.geometry_ref); })) return true;
+    return false;
+  }
+
+  /**
+   * Place the hover card in VIEWPORT coordinates (the caller converts the node's
+   * rendered position into the same space):
+   *   - prefer the right of the node, then the left; if neither fits, centre it
+   *     horizontally under/over the node;
+   *   - never leave the viewport (8 px margin on every side);
+   *   - never cover the node the card describes (the rect is pushed away from
+   *     the anchor when it would overlap).
+   * `card.width`/`card.height` are the measured card box when available.
+   */
+  function hoverPlacement(anchor, viewport, card) {
+    anchor = anchor || {};
+    viewport = viewport || {};
+    card = card || {};
+    var width = Number(card.width) > 0 ? Number(card.width) : HOVER_W;
+    var height = Number(card.height) > 0 ? Number(card.height) : HOVER_EST_H;
+    var viewW = Number(viewport.width) > 0 ? Number(viewport.width) : 0;
+    var viewH = Number(viewport.height) > 0 ? Number(viewport.height) : 0;
+    var radius = Number(anchor.radius) >= 0 ? Number(anchor.radius) : SPECIES_BALL_D / 2;
+    var x = Number(anchor.x) || 0;
+    var y = Number(anchor.y) || 0;
+    var left = x + radius + HOVER_GAP;
+    var side = "right";
+    if (viewW && left + width > viewW - HOVER_MARGIN) {
+      left = x - radius - HOVER_GAP - width;
+      side = "left";
+    }
+    if (viewW && left < HOVER_MARGIN) {
+      // Neither side fits: centre under the object and clamp inside the view.
+      left = x - width / 2;
+      side = "center";
+    }
+    if (viewW) left = Math.max(HOVER_MARGIN, Math.min(left, viewW - width - HOVER_MARGIN));
+    else left = Math.max(0, left);
+    var top = y - height / 2;
+    if (viewH) top = Math.max(HOVER_MARGIN, Math.min(top, viewH - height - HOVER_MARGIN));
+    else top = Math.max(0, top);
+    // Never sit on top of the object being described.
+    var covers = left < x + radius + HOVER_GAP && left + width > x - radius - HOVER_GAP &&
+      top < y + radius + HOVER_MARGIN && top + height > y - radius - HOVER_MARGIN;
+    if (covers) {
+      var below = y + radius + HOVER_GAP;
+      var above = y - radius - HOVER_GAP - height;
+      if (!viewH || below + height <= viewH - HOVER_MARGIN) top = below;
+      else if (above >= HOVER_MARGIN) top = above;
+      if (viewH) top = Math.max(HOVER_MARGIN, Math.min(top, viewH - height - HOVER_MARGIN));
+    }
+    return { left: left, top: top, side: side, width: width, height: height };
+  }
 
   function graphCounts(raw) {
     if (!raw || typeof raw !== "object") return null;
@@ -44025,6 +49013,19 @@ ACPWorkbench = window.ACPWorkbench;
       var card = grouped.schema === UNIFIED_GRAPH_SCHEMA && node.layer === "species" && lane;
       var classes = ["is-" + node.layer, "is-claim-" + node.claim.key];
       if (card) classes.push("is-molecule-card");
+      // ACP-NEXT P3 main-graph vocabulary: one fixed circle per molecule, an
+      // explicit dashed circle for an unidentified identity, a small glyph for a
+      // reaction step, and a TS that is only drawn when the wire attests a real
+      // asset. These are class/text facts — none of them sizes an object by a
+      // scientific quantity.
+      if (node.identity_kind === "unidentified") classes.push("is-unidentified");
+      if (node.layer === "reaction_step") classes.push("is-step-glyph");
+      // Contract-A graphs (unified v2) can attest a TS asset; the legacy v1 wire
+      // carries no such field, so the gate only applies where the evidence model
+      // exists. A v1 TS keeps its shipped capsule (never silently dropped).
+      if (grouped.schema === UNIFIED_GRAPH_SCHEMA && node.layer === "transition_state") {
+        classes.push(tsAssetPresent(node) ? "is-ts-asset" : "is-ts-unverified");
+      }
       elements.push({
         group: "nodes",
         data: {
@@ -44115,7 +49116,9 @@ ACPWorkbench = window.ACPWorkbench;
           },
           classes: presentationClasses(["is-mark", "is-mark-corner"], presentation, "mark"),
           selectable: false,
-          position: { x: point.x + point.w / 2 - 12, y: point.y - point.h / 2 + 8 },
+          // The main graph draws a 60 px ball, not the 220 px expert card: the
+          // mark hugs the ball's top-right quadrant instead of the card corner.
+          position: { x: point.x + SPECIES_BALL_D / 2 - 7, y: point.y - SPECIES_BALL_D / 2 + 7 },
         });
       }
       var status = statusMark(node);
@@ -44128,7 +49131,7 @@ ACPWorkbench = window.ACPWorkbench;
           },
           classes: presentationClasses(["is-mark", "is-mark-status"], presentation, "mark"),
           selectable: false,
-          position: { x: point.x + point.w / 2 - 12, y: point.y + point.h / 2 - 8 },
+          position: { x: point.x + SPECIES_BALL_D / 2 - 7, y: point.y + SPECIES_BALL_D / 2 - 7 },
         });
       }
     });
@@ -44137,6 +49140,10 @@ ACPWorkbench = window.ACPWorkbench;
     // point between the two sides. It never merges two transition states.
     reactions.forEach(function (reaction) {
       if (!reaction.junction) return;
+      // The junction is a main-graph decoration of a TS; a v2 TS without an
+      // attested asset is not drawn in the main graph, so its junction would be
+      // a floating mark. It stays out until the asset exists.
+      if (grouped.schema === UNIFIED_GRAPH_SCHEMA && reaction.ts && !tsAssetPresent(reaction.ts)) return;
       var left = midpointOf(centroid(reaction.reactants, layout.positions),
         layout.positions[reaction.id]);
       var right = midpointOf(centroid(reaction.products, layout.positions),
@@ -44577,6 +49584,14 @@ ACPWorkbench = window.ACPWorkbench;
       graphWire: null,
       graph: null,
       graphLayout: null,
+      chemicalSpace: null,
+      systemsSummary: null,
+      clusterModel: null,
+      clusterRenderer: null,
+      colorMetric: "cluster",
+      noGlowMode: false,
+      selectedCluster: null,
+      selectedConnection: null,
       similarityClusters: [],
       similarityAnalyzed: false,
       spaceAnalysis: null,
@@ -44598,7 +49613,16 @@ ACPWorkbench = window.ACPWorkbench;
       // a patch never moves an object the user is already looking at.
       positions: Object.create(null),
       // Hover preview bookkeeping. Nothing here can reach the request path.
-      hover: { nodeId: "", timer: null, token: 0, visible: false, generation: 0, projectId: "" },
+      hover: {
+        nodeId: "", timer: null, token: 0, visible: false, generation: 0, projectId: "",
+        // Pinning (clock/touch/keyboard equivalent entry): a pinned card ignores
+        // mouseout and is closed only by Esc, the close control or a background
+        // tap. `hideTimer` is the grace period that lets the pointer move from
+        // the object into the card without the card vanishing.
+        pinned: false, hideTimer: null,
+      },
+      // Conformer mini window: { nodeId, conformer } of the row the user opened.
+      conformer: null,
       depictionCache: Object.create(null),
       depictionCacheOrder: [],
       // Restored by resume(): centre / zoom / filters / expansion / focus.
@@ -44748,6 +49772,16 @@ ACPWorkbench = window.ACPWorkbench;
       hover.setAttribute("role", "region");
       viewport.appendChild(hover);
 
+      // Conformer mini window (opened from a key-conformer row). It is a READ-ONLY
+      // detail surface: no canvas, no WebGL, no XYZ read. "在 3D VIEW 中打开"
+      // navigates the one shared viewer through commands.openStructure.
+      var conformer = el(doc, "section", "acp-net-conformer");
+      conformer.hidden = true;
+      conformer.setAttribute("role", "dialog");
+      conformer.setAttribute("aria-label", t("next.network.conformer.title_short"));
+      conformer.setAttribute("data-net-conformer", "empty");
+      viewport.appendChild(conformer);
+
       // Equivalent accessible view of the same data (keyboard traversal).
       var list = el(doc, "div", "acp-net-list");
       list.hidden = true;
@@ -44779,13 +49813,19 @@ ACPWorkbench = window.ACPWorkbench;
         viewport: viewport, tools: tools, canvas: canvas, stateNode: stateNode,
         skeleton: skeleton, emptyActions: emptyActions, controls: controls,
         body: body, list: list, detail: detail, hint: hint, live: live, hover: hover,
+        conformer: conformer,
         zoomOut: zoomOut, zoomIn: zoomIn, fit: fit, relayout: relayout, exportNetwork: exportNetwork,
       };
       on(canvas, "click", onCanvasClick);
       on(canvas, "keydown", onCanvasKeydown);
-      on(canvas, "mouseleave", function () { cancelHover(); });
+      // Leaving the canvas does not hide the card at once: the pointer has to be
+      // able to travel into the card itself (the grace timer is cancelled by the
+      // card's mouseenter).
+      on(canvas, "mouseleave", function () { scheduleHoverHide(); });
       on(hover, "mouseenter", keepHover);
+      on(hover, "focusin", keepHover);
       on(hover, "mouseleave", function () { cancelHover(); });
+      on(conformer, "mouseenter", keepHover);
       on(zoomOut, "click", function () { zoomGraph(1 / 1.25); });
       on(zoomIn, "click", function () { zoomGraph(1.25); });
       on(fit, "click", function () { fitGraph(); });
@@ -44799,14 +49839,54 @@ ACPWorkbench = window.ACPWorkbench;
       // pointer can be anywhere over the canvas).
       if (doc && typeof doc.addEventListener === "function") {
         var escapeHandler = function (event) {
-          if (!event || event.key !== "Escape" || state.disposed) return;
-          if (!state.hover.visible) return;
-          if (typeof event.preventDefault === "function") event.preventDefault();
-          cancelHover({ restoreFocus: true });
-          announce(t("next.network.aria.hover_closed"));
+          if (!event || state.disposed) return;
+          var key = event.key;
+          var activeTag = doc.activeElement && doc.activeElement.tagName ? String(doc.activeElement.tagName).toLowerCase() : "";
+          var typing = activeTag === "input" || activeTag === "textarea" || activeTag === "select";
+          if (!typing && state.clusterRenderer && state.view !== "list") {
+            if (key === "f" || key === "F") {
+              if (typeof event.preventDefault === "function") event.preventDefault();
+              state.clusterRenderer.fitToProject(true);
+              return;
+            }
+            if (key === " ") {
+              var selId = state.clusterRenderer.viewport.selectedViewId;
+              if (selId) {
+                if (typeof event.preventDefault === "function") event.preventDefault();
+                state.clusterRenderer.focusCluster(selId, true);
+                return;
+              }
+            }
+          }
+          if (key !== "Escape") return;
+          // One surface at a time: Esc closes the conformer window first, then
+          // the (possibly pinned) hover card, and only then clears selection / restores focus.
+          if (state.conformer) {
+            if (typeof event.preventDefault === "function") event.preventDefault();
+            closeConformerWindow({ restoreFocus: true });
+            return;
+          }
+          if (state.hover.visible) {
+            if (typeof event.preventDefault === "function") event.preventDefault();
+            cancelHover({ restoreFocus: true, force: true });
+            announce(t("next.network.aria.hover_closed"));
+            return;
+          }
+          if (state.selected && state.selected.kind) {
+            clearSelection();
+          }
         };
         doc.addEventListener("keydown", escapeHandler);
         cleanup.push(function () { doc.removeEventListener("keydown", escapeHandler); });
+        var themeHandler = function (event) {
+          if (state.disposed) return;
+          var nextTheme = (event && event.detail && event.detail.theme) ||
+            (doc.documentElement && doc.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+          state.theme = nextTheme === "light" ? "light" : "dark";
+          if (state.clusterRenderer) state.clusterRenderer.setTheme(state.theme);
+        };
+        doc.addEventListener("acp:themechange", themeHandler);
+        cleanup.push(function () { doc.removeEventListener("acp:themechange", themeHandler); });
       }
       buildControls();
     }
@@ -45171,11 +50251,60 @@ ACPWorkbench = window.ACPWorkbench;
       search.value = state.filters.text;
       search.setAttribute("data-net-search", "1");
       search.setAttribute("aria-label", t("next.network.filter.search"));
-      search.setAttribute("placeholder", t("next.network.filter.search_placeholder"));
+      search.setAttribute("placeholder", "搜索分子、体系或机理簇…");
       toolbar.appendChild(search);
-      toolbar.appendChild(disclosure(t("next.network.filter.layers"), filters));
-      toolbar.appendChild(disclosure(t("next.network.filter.relations"), relations));
+
+      var metricSelect = el(doc, "select", "acp-net-control rcs-metric-select");
+      metricSelect.setAttribute("data-rcs-metric", "1");
+      metricSelect.setAttribute("aria-label", "属性着色");
+      metricSelect.setAttribute("title", "按科学属性着色（不改变空间布局）");
+      [
+        ["cluster", "着色：化学分类"],
+        ["coverage", "着色：计算覆盖率"],
+        ["claim", "着色：验证状态"],
+        ["conformers", "着色：构象多样性"],
+        ["energy", "着色：相对能量"]
+      ].forEach(function (pair) {
+        var opt = el(doc, "option", "", pair[1]);
+        opt.value = pair[0];
+        metricSelect.appendChild(opt);
+      });
+      metricSelect.value = state.colorMetric || "cluster";
+      on(metricSelect, "change", function () {
+        state.colorMetric = String(metricSelect.value || "cluster");
+        if (state.clusterRenderer) state.clusterRenderer.setColorMetric(state.colorMetric);
+      });
+      toolbar.appendChild(metricSelect);
+
+      var unifiedFilterBox = el(doc, "div", "rcs-unified-filters");
+      var connToggle = el(doc, "button", "acp-net-chip", "反应连线");
+      connToggle.type = "button";
+      connToggle.setAttribute("aria-pressed", "true");
+      on(connToggle, "click", function () {
+        var next = connToggle.getAttribute("aria-pressed") !== "true";
+        connToggle.setAttribute("aria-pressed", String(next));
+        if (state.clusterRenderer) state.clusterRenderer.setFilter("showConnections", next);
+      });
+      var glowToggle = el(doc, "button", "acp-net-chip", "科研无辉光模式");
+      glowToggle.type = "button";
+      glowToggle.setAttribute("data-rcs-noglow", "1");
+      glowToggle.setAttribute("aria-pressed", state.noGlowMode ? "true" : "false");
+      on(glowToggle, "click", function () {
+        state.noGlowMode = !state.noGlowMode;
+        glowToggle.setAttribute("aria-pressed", String(state.noGlowMode));
+        if (state.clusterRenderer) state.clusterRenderer.setNoGlowMode(state.noGlowMode);
+      });
+      unifiedFilterBox.appendChild(connToggle);
+      unifiedFilterBox.appendChild(glowToggle);
+      unifiedFilterBox.appendChild(filters);
+      unifiedFilterBox.appendChild(relations);
+      toolbar.appendChild(disclosure("筛选", unifiedFilterBox));
       toolbar.appendChild(ui.fit);
+      var helpBox = el(doc, "div", "rcs-help-popover");
+      helpBox.appendChild(el(doc, "p", "acp-net-inspector-note", "滚轮：鼠标锚点连续缩放 · 拖动：平移空间"));
+      helpBox.appendChild(el(doc, "p", "acp-net-inspector-note", "双击 Cluster：平滑聚焦内部 · 单击：按需查看详情"));
+      helpBox.appendChild(el(doc, "p", "acp-net-inspector-note", "快捷键：F 适应全图 · Space 聚焦选中 · Esc 取消"));
+      toolbar.appendChild(disclosure("?", helpBox));
       [ui.zoomOut, ui.zoomIn, ui.exportNetwork, ui.relayout].forEach(function (button) {
         toggles.appendChild(button);
       });
@@ -45217,6 +50346,7 @@ ACPWorkbench = window.ACPWorkbench;
       ui.controls.appendChild(legend);
 
       ui.counts = counts;
+      ui.summary = summary;
       ui.dropped = dropped;
       ui.viewToggle = viewToggle;
       ui.presentationToggle = presentationToggle;
@@ -45245,6 +50375,15 @@ ACPWorkbench = window.ACPWorkbench;
         state.filters.text = String(search.value || "");
         refreshVisibility();
         buildList();
+      });
+      on(search, "keydown", function (ev) {
+        if (ev && ev.key === "Enter" && state.clusterRenderer && state.clusterModel && globalThis.ACPClusterModel) {
+          var matches = globalThis.ACPClusterModel.searchClusters(state.clusterModel, search.value);
+          if (matches && matches.length) {
+            state.clusterRenderer.focusCluster(matches[0].id, true);
+            if (matches[0].level === 1) selectGraphNode(matches[0].entityRef, { silent: true });
+          }
+        }
       });
       ui.viewToggle.textContent = state.view === "list" ? t("next.network.view.graph") : t("next.network.view.list");
       ui.viewToggle.setAttribute("aria-label", ui.viewToggle.textContent);
@@ -45329,6 +50468,10 @@ ACPWorkbench = window.ACPWorkbench;
         try { state.layout.stop(); } catch (e) { /* layout already finished */ }
       }
       state.layout = null;
+      if (state.clusterRenderer && typeof state.clusterRenderer.destroy === "function") {
+        try { state.clusterRenderer.destroy(); } catch (e) { /* renderer already gone */ }
+      }
+      state.clusterRenderer = null;
       if (state.cy && typeof state.cy.destroy === "function") {
         try { state.cy.destroy(); } catch (e) { /* renderer already gone */ }
       }
@@ -45348,6 +50491,10 @@ ACPWorkbench = window.ACPWorkbench;
     }
 
     function fitGraph() {
+      if (state.clusterRenderer) {
+        state.clusterRenderer.fitToProject(true);
+        return;
+      }
       if (!state.cy) return;
       try {
         state.cy.resize();
@@ -45363,6 +50510,10 @@ ACPWorkbench = window.ACPWorkbench;
     }
 
     function zoomGraph(factor) {
+      if (state.clusterRenderer) {
+        state.clusterRenderer.zoomBy(factor);
+        return;
+      }
       if (!state.cy) return;
       try {
         state.cy.zoom({
@@ -45586,13 +50737,72 @@ ACPWorkbench = window.ACPWorkbench;
         { selector: "edge.is-main.is-expert-only", style: { display: "none" } },
         { selector: "node.is-main.is-local-expanded", style: { display: "element" } },
         { selector: "node.is-expert.is-main-only", style: { display: "none" } },
-        // Main graph object: the user name and nothing else. The corner mark and
-        // the status marker are separate canvas objects (below), never label text.
-        { selector: "node.is-species.is-main", style: { label: "data(mainLabel)" } },
-        { selector: "node.is-molecule-card.is-main", style: {
+        // ── ACP-NEXT main graph: one fixed circle per molecule (§四) ───────
+        // The ball diameter NEVER encodes energy, rank or any other quantity:
+        // it is a constant. The name sits OUTSIDE the ball (text-valign bottom,
+        // offset below the circle), so a long name never inflates the object.
+        { selector: "node.is-species.is-main", style: {
+          shape: "ellipse",
+          width: SPECIES_BALL_D,
+          height: SPECIES_BALL_D,
+          "background-color": "#1b3046",
+          "background-opacity": 1,
+          "border-width": 1.6,
+          "border-color": "#4a6b88",
+          label: "data(mainLabel)",
+          "text-valign": "bottom",
+          "text-halign": "center",
+          "text-margin-y": 6,
+          "text-max-width": 140,
+          "text-wrap": "wrap",
+          "font-size": 11,
+          "font-weight": "bold",
+          color: "#e5edf5",
+        } },
+        // An unidentified identity version is marked, never merged into a
+        // molecule: dashed circle + muted fill, no invented name.
+        { selector: "node.is-species.is-main.is-unidentified", style: {
+          "border-style": "dashed",
+          "border-color": "#8b98a6",
+          "background-opacity": 0.5,
+        } },
+        { selector: "node.is-species.is-expert.is-unidentified", style: {
+          "border-style": "dashed",
+          "border-color": "#8b98a6",
+        } },
+        // The expert view keeps the shipped structure card (name + 2D + counts).
+        { selector: "node.is-molecule-card.is-expert", style: {
           label: "", "background-image": "data(cardImage)", "background-fit": "contain",
           "background-image-opacity": 1,
         } },
+        { selector: "node.is-molecule-card.is-main", style: {
+          "background-image": "none", label: "data(mainLabel)",
+        } },
+        // A reaction step is a small glyph (diamond), never a molecule ball.
+        { selector: "node.is-reaction_step.is-main", style: {
+          shape: "diamond",
+          width: STEP_GLYPH_D,
+          height: STEP_GLYPH_D,
+          "background-color": "#332b1c",
+          "border-color": "#5a4a2c",
+          label: "data(mainLabel)",
+          "text-valign": "bottom",
+          "text-halign": "center",
+          "text-margin-y": 4,
+          "text-max-width": 120,
+          "text-wrap": "wrap",
+          "font-size": 9,
+        } },
+        // Expert view: the shipped reaction-step diamond keeps its full card size.
+        { selector: "node.is-reaction_step.is-expert", style: { width: "data(w)", height: "data(h)" } },
+        // A transition state is an independent object and only appears in the
+        // main graph when the wire attests a real TS asset (geometry/asset ref).
+        // Without one it stays an expert-layer object — never a fake TS capsule.
+        { selector: "node.is-main.is-ts-unverified", style: { display: "none" } },
+        { selector: "node.is-transition_state.is-expert.is-ts-unverified", style: {
+          "border-style": "dashed", "border-color": "#6b7b8a",
+        } },
+
         // TS keeps its own object; in the main graph it is a capsule that names
         // the evidence state (ΔE/ΔH/ΔG or the explicit missing copy).
         { selector: "node.is-transition_state.is-main", style: {
@@ -45823,6 +51033,11 @@ ACPWorkbench = window.ACPWorkbench;
 
     function refreshVisibility() {
       if (state.schema !== "graph_v1" || !state.graph) return;
+      if (state.clusterRenderer) {
+        state.clusterRenderer.setFilter("text", state.filters.text || "");
+        if (state.view !== "list") updateCountsLine();
+        return;
+      }
       applyVisibilityToCy(currentVisibility());
       if (state.view !== "list") updateCountsLine();
     }
@@ -45859,9 +51074,17 @@ ACPWorkbench = window.ACPWorkbench;
         // A mark (corner/status) is decoration; the junction is a proxy to its
         // transition state, so clicking either lands on the real object.
         var proxy = event.target.data("proxyNodeId");
-        if (proxy && state.graph && state.graph.byId[proxy]) { selectGraphNode(String(proxy)); return; }
+        if (proxy && state.graph && state.graph.byId[proxy]) {
+          selectGraphNode(String(proxy));
+          // Click / touch pins the SAME hover card the pointer would show.
+          pinSpeciesHover(String(proxy));
+          return;
+        }
         var id = event.target.data("nodeId");
-        if (id && state.graph && state.graph.byId[id]) selectGraphNode(String(id));
+        if (id && state.graph && state.graph.byId[id]) {
+          selectGraphNode(String(id));
+          pinSpeciesHover(String(id));
+        }
       });
       cy.on("tap", "edge", function (event) {
         if (state.disposed || !event || !event.target) return;
@@ -45880,6 +51103,9 @@ ACPWorkbench = window.ACPWorkbench;
         if (state.disposed || !event) return;
         if (event.target !== cy) return;
         clearSelection();
+        // A blank tap is the pointer equivalent of Esc: it closes the pinned card
+        // (and the conformer window that hangs off it).
+        if (state.hover.visible || state.conformer) cancelHover({ force: true });
       });
       // Hover is purely local: a timer over already-loaded data. Nothing here
       // can issue a request, publish WorkspaceContext, touch the viewer, run a
@@ -45897,6 +51123,12 @@ ACPWorkbench = window.ACPWorkbench;
       cy.on("dragpan", function () {
         if (state.disposed) return;
         cancelHover();
+      });
+      // The card tracks the object's rendered position while the camera moves
+      // (pan/zoom), so collision detection stays true after a camera change.
+      cy.on("viewport", function () {
+        if (state.disposed || !state.hover.visible) return;
+        placeHoverCard(state.hover.nodeId);
       });
       cy.on("dragfree", "node", function (event) {
         if (state.disposed || !state.graph || !event || !event.target) return;
@@ -46101,13 +51333,83 @@ ACPWorkbench = window.ACPWorkbench;
       }
     }
 
+    function buildRecursiveSpaceCanvas() {
+      var CM = globalThis.ACPClusterModel;
+      var CL = globalThis.ACPClusterLayout;
+      var CR = globalThis.ACPClusterRenderer;
+      if (!CM || !CL || !CR || !state.ui || !state.ui.canvas || !doc || typeof doc.createElement !== "function") {
+        return false;
+      }
+      var testCanvas = doc.createElement("canvas");
+      if (!testCanvas || typeof testCanvas.getContext !== "function") return false;
+      var ctx2d = null;
+      try { ctx2d = testCanvas.getContext("2d"); } catch (e) { ctx2d = null; }
+      if (!ctx2d) return false;
+
+      destroyGraph();
+      var snap = (state.chemicalSpace && Array.isArray(state.chemicalSpace.clusters) && state.chemicalSpace.clusters.length)
+        ? state.chemicalSpace
+        : CM.buildSnapshotFromGraph(state.graphWire, state.projectId, state.systemsSummary);
+      state.clusterModel = CL.freezeLayout(CM.createClusterModel(snap, state.graph));
+
+      var host = el(doc, "div", "rcs-canvas-host");
+      testCanvas.className = "rcs-canvas";
+      host.appendChild(testCanvas);
+      state.ui.canvas.replaceChildren(host);
+
+      state.clusterRenderer = CR.createRenderer(testCanvas, state.clusterModel, {
+        onSelect: function (cluster, conn) {
+          if (state.disposed) return;
+          if (conn) {
+            state.selectedCluster = null;
+            state.selectedConnection = conn;
+            var rxnId = conn.reactionRefs && conn.reactionRefs[0];
+            if (rxnId && state.graph && state.graph.byId[rxnId]) {
+              selectGraphNode(rxnId, { silent: true });
+            } else {
+              state.selected = { kind: "connection", id: String(conn.id) };
+              renderGraphInspector();
+            }
+            return;
+          }
+          if (!cluster) {
+            state.selectedCluster = null;
+            state.selectedConnection = null;
+            clearSelection();
+            return;
+          }
+          state.selectedConnection = null;
+          if (cluster.level === 1 && cluster.entityRef && state.graph && state.graph.byId[cluster.entityRef]) {
+            state.selectedCluster = null;
+            selectGraphNode(cluster.entityRef);
+            return;
+          }
+          state.selectedCluster = cluster;
+          state.selected = { kind: "cluster", id: String(cluster.id) };
+          renderGraphInspector();
+        },
+        onHover: function () {
+          if (state.disposed) return;
+          cancelHover({ force: true });
+        }
+      });
+      state.clusterRenderer.setTheme(state.theme);
+      state.clusterRenderer.setNoGlowMode(!!state.noGlowMode);
+      state.clusterRenderer.setColorMetric(state.colorMetric || "cluster");
+      state.renderer = "recursive-space";
+      if (state.ui.root) state.ui.root.setAttribute("data-net-renderer", "recursive-space");
+      return true;
+    }
+
     function renderLayeredGraph(options) {
       options = options || {};
       if (!state.graph) return;
       state.clusterDisplay = clusterDisplay(state.graph, state.graphLayout,
         state.similarityClusters, state.clusterFolded, state.clusterOverview);
       renderClusterControls();
-      cancelHover();
+      // A graph patch/full render invalidates the card: close it (and any
+      // conformer window) with force, because the object may have changed.
+      cancelHover({ force: true });
       state.ui.stateNode.hidden = true;
       state.ui.controls.hidden = false;
       state.ui.tools.hidden = true;
@@ -46122,14 +51424,19 @@ ACPWorkbench = window.ACPWorkbench;
         state.ui.viewToggle.textContent = state.view === "list"
           ? t("next.network.view.graph") : t("next.network.view.list");
       }
-      var patched = options.full ? false : patchCanvas();
-      if (!patched) {
-        buildCanvas();
-        if (state.ui.presentationToggle) {
-          state.ui.presentationToggle.setAttribute("data-net-presentation", state.presentation);
+
+      var usingRcs = state.view !== "list" && buildRecursiveSpaceCanvas();
+      var patched = false;
+      if (!usingRcs) {
+        patched = options.full ? false : patchCanvas();
+        if (!patched) {
+          buildCanvas();
+          if (state.ui.presentationToggle) {
+            state.ui.presentationToggle.setAttribute("data-net-presentation", state.presentation);
+          }
         }
       }
-      if (!state.cy) {
+      if (!usingRcs && !state.cy) {
         // The canvas dependency is absent: the accessible list carries the same
         // data instead of a blank canvas (it is the keyboard view either way).
         state.renderer = "list";
@@ -46153,8 +51460,10 @@ ACPWorkbench = window.ACPWorkbench;
         state.ui.relayout.setAttribute("aria-label", t("next.network.relayout"));
         state.ui.relayout.setAttribute("title", t("next.network.relayout"));
       }
-      syncCollapsedClasses();
-      refreshVisibility();
+      if (!usingRcs) {
+        syncCollapsedClasses();
+        refreshVisibility();
+      }
       buildList();
       syncSelectionV1();
       renderGraphInspector();
@@ -46162,10 +51471,16 @@ ACPWorkbench = window.ACPWorkbench;
       renderPartial();
       // Fit runs on the FIRST render and on the explicit 适应视图 control only —
       // never as a side effect of a data update.
-      if (state.cy && !patched && !options.restoreCamera) fitGraph();
-      state.ui.hint.textContent = state.view === "list"
-        ? (state.notice || t("next.network.hint.graph")) : t("next.network.hint.graph");
-      state.ui.hint.hidden = false;
+      if (!usingRcs && state.cy && !patched && !options.restoreCamera) fitGraph();
+      if (usingRcs) {
+        state.ui.hint.hidden = true;
+        if (state.ui.source) state.ui.source.hidden = true;
+        if (state.ui.discovery) state.ui.discovery.hidden = true;
+      } else {
+        state.ui.hint.textContent = state.view === "list"
+          ? (state.notice || t("next.network.hint.graph")) : t("next.network.hint.graph");
+        state.ui.hint.hidden = false;
+      }
     }
 
     /** The explicit 重新布局 control: the only geometry recomputation. */
@@ -46249,7 +51564,15 @@ ACPWorkbench = window.ACPWorkbench;
       state.selected = { kind: "", id: "" };
       state.selectedNodeId = null;
       state.selectedEdgeIndex = null;
+      state.selectedCluster = null;
+      state.selectedConnection = null;
       state.focusLost = null;
+      if (state.clusterRenderer) {
+        state.clusterRenderer.viewport.selectedViewId = null;
+        state.clusterRenderer.viewport.selectedConnectionId = null;
+        state.clusterRenderer.viewport.selectedEntityId = null;
+        state.clusterRenderer.scheduleDraw();
+      }
       syncSelectionV1();
       renderGraphInspector();
       if (state.schema === "graph_v1") refreshVisibility();
@@ -46445,10 +51768,82 @@ ACPWorkbench = window.ACPWorkbench;
       return { structures: structures, tasks: jobs.length };
     }
 
+    /** Viewport size in CSS px, used only for the hover-card collision clamp. */
+    function viewportMetrics() {
+      var view = state.ui.viewport || {};
+      var width = Number(view.clientWidth) || Number(view.offsetWidth) || 0;
+      var height = Number(view.clientHeight) || Number(view.offsetHeight) || 0;
+      if (!width && state.cy && typeof state.cy.width === "function") width = Number(state.cy.width()) || 0;
+      if (!height && state.cy && typeof state.cy.height === "function") height = Number(state.cy.height()) || 0;
+      return { width: width, height: height };
+    }
+
+    /**
+     * Anchor of the hover card in viewport coordinates: the rendered box centre
+     * and a radius that clears the object (60 px ball in the main graph, the card
+     * half-height in the expert view). Renderer-agnostic: no layout, no camera
+     * change — this only READS the current position.
+     */
+    function hoverAnchor(nodeId) {
+      var cy = state.cy;
+      if (!cy || typeof cy.getElementById !== "function") return null;
+      var element = cy.getElementById(nodeId);
+      if (!element || (typeof element.empty === "function" && element.empty())) return null;
+      var point = null;
+      if (typeof element.renderedPosition === "function") {
+        try { point = element.renderedPosition(); } catch (error) { point = null; }
+      }
+      if (!point && typeof element.position === "function") {
+        var local = element.position();
+        var zoom = typeof cy.zoom === "function" ? Number(cy.zoom()) : 1;
+        if (!isFinite(zoom) || zoom <= 0) zoom = 1;
+        var pan = typeof cy.pan === "function" ? cy.pan() : null;
+        point = {
+          x: (Number(local.x) || 0) * zoom + ((pan && Number(pan.x)) || 0),
+          y: (Number(local.y) || 0) * zoom + ((pan && Number(pan.y)) || 0),
+        };
+      }
+      if (!point) return null;
+      var height = typeof element.data === "function" ? Number(element.data("h")) : 0;
+      var radius = state.presentation === "expert" && height > SPECIES_BALL_D
+        ? Math.min(height, 140) / 2 : SPECIES_BALL_D / 2;
+      return { x: Number(point.x) || 0, y: Number(point.y) || 0, radius: radius };
+    }
+
+    /** Place the card off the object and inside the viewport (collision clamp). */
+    function placeHoverCard(nodeId) {
+      var box = state.ui.hover;
+      if (!box) return;
+      var anchor = hoverAnchor(nodeId);
+      if (!anchor) {
+        box.removeAttribute("data-net-hover-side");
+        box.removeAttribute("data-net-hover-left");
+        box.removeAttribute("data-net-hover-top");
+        return;
+      }
+      var card = {
+        width: Number(box.offsetWidth) || HOVER_W,
+        height: Number(box.offsetHeight) || HOVER_EST_H,
+      };
+      var placed = hoverPlacement(anchor, viewportMetrics(), card);
+      box.setAttribute("data-net-hover-side", placed.side);
+      box.setAttribute("data-net-hover-left", String(Math.round(placed.left)));
+      box.setAttribute("data-net-hover-top", String(Math.round(placed.top)));
+      if (box.style) {
+        box.style.left = Math.round(placed.left) + "px";
+        box.style.top = Math.round(placed.top) + "px";
+      }
+    }
+
     /** 180 ms of stable hovering, then render — all from data already in hand. */
     function scheduleHover(nodeId) {
       var hover = state.hover;
+      // A pinned card is the user's explicit choice: hovering another object must
+      // not yank it away. It closes through Esc, the × control or a blank tap.
+      if (hover.pinned) return;
       if (hover.nodeId === nodeId && hover.visible) return;
+      if (hover.hideTimer != null && typeof clearTimeout === "function") clearTimeout(hover.hideTimer);
+      hover.hideTimer = null;
       cancelHover();
       hover.nodeId = String(nodeId);
       hover.token += 1;
@@ -46459,34 +51854,274 @@ ACPWorkbench = window.ACPWorkbench;
       hover.timer = setTimeout(function () {
         hover.timer = null;
         if (state.disposed || !state.mounted) return;
+        if (hover.pinned) return;
         if (hover.token !== token || hover.nodeId !== nodeId) return;
         if (hover.generation !== state.generation || hover.projectId !== state.projectId) return;
         showHover(String(nodeId), token);
       }, HOVER_DELAY_MS);
     }
 
+    /** Grace period so the pointer can travel from the object into the card. */
+    function scheduleHoverHide() {
+      var hover = state.hover;
+      if (!hover.visible || hover.pinned) return;
+      if (hover.hideTimer != null) return;
+      if (typeof setTimeout !== "function") { cancelHover(); return; }
+      hover.hideTimer = setTimeout(function () {
+        hover.hideTimer = null;
+        if (state.disposed || state.hover.pinned) return;
+        cancelHover();
+      }, HOVER_HIDE_GRACE_MS);
+    }
+
     function cancelHover(options) {
       options = options || {};
       var hover = state.hover;
+      // A pinned card ignores hover-out; only Esc / × / background tap (force)
+      // close it.
+      if (hover.pinned && options.force !== true) return;
+      hover.pinned = false;
       hover.token += 1;
       if (hover.timer != null && typeof clearTimeout === "function") {
         clearTimeout(hover.timer);
       }
       hover.timer = null;
+      if (hover.hideTimer != null && typeof clearTimeout === "function") {
+        clearTimeout(hover.hideTimer);
+      }
+      hover.hideTimer = null;
       hover.nodeId = "";
       var wasVisible = hover.visible;
       hover.visible = false;
       if (state.ui.hover) {
         state.ui.hover.hidden = true;
         state.ui.hover.setAttribute("data-net-hover", "empty");
+        state.ui.hover.setAttribute("data-net-hover-pinned", "false");
+        state.ui.hover.removeAttribute("data-net-hover-side");
+        state.ui.hover.removeAttribute("data-net-hover-left");
+        state.ui.hover.removeAttribute("data-net-hover-top");
+        if (state.ui.hover.style) {
+          state.ui.hover.style.left = "";
+          state.ui.hover.style.top = "";
+        }
         state.ui.hover.replaceChildren();
       }
+      // The conformer window hangs off a hover row: a closed card closes it too.
+      if (!options.keepConformer) closeConformerWindow();
       if (options.restoreFocus && wasVisible && state.ui.canvas && typeof state.ui.canvas.focus === "function") {
         try { state.ui.canvas.focus(); } catch (error) { /* focus unsupported */ }
       }
     }
 
-    function keepHover() { /* pointer moved into the preview: stay open */ }
+    function keepHover() {
+      var hover = state.hover;
+      if (hover.hideTimer != null && typeof clearTimeout === "function") clearTimeout(hover.hideTimer);
+      hover.hideTimer = null;
+    }
+
+    /**
+     * Pin the card for the current object (click / Enter / touch). The keyboard
+     * and touch entries are equivalent to the pointer one: they open the SAME
+     * card over already-loaded data.
+     */
+    function pinHover(nodeId) {
+      var node = state.graph && state.graph.byId[nodeId];
+      if (!node) return;
+      var hover = state.hover;
+      if (hover.hideTimer != null && typeof clearTimeout === "function") clearTimeout(hover.hideTimer);
+      hover.hideTimer = null;
+      if (hover.timer != null && typeof clearTimeout === "function") clearTimeout(hover.timer);
+      hover.timer = null;
+      hover.pinned = true;
+      hover.token += 1;
+      hover.generation = state.generation;
+      hover.projectId = state.projectId;
+      showHover(String(nodeId), hover.token);
+      // No live-region announcement: selection already announced itself, and the
+      // pinned card is a visible region (`data-net-hover-pinned`), not a state
+      // that replaces the selection message.
+    }
+
+    /** Click / Enter / touch entry: a molecule (species) pins its card. */
+    function pinSpeciesHover(nodeId) {
+      var node = state.graph && state.graph.byId[nodeId];
+      if (!node || node.layer !== "species") return;
+      pinHover(nodeId);
+    }
+
+    function conformerRowText(conf) {
+      var label = conf.label || conf.conformer_id || t("next.network.hover.unregistered");
+      var line;
+      if (conf.rank != null && conf.relative_energy_kj != null) {
+        line = t("next.network.hover.conformer", {
+          label: label, rank: String(conf.rank), energy: numberText(conf.relative_energy_kj, 2),
+        });
+      } else if (conf.rank != null) {
+        line = t("next.network.hover.conformer_no_energy", { label: label, rank: String(conf.rank) });
+      } else if (conf.relative_energy_kj != null) {
+        line = label + " · ΔE " + numberText(conf.relative_energy_kj, 2) + " kJ/mol";
+      } else {
+        line = t("next.network.hover.conformer_no_energy_no_rank", { label: label });
+      }
+      var source = conf.source_label || conf.source_task_id;
+      if (source) line += " · " + source;
+      if (conf.selection_reason) line += " · " + conf.selection_reason;
+      return line;
+    }
+
+    function conformerStatusText(status) {
+      var known = {
+        available: t("next.network.conformer.status.available"),
+        pending: t("next.network.conformer.status.pending"),
+        unreadable: t("next.network.conformer.status.unreadable"),
+      };
+      if (known[status]) return known[status];
+      return status || t("next.network.hover.unregistered");
+    }
+
+    function conformerField(container, label, value, dataName) {
+      var row = el(doc, "div", "acp-net-conformer-row");
+      row.appendChild(el(doc, "span", "acp-net-conformer-label", label));
+      var cell = el(doc, "span", "acp-net-conformer-value", value == null || value === "" ? "—" : String(value));
+      if (dataName) cell.setAttribute("data-net-" + dataName, String(value == null ? "" : value));
+      row.appendChild(cell);
+      container.appendChild(row);
+      return row;
+    }
+
+    /**
+     * Open the conformer mini window from a key-conformer row. It shows only
+     * contract-A fields: source, rank, state, geometry reference/digest and the
+     * DFT state. There is NO 3D here — no canvas, no WebGL, no XYZ read.
+     */
+    function openConformerWindow(node, conf) {
+      if (!node || !conf) return;
+      var box = state.ui.conformer;
+      if (!box) return;
+      state.conformer = { nodeId: node.id, conformer: conf };
+      box.replaceChildren();
+      box.hidden = false;
+      box.setAttribute("data-net-conformer", "ready");
+      box.setAttribute("data-net-conformer-node", node.id);
+      box.setAttribute("data-net-conformer-id", conf.conformer_id || conf.label || "");
+      var label = conf.label || conf.conformer_id || t("next.network.hover.unregistered");
+      box.setAttribute("aria-label", t("next.network.conformer.title", { name: displayName(node), label: label }));
+
+      var head = el(doc, "div", "acp-net-conformer-head");
+      head.appendChild(el(doc, "h4", "acp-net-conformer-title",
+        t("next.network.conformer.title", { name: displayName(node), label: label })));
+      var close = el(doc, "button", "acp-net-conformer-close", "×");
+      close.type = "button";
+      close.setAttribute("data-net-action", "conformer-close");
+      close.setAttribute("aria-label", t("next.network.conformer.close"));
+      bindOnce(close, "click", function (event) {
+        if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+        closeConformerWindow({ restoreFocus: true });
+      });
+      head.appendChild(close);
+      box.appendChild(head);
+
+      var facts = el(doc, "dl", "acp-net-conformer-facts");
+      conformerField(facts, t("next.network.conformer.source"),
+        conf.source_label || conf.source_task_id || t("next.network.hover.unregistered"), "conformer-source");
+      conformerField(facts, t("next.network.conformer.rank"),
+        conf.rank == null ? t("next.network.hover.unregistered") : String(conf.rank), "conformer-rank");
+      conformerField(facts, t("next.network.conformer.status"),
+        conformerStatusText(conf.status), "conformer-status");
+      var grefLabel = (conf.geometry_ref && typeof conf.geometry_ref === "object")
+        ? text(conf.geometry_ref.path || conf.geometry_ref.entryId || conf.geometry_ref.kind)
+        : text(conf.geometry_ref);
+      conformerField(facts, t("next.network.conformer.geometry"),
+        grefLabel || t("next.network.hover.unregistered"), "conformer-geometry");
+      conformerField(facts, t("next.network.conformer.digest"),
+        conf.geometry_sha256 || t("next.network.hover.unregistered"), "conformer-digest");
+      if (conf.method_label) conformerField(facts, t("next.network.conformer.method"), conf.method_label);
+      // DFT: only the honest state label. No 0 values, no fake numbers, no fake
+      // energies — the adapter is not connected yet.
+      var dft = dftInfo(node);
+      var dftRow = conformerField(facts, t("next.network.conformer.dft"), dft.label, "dft");
+      dftRow.setAttribute("data-net-dft-status", dft.status);
+      box.appendChild(facts);
+
+      box.appendChild(el(doc, "p", "acp-net-conformer-note", t("next.network.conformer.note")));
+      var commands = commandsRef();
+      // An external RPH-P snapshot has no ACP structureRef/jobId: navigating to
+      // the shared viewer would land on "unknown structureRef.kind" (the honest
+      // but useless failure state). Say WHY it cannot open instead.
+      var external = !!(window.ACPRphPSnapshotSource &&
+        typeof window.ACPRphPSnapshotSource.isExternalProjectId === "function" &&
+        window.ACPRphPSnapshotSource.isExternalProjectId(state.projectId));
+      var canOpen = !!(conf.geometry_ref && commands && typeof commands.openStructure === "function" && !external);
+      var open = el(doc, "button", "acp-net-conformer-open", t("next.network.conformer.open_3d"));
+      open.type = "button";
+      open.setAttribute("data-net-action", "conformer-open-3d");
+      var unavailableKey = external ? "next.network.conformer.external_unavailable" : "next.network.conformer.no_geometry";
+      if (canOpen) {
+        bindOnce(open, "click", function (event) {
+          if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+          openConformerIn3D(node, conf);
+        });
+      } else {
+        // No geometry reference, no dispatcher, or an external snapshot without
+        // an ACP structure reference: say so instead of a fake action.
+        open.disabled = true;
+        open.setAttribute("aria-disabled", "true");
+        open.title = t(unavailableKey);
+      }
+      var actions = el(doc, "div", "acp-net-conformer-actions");
+      actions.appendChild(open);
+      if (!canOpen) {
+        actions.appendChild(el(doc, "p", "acp-net-conformer-warning", t(unavailableKey)));
+      }
+      box.appendChild(actions);
+    }
+
+    function closeConformerWindow(options) {
+      options = options || {};
+      var box = state.ui.conformer;
+      var wasOpen = !!state.conformer;
+      state.conformer = null;
+      if (box) {
+        box.hidden = true;
+        box.setAttribute("data-net-conformer", "empty");
+        box.removeAttribute("data-net-conformer-node");
+        box.removeAttribute("data-net-conformer-id");
+        box.replaceChildren();
+      }
+      if (options.restoreFocus && wasOpen && state.ui.canvas && typeof state.ui.canvas.focus === "function") {
+        try { state.ui.canvas.focus(); } catch (error) { /* focus unsupported */ }
+      }
+    }
+
+    /**
+     * Navigate the ONE shared viewer to this conformer's geometry. The command
+     * carries the geometry reference plus the network identity; the module never
+     * loads XYZ itself and never creates a Viewer/WebGL context.
+     */
+    function openConformerIn3D(node, conf) {
+      if (!node || !conf) return;
+      var commands = commandsRef();
+      if (!commands || typeof commands.openStructure !== "function") return;
+      var ref = { nodeId: String(node.id), source: MODULE_ID };
+      if (state.projectId) ref.projectId = state.projectId;
+      if (node.layer !== "species" && node.structure_checksum) ref.contentChecksum = node.structure_checksum;
+      else if (node.molecule_key) ref.moleculeIdentityKey = node.molecule_key;
+      else if (node.structure_checksum) ref.contentChecksum = node.structure_checksum;
+      if (node.task && node.task.jobId) ref.jobId = node.task.jobId;
+      if (conf.conformer_id) ref.conformerId = conf.conformer_id;
+      if (conf.source_task_id) ref.conformerSourceTaskId = conf.source_task_id;
+      if (conf.geometry_ref) {
+        ref.geometryRef = conf.geometry_ref;
+        if (typeof conf.geometry_ref === "object" && conf.geometry_ref.kind) {
+          ref.kind = String(conf.geometry_ref.kind);
+          if (conf.geometry_ref.projectId) ref.projectId = String(conf.geometry_ref.projectId);
+          if (conf.geometry_ref.path) ref.path = String(conf.geometry_ref.path);
+          if (conf.geometry_ref.frameIndex != null) ref.frameIndex = conf.geometry_ref.frameIndex;
+        }
+      }
+      if (conf.geometry_sha256) ref.geometryDigest = conf.geometry_sha256;
+      try { commands.openStructure(ref); } catch (error) { /* navigation is best-effort */ }
+    }
 
     /**
      * Render the hover preview. Every value here already exists in the loaded
@@ -46507,16 +52142,29 @@ ACPWorkbench = window.ACPWorkbench;
           ? state.graph.orphans.conformer.length : 0,
       });
       var depiction = depictionFor(node);
+      var facts = speciesFacts(node);
+      var conformers = conformerList(node);
 
       box.replaceChildren();
       box.hidden = false;
       box.setAttribute("data-net-hover", depiction ? "ready" : "unavailable");
       box.setAttribute("data-net-hover-node", node.id);
+      box.setAttribute("data-net-hover-pinned", state.hover.pinned ? "true" : "false");
       box.setAttribute("aria-label", t("next.network.hover.region", { label: displayName(node) }));
 
       var head = el(doc, "div", "acp-net-hover-head");
       head.appendChild(el(doc, "span", "acp-net-hover-name", displayName(node)));
       head.appendChild(el(doc, "span", "acp-net-hover-type", t("next.network.layer." + node.layer)));
+      var close = el(doc, "button", "acp-net-hover-close", "×");
+      close.type = "button";
+      close.setAttribute("data-net-action", "hover-close");
+      close.setAttribute("aria-label", t("next.network.hover.close"));
+      bindOnce(close, "click", function (event) {
+        if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+        cancelHover({ force: true, restoreFocus: true });
+        announce(t("next.network.aria.hover_closed"));
+      });
+      head.appendChild(close);
       box.appendChild(head);
 
       var plate = el(doc, "div", "acp-net-hover-2d");
@@ -46531,24 +52179,64 @@ ACPWorkbench = window.ACPWorkbench;
       }
       box.appendChild(plate);
 
-      var facts = el(doc, "ul", "acp-net-hover-facts");
+      // Contract A identity line: formula · charge · multiplicity, missing values
+      // named as 未登记 (never 0 or 1).
+      var identityLine = el(doc, "p", "acp-net-hover-identity",
+        t("next.network.hover.identity", {
+          formula: factText(facts.formula),
+          charge: factText(facts.charge),
+          multiplicity: factText(facts.multiplicity),
+        }));
+      box.appendChild(identityLine);
+
+      // Key conformers: at most three, copied from metadata; empty = 未登记构象.
+      if (node.layer === "species" || conformers.length) {
+        var conformerBox = el(doc, "div", "acp-net-hover-conformers");
+        conformerBox.setAttribute("data-net-conformers", conformers.length ? "ready" : "empty");
+        conformerBox.appendChild(el(doc, "p", "acp-net-hover-conformers-title",
+          t("next.network.hover.conformers")));
+        if (!conformers.length) {
+          conformerBox.appendChild(el(doc, "p", "acp-net-hover-no-conformers",
+            t("next.network.hover.no_conformers")));
+        } else {
+          conformers.forEach(function (conf) {
+            var button = el(doc, "button", "acp-net-hover-conformer", conformerRowText(conf));
+            button.type = "button";
+            button.setAttribute("data-net-conformer-id", conf.conformer_id || conf.label || "");
+            button.setAttribute("aria-label", t("next.network.hover.conformer_open", {
+              label: conf.label || conf.conformer_id || t("next.network.hover.unregistered"),
+            }));
+            bindOnce(button, "click", function (event) {
+              if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+              openConformerWindow(node, conf);
+            });
+            conformerBox.appendChild(button);
+          });
+        }
+        box.appendChild(conformerBox);
+      }
+
+      var factList = el(doc, "ul", "acp-net-hover-facts");
       var claim = claimText(node.claim);
       if (claim) {
-        facts.appendChild(el(doc, "li", "acp-net-hover-fact acp-net-hover-claim is-claim-" + node.claim.key,
+        factList.appendChild(el(doc, "li", "acp-net-hover-fact acp-net-hover-claim is-claim-" + node.claim.key,
           t("next.network.hover.claim", { claim: claim })));
       }
-      facts.appendChild(el(doc, "li", "acp-net-hover-fact",
+      factList.appendChild(el(doc, "li", "acp-net-hover-fact",
         t("next.network.hover.structures", { count: counts.structures })));
-      facts.appendChild(el(doc, "li", "acp-net-hover-fact",
+      factList.appendChild(el(doc, "li", "acp-net-hover-fact",
         t("next.network.hover.tasks", { count: counts.tasks })));
       if (missing.length) {
-        facts.appendChild(el(doc, "li", "acp-net-hover-fact is-missing",
+        factList.appendChild(el(doc, "li", "acp-net-hover-fact is-missing",
           t("next.network.hover.missing", { items: missing.join(" · ") })));
       }
-      box.appendChild(facts);
-      box.appendChild(el(doc, "p", "acp-net-hover-foot", t("next.network.hover.escape")));
+      box.appendChild(factList);
+      var foot = t("next.network.hover.escape");
+      if (state.hover.pinned) foot += " · " + t("next.network.hover.pinned");
+      box.appendChild(el(doc, "p", "acp-net-hover-foot", foot));
       state.hover.visible = true;
       state.hover.nodeId = node.id;
+      placeHoverCard(node.id);
     }
 
     /* ── inspector ─────────────────────────────────────────────────────── */
@@ -46766,9 +52454,87 @@ ACPWorkbench = window.ACPWorkbench;
       // is and never the workspace.
       container.setAttribute("data-net-inspector-fixed", "true");
 
-      if (selected.kind === "node") renderNodeInspector(container, title, state.graph.byId[selected.id]);
+      if (selected.kind === "cluster" && state.selectedCluster) {
+        renderClusterInspector(container, title, state.selectedCluster);
+      } else if (selected.kind === "connection" && state.selectedConnection) {
+        renderConnectionInspector(container, title, state.selectedConnection);
+      } else if (selected.kind === "node") renderNodeInspector(container, title, state.graph.byId[selected.id]);
       else renderEdgeInspector(container, title, edgeById(selected.id));
       renderFocusLost();
+    }
+
+    function renderClusterInspector(container, title, cluster) {
+      if (!cluster) { container.hidden = true; return; }
+      title.textContent = cluster.label || cluster.id;
+      var levelName = cluster.level === 3 ? "L3 机理簇" : cluster.level === 2 ? "L2 反应体系" : cluster.level === 1 ? "L1 分子物种" : "L0 几何构象";
+      var badges = el(doc, "p", "acp-net-inspector-badges");
+      badges.appendChild(el(doc, "span", "acp-net-badge", levelName));
+      if (cluster.metrics && cluster.metrics.family) {
+        badges.appendChild(el(doc, "span", "acp-net-badge", String(cluster.metrics.family)));
+      }
+      if (cluster.metrics && cluster.metrics.claimStatus) {
+        badges.appendChild(el(doc, "span", "acp-net-badge", String(cluster.metrics.claimStatus)));
+      }
+      container.appendChild(badges);
+      detailRow(container, "Cluster ID", cluster.id);
+      if (cluster.entityRef) detailRow(container, "科学对象引用", cluster.entityRef);
+      if (cluster.metrics && cluster.metrics.coverage != null) {
+        detailRow(container, "计算覆盖率", Math.round(Number(cluster.metrics.coverage) * 100) + "%");
+      }
+      if (state.clusterModel && globalThis.ACPClusterModel) {
+        var stat = globalThis.ACPClusterModel.computeClusterStatistic(state.clusterModel, cluster.id, "coverage");
+        if (stat) {
+          detailRow(container, "唯一物种样本数", String(stat.totalCount));
+        }
+        var children = state.clusterModel.getChildren(cluster.id);
+        if (children.length) {
+          var group = inspectorSection(container, "next.network.inspector.children");
+          children.slice(0, 18).forEach(function (child) {
+            detailLinkRow(group, "L" + child.level, child.label || child.id, function () {
+              if (state.clusterRenderer) state.clusterRenderer.focusCluster(child.id, true);
+              if (child.level === 1 && child.entityRef && state.graph && state.graph.byId[child.entityRef]) {
+                selectGraphNode(child.entityRef, { silent: true });
+              } else {
+                state.selectedCluster = child;
+                state.selected = { kind: "cluster", id: child.id };
+                renderGraphInspector();
+              }
+            });
+          });
+        }
+      }
+      var actions = el(doc, "div", "acp-net-inspector-actions");
+      container.appendChild(actions);
+      var focusBtn = el(doc, "button", "acp-net-pill", "聚焦该区域");
+      focusBtn.type = "button";
+      on(focusBtn, "click", function () {
+        if (state.clusterRenderer) state.clusterRenderer.focusCluster(cluster.id, true);
+      });
+      actions.appendChild(focusBtn);
+      inspectorAction(actions, "next.network.inspector.clear", clearSelection);
+    }
+
+    function renderConnectionInspector(container, title, conn) {
+      if (!conn) { container.hidden = true; return; }
+      title.textContent = conn.label || conn.id;
+      var badges = el(doc, "p", "acp-net-inspector-badges");
+      badges.appendChild(el(doc, "span", "acp-net-badge", conn.kind === "shared_species" ? "跨簇共享物种" : "反应步骤"));
+      badges.appendChild(el(doc, "span", "acp-net-badge", conn.status || "observed"));
+      container.appendChild(badges);
+      detailRow(container, "连接 ID", conn.id);
+      if (conn.reactionRefs && conn.reactionRefs.length) {
+        detailRow(container, "反应步骤引用", conn.reactionRefs.join(", "));
+      }
+      var parts = conn.participants || [];
+      parts.forEach(function (p) {
+        var node = state.graph && state.graph.byId[p.entityId];
+        detailLinkRow(container, p.role || "participant", node ? displayName(node) : p.entityId, function () {
+          if (node) selectGraphNode(node.id, { silent: true });
+        });
+      });
+      var actions = el(doc, "div", "acp-net-inspector-actions");
+      container.appendChild(actions);
+      inspectorAction(actions, "next.network.inspector.clear", clearSelection);
     }
 
     /** Deleted/merged focus: an explanation plus the available alternatives —
@@ -47582,11 +53348,43 @@ ACPWorkbench = window.ACPWorkbench;
 
     /* ── counts / partial results / load more ─────────────────────────── */
 
+    function clearStatusbarCounts() {
+      var sbCounts = doc && typeof doc.getElementById === "function" ? doc.getElementById("acp-next-space-counts") : null;
+      if (sbCounts) {
+        sbCounts.textContent = "";
+        sbCounts.hidden = true;
+      }
+    }
+
     function updateCountsLine() {
       var ui = state.ui;
       if (!ui.counts) return;
       var parts = [];
       var snapshot = state.graphWire && state.graphWire.snapshot;
+      if (state.renderer === "recursive-space" && state.schema === "graph_v1" && state.graph &&
+          state.graph.nodes && state.graph.nodes.length) {
+        var spCount = state.graph.counts && state.graph.counts.species != null
+          ? state.graph.counts.species
+          : state.graph.nodes.filter(function (n) { return n.layer === "species"; }).length;
+        var rxnCount = state.graph.counts && state.graph.counts.reaction_steps != null
+          ? state.graph.counts.reaction_steps
+          : state.graph.nodes.filter(function (n) { return n.layer === "reaction_step"; }).length;
+        if (spCount > 0 || rxnCount > 0) {
+          var summaryStr = spCount + " 物种 · " + rxnCount + " 反应步骤";
+          // Hide duplicate count strip in main canvas; publish clean count to statusbar
+          ui.counts.textContent = summaryStr;
+          ui.counts.hidden = true;
+          if (ui.summary) ui.summary.hidden = true;
+          var sbCounts = doc && typeof doc.getElementById === "function" ? doc.getElementById("acp-next-space-counts") : null;
+          if (sbCounts) {
+            sbCounts.textContent = summaryStr;
+            sbCounts.hidden = false;
+          }
+          if (ui.head) ui.head.hidden = true;
+          return;
+        }
+      }
+      clearStatusbarCounts();
       if (snapshot && state.schema === "graph_v1" && state.graph) {
         var visibility = currentVisibility();
         function displayed(id, hidden) {
@@ -47642,11 +53440,12 @@ ACPWorkbench = window.ACPWorkbench;
       box.replaceChildren();
       var wire = state.graphWire, snapshot = wire && wire.snapshot;
       if (snapshot && wire.project_id === state.projectId) {
+        var hasNodes = !!(state.graph && state.graph.nodes && state.graph.nodes.length);
         var reasons = snapshot.incomplete_reasons || [], refs = snapshot.unresolved_references || [];
         var diagnostics = wire.diagnostics || [];
         var exclusions = snapshot.exclusions || {};
-        box.hidden = state.truncationDismissed || (snapshot.complete && !diagnostics.length && !snapshot.recovery &&
-          !Object.keys(exclusions).length);
+        box.hidden = state.truncationDismissed || (!hasNodes && snapshot.complete !== false) ||
+          (snapshot.complete && !diagnostics.length && !snapshot.recovery && !Object.keys(exclusions).length);
         if (box.hidden) return;
         if (!snapshot.complete) box.appendChild(el(doc, "p", "acp-net-partial-title", t("next.network.snapshot.partial")));
         if (snapshot.recovery) box.appendChild(el(doc, "p", "acp-net-partial-msg", snapshot.recovery === "continued"
@@ -47851,6 +53650,11 @@ ACPWorkbench = window.ACPWorkbench;
     function renderSourceBanner() {
       var source = state.ui.source;
       if (!source) return;
+      if (state.renderer === "recursive-space") {
+        source.hidden = true;
+        if (state.ui.discovery) state.ui.discovery.hidden = true;
+        return;
+      }
       var label = sourceLabel();
       if (state.ui.discovery) {
         var discovery = state.discovery;
@@ -47899,6 +53703,8 @@ ACPWorkbench = window.ACPWorkbench;
     /** Every non-rendering state hides all the rendering surfaces in one place. */
     function hideAllViews() {
       var ui = state.ui;
+      cancelHover({ force: true, keepConformer: false });
+      clearStatusbarCounts();
       if (ui.discovery) ui.discovery.hidden = true;
       if (ui.viewport) ui.viewport.hidden = true;
       if (ui.list) { ui.list.hidden = true; ui.list.replaceChildren(); }
@@ -47916,22 +53722,59 @@ ACPWorkbench = window.ACPWorkbench;
      * command that actually exists (re-read the project, open the current task);
      * the hint states the real pre-condition instead of pretending to route.
      */
+    function emptyActionCard(actionId, titleText, hintText, isPrimary) {
+      var btn = el(doc, "button", "acp-net-empty-card" + (isPrimary ? " is-primary" : ""));
+      btn.type = "button";
+      btn.setAttribute("data-net-action", actionId);
+      btn.appendChild(el(doc, "strong", "acp-net-empty-card-title", titleText));
+      if (hintText) btn.appendChild(el(doc, "small", "acp-net-empty-card-hint", hintText));
+      return btn;
+    }
+
     function renderEmptyActions(options) {
       var box = state.ui.emptyActions;
       if (!box) return;
       box.replaceChildren();
+      var hub = el(doc, "div", "acp-net-empty-hub");
       if (options && options.nextKey) {
-        box.appendChild(el(doc, "p", "acp-net-empty-next", t(options.nextKey)));
+        hub.appendChild(el(doc, "p", "acp-net-empty-next", t(options.nextKey)));
       }
-      var actions = el(doc, "div", "acp-net-state-actions");
       var commands = commandsRef();
-      if (commands && typeof commands.startResearch === "function") {
-        var draw = el(doc, "button", "acp-btn acp-btn--ghost", t("next.network.empty.import"));
-        draw.type = "button";
-        draw.setAttribute("data-net-action", "import");
-        bindOnce(draw, "click", function () { commands.startResearch({ source: "network.empty" }); });
-        actions.appendChild(draw);
+      var cards = el(doc, "div", "acp-net-empty-grid");
+      if (commands) {
+        var draw = emptyActionCard("draw", t("next.network.empty.draw"), t("next.network.empty.draw_hint"), true);
+        bindOnce(draw, "click", function () {
+          try {
+            if (typeof commands.startResearch === "function") {
+              commands.startResearch({ route: "drawing", source: "network.empty.draw" });
+            }
+          } catch (error) { /* best-effort */ }
+        });
+        cards.appendChild(draw);
+
+        var importCard = emptyActionCard("import", t("next.network.empty.import_structure"), t("next.network.empty.import_hint"), false);
+        bindOnce(importCard, "click", function () {
+          try {
+            if (typeof commands.openImport === "function") {
+              commands.openImport({ source: "network.empty.import" });
+            } else if (typeof commands.startResearch === "function") {
+              commands.startResearch({ route: "import", source: "network.empty.import" });
+            }
+          } catch (error) { /* best-effort */ }
+        });
+        cards.appendChild(importCard);
       }
+      var snapshotSource = typeof window !== "undefined" ? window.ACPRphPSnapshotSource : null;
+      if (snapshotSource && typeof snapshotSource.openPicker === "function") {
+        var rphCard = emptyActionCard("rph", t("next.network.empty.import_rph"), t("next.network.empty.rph_hint"), false);
+        bindOnce(rphCard, "click", function () {
+          try { snapshotSource.openPicker(); } catch (error) { /* best-effort */ }
+        });
+        cards.appendChild(rphCard);
+      }
+      if (cards.children.length) hub.appendChild(cards);
+
+      var actions = el(doc, "div", "acp-net-state-actions");
       if (state.projectId) {
         var refresh = el(doc, "button", "acp-btn acp-btn--ghost", t("next.network.empty.refresh"));
         refresh.type = "button";
@@ -47948,8 +53791,28 @@ ACPWorkbench = window.ACPWorkbench;
         bindOnce(openTask, "click", function () { openTaskRef(state.taskRef); });
         actions.appendChild(openTask);
       }
-      if (actions.children.length) box.appendChild(actions);
-      box.hidden = !box.children.length;
+      if (actions.children.length) hub.appendChild(actions);
+
+      var switcher = typeof window !== "undefined" && window.ACPShell && window.ACPShell.projectSwitcher;
+      var projects = switcher
+        ? (typeof switcher._projects === "function"
+          ? switcher._projects().filter(function (p) { return !(p && p.settings && p.settings.archived); })
+          : (typeof switcher.recentProjects === "function" ? switcher.recentProjects() : []))
+        : [];
+      var others = projects.filter(function (p) { return p && p.project_id && p.project_id !== state.projectId; }).slice(0, 8);
+      if (others.length) {
+        var projBar = el(doc, "div", "acp-net-empty-projects");
+        projBar.appendChild(el(doc, "span", "acp-net-empty-projects-label", t("next.network.empty.projects_label")));
+        others.forEach(function (proj) {
+          var chip = el(doc, "button", "acp-net-empty-project-chip", String(proj.name || proj.project_id));
+          chip.type = "button";
+          bindOnce(chip, "click", function () { switcher.openProject(proj.project_id, false); });
+          projBar.appendChild(chip);
+        });
+        hub.appendChild(projBar);
+      }
+      box.appendChild(hub);
+      box.hidden = !hub.children.length;
     }
 
     function showEmpty(message, hint, options) {
@@ -47970,6 +53833,9 @@ ACPWorkbench = window.ACPWorkbench;
       }
       renderEmptyActions(options || { nextKey: "next.network.empty.next" });
       renderSourceBanner();
+      // The version/schema banner belongs to the ready graph; in the empty state
+      // the same facts live in the collapsed 技术详情 block instead.
+      if (state.ui.discovery) state.ui.discovery.hidden = true;
       setModuleState("empty");
       setNetState("empty");
     }
@@ -48123,8 +53989,12 @@ ACPWorkbench = window.ACPWorkbench;
       } else if (key === "End") {
         selectGraphNode(order[order.length - 1], { silent: true });
       } else if (key === "Enter" || key === " ") {
-        if (state.selected.kind) renderGraphInspector();
-        else selectGraphNode(order[0], { silent: true });
+        if (state.selected.kind) {
+          renderGraphInspector();
+          // Keyboard equivalent of the pointer/touch entry: the same card opens
+          // for the focused molecule. It is a read-only surface, no navigation.
+          if (state.selected.kind === "node") pinSpeciesHover(state.selected.id);
+        } else selectGraphNode(order[0], { silent: true });
       } else {
         handled = false;
       }
@@ -48179,11 +54049,22 @@ ACPWorkbench = window.ACPWorkbench;
       if (!commands || typeof commands.openStructure !== "function") return;
       var ref = { nodeId: String(node.id), source: MODULE_ID };
       if (preview) ref.preview = true;
+      var meta = node.metadata || {};
+      var guesses = Array.isArray(meta.initial_guess_geometries) ? meta.initial_guess_geometries : [];
+      var firstGuessRef = guesses.length && guesses[0] ? guesses[0].geometry_ref : null;
+      var activeGref = meta.geometry_ref || firstGuessRef;
+      if (activeGref && typeof activeGref === "object" && activeGref.kind) {
+        ref.kind = String(activeGref.kind);
+        if (activeGref.projectId) ref.projectId = String(activeGref.projectId);
+        if (activeGref.path) ref.path = String(activeGref.path);
+        if (activeGref.frameIndex != null) ref.frameIndex = activeGref.frameIndex;
+        ref.geometryRef = activeGref;
+      }
       if (node.layer !== "species" && node.structure_checksum) ref.contentChecksum = node.structure_checksum;
       else if (node.molecule_key) ref.moleculeIdentityKey = node.molecule_key;
       else if (node.structure_checksum) ref.contentChecksum = node.structure_checksum;
       if (node.task && node.task.jobId) ref.jobId = node.task.jobId;
-      if (state.projectId) ref.projectId = state.projectId;
+      if (state.projectId) ref.projectId = ref.projectId || state.projectId;
       try { commands.openStructure(ref); } catch (error) { /* navigation is best-effort */ }
     }
 
@@ -48348,6 +54229,14 @@ ACPWorkbench = window.ACPWorkbench;
 
     /** The optional graph reader: injected adapter, else the client query module. */
     function graphSourceRef() {
+      // ACP-NEXT P4: an activated external RPH-P snapshot is the graph source
+      // while it is open. It is a read-only DTO binding over the v2 projection
+      // endpoint (js/shell/rph-p-snapshot.js); closing its banner deactivates it.
+      if (typeof window !== "undefined" && window.ACPRphPSnapshotSource &&
+          typeof window.ACPRphPSnapshotSource.isActive === "function" &&
+          window.ACPRphPSnapshotSource.isActive()) {
+        return window.ACPRphPSnapshotSource;
+      }
       if (graphSource && typeof graphSource.fetchGraph === "function") return graphSource;
       if (typeof window !== "undefined" && window.ACPClient && window.ACPClient.chemistryGraph &&
         typeof window.ACPClient.chemistryGraph.fetchGraph === "function") {
@@ -48383,7 +54272,16 @@ ACPWorkbench = window.ACPWorkbench;
           });
         }).then(function (result) {
           if (result && typeof result === "object" && result.payload !== undefined && result.schema) {
-            if (result.schema === "acp3.chemistry.graph.v2") return { schema: GRAPH_SCHEMA, payload: result.payload, discovery: discovery, viewScope: result.viewScope };
+            if (result.schema === "acp3.chemistry.graph.v2") {
+              return {
+                schema: GRAPH_SCHEMA,
+                payload: result.payload,
+                discovery: discovery,
+                viewScope: result.viewScope,
+                chemical_space: result.chemical_space || null,
+                systems: result.systems || null
+              };
+            }
             return Object.assign({}, result, { discovery: discovery });
           }
           return { schema: isGraphPayload(result) ? GRAPH_SCHEMA : "legacy", payload: result, discovery: discovery };
@@ -48433,6 +54331,9 @@ ACPWorkbench = window.ACPWorkbench;
       options = options || {};
       var mapped = mapGraphPayload(payload);
       if (!mapped.ok) return false;
+      state.chemicalSpace = options.chemicalSpace || payload.chemical_space || null;
+      state.systemsSummary = options.systems || payload.systems || null;
+      state.clusterModel = null;
       if (state.graphWire && state.graphWire.viewScope !== (options.viewScope || "")) clearSpacePanel();
       if (state.graphWire && state.graphWire.snapshot_id !== (payload.snapshot_id || null)) {
         state.viewSnapshot = null;
@@ -48547,6 +54448,18 @@ ACPWorkbench = window.ACPWorkbench;
       if (!options.patch && state.graphWire.snapshot && state.ui.restoreSpaceReport) {
         state.ui.restoreSpaceReport(savedView && savedView.view);
       }
+      if (!state.chemicalSpace && state.projectId && state.projectId.indexOf("rph-snapshot:") !== 0 &&
+          typeof requestFn === "function" && state.renderer === "recursive-space") {
+        var reqProject = state.projectId;
+        requestFn("/api/v2/projects/" + encodeURIComponent(reqProject) + "/chemistry/recursive-space", { method: "GET" })
+          .then(function (cs) {
+            if (state.disposed || state.projectId !== reqProject || !cs || !Array.isArray(cs.clusters)) return;
+            state.chemicalSpace = cs;
+            state.clusterModel = null;
+            if (state.view !== "list") renderLayeredGraph({ full: true });
+          })
+          .catch(function () { /* optional native project recursive-space upgrade */ });
+      }
       return true;
     }
 
@@ -48624,7 +54537,11 @@ ACPWorkbench = window.ACPWorkbench;
         state.truncationDismissed = false;
         state.loadingMore = false;
         if (result.schema === GRAPH_SCHEMA) {
-          applyGraphV1(result.payload, { viewScope: result.viewScope });
+          applyGraphV1(result.payload, {
+            viewScope: result.viewScope,
+            chemicalSpace: result.chemical_space || (result.payload && result.payload.chemical_space) || null,
+            systems: result.systems || null
+          });
           return null;
         }
         var graph = mapWireNetwork(result.payload);
@@ -48960,6 +54877,7 @@ ACPWorkbench = window.ACPWorkbench;
     function suspend() {
       state.suspended = true;
       cancelHover();
+      clearStatusbarCounts();
       state.viewSnapshot = captureView();
       persistView();
     }
@@ -48975,6 +54893,7 @@ ACPWorkbench = window.ACPWorkbench;
         try { state.cy.resize(); } catch (e) { /* viewport detached */ }
       }
       restoreViewSnapshot(state.viewSnapshot);
+      updateCountsLine();
     }
 
     function restoreViewSnapshot(snapshot) {
@@ -49039,7 +54958,7 @@ ACPWorkbench = window.ACPWorkbench;
       state.disposed = true;
       state.mounted = false;
       state.token += 1;
-      cancelHover();
+      cancelHover({ force: true });
       if (state.resizeObserver) {
         try { state.resizeObserver.disconnect(); } catch (e) { /* observer already gone */ }
         state.resizeObserver = null;
@@ -49123,6 +55042,17 @@ ACPWorkbench = window.ACPWorkbench;
     tsReactions: tsReactions,
     depictionKey: depictionKey,
     safeDepictionSvg: safeDepictionSvg,
+    // ACP-NEXT P3 surface: fixed-size molecule balls, contract-A metadata display,
+    // TS asset gate and the pure hover-card collision placement.
+    SPECIES_BALL_D: SPECIES_BALL_D,
+    STEP_GLYPH_D: STEP_GLYPH_D,
+    MAX_KEY_CONFORMERS: MAX_KEY_CONFORMERS,
+    conformerList: conformerList,
+    speciesFacts: speciesFacts,
+    factText: factText,
+    dftInfo: dftInfo,
+    tsAssetPresent: tsAssetPresent,
+    hoverPlacement: hoverPlacement,
     // mini-network cache (plan §13.16.7): one publisher, cache-only readers
     networkCache: networkCache,
     cacheFocus: cacheFocus,
@@ -49144,6 +55074,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -49153,6 +55084,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -49205,6 +55137,73 @@ ACPWorkbench = window.ACPWorkbench;
  */
 (function () {
   "use strict";
+
+  /* ── module-level source/IR helpers (ONE implementation, shared by the
+   *    legacy instance and the modal; nothing re-implements these rules) ── */
+
+  function importT(key, fallback) {
+    var shell = window.ACPShell;
+    var i18n = shell && shell.i18n;
+    if (i18n && typeof i18n.t === "function") {
+      var value = i18n.t(key);
+      if (value && value !== key) return value;
+    }
+    return fallback == null ? key : fallback;
+  }
+
+  function fillTemplate(template, key, value) {
+    return String(template).split("{" + key + "}").join(String(value));
+  }
+
+  /**
+   * Map a parsed document to a closed import `source.kind`.
+   *
+   * `asset.molfile` is set only for MOL/SDF documents (cccp/analysis/structure/
+   * parsers.py: the XYZ and SMILES parsers never set it), so a molblock is both
+   * the parsed document and the perceivable one — it wins. Otherwise the
+   * server-reported `detected_format` names the document, and `value` is exactly
+   * the text that was parsed. A document kind with no import path (log / gjf /
+   * inp) stays 未就绪 instead of being re-encoded into another format.
+   */
+  function importSource(asset, inputText, detectedFormat) {
+    var format = detectedFormat == null ? "" : String(detectedFormat).toLowerCase();
+    var hasBlock = !!(asset && typeof asset.molfile === "string" && asset.molfile.trim());
+    var kind = "";
+    if (format === "mol" || format === "sdf" || (hasBlock && format === "")) kind = "molfile";
+    else if (format === "smiles" || format === "smi") kind = "smiles";
+    else if (format === "xyz") kind = "xyz";
+    if (!inputText || !String(inputText).trim()) return { ok: false, reason: "input", format: format || "unknown" };
+    if (!kind) return { ok: false, reason: "format", format: format || "unknown" };
+    return { ok: true, kind: kind, value: inputText };
+  }
+
+  /**
+   * One IR scalar, in the two shapes the frozen schema allows:
+   *   integer            -> {state: "known", text: "0"}
+   *   {unknown_reason: X} -> {state: "unknown", text: "未知（X）"}
+   * Anything else (missing, null, a stray object) is 未提供 — never 0/1.
+   */
+  function readIrFact(value) {
+    if (typeof value === "number" && isFinite(value) && Math.floor(value) === value) {
+      return { state: "known", text: String(value), value: value };
+    }
+    if (value && typeof value === "object" && typeof value.unknown_reason === "string" && value.unknown_reason) {
+      return {
+        state: "unknown",
+        text: fillTemplate(importT("next.ir.value.unknown", "未知（{reason}）"), "reason", value.unknown_reason),
+        reason: value.unknown_reason
+      };
+    }
+    return { state: "missing", text: importT("next.ir.missing", "未提供"), value: null };
+  }
+
+  /** `sha256:<hex>` → its first 12 hex characters (the part a human compares). */
+  function shortDigest(digest) {
+    var raw = digest == null ? "" : String(digest);
+    var hex = raw.indexOf("sha256:") === 0 ? raw.slice(7) : raw;
+    return hex.slice(0, 12);
+  }
+
   function create(deps) {
     var doc = document, disposed = false, generation = 0, parsed = null, lastFilename = "", lastInput = "";
     var context = deps.context || null;
@@ -49274,32 +55273,8 @@ ACPWorkbench = window.ACPWorkbench;
 
     function textOf(value) { return value == null ? "" : String(value); }
 
-    /**
-     * One IR scalar, in the two shapes the frozen schema allows:
-     *   integer            -> {state: "known", text: "0"}
-     *   {unknown_reason: X} -> {state: "unknown", text: "未知（X）"}
-     * Anything else (missing, null, a stray object) is 未提供 — never 0/1.
-     */
-    function readIrFact(value) {
-      if (typeof value === "number" && isFinite(value) && Math.floor(value) === value) {
-        return { state: "known", text: String(value), value: value };
-      }
-      if (value && typeof value === "object" && typeof value.unknown_reason === "string" && value.unknown_reason) {
-        return {
-          state: "unknown",
-          text: fill(t("next.ir.value.unknown", "未知（{reason}）"), "reason", value.unknown_reason),
-          reason: value.unknown_reason,
-        };
-      }
-      return { state: "missing", text: t("next.ir.missing", "未提供"), value: null };
-    }
-
-    /** `sha256:<hex>` → its first 12 hex characters (the part a human compares). */
-    function shortDigest(digest) {
-      var raw = textOf(digest);
-      var hex = raw.indexOf("sha256:") === 0 ? raw.slice(7) : raw;
-      return hex.slice(0, 12);
-    }
+    // readIrFact / shortDigest / importSource are module-level (the single
+    // implementation shared by this legacy instance and the modal).
 
     function copyDigest(live, digest) {
       var nav = typeof window !== "undefined" ? window.navigator : null;
@@ -49324,27 +55299,9 @@ ACPWorkbench = window.ACPWorkbench;
     }
 
     /**
-     * Map the parse result to a closed import `source.kind`.
-     *
-     * `asset.molfile` is set only for MOL/SDF documents (cccp/analysis/structure/
-     * parsers.py: the XYZ and SMILES parsers never set it), so a molblock is both
-     * the parsed document and the perceivable one — it wins. Otherwise the
-     * server-reported `detected_format` names the document, and `value` is exactly
-     * the text that was parsed. A document kind with no import path (log / gjf /
-     * inp) stays 未就绪 instead of being re-encoded into another format.
+     * Map the parse result to a closed import `source.kind` (module-level
+     * `importSource` is the single implementation).
      */
-    function importSource(asset, inputText, detectedFormat) {
-      var format = textOf(detectedFormat).toLowerCase();
-      var hasBlock = !!(asset && typeof asset.molfile === "string" && asset.molfile.trim());
-      var kind = "";
-      if (format === "mol" || format === "sdf" || (hasBlock && format === "")) kind = "molfile";
-      else if (format === "smiles" || format === "smi") kind = "smiles";
-      else if (format === "xyz") kind = "xyz";
-      if (!inputText || !textOf(inputText).trim()) return { ok: false, reason: "input", format: format || "unknown" };
-      if (!kind) return { ok: false, reason: "format", format: format || "unknown" };
-      return { ok: true, kind: kind, value: inputText };
-    }
-
     function resetIr() {
       state.irToken += 1;
       state.irPhase = "idle";
@@ -49796,13 +55753,626 @@ ACPWorkbench = window.ACPWorkbench;
       dispose: function () { disposed = true; generation += 1; resetIr(); },
     };
   }
+  /* ══════════════════════════════════════════════════════════════════════
+   * ACP3 A-PR7 / UI-05b (P2) — the structure-import MODAL.
+   *
+   * The full-page import panel above stays as the legacy/compat instance (the
+   * shell registry still resolves it and the hand-off tests exercise it), but
+   * the APPLICATION no longer routes imports through a page-sized textarea.
+   * Every import source lives in one modal:
+   *
+   *   文件 / 粘贴文本 / 任务 / RPH-P
+   *
+   * Rules (design plan §三, contract §4):
+   *   - drag & drop exists ONLY inside the modal's small drop zone; the page
+   *     never receives a drop;
+   *   - a source is parsed into a PREVIEW first (server `/structures/parse`);
+   *     nothing replaces the current molecule until 「导入并预览」 is pressed;
+   *   - closing (X / Esc / 取消 / backdrop) keeps the current object and the
+   *     draft: the modal never writes to the canvas itself, it hands a candidate
+   *     to `onConfirm` and the caller decides;
+   *   - no request is made on open, and no request is made on close;
+   *   - an XYZ preview explicitly says 「二维拓扑未感知」 (coordinates do not
+   *     imply bonds);
+   *   - a source that is not connected (RPH-P snapshot adapter) is shown as
+   *     NOT CONNECTED, never as a fake list.
+   * ══════════════════════════════════════════════════════════════════════ */
+
+  var MODAL_ID = "acp-import-modal";
+
+  var MODAL_ZH = {
+    "next.import.modal.title": "导入结构",
+    "next.import.modal.lead": "文件、粘贴文本、任务或 RPH-P 结果都在这个窗口里。先预览，确认后才替换当前结构；关闭不会改动当前对象与草稿。",
+    "next.import.modal.source.file": "文件",
+    "next.import.modal.source.text": "粘贴文本",
+    "next.import.modal.source.task": "任务",
+    "next.import.modal.source.rphp": "RPH-P",
+    "next.import.modal.file.hint": "把结构文件拖到这个小区域，或选择文件（XYZ / MOL / SDF / SMILES / GJF / ORCA 输入）。整页不接受拖放。",
+    "next.import.modal.file.choose": "选择结构文件",
+    "next.import.modal.file.none": "尚未选择文件",
+    "next.import.modal.file.too_large": "文件超过 20 MiB，请选择更小的结构文件。",
+    "next.import.modal.text.hint": "粘贴 SMILES、MOL/SDF 或 XYZ 文本。",
+    "next.import.modal.text.placeholder": "例如：CCO，或粘贴 MOL / XYZ 文本…",
+    "next.import.modal.task.hint": "从已有任务文件导入：填写任务 ID 与任务内相对路径。",
+    "next.import.modal.task.job": "任务 ID",
+    "next.import.modal.task.path": "文件路径",
+    "next.import.modal.task.load": "读取任务文件",
+    "next.import.modal.task.loading": "正在读取任务文件…",
+    "next.import.modal.task.failed": "读取任务文件失败：{message}",
+    "next.import.modal.rphp.hint": "扫描 RPH 快照、批次目录或机理图，自动登记为独立 ACP 项目。",
+    "next.import.modal.rphp.open": "浏览并登记 RPH 结果…",
+    "next.import.modal.preview.choose": "先选择一个来源，再预览。",
+    "next.import.modal.preview.loading": "正在由服务端解析结构（预览，不替换当前结构）…",
+    "next.import.modal.preview.ready": "预览：{format} · {formula} · {atoms} 个原子",
+    "next.import.modal.preview.unknown": "预览：{format}（服务端未返回公式 / 原子数）",
+    "next.import.modal.preview.xyz": "二维拓扑未感知：XYZ 只有原子坐标，服务端键感知完成前不显示二维结构。",
+    "next.import.modal.preview.failed": "预览失败：{message}",
+    "next.import.modal.preview.unavailable": "解析接口不可用：{message}",
+    "next.import.modal.action.preview": "预览",
+    "next.import.modal.action.confirm": "导入并预览",
+    "next.import.modal.action.cancel": "取消",
+    "next.import.modal.action.close": "关闭",
+    "next.import.modal.confirmed": "已导入并预览：{name}。",
+    "next.import.modal.no_preview": "还没有可确认的预览：先选择来源并预览。",
+    "next.import.modal.no_content": "没有可导入的内容：先选择文件或粘贴文本。"
+  };
+
+  function createImportModal(options) {
+    options = options || {};
+    var disposed = false;
+    var doc = (window.ACPShell && window.ACPShell.env && ACPShell.env.doc)
+      ? ACPShell.env.doc() : window.document;
+    var bodyHost = options.host || (doc && doc.body) || null;
+    var request = typeof options.request === "function" ? options.request : function (path, opts) {
+      var base = window.ACPShell && window.ACPShell.env ? ACPShell.env.apiBase() : "/api/v1";
+      return window.ACPClient.transport.request(base + path, opts);
+    };
+    var state = {
+      source: "file",           // file | text | task | rphp
+      phase: "idle",            // idle | previewing | ready | failed
+      filename: "",
+      content: "",
+      candidate: null,          // {content, filename, source}
+      preview: null,            // {format, formula, atom_count, xyz}
+      error: null,
+      token: 0,
+      rphpConnected: false
+    };
+    var ui = {};
+    var previousFocus = options.triggerEl || null;
+    var onKeyDown = null;
+
+    function t(key, vars) {
+      var shell = window.ACPShell && window.ACPShell.i18n;
+      var value = null;
+      if (shell && typeof shell.t === "function") {
+        var found = shell.t(key);
+        if (found && found !== key) value = found;
+      }
+      if (value == null && Object.prototype.hasOwnProperty.call(MODAL_ZH, key)) value = MODAL_ZH[key];
+      if (value == null) value = key;
+      return fill(value, vars);
+    }
+
+    function fill(template, vars) {
+      var out = String(template == null ? "" : template);
+      if (!vars) return out;
+      Object.keys(vars).forEach(function (name) {
+        out = out.split("{" + name + "}").join(String(vars[name]));
+      });
+      return out;
+    }
+
+    function el(tag, cls, text) {
+      var node = doc.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function setStatus(text, isError) {
+      if (!ui.status) return;
+      ui.status.textContent = text || "";
+      ui.status.hidden = !text;
+      ui.status.className = "acp-import-modal-status" + (isError ? " is-error" : "");
+    }
+
+    function candidateFromText(text, filename, source) {
+      var value = String(text == null ? "" : text);
+      return { content: value, filename: filename || "", source: source || state.source };
+    }
+
+    function refreshButtons() {
+      if (ui.previewBtn) ui.previewBtn.disabled = !state.candidate;
+      if (ui.confirmBtn) ui.confirmBtn.disabled = state.phase !== "ready" || !state.preview;
+    }
+
+    function showSource(source) {
+      state.source = source;
+      ["file", "text", "task", "rphp"].forEach(function (id) {
+        if (ui.panes && ui.panes[id]) ui.panes[id].hidden = id !== source;
+      });
+      if (ui.tabs) {
+        ui.tabs.forEach(function (tab) {
+          tab.setAttribute("aria-selected", tab.getAttribute("data-acp-import-source") === source ? "true" : "false");
+          tab.className = "acp-import-modal-tab" + (tab.getAttribute("data-acp-import-source") === source ? " is-active" : "");
+        });
+      }
+      setStatus("");
+      refreshButtons();
+    }
+
+    function setCandidate(candidate) {
+      state.candidate = candidate;
+      state.content = candidate ? candidate.content : "";
+      state.filename = candidate ? candidate.filename : "";
+      state.phase = "idle";
+      state.preview = null;
+      state.error = null;
+      if (ui.previewBox) ui.previewBox.hidden = true;
+      refreshButtons();
+    }
+
+    function noteFile(file) {
+      if (!file) return;
+      if (file.size > 20 * 1024 * 1024) {
+        setStatus(t("next.import.modal.file.too_large"), true);
+        return;
+      }
+      var name = file.name || "";
+      state.filename = name;
+      if (ui.fileName) ui.fileName.textContent = name || t("next.import.modal.file.none");
+      var reader = file.text ? file.text() : null;
+      if (!reader || typeof reader.then !== "function") {
+        // No File.text in this host: keep the name, ask the user to paste text.
+        setStatus(t("next.import.modal.no_content"), true);
+        return;
+      }
+      Promise.resolve(reader).then(function (text) {
+        if (disposed) return;
+        setCandidate(candidateFromText(text, name, "file"));
+        setStatus(t("next.import.modal.preview.choose"), false);
+      }, function (error) {
+        if (disposed) return;
+        setStatus(String(error && error.message || error), true);
+      });
+    }
+
+    function preview() {
+      if (!state.candidate) {
+        setStatus(t("next.import.modal.no_content"), true);
+        return Promise.resolve({ ok: false, code: "E_NO_CONTENT" });
+      }
+      if (!String(state.candidate.content || "").trim()) {
+        setStatus(t("next.import.modal.no_content"), true);
+        return Promise.resolve({ ok: false, code: "E_NO_CONTENT" });
+      }
+      var token = state.token + 1;
+      state.token = token;
+      state.phase = "previewing";
+      state.error = null;
+      refreshButtons();
+      setStatus(t("next.import.modal.preview.loading"), false);
+      var payload = {
+        content: state.candidate.content,
+        format: "auto",
+        filename: state.candidate.filename || ""
+      };
+      return Promise.resolve(request("/structures/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        timeoutMs: 0
+      })).then(function (body) {
+        if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
+        var asset = body && Array.isArray(body.structures) && body.structures.length ? body.structures[0] : null;
+        if (!asset || !asset.xyz) {
+          var message = firstModalError(body) || "服务端未返回可预览结构";
+          state.phase = "failed";
+          state.error = { code: "E_PARSE", message: message };
+          setStatus(t("next.import.modal.preview.failed", { message: message }), true);
+          refreshButtons();
+          return { ok: false, code: "E_PARSE", message: message };
+        }
+        state.phase = "ready";
+        state.preview = {
+          format: typeof body.detected_format === "string" ? body.detected_format : "",
+          formula: asset.formula || null,
+          atom_count: asset.atom_count == null ? null : asset.atom_count,
+          xyz: asset.xyz || "",
+          molfile: asset.molfile || null
+        };
+        renderPreview();
+        refreshButtons();
+        return { ok: true, preview: state.preview };
+      }).catch(function (error) {
+        if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
+        var message = error && error.message ? String(error.message) : String(error);
+        state.phase = "failed";
+        state.error = { code: "E_REQUEST", message: message };
+        setStatus(t("next.import.modal.preview.unavailable", { message: message }), true);
+        refreshButtons();
+        return { ok: false, code: "E_REQUEST", message: message };
+      });
+    }
+
+    function firstModalError(body) {
+      if (body && Array.isArray(body.errors) && body.errors.length) {
+        var first = body.errors[0];
+        return typeof first === "string" ? first : (first && first.message ? String(first.message) : "");
+      }
+      return "";
+    }
+
+    function renderPreview() {
+      if (!ui.previewBox) return;
+      ui.previewBox.hidden = false;
+      ui.previewBox.replaceChildren ? ui.previewBox.replaceChildren() : (ui.previewBox.textContent = "");
+      var preview = state.preview || {};
+      var format = preview.format || "unknown";
+      var title = preview.formula || preview.atom_count != null
+        ? t("next.import.modal.preview.ready", {
+          format: format,
+          formula: preview.formula || t("next.editor.props.missing", "未提供"),
+          atoms: preview.atom_count == null ? "?" : preview.atom_count
+        })
+        : t("next.import.modal.preview.unknown", { format: format });
+      var head = el("p", "acp-import-modal-preview-title", title);
+      head.setAttribute("data-acp-import-preview", "ready");
+      ui.previewBox.appendChild(head);
+      if (String(format).toLowerCase() === "xyz") {
+        var warn = el("p", "acp-import-modal-preview-warn", t("next.import.modal.preview.xyz"));
+        warn.setAttribute("data-acp-import-topology", "not-perceived");
+        ui.previewBox.appendChild(warn);
+      }
+    }
+
+    function confirm() {
+      if (state.phase !== "ready" || !state.preview) {
+        setStatus(t("next.import.modal.no_preview"), true);
+        return { ok: false, code: "E_NO_PREVIEW" };
+      }
+      var candidate = state.candidate || {};
+      var ref = {
+        source: "structure-import-modal",
+        content: candidate.content || "",
+        filename: candidate.filename || "",
+        format: state.preview.format || "auto",
+        detection: state.preview.format || "auto",
+        asset: {
+          formula: state.preview.formula,
+          atom_count: state.preview.atom_count,
+          xyz: state.preview.xyz,
+          molfile: state.preview.molfile
+        }
+      };
+      setStatus(t("next.import.modal.confirmed", {
+        name: candidate.filename || (state.preview.format || "document")
+      }), false);
+      if (typeof options.onConfirm === "function") {
+        try { options.onConfirm(ref); } catch (error) { /* consumer gone */ }
+      }
+      close("confirmed");
+      return { ok: true, ref: ref };
+    }
+
+    function close(reason) {
+      if (disposed) return;
+      disposed = true;
+      state.token += 1;
+      if (onKeyDown && doc && typeof doc.removeEventListener === "function") {
+        try { doc.removeEventListener("keydown", onKeyDown); } catch (error) { /* doc gone */ }
+      }
+      onKeyDown = null;
+      if (ui.overlay && ui.overlay.parentNode && ui.overlay.parentNode.removeChild) {
+        try { ui.overlay.parentNode.removeChild(ui.overlay); } catch (error) { /* host gone */ }
+      }
+      if (previousFocus && typeof previousFocus.focus === "function") {
+        try { previousFocus.focus(); } catch (error) { /* focus target gone */ }
+      }
+      if (typeof options.onClose === "function") {
+        try { options.onClose({ reason: reason || "cancel" }); } catch (error) { /* consumer gone */ }
+      }
+    }
+
+    function trapFocus(event) {
+      if (!event || event.key !== "Tab" || !ui.overlay) return;
+      var focusables = [];
+      (function walk(node) {
+        (node.children || []).forEach(function (child) {
+          if (child.disabled) return;
+          if (child.tagName === "BUTTON" || child.tagName === "INPUT" || child.tagName === "TEXTAREA" || child.tagName === "SELECT") {
+            focusables.push(child);
+          }
+          walk(child);
+        });
+      })(ui.overlay);
+      if (!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (event.shiftKey && event.target === first) {
+        if (event.preventDefault) event.preventDefault();
+        if (typeof last.focus === "function") last.focus();
+      } else if (!event.shiftKey && event.target === last) {
+        if (event.preventDefault) event.preventDefault();
+        if (typeof first.focus === "function") first.focus();
+      }
+    }
+
+    function build() {
+      var overlay = el("div", "acp-import-modal-overlay", null);
+      overlay.setAttribute("data-acp-import-modal", "true");
+      overlay.setAttribute("role", "presentation");
+      var dialog = el("section", "acp-import-modal", null);
+      dialog.setAttribute("role", "dialog");
+      dialog.setAttribute("aria-modal", "true");
+      dialog.setAttribute("aria-labelledby", "acp-import-modal-title");
+      dialog.setAttribute("data-acp-import-modal-dialog", "true");
+
+      var head = el("header", "acp-import-modal-head", null);
+      var title = el("h2", "acp-import-modal-title", t("next.import.modal.title"));
+      title.setAttribute("id", "acp-import-modal-title");
+      head.appendChild(title);
+      head.appendChild(el("p", "acp-import-modal-lead", t("next.import.modal.lead")));
+      var closeBtn = el("button", "acp-import-modal-close", "×");
+      closeBtn.type = "button";
+      closeBtn.setAttribute("aria-label", t("next.import.modal.action.close"));
+      closeBtn.setAttribute("data-acp-import-action", "close");
+      closeBtn.addEventListener("click", function () { close("close"); });
+      head.appendChild(closeBtn);
+      dialog.appendChild(head);
+
+      var tabs = el("div", "acp-import-modal-tabs", null);
+      tabs.setAttribute("role", "tablist");
+      var tabNodes = [];
+      [["file", "next.import.modal.source.file"], ["text", "next.import.modal.source.text"],
+        ["task", "next.import.modal.source.task"], ["rphp", "next.import.modal.source.rphp"]]
+        .forEach(function (spec) {
+          var tab = el("button", "acp-import-modal-tab", t(spec[1]));
+          tab.type = "button";
+          tab.setAttribute("role", "tab");
+          tab.setAttribute("data-acp-import-source", spec[0]);
+          tab.setAttribute("aria-selected", spec[0] === state.source ? "true" : "false");
+          tab.addEventListener("click", function () { showSource(spec[0]); });
+          tabs.appendChild(tab);
+          tabNodes.push(tab);
+        });
+      dialog.appendChild(tabs);
+
+      var panes = {};
+      // 文件
+      var filePane = el("div", "acp-import-modal-pane", null);
+      filePane.setAttribute("data-acp-import-pane", "file");
+      var drop = el("div", "acp-import-modal-drop", t("next.import.modal.file.hint"));
+      drop.setAttribute("role", "button");
+      drop.setAttribute("tabindex", "0");
+      drop.setAttribute("data-acp-import-drop", "true");
+      var pick = doc.createElement("input");
+      pick.type = "file";
+      pick.accept = ".xyz,.sdf,.mol,.smi,.smiles,.gjf,.com,.inp,.txt";
+      pick.hidden = true;
+      pick.setAttribute("aria-label", t("next.import.modal.file.choose"));
+      var choose = el("button", "acp-import-modal-action", t("next.import.modal.file.choose"));
+      choose.type = "button";
+      choose.setAttribute("data-acp-import-action", "choose-file");
+      choose.addEventListener("click", function () { if (typeof pick.click === "function") pick.click(); });
+      var fileName = el("p", "acp-import-modal-file", t("next.import.modal.file.none"));
+      fileName.setAttribute("data-acp-import-filename", "true");
+      drop.addEventListener("click", function () { if (typeof pick.click === "function") pick.click(); });
+      drop.addEventListener("dragover", function (event) { if (event && event.preventDefault) event.preventDefault(); drop.classList.add("is-dragging"); });
+      drop.addEventListener("dragleave", function () { drop.classList.remove("is-dragging"); });
+      drop.addEventListener("drop", function (event) {
+        if (event && event.preventDefault) event.preventDefault();
+        drop.classList.remove("is-dragging");
+        var files = event && event.dataTransfer ? event.dataTransfer.files : null;
+        if (files && files.length) noteFile(files[0]);
+      });
+      pick.addEventListener("change", function () {
+        var files = pick.files || [];
+        if (files.length) noteFile(files[0]);
+        pick.value = "";
+      });
+      filePane.appendChild(drop);
+      filePane.appendChild(choose);
+      filePane.appendChild(pick);
+      filePane.appendChild(fileName);
+      panes.file = filePane;
+
+      // 粘贴文本
+      var textPane = el("div", "acp-import-modal-pane", null);
+      textPane.setAttribute("data-acp-import-pane", "text");
+      textPane.hidden = true;
+      textPane.appendChild(el("p", "acp-import-modal-hint", t("next.import.modal.text.hint")));
+      var textArea = doc.createElement("textarea");
+      textArea.className = "acp-import-modal-text";
+      textArea.setAttribute("data-acp-import-text", "true");
+      textArea.setAttribute("aria-label", t("next.import.modal.source.text"));
+      textArea.setAttribute("placeholder", t("next.import.modal.text.placeholder"));
+      textArea.setAttribute("spellcheck", "false");
+      textArea.addEventListener("input", function () {
+        setCandidate(candidateFromText(textArea.value == null ? "" : textArea.value, "", "text"));
+      });
+      textPane.appendChild(textArea);
+      panes.text = textPane;
+
+      // 任务
+      var taskPane = el("div", "acp-import-modal-pane", null);
+      taskPane.setAttribute("data-acp-import-pane", "task");
+      taskPane.hidden = true;
+      taskPane.appendChild(el("p", "acp-import-modal-hint", t("next.import.modal.task.hint")));
+      var jobLabel = el("label", "acp-import-modal-field", t("next.import.modal.task.job"));
+      var jobInput = doc.createElement("input");
+      jobInput.setAttribute("data-acp-import-task-job", "true");
+      jobInput.setAttribute("aria-label", t("next.import.modal.task.job"));
+      jobLabel.appendChild(jobInput);
+      var pathLabel = el("label", "acp-import-modal-field", t("next.import.modal.task.path"));
+      var pathInput = doc.createElement("input");
+      pathInput.setAttribute("data-acp-import-task-path", "true");
+      pathInput.setAttribute("aria-label", t("next.import.modal.task.path"));
+      pathLabel.appendChild(pathInput);
+      var taskLoad = el("button", "acp-import-modal-action", t("next.import.modal.task.load"));
+      taskLoad.type = "button";
+      taskLoad.setAttribute("data-acp-import-action", "load-task");
+      taskLoad.addEventListener("click", function () { loadTaskFile(jobInput, pathInput); });
+      taskPane.appendChild(jobLabel);
+      taskPane.appendChild(pathLabel);
+      taskPane.appendChild(taskLoad);
+      panes.task = taskPane;
+
+      // RPH-P
+      var rphpPane = el("div", "acp-import-modal-pane", null);
+      rphpPane.setAttribute("data-acp-import-pane", "rphp");
+      rphpPane.hidden = true;
+      rphpPane.appendChild(el("p", "acp-import-modal-hint", t("next.import.modal.rphp.hint")));
+      var openRphBtn = el("button", "acp-import-modal-action acp-import-modal-action--primary", t("next.import.modal.rphp.open"));
+      openRphBtn.type = "button";
+      openRphBtn.setAttribute("data-acp-import-action", "open-rph");
+      openRphBtn.addEventListener("click", function () {
+        close("rph");
+        var rph = typeof window !== "undefined" ? window.ACPRphPSnapshotSource : null;
+        if (rph && typeof rph.openPicker === "function") rph.openPicker();
+      });
+      rphpPane.appendChild(openRphBtn);
+      panes.rphp = rphpPane;
+
+      dialog.appendChild(filePane);
+      dialog.appendChild(textPane);
+      dialog.appendChild(taskPane);
+      dialog.appendChild(rphpPane);
+
+      var previewBox = el("section", "acp-import-modal-preview", null);
+      previewBox.setAttribute("data-acp-import-preview-box", "true");
+      previewBox.hidden = true;
+      dialog.appendChild(previewBox);
+
+      var status = el("p", "acp-import-modal-status", "");
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      status.hidden = true;
+      dialog.appendChild(status);
+
+      var footer = el("footer", "acp-import-modal-actions", null);
+      var cancel = el("button", "acp-import-modal-action", t("next.import.modal.action.cancel"));
+      cancel.type = "button";
+      cancel.setAttribute("data-acp-import-action", "cancel");
+      cancel.addEventListener("click", function () { close("cancel"); });
+      var previewBtn = el("button", "acp-import-modal-action", t("next.import.modal.action.preview"));
+      previewBtn.type = "button";
+      previewBtn.setAttribute("data-acp-import-action", "preview");
+      previewBtn.disabled = true;
+      previewBtn.addEventListener("click", function () { preview(); });
+      var confirmBtn = el("button", "acp-import-modal-action is-primary", t("next.import.modal.action.confirm"));
+      confirmBtn.type = "button";
+      confirmBtn.setAttribute("data-acp-import-action", "confirm");
+      confirmBtn.disabled = true;
+      confirmBtn.addEventListener("click", function () { confirm(); });
+      footer.appendChild(cancel);
+      footer.appendChild(previewBtn);
+      footer.appendChild(confirmBtn);
+      dialog.appendChild(footer);
+
+      overlay.appendChild(dialog);
+      ui = {
+        overlay: overlay, dialog: dialog, tabs: tabNodes, panes: panes,
+        previewBox: previewBox, status: status, fileName: fileName,
+        previewBtn: previewBtn, confirmBtn: confirmBtn, textArea: textArea
+      };
+      if (bodyHost && bodyHost.appendChild) bodyHost.appendChild(overlay);
+      // Move focus INTO the dialog. Leaving it on the opener is a trap hole,
+      // and the shell panel title's Esc ladder stops propagation: Escape then
+      // cannot reach this dialog's own document handler.
+      dialog.setAttribute("tabindex", "-1");
+      if (typeof dialog.focus === "function") {
+        try { dialog.focus(); } catch (error) { /* host without focus */ }
+      }
+      onKeyDown = function (event) {
+        if (!event || disposed) return;
+        if (event.key === "Escape") {
+          if (event.preventDefault) event.preventDefault();
+          close("escape");
+          return;
+        }
+        trapFocus(event);
+      };
+      if (doc && typeof doc.addEventListener === "function") doc.addEventListener("keydown", onKeyDown);
+      showSource(state.source);
+      if (ui.previewBtn) ui.previewBtn.disabled = true;
+      if (ui.confirmBtn) ui.confirmBtn.disabled = true;
+    }
+
+    function loadTaskFile(jobInput, pathInput) {
+      var jobId = jobInput && jobInput.value != null ? String(jobInput.value).trim() : "";
+      var path = pathInput && pathInput.value != null ? String(pathInput.value).trim() : "";
+      if (!jobId || !path) {
+        setStatus(t("next.import.modal.task.failed", { message: "任务 ID 与文件路径都必填" }), true);
+        return Promise.resolve({ ok: false, code: "E_FIELDS" });
+      }
+      setStatus(t("next.import.modal.task.loading"), false);
+      var segments = path.split("/").filter(function (part) { return part.length > 0; })
+        .map(function (part) { return encodeURIComponent(part); }).join("/");
+      return Promise.resolve(request("/jobs/" + encodeURIComponent(jobId) + "/files/" + segments, {
+        method: "GET", timeoutMs: 0
+      })).then(function (body) {
+        if (disposed) return { ok: false, code: "E_DISPOSED" };
+        var text = typeof body === "string" ? body : (body && typeof body.content === "string" ? body.content : "");
+        if (!text) {
+          setStatus(t("next.import.modal.task.failed", { message: "响应没有文件内容" }), true);
+          return { ok: false, code: "E_EMPTY" };
+        }
+        setCandidate(candidateFromText(text, path.split("/").pop() || path, "task"));
+        setStatus(t("next.import.modal.preview.choose"), false);
+        return { ok: true };
+      }, function (error) {
+        if (disposed) return { ok: false, code: "E_DISPOSED" };
+        var message = error && error.message ? String(error.message) : String(error);
+        setStatus(t("next.import.modal.task.failed", { message: message }), true);
+        return { ok: false, code: "E_REQUEST", message: message };
+      });
+    }
+
+    build();
+
+    return {
+      close: close,
+      dispose: function () { close("dispose"); },
+      // Test seams (pure reads + explicit actions).
+      _state: function () { return state; },
+      _ui: function () { return ui; },
+      _showSource: showSource,
+      _setText: function (text) {
+        if (ui.textArea) ui.textArea.value = String(text == null ? "" : text);
+        setCandidate(candidateFromText(text, "", "text"));
+        return state.candidate;
+      },
+      _preview: preview,
+      _confirm: confirm,
+      _setCandidateFile: function (file) { noteFile(file); return state.candidate; }
+    };
+  }
+
   window.ACPNextModules = window.ACPNextModules || {};
-  window.ACPNextModules["structure-import"] = { descriptor: { id: "structure-import", interfaceVersion: 1, version: "0.3.0", provides: ["structure.import"], binds: [], hosts: ["acp-web"], supportedInstancing: "single" }, factory: create };
+  window.ACPNextModules["structure-import"] = {
+    descriptor: { id: "structure-import", interfaceVersion: 1, version: "0.4.0", provides: ["structure.import"], binds: [], hosts: ["acp-web"], supportedInstancing: "single" },
+    factory: create,
+    /*
+     * Module-level surface other surfaces consume:
+     *   api.openModal(opts)  — the ONLY application import entry (canvas/viewer);
+     *   api.importSource / api.readIrFact / api.shortDigest — the single closed
+     *   source-kind mapping and IR scalar readers (never re-implemented).
+     */
+    api: {
+      openModal: createImportModal,
+      importSource: importSource,
+      readIrFact: readIrFact,
+      shortDigest: shortDigest
+    }
+  };
 })();
 
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -49812,6 +56382,1356 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
+ACPShell = window.ACPShell;
+ACPView = window.ACPView;
+ACPViewFixtures = window.ACPViewFixtures;
+ACPViewerSlot = window.ACPViewerSlot;
+ACPVisualization = window.ACPVisualization;
+ACPWorkbench = window.ACPWorkbench;
+;
+/* file: js/modules/structure-editor/module.js */
+(function () {
+/*
+ * ACP3 A-PR7 / UI-05a (P2) — structure-editor: the REAL 2D drawing workspace.
+ *
+ * What this module is
+ *   A classic-script ACP chemistry module that owns the 2D EDIT surface. It
+ *   embeds the vendored, fixed Ketcher build (`frontend/js/vendor/ketcher/`,
+ *   v3.21.0, Apache-2.0, local files only — no CDN) inside the research canvas.
+ *   Ketcher is the editor: atoms, bonds, rings/templates, charges, stereo,
+ *   selection, its own undo/redo and zoom, and SMILES/MOL exchange. ACP owns the
+ *   frame around it: the themed paper, the text exchange sidebar and the
+ *   local document state.
+ *
+ * Scientific boundary (frozen, do not "improve"):
+ *   - this file NEVER computes valence, aromaticity, formal charge, molecular
+ *     identity, formulas or conservation. Ketcher/Indigo may show its own
+ *     valence warnings; ACP displays them as the editor's product and never
+ *     re-derives them;
+ *   - the edit document exchanged with the canvas is plain SMILES/MOL TEXT.
+ *     `getDocument()` asks Ketcher for the current text; `setDocument()` hands
+ *     text back. The canvas submits that text to
+ *     `POST /api/v2/chemistry/import` (via the existing facade) and displays the
+ *     server's Chemical IR — no browser-side identity;
+ *   - an XYZ document carries atoms only. It is NOT converted into a 2D sketch
+ *     here; the consuming surfaces say 「二维拓扑未感知」 instead of guessing
+ *     bonds from distances. `setDocument()` therefore refuses xyz with an
+ *     explicit reason.
+ *
+ * Ketcher integration (evidence: vendor/ketcher/README.md)
+ *   The official standalone build exposes `window.ketcher` inside the iframe
+ *   (`onInit: n => globalThis.window.ketcher = n`) with the documented
+ *   `getSmiles() / getMolfile() / setMolecule() / addFragment()` API and an
+ *   `editor` object. Everything is feature-detected: a missing capability
+ *   disables its control with a reason instead of faking it. A load failure or
+ *   a timeout renders an honest unavailable state; the text exchange keeps
+ *   working only as text (never presented as drawing).
+ *
+ * Testability
+ *   `factory(deps)` accepts `deps.ketcher` (an object, a promise or a factory)
+ *   so the module tests run with a deterministic stub in a Node vm sandbox; the
+ *   iframe path is the production default. The frame URL is resolved once from
+ *   `deps.iframeUrl`, then `window.ACP_ENV.assetBase` (injected by the DSH
+ *   adapter, where the plugin serves vendor/ketcher/**), then `deps.ketcherBase`.
+ *   No global is required beyond `window.ACPNextModules`.
+ */
+(function () {
+  "use strict";
+
+  window.ACPNextModules = window.ACPNextModules || {};
+
+  var MODULE_ID = "structure-editor";
+  var KETCHER_VERSION = "3.21.0";
+  var DEFAULT_FRAME_URL = "/js/vendor/ketcher/index.html";
+  /* Path of the Ketcher SPA entry when it is published under a host asset base
+   * (the DSH plugin build copies js/vendor/ketcher/** to <assetBase>/vendor/ketcher/**). */
+  var FRAME_PATH_UNDER_BASE = "/vendor/ketcher/index.html";
+  var READY_TIMEOUT_MS = 45000;
+  var READY_POLL_MS = 200;
+  var UNDO_LIMIT = 40;
+  var THEME_STYLE_ID = "acp-ketcher-theme";
+  var MACRO_BREAKPOINT = 780;
+
+  // Ketcher 3.21 mounts a separate polymer editor with its own toolbars and library.
+  var MACRO_THEME_CSS = `
+@scope (.Ketcher-polymer-editor-root) {
+  :scope {
+    --macro-control: color-mix(in srgb, var(--acp-surface), var(--acp-ink) 5%);
+    --macro-active: color-mix(in srgb, var(--acp-surface), var(--acp-accent) 18%);
+    --macro-hover: color-mix(in srgb, var(--acp-surface), var(--acp-accent) 9%);
+    background: var(--acp-paper) !important;
+    color: var(--acp-ink) !important;
+  }
+
+  :scope > div {
+    background: var(--acp-paper) !important;
+    padding: 10px;
+  }
+
+  :scope > div > div:first-child {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline-end: 0;
+    justify-content: flex-start;
+  }
+
+  :scope > div > div:first-child > div:nth-child(2) {
+    flex: 1 1 0;
+    min-height: 0;
+    background: var(--acp-paper) !important;
+  }
+
+  :scope > div:not(:has([data-testid="show-monomer-library"])) > div:has([data-testid="monomer-library"]) {
+    margin-inline-start: 10px;
+  }
+
+  [data-testid="top-toolbar"],
+  [data-testid="left-toolbar"],
+  [data-testid="monomer-library"] {
+    border: 1px solid var(--acp-border);
+    border-radius: 8px;
+    background: var(--acp-surface) !important;
+    color: var(--acp-ink);
+    box-shadow: none;
+  }
+
+  [data-testid="top-toolbar"] {
+    height: auto;
+    min-height: 38px;
+    min-width: 0;
+    margin-bottom: 8px;
+    padding: 2px 4px;
+    overflow: visible;
+  }
+
+  [data-testid="top-toolbar"] > div {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+
+  [data-testid="top-toolbar"] > div > div,
+  :is([data-testid="top-toolbar"], [data-testid="left-toolbar"]) div:has(> button[data-testid]),
+  [data-testid="left-toolbar"] div:has(> [data-testid$="drop-down-button"]) {
+    background: transparent !important;
+  }
+
+  [data-testid="top-toolbar"] > div > div {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  :is([data-testid="top-toolbar"], [data-testid="left-toolbar"]) :is(hr, [role="separator"]) {
+    border-color: var(--acp-border);
+  }
+
+  :is([data-testid="top-toolbar"], [data-testid="left-toolbar"]) button {
+    color: var(--acp-ink) !important;
+  }
+
+  :is([data-testid="top-toolbar"], [data-testid="left-toolbar"]) button:hover:not(:disabled),
+  [data-testid="monomer-library"] button:hover:not(:disabled) {
+    background-color: var(--macro-hover) !important;
+  }
+
+  :is([data-testid="top-toolbar"], [data-testid="left-toolbar"]) button:is(.active, .MuiButton-contained),
+  [data-testid="monomer-library"] [role="tab"][aria-selected="true"] {
+    background: var(--macro-active) !important;
+    color: var(--acp-accent) !important;
+  }
+
+  [data-testid="top-toolbar"] .MuiButtonGroup-root button {
+    border-color: var(--acp-border);
+  }
+
+  [data-testid="left-toolbar"] button.active { border-color: var(--acp-accent); }
+
+  :is([data-testid="top-toolbar"], [data-testid="left-toolbar"], [data-testid="monomer-library"])
+    :is(svg, svg *):is([fill="#333" i], [fill="#333333" i], [fill="#231f20" i]) {
+    fill: currentColor !important;
+  }
+
+  :is([data-testid="top-toolbar"], [data-testid="left-toolbar"], [data-testid="monomer-library"])
+    svg :is([stroke="#333" i], [stroke="#333333" i], [stroke="#231f20" i]) {
+    stroke: currentColor !important;
+  }
+
+  [data-testid="monomer-library"] {
+    height: 100%;
+    max-width: 100%;
+    min-height: 0;
+  }
+
+  [data-testid="monomer-library"] :has(> [data-testid="monomer-library-input"]) {
+    min-height: 28px;
+    border: 1px solid var(--acp-border);
+    background: var(--macro-control);
+    color: var(--acp-muted);
+  }
+
+  :scope [data-testid="monomer-library"] input[data-testid="monomer-library-input"] {
+    background: transparent !important;
+    color: var(--acp-ink) !important;
+  }
+
+  [data-testid="monomer-library-input"]::placeholder { color: var(--acp-muted); opacity: 1; }
+
+  [data-testid="monomer-library"] [role="tab"] {
+    background: transparent !important;
+    color: var(--acp-muted);
+    border-color: var(--acp-border);
+  }
+
+  [data-testid="monomer-library"] [role="tablist"] { border-bottom: 1px solid var(--acp-border); }
+
+  [data-testid="monomer-library"] [class*="TabPanel-module_tabPanelDiv"],
+  [data-testid="monomer-library"] .first-tab,
+  [data-testid="monomer-library"] .first-tab > div,
+  [data-testid="monomer-library"] .rna-tab--selected::after,
+  [data-testid="monomer-library"] [data-testid="rna-editor-expanded"],
+  [data-testid="monomer-library"] [class*="Accordion-module_accordionDetails"] {
+    background: var(--acp-surface) !important;
+  }
+
+  [data-testid="monomer-library"] :has(> [data-testid^="summary-"]),
+  [data-testid="monomer-library"] [data-testid^="summary-"],
+  [data-testid="monomer-library"] [data-testid^="rna-builder-slot--"],
+  [data-testid="monomer-library"] button:not([role="tab"]) {
+    background: var(--macro-control);
+    color: var(--acp-ink);
+    border-color: var(--acp-border);
+    box-shadow: none;
+  }
+
+  [data-testid="monomer-library"] [data-testid^="summary-"]:hover {
+    background: var(--macro-hover);
+  }
+
+  [data-testid="monomer-library"] :is([data-rna-preset-item-name], div[data-testid]:has(> .star)) {
+    background: var(--macro-control);
+    color: var(--acp-ink);
+    border: 1px solid var(--acp-border);
+    border-radius: 6px;
+    box-shadow: none;
+    font-size: 11px;
+  }
+
+  [data-testid="monomer-library"] :is([data-rna-preset-item-name], div[data-testid]:has(> .star))::after {
+    height: 3px;
+  }
+
+  [data-testid="monomer-library"] :is([data-rna-preset-item-name], div[data-testid]:has(> .star)):hover {
+    outline-color: var(--acp-accent);
+  }
+
+  [data-testid="NewSequencePlusButtonIcon"],
+  [data-testid="show-monomer-library"] {
+    border: 1px solid var(--acp-border);
+    border-radius: 6px;
+    background: var(--macro-control) !important;
+    color: var(--acp-accent) !important;
+    box-shadow: none;
+  }
+
+  [data-testid="ruler-input"] { border-color: var(--acp-border); }
+
+  @media (width > ${MACRO_BREAKPOINT}px) {
+    :scope > div:has([data-testid="show-monomer-library"]) [data-testid="top-toolbar"] {
+      width: calc(100% - 116px);
+    }
+  }
+
+  @media (max-width: ${MACRO_BREAKPOINT}px) {
+    :scope > div {
+      padding: 48px 6px 6px;
+    }
+
+    :scope > div:not(:has([data-testid="show-monomer-library"])) > div:has([data-testid="monomer-library"]) {
+      position: absolute;
+      inset: 6px 6px 6px auto;
+      width: min(266px, calc(100% - 12px));
+      margin: 0;
+      z-index: 12;
+    }
+
+    [data-testid="show-monomer-library"] { top: 6px; right: 6px; pointer-events: auto; }
+
+    [data-testid="top-toolbar"] { width: 100%; }
+
+    [data-testid="monomer-library"] {
+      width: 100%;
+      box-shadow: -10px 0 26px color-mix(in srgb, var(--acp-paper), black 25%);
+    }
+  }
+}
+`;
+
+  var DESCRIPTOR = {
+    id: MODULE_ID,
+    interfaceVersion: 1,
+    version: "0.1.0",
+    provides: ["structure.edit"],
+    binds: [],
+    hosts: ["acp-web"],
+    supportedInstancing: "single",
+    error: { titleKey: "next.editor.errorTitle", messageKey: "next.editor.errorMessage" }
+  };
+
+  // Fallback copy for this module's keys (i18n.js is owned by the shell round;
+  // these literals keep an isolated panel readable until the keys land).
+  var ZH = {
+    "next.editor.action.undo": "撤销",
+    "next.editor.action.redo": "重做",
+    "next.editor.action.clear": "清空",
+    "next.editor.action.zoom_in": "放大",
+    "next.editor.action.zoom_out": "缩小",
+    "next.editor.action.load_text": "载入画布",
+    "next.editor.action.read_text": "从画布读取",
+    "next.editor.state.loading": "正在加载本地 Ketcher 编辑器…",
+    "next.editor.state.ready": "编辑器就绪",
+    "next.editor.state.unavailable": "Ketcher 编辑器未能加载",
+    "next.editor.state.failed": "Ketcher 编辑器报告错误",
+    "next.editor.state.loaded": "已载入文本到画布",
+    "next.editor.state.cleared": "画布已清空",
+    "next.editor.state.zoomed": "已请求缩放：{direction}",
+    "next.editor.state.zoom_unavailable": "缩放由 Ketcher 自带工具栏提供：当前构建没有暴露 zoom 接口，未伪造缩放。",
+    "next.editor.state.no_capability": "{label} 不可用：当前 Ketcher 构建没有暴露该接口。",
+    "next.editor.state.not_ready": "编辑器尚未就绪，操作未执行。",
+    "next.editor.state.no_text": "文本框为空：先粘贴 SMILES 或 MOL 文本。",
+    "next.editor.state.text_refused": "未载入：{reason}",
+    "next.editor.state.xyz_refused": "XYZ 只有原子坐标：二维拓扑未感知，不能载入 2D 画布。请改用 3D 视图查看该几何，或提供 SMILES / MOL。",
+    "next.editor.state.kind_refused": "不支持的文档类型：{format}。二维编辑只交换 SMILES / MOL。",
+    "next.editor.state.read": "已读取 {format}",
+    "next.editor.props.title": "文本交换",
+    "next.editor.props.format": "读取格式",
+    "next.editor.props.exchange": "SMILES / MOL 文本",
+    "next.editor.props.placeholder": "输入 SMILES 或 MOL 文本…",
+    "next.editor.props.collapse": "收起文本交换面板",
+    "next.editor.props.expand": "文本交换",
+    "next.editor.frame.title": "Ketcher 二维分子编辑器",
+    "next.editor.frame.loading": "正在加载分子编辑器…",
+    "next.editor.frame.blocked": "本地 Ketcher 资源不可用：{reason}。二维绘制不可用；下方文本仍可作为纯文本交换，但不声称能绘图。",
+    "next.editor.errorTitle": "二维绘制工作区不可用",
+    "next.editor.errorMessage": "结构编辑器加载失败；请查看控制台。"
+  };
+
+  function create(deps) {
+    deps = deps || {};
+    var disposed = false;
+    var root = null;
+    var ui = null;
+
+    /*
+     * iframe URL resolution (read ONCE per instance; dispose touches no host
+     * state). Priority:
+     *   1. deps.iframeUrl          — explicit seam for tests / alternate builds;
+     *   2. window.ACP_ENV.assetBase — the DSH adapter injects the plugin asset
+     *      route (e.g. "/acp"); build.mjs publishes the Ketcher tree there;
+     *   3. deps.ketcherBase        — host-provided base without ACP_ENV;
+     *   4. DEFAULT_FRAME_URL       — classic same-origin /js/vendor/ketcher.
+     * Ketcher's own ./static/** URLs are relative, so only its entry needs a base.
+     */
+    function hostedAssetBase() {
+      var env = null;
+      try { env = window.ACP_ENV; } catch (error) { env = null; }
+      if (env && typeof env === "object" && typeof env.assetBase === "string" && env.assetBase.replace(/\s+/g, "")) {
+        return env.assetBase;
+      }
+      if (typeof deps.ketcherBase === "string" && deps.ketcherBase.replace(/\s+/g, "")) {
+        return deps.ketcherBase;
+      }
+      return "";
+    }
+
+    function resolveFrameUrl() {
+      if (typeof deps.iframeUrl === "string" && deps.iframeUrl) return deps.iframeUrl;
+      var base = hostedAssetBase().replace(/^\s+|\s+$/g, "");
+      if (!base) return DEFAULT_FRAME_URL;
+      /* Exactly one slash between the host base and the editor path. */
+      var trimmed = base.replace(/\/+$/, "");
+      return (trimmed === "" ? "" : trimmed) + FRAME_PATH_UNDER_BASE;
+    }
+
+    var frameUrl = resolveFrameUrl();
+    var readyTimer = null;
+    var pendingDocument = null;
+    var frameBound = false;
+    var themeBound = false;
+    var themeObserver = null;
+    var themeListener = null;
+    var sizeObserver = null;
+    var macroObserver = null;
+    var macroWrapper = null;
+    var macroNarrow = false;
+    var compact = false;
+    var propsOpen = true;
+    var applyingDocument = false;
+    var editorChangeSubscribed = false;
+
+    /*
+     * Browser state ONLY: the editor phase, the dirty flag, the exchanged
+     * document's format and the capability map Ketcher actually exposed.
+     */
+    var state = {
+      phase: "loading",       // loading | ready | unavailable | failed
+      dirty: false,
+      format: "smiles",
+      exchangeFormat: "smiles",
+      filename: "",
+      status: "",
+      statusIsError: false,
+      error: null,            // {code, message}
+      ketcher: null,
+      capabilities: {},
+      history: [],            // local text snapshots (document exchange only)
+      token: 0
+    };
+
+    /* ── environment helpers ────────────────────────────────────────────── */
+
+    function doc() {
+      if (window.ACPShell && window.ACPShell.env && ACPShell.env.doc) return ACPShell.env.doc();
+      return window.document;
+    }
+
+    function fill(template, vars) {
+      var out = String(template == null ? "" : template);
+      if (!vars) return out;
+      Object.keys(vars).forEach(function (name) {
+        out = out.split("{" + name + "}").join(String(vars[name]));
+      });
+      return out;
+    }
+
+    function t(key, vars) {
+      var shell = window.ACPShell && window.ACPShell.i18n;
+      var value = null;
+      if (shell && typeof shell.t === "function") {
+        var found = shell.t(key);
+        if (found && found !== key) value = found;
+      }
+      if (value == null && Object.prototype.hasOwnProperty.call(ZH, key)) value = ZH[key];
+      if (value == null) value = key;
+      return fill(value, vars);
+    }
+
+    function el(tag, cls, text) {
+      var node = doc().createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function i18nNode(tag, cls, key, vars) {
+      var node = el(tag, cls, t(key, vars));
+      node.setAttribute("data-i18n", key);
+      return node;
+    }
+
+    function setStatus(text, isError) {
+      state.status = text == null ? "" : String(text);
+      state.statusIsError = !!isError;
+      if (ui && ui.status) {
+        var quietReady = !state.statusIsError && state.status === t("next.editor.state.ready");
+        var visibleText = quietReady ? "" : state.status;
+        ui.status.textContent = visibleText;
+        ui.status.hidden = !visibleText;
+        ui.status.className = "acp-se-status" + (isError ? " is-error" : "");
+      }
+      return state.status;
+    }
+
+    function currentTheme() {
+      var d = doc();
+      var html = d && d.documentElement;
+      if (html && typeof html.getAttribute === "function" && html.getAttribute("data-theme") === "light") {
+        return "light";
+      }
+      return "dark";
+    }
+
+    function ketcherThemeCss(theme) {
+      var chrome = [
+        "html, body, #root, .Ketcher-root, [class*='App-module_app'],",
+        "[data-testid='ketcher-canvas'], [class*='StructEditor-module_intermediateCanvas'] {",
+        "  background-color: var(--acp-paper) !important;",
+        "}",
+        "[data-testid='top-toolbar'] {",
+        "  background-color: var(--acp-surface) !important;",
+        "  border-bottom: 1px solid var(--acp-border) !important;",
+        "}",
+        "[data-testid='left-toolbar'] [class*='LeftToolbar-module_groupItem'],",
+        "[data-testid='right-toolbar'] [class*='RightToolbar-module_buttons'],",
+        "[data-testid='bottom-toolbar'] [class*='BottomToolbar-module_group'] {",
+        "  background-color: var(--acp-surface) !important;",
+        "  border: 1px solid var(--acp-border) !important;",
+        "  border-radius: 6px !important;",
+        "  box-shadow: none !important;",
+        "}",
+        "[data-testid='top-toolbar'] button:focus-visible {",
+        "  outline: 2px solid var(--acp-accent); outline-offset: -2px;",
+        "}",
+        "@media (max-width: 780px) {",
+        "  [class*='App-module_top'][data-testid='top-toolbar'] {",
+        "    flex-wrap: wrap; height: auto; max-height: none; padding-inline: 6px;",
+        "  }",
+        "  [class*='App-module_top'][data-testid='top-toolbar'] > div {",
+        "    min-width: 0; height: auto; min-height: 32px; flex-wrap: wrap;",
+        "  }",
+        "  [data-testid='bottom-toolbar'] { height: auto; }",
+        "  [data-testid='bottom-toolbar'] [class*='BottomToolbar-module_group'] {",
+        "    min-width: 0; flex-wrap: wrap;",
+        "  }",
+        "}"
+      ].join("\n");
+      if (theme === "light") {
+        return chrome;
+      }
+      return chrome + "\n" + [
+        "[class*='FloatingTools-module_item'],",
+        "[class*='ToolbarMultiToolItem-module_portal'], [class*='SpecialSymbolsList-module_window'] {",
+        "  background-color: #0F172A !important;",
+        "  border: 1px solid #1E2E48 !important;",
+        "  box-shadow: 0 6px 20px rgba(2, 6, 23, 0.55) !important;",
+        "}",
+        "[data-testid='top-toolbar'] [class*='css-2ssukb'], [class*='GroupedMultiTool-module_group'],",
+        "[class*='LeftToolbar-module_group'], [class*='RightToolbar-module_group'] {",
+        "  border-color: #1E2E48 !important;",
+        "}",
+        "[data-testid='top-toolbar'] button, [class*='ActionButton-module_button'],",
+        "[class*='ToggleButtonGroup-module_button'], [class*='SpecialSymbolsButton-module_textButton'],",
+        "[data-testid='polymer-toggler'], [data-testid='zoom-selector'], [data-testid='zoom-input'],",
+        "[data-testid='dropdown-expand'], [class*='ToolbarMultiToolItem-module_icon'] {",
+        "  color: #CBD5E1 !important;",
+        "  background-color: transparent !important;",
+        "}",
+        "[data-testid='dropdown-expand'], [class*='ToolbarMultiToolItem-module_icon'] {",
+        "  fill: currentColor !important;",
+        "}",
+        "[data-testid='top-toolbar'] svg :is([fill='#333' i], [fill='#333333' i], [fill='#231f20' i]) {",
+        "  fill: currentColor !important;",
+        "}",
+        "[data-testid='top-toolbar'] svg :is([stroke='#333' i], [stroke='#333333' i], [stroke='#231f20' i]) {",
+        "  stroke: currentColor !important;",
+        "}",
+        "[class*='ArrowScroll-module_scroll'], [class*='ArrowScroll-module_upDown'],",
+        "[class*='ArrowScroll-module_button'] {",
+        "  background-color: #0F172A !important;",
+        "  color: #CBD5E1 !important;",
+        "}",
+        "[data-testid='top-toolbar'] button:hover, [class*='ActionButton-module_button']:hover,",
+        "[class*='ToggleButtonGroup-module_button']:hover, [class*='SpecialSymbolsButton-module_textButton']:hover,",
+        "[data-testid='polymer-toggler']:hover, [data-testid='zoom-selector']:hover {",
+        "  background-color: rgba(96, 165, 250, 0.14) !important;",
+        "  color: #60A5FA !important;",
+        "}",
+        "[class*='ActionButton-module_selected'], [class*='ToggleButtonGroup-module_selected'],",
+        "[class*='SpecialSymbolsButton-module_activeTextButton'],",
+        "[data-testid='left-toolbar'] button.active, [data-testid='top-toolbar'] button.active,",
+        "[data-testid='right-toolbar'] button.active {",
+        "  background-color: rgba(59, 130, 246, 0.24) !important;",
+        "  color: #93C5FD !important;",
+        "  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.55) !important;",
+        "}",
+        "[data-testid='top-toolbar'] button[disabled], [class*='ActionButton-module_button'][disabled],",
+        "[class*='ToggleButtonGroup-module_button'][disabled] {",
+        "  opacity: 0.34 !important;",
+        "}",
+        "[data-testid='H-button'], [data-testid='C-button'] { color: #E2ECF8 !important; }",
+        "[data-testid='N-button'] { color: #60A5FA !important; }",
+        "[data-testid='O-button'] { color: #FB7185 !important; }",
+        "[data-testid='S-button'] { color: #FACC15 !important; }",
+        "[data-testid='P-button'] { color: #FB923C !important; }",
+        "[data-testid='F-button'] { color: #86EFAC !important; }",
+        "[data-testid='Cl-button'] { color: #4ADE80 !important; }",
+        "[data-testid='Br-button'] { color: #F87171 !important; }",
+        "[data-testid='I-button'] { color: #C084FC !important; }",
+        "[data-testid='canvas'] :not(rect[class$='Layer'])[stroke='#000000'],",
+        "[data-testid='canvas'] :not(rect[class$='Layer'])[stroke='#000'],",
+        "[data-testid='canvas'] :not(rect[class$='Layer'])[stroke='rgb(0, 0, 0)'],",
+        "[data-testid='canvas'] :not(rect[class$='Layer'])[stroke='rgb(0,0,0)'],",
+        "[data-testid='canvas'] :not(rect[class$='Layer'])[stroke='#333'],",
+        "[data-testid='canvas'] :not(rect[class$='Layer'])[stroke='#333333'],",
+        "[class*='StructEditor-module_intermediateCanvas'] svg :not(rect[class$='Layer'])[stroke='#000000'],",
+        "[class*='StructEditor-module_intermediateCanvas'] svg :not(rect[class$='Layer'])[stroke='#000'] {",
+        "  stroke: #E2ECF8 !important;",
+        "}",
+        "[data-testid='canvas'] :is(path, text, tspan, line, circle, polygon)[fill='#000000'],",
+        "[data-testid='canvas'] :is(path, text, tspan, line, circle, polygon)[fill='#000'],",
+        "[data-testid='canvas'] :is(path, text, tspan, line, circle, polygon)[fill='#333'],",
+        "[data-testid='canvas'] :is(path, text, tspan, line, circle, polygon)[fill='#333333'],",
+        "[class*='StructEditor-module_intermediateCanvas'] svg :is(path, text, tspan, line, circle, polygon)[fill='#000000'],",
+        "[class*='StructEditor-module_intermediateCanvas'] svg :is(path, text, tspan, line, circle, polygon)[fill='#000'] {",
+        "  fill: #E2ECF8 !important;",
+        "}",
+        "[data-testid='canvas'] [fill='#304ff7'] { fill: #60A5FA !important; }",
+        "[data-testid='canvas'] [fill='#ff0d0d'] { fill: #FB7185 !important; }",
+        "[data-testid='canvas'] [fill='#a62929'] { fill: #F87171 !important; }",
+        "[data-testid='canvas'] [fill='#940094'] { fill: #C084FC !important; }",
+        "[data-testid='canvas'] [fill='#c99a19'], [data-testid='canvas'] [fill='#ffaa00'] { fill: #FACC15 !important; }",
+        "[data-testid='canvas'] [fill='#1fc31f'], [data-testid='canvas'] [fill='#008000'], [data-testid='canvas'] [fill='#10b981'] { fill: #4ADE80 !important; }",
+        ".MuiPaper-root, [role='dialog'], [role='menu'], .contexify,",
+        "[class*='InfoPanel-module_infoTooltip'], [class*='Select-module_dropdownList'] .MuiList-root,",
+        "[class*='Dialog-module_'], [class*='InfoModal-module_infoModalWindow'],",
+        "[class*='StructEditor-module_measureLog'] {",
+        "  background-color: #0B1220 !important;",
+        "  color: #E2ECF8 !important;",
+        "  border-color: #2C4164 !important;",
+        "}",
+        "[class*='Atom-module_atomProps'] > header, [class*='Atom-module_atomProps'] > footer,",
+        "[class*='Atom-module_accordionSummaryWrapper'], [class*='Dialog-module_header'] {",
+        "  background-color: #0F172A !important;",
+        "  color: #E2ECF8 !important;",
+        "  border-color: #1E2E48 !important;",
+        "}",
+        "[class*='Atom-module_atomProps'] > div, [class*='Atom-module_accordionDetails'],",
+        "[class*='Atom-module_customQueryWrapper'] {",
+        "  background-color: #0B1220 !important;",
+        "  color: #E2ECF8 !important;",
+        "}",
+        "[class*='Atom-module_accordionSummary'], [class*='Atom-module_accordionDetails'] label,",
+        "[class*='Dialog-module_'] label, [class*='Dialog-module_'] span {",
+        "  color: #CBD5E1 !important;",
+        "}",
+        ".MuiMenuItem-root, .contexify_itemContent {",
+        "  color: #E2ECF8 !important;",
+        "}",
+        ".MuiMenuItem-root:hover, .contexify_item:hover > .contexify_itemContent {",
+        "  background-color: rgba(96, 165, 250, 0.16) !important;",
+        "  color: #93C5FD !important;",
+        "  border-color: #60A5FA !important;",
+        "}",
+        "[class*='Editor-module_editor'] input:not([type='file']),",
+        "[class*='Editor-module_editor'] select,",
+        "[class*='Editor-module_editor'] textarea {",
+        "  background-color: #02050B !important;",
+        "  color: #E2ECF8 !important;",
+        "  border-color: #2C4164 !important;",
+        "}",
+        "::-webkit-scrollbar { width: 6px !important; height: 6px !important; background: transparent !important; }",
+        "::-webkit-scrollbar-thumb { background: #1E2E48 !important; border-radius: 3px !important; }",
+        "::-webkit-scrollbar-thumb:hover { background: #2C4164 !important; }"
+      ].join("\n");
+    }
+
+    function syncFrameTheme(explicitTheme) {
+      var theme = explicitTheme === "light" || explicitTheme === "dark" ? explicitTheme : currentTheme();
+      if (root) root.setAttribute("data-acp-editor-theme", theme);
+      if (!ui || !ui.frame) return false;
+      var fdoc = null;
+      try { fdoc = ui.frame.contentDocument || (ui.frame.contentWindow && ui.frame.contentWindow.document) || null; }
+      catch (error) { fdoc = null; }
+      if (!fdoc || typeof fdoc.createElement !== "function") return false;
+      var target = fdoc.head || fdoc.documentElement || fdoc.body;
+      if (!target) return false;
+      var styleEl = typeof fdoc.getElementById === "function" ? fdoc.getElementById(THEME_STYLE_ID) : null;
+      if (!styleEl) {
+        styleEl = fdoc.createElement("style");
+        styleEl.id = THEME_STYLE_ID;
+        if (typeof styleEl.setAttribute === "function") styleEl.setAttribute("data-acp-ketcher-theme", theme);
+        target.appendChild(styleEl);
+      } else if (typeof styleEl.setAttribute === "function") {
+        styleEl.setAttribute("data-acp-ketcher-theme", theme);
+      }
+      var light = theme === "light";
+      var paperStyle = window.getComputedStyle && window.getComputedStyle(ui.paper);
+      var surfaceStyle = window.getComputedStyle && window.getComputedStyle(ui.props);
+      var borderStyle = window.getComputedStyle && window.getComputedStyle(root);
+      var palette = ":root {" +
+        "color-scheme: " + theme + ";" +
+        "--acp-paper: " + (paperStyle ? paperStyle.backgroundColor : light ? "#fafbfc" : "#070d17") + ";" +
+        "--acp-surface: " + (surfaceStyle ? surfaceStyle.backgroundColor : light ? "#ffffff" : "#0b1220") + ";" +
+        "--acp-border: " + (borderStyle ? borderStyle.borderTopColor : light ? "#cdd7e2" : "#1e2e48") + ";" +
+        "--acp-ink: " + (borderStyle ? borderStyle.color : light ? "#243240" : "#e2ecf8") + ";" +
+        "--acp-muted: " + ((borderStyle && borderStyle.getPropertyValue("--next-fg-secondary").trim()) ||
+          (light ? "#64748b" : "#8ba2be")) + ";" +
+        "--acp-accent: " + ((borderStyle && borderStyle.getPropertyValue("--next-accent").trim()) ||
+          (light ? "#3979ce" : "#60a5fa")) + ";" +
+        "}\n";
+      styleEl.textContent = palette + ketcherThemeCss(theme) + MACRO_THEME_CSS;
+      watchMacroMode(fdoc);
+      return true;
+    }
+
+    function watchMacroMode(fdoc) {
+      if (typeof fdoc.querySelector !== "function" || typeof window.MutationObserver !== "function") return;
+      var editor = fdoc.querySelector("[data-ketcher-editor] > .Ketcher-polymer-editor-root");
+      var wrapper = editor && editor.parentElement;
+      if (!wrapper || macroWrapper === wrapper) return;
+      if (macroObserver) macroObserver.disconnect();
+      macroWrapper = wrapper;
+      macroObserver = new window.MutationObserver(syncPropsLayout);
+      macroObserver.observe(wrapper, { attributes: true, attributeFilter: ["style"] });
+      syncPropsLayout();
+    }
+
+    function bindThemeSync() {
+      if (themeBound) return;
+      themeBound = true;
+      var d = doc();
+      if (d && typeof d.addEventListener === "function") {
+        themeListener = function (ev) {
+          if (disposed) return;
+          var next = ev && ev.detail && ev.detail.theme;
+          syncFrameTheme(next);
+        };
+        d.addEventListener("acp:themechange", themeListener);
+      }
+      var html = d && d.documentElement;
+      if (html && typeof window.MutationObserver === "function") {
+        try {
+          themeObserver = new window.MutationObserver(function () {
+            if (!disposed) syncFrameTheme();
+          });
+          themeObserver.observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+        } catch (error) { themeObserver = null; }
+      }
+    }
+
+    function setPhase(phase, error) {
+      state.phase = phase;
+      state.error = error || null;
+      if (root) {
+        root.setAttribute("data-acp-editor-phase", phase);
+        root.setAttribute("data-acp-editor-error", error && error.code ? String(error.code) : "");
+      }
+      render();
+    }
+
+    function setDirty(value, kind) {
+      var next = !!value;
+      var changed = next !== state.dirty;
+      state.dirty = next;
+      if (root) root.setAttribute("data-acp-editor-dirty", next ? "true" : "false");
+      if (changed && typeof deps.onChange === "function") {
+        try { deps.onChange({ dirty: next, format: state.format, kind: kind || "edit" }); } catch (error) { /* consumer gone */ }
+      }
+      return changed;
+    }
+
+    /* ── Ketcher attachment (iframe default, injectable seam for tests) ── */
+
+    function ketcherFromFrame() {
+      if (!ui || !ui.frame) return null;
+      var win = null;
+      try { win = ui.frame.contentWindow; } catch (error) { win = null; }
+      if (!win) return null;
+      return win.ketcher || null;
+    }
+
+    function resolveInjected(value) {
+      if (value == null) return Promise.resolve(null);
+      try {
+        if (typeof value === "function") value = value(deps);
+        return Promise.resolve(value);
+      } catch (error) {
+        return Promise.reject(error);
+      }
+    }
+
+    function detectCapabilities(api) {
+      var editor = api && api.editor ? api.editor : null;
+      return {
+        getSmiles: !!(api && typeof api.getSmiles === "function"),
+        getMolfile: !!(api && typeof api.getMolfile === "function"),
+        setMolecule: !!(api && typeof api.setMolecule === "function"),
+        undo: !!(editor && typeof editor.undo === "function"),
+        redo: !!(editor && typeof editor.redo === "function"),
+        clear: !!(editor && typeof editor.clear === "function") || !!(api && typeof api.setMolecule === "function"),
+        zoom: !!(editor && typeof editor.zoom === "function")
+      };
+    }
+
+    function attachKetcher(api) {
+      if (disposed) return;
+      if (!api) {
+        setPhase("unavailable", { code: "E_KETCHER_MISSING", message: t("next.editor.frame.blocked", { reason: "window.ketcher 未出现" }) });
+        setStatus(t("next.editor.frame.blocked", { reason: "window.ketcher 未出现" }), true);
+        return;
+      }
+      state.ketcher = api;
+      state.capabilities = detectCapabilities(api);
+      syncFrameTheme();
+      if (!editorChangeSubscribed && api.editor && typeof api.editor.subscribe === "function") {
+        editorChangeSubscribed = true;
+        try {
+          api.editor.subscribe("change", function () {
+            if (!disposed && !applyingDocument) markEdit();
+          });
+        } catch (error) { /* optional live dirty hook */ }
+      }
+      setPhase("ready", null);
+      setStatus(t("next.editor.state.ready"), false);
+      // A document queued while the editor was loading is applied now.
+      if (pendingDocument) {
+        var queued = pendingDocument;
+        pendingDocument = null;
+        applyDocument(queued.text, queued.format, queued.filename, true);
+      }
+    }
+
+    function whenReady() {
+      if (state.ketcher) return Promise.resolve(state.ketcher);
+      if (deps.ketcher !== undefined) {
+        return resolveInjected(deps.ketcher).then(function (api) {
+          if (disposed) return null;
+          attachKetcher(api);
+          return state.ketcher;
+        }).catch(function (error) {
+          if (disposed) return null;
+          setPhase("failed", { code: "E_KETCHER_INIT", message: error && error.message ? error.message : String(error) });
+          setStatus(t("next.editor.frame.blocked", { reason: error && error.message ? error.message : String(error) }), true);
+          return null;
+        });
+      }
+      return new Promise(function (resolve) {
+        var started = Date.now();
+        function poll() {
+          if (disposed) return resolve(null);
+          var api = ketcherFromFrame();
+          if (api) {
+            attachKetcher(api);
+            return resolve(api);
+          }
+          if (Date.now() - started > READY_TIMEOUT_MS) {
+            setPhase("unavailable", { code: "E_KETCHER_TIMEOUT", message: "Ketcher 未在 " + Math.round(READY_TIMEOUT_MS / 1000) + "s 内就绪" });
+            setStatus(t("next.editor.frame.blocked", { reason: "加载超时" }), true);
+            return resolve(null);
+          }
+          readyTimer = (typeof window.setTimeout === "function" ? window.setTimeout : setTimeout)(poll, READY_POLL_MS);
+        }
+        poll();
+      });
+    }
+
+    /* ── document exchange (SMILES / MOL text only) ────────────────────── */
+
+    function normalizeFormat(format) {
+      var value = String(format == null ? "" : format).toLowerCase();
+      if (!value) return "smiles";
+      if (value === "smi" || value === "smiles") return "smiles";
+      if (value === "mol" || value === "molfile" || value === "sdf" || value === "mdl") return "molfile";
+      return value;
+    }
+
+    function assertReady() {
+      if (state.phase !== "ready" || !state.ketcher) {
+        return { ok: false, code: "E_KETCHER_NOT_READY", message: t("next.editor.state.not_ready") };
+      }
+      return null;
+    }
+
+    function call(method, args) {
+      var notReady = assertReady();
+      if (notReady) return Promise.resolve(notReady);
+      var api = state.ketcher;
+      if (!api || typeof api[method] !== "function") {
+        return Promise.resolve({ ok: false, code: "E_KETCHER_API", message: t("next.editor.state.no_capability", { label: method }) });
+      }
+      try {
+        return Promise.resolve(api[method].apply(api, args || [])).then(function (value) {
+          return { ok: true, value: value };
+        }, function (error) {
+          return { ok: false, code: "E_KETCHER_REJECTED", message: error && error.message ? error.message : String(error) };
+        });
+      } catch (error) {
+        return Promise.resolve({ ok: false, code: "E_KETCHER_THROW", message: error && error.message ? error.message : String(error) });
+      }
+    }
+
+    /**
+     * The editor's current document as plain text. SMILES is the default
+     * exchange format; MOL is available for callers that need a molblock.
+     * A missing capability is reported, never approximated.
+     */
+    function getDocument(format) {
+      var fmt = normalizeFormat(format || "smiles");
+      var method = fmt === "molfile" ? "getMolfile" : "getSmiles";
+      return call(method).then(function (result) {
+        if (!result.ok) return result;
+        var text = result.value == null ? "" : String(result.value);
+        return { ok: true, format: fmt, text: text };
+      });
+    }
+
+    /**
+     * Replace the drawing with a SMILES/MOL document. XYZ is refused with the
+     * contract sentence: XYZ carries coordinates, not a perceived 2D topology.
+     */
+    function setDocument(text, format, filename) {
+      var fmt = normalizeFormat(format);
+      var value = String(text == null ? "" : text);
+      if (fmt === "xyz") {
+        setStatus(t("next.editor.state.xyz_refused"), true);
+        return Promise.resolve({ ok: false, code: "E_XYZ_NO_2D", message: t("next.editor.state.xyz_refused") });
+      }
+      if (fmt !== "smiles" && fmt !== "molfile") {
+        var refused = t("next.editor.state.kind_refused", { format: fmt || "unknown" });
+        setStatus(refused, true);
+        return Promise.resolve({ ok: false, code: "E_FORMAT", message: refused });
+      }
+      if (!value.trim()) {
+        setStatus(t("next.editor.state.no_text"), true);
+        return Promise.resolve({ ok: false, code: "E_NO_TEXT", message: t("next.editor.state.no_text") });
+      }
+      var notReady = assertReady();
+      if (notReady) {
+        pendingDocument = { text: value, format: fmt, filename: filename || "" };
+        setStatus(t("next.editor.state.not_ready"), true);
+        return Promise.resolve({ ok: false, code: "E_KETCHER_NOT_READY", queued: true, message: t("next.editor.state.not_ready") });
+      }
+      return applyDocument(value, fmt, filename || "", false);
+    }
+
+    function applyDocument(value, fmt, filename, fromQueue) {
+      applyingDocument = true;
+      return call("setMolecule", [value]).then(function (result) {
+        applyingDocument = false;
+        if (!result.ok) {
+          setStatus(result.message || t("next.editor.state.not_ready"), true);
+          return result;
+        }
+        state.format = fmt;
+        state.exchangeFormat = fmt;
+        state.filename = filename || "";
+        if (ui && ui.text) ui.text.value = value;
+        noteHistory(value);
+        setDirty(true, fromQueue ? "queued-load" : "load");
+        setStatus(t("next.editor.state.loaded"), false);
+        renderProps();
+        return { ok: true, format: fmt, text: value };
+      }, function (error) {
+        applyingDocument = false;
+        return { ok: false, code: "E_KETCHER_THROW", message: error && error.message ? error.message : String(error) };
+      });
+    }
+
+    function noteHistory(text) {
+      var value = String(text == null ? "" : text);
+      if (!value.trim()) return;
+      if (state.history.length && state.history[state.history.length - 1] === value) return;
+      state.history.push(value);
+      if (state.history.length > UNDO_LIMIT) state.history.shift();
+    }
+
+    /** Modeless helpers used by the canvas: textarea round-trip is a fallback. */
+    function loadFromText() {
+      if (!ui || !ui.text) return Promise.resolve({ ok: false, code: "E_NO_UI" });
+      var text = ui.text.value == null ? "" : String(ui.text.value);
+      var fmt = /^\s*$/.test(text) ? "" : (/V2000|V3000/.test(text) ? "molfile" : "smiles");
+      if (!fmt) {
+        setStatus(t("next.editor.state.no_text"), true);
+        return Promise.resolve({ ok: false, code: "E_NO_TEXT" });
+      }
+      // A molblock usually starts with the title line; the V2000/V3000 marker is
+      // the document's own claim, not a re-parse of chemistry.
+      return setDocument(text, fmt, state.filename);
+    }
+
+    function readToText(format) {
+      return getDocument(format).then(function (result) {
+        if (!result.ok) {
+          setStatus(result.message || t("next.editor.state.not_ready"), true);
+          return result;
+        }
+        if (ui && ui.text) ui.text.value = result.text;
+        state.exchangeFormat = result.format;
+        renderProps();
+        setStatus(t("next.editor.state.read", { format: result.format === "molfile" ? "MOL" : "SMILES" }), false);
+        return result;
+      });
+    }
+
+    /* ── toolbar actions ────────────────────────────────────────────────── */
+
+    function markEdit() {
+      setDirty(true, "edit");
+    }
+
+    function runUndo() {
+      var notReady = assertReady();
+      if (notReady) { setStatus(notReady.message, true); return notReady; }
+      var api = state.ketcher;
+      var editor = api && api.editor ? api.editor : null;
+      if (editor && typeof editor.undo === "function") {
+        try { editor.undo(); markEdit(); setStatus(t("next.editor.action.undo"), false); return { ok: true }; }
+        catch (error) { return { ok: false, code: "E_UNDO", message: String(error && error.message || error) }; }
+      }
+      return { ok: false, code: "E_KETCHER_API", message: t("next.editor.state.no_capability", { label: t("next.editor.action.undo") }) };
+    }
+
+    function runRedo() {
+      var notReady = assertReady();
+      if (notReady) { setStatus(notReady.message, true); return notReady; }
+      var editor = state.ketcher && state.ketcher.editor ? state.ketcher.editor : null;
+      if (editor && typeof editor.redo === "function") {
+        try { editor.redo(); markEdit(); setStatus(t("next.editor.action.redo"), false); return { ok: true }; }
+        catch (error) { return { ok: false, code: "E_REDO", message: String(error && error.message || error) }; }
+      }
+      return { ok: false, code: "E_KETCHER_API", message: t("next.editor.state.no_capability", { label: t("next.editor.action.redo") }) };
+    }
+
+    function runClear() {
+      var notReady = assertReady();
+      if (notReady) { setStatus(notReady.message, true); return notReady; }
+      var api = state.ketcher;
+      var editor = api && api.editor ? api.editor : null;
+      try {
+        if (editor && typeof editor.clear === "function") editor.clear();
+        else if (typeof api.setMolecule === "function") api.setMolecule("");
+        else return { ok: false, code: "E_KETCHER_API", message: t("next.editor.state.no_capability", { label: t("next.editor.action.clear") }) };
+      } catch (error) {
+        return { ok: false, code: "E_CLEAR", message: String(error && error.message || error) };
+      }
+      if (ui && ui.text) ui.text.value = "";
+      setDirty(true, "clear");
+      setStatus(t("next.editor.state.cleared"), false);
+      return { ok: true };
+    }
+
+    function runZoom(direction) {
+      var notReady = assertReady();
+      if (notReady) { setStatus(notReady.message, true); return notReady; }
+      var editor = state.ketcher && state.ketcher.editor ? state.ketcher.editor : null;
+      if (!editor || typeof editor.zoom !== "function") {
+        // Honest: Ketcher's own toolbar owns zoom; do not fake it.
+        setStatus(t("next.editor.state.zoom_unavailable"), true);
+        return { ok: false, code: "E_ZOOM_UNAVAILABLE", message: t("next.editor.state.zoom_unavailable") };
+      }
+      try { editor.zoom(direction === "in" ? 1.2 : 1 / 1.2); }
+      catch (error) { return { ok: false, code: "E_ZOOM", message: String(error && error.message || error) }; }
+      setStatus(t("next.editor.state.zoomed", { direction: direction === "in" ? "+" : "−" }), false);
+      return { ok: true };
+    }
+
+    /* ── DOM ───────────────────────────────────────────────────────────── */
+
+    function actionButton(id, labelKey, variant) {
+      var label = t(labelKey);
+      var node = el("button", "acp-se-action" + (variant ? " acp-se-action--" + variant : ""), label);
+      node.type = "button";
+      node.setAttribute("data-acp-editor-action", id);
+      node.setAttribute("data-i18n", labelKey);
+      return node;
+    }
+
+    function build() {
+      root = el("section", "acp-se", null);
+      root.setAttribute("data-acp-structure-editor", "true");
+      root.setAttribute("data-acp-editor-phase", state.phase);
+      root.setAttribute("data-acp-editor-dirty", "false");
+      root.setAttribute("data-acp-editor-error", "");
+
+      var body = el("div", "acp-se-body", null);
+      var paper = el("div", "acp-se-paper", null);
+      paper.setAttribute("role", "region");
+      paper.setAttribute("aria-label", t("next.editor.frame.title"));
+      var frame = doc().createElement("iframe");
+      frame.className = "acp-se-frame";
+      frame.setAttribute("title", t("next.editor.frame.title"));
+      frame.setAttribute("data-acp-editor-frame", "ketcher");
+      frame.setAttribute("src", frameUrl);
+      paper.appendChild(frame);
+      var notice = el("div", "acp-se-paper-notice", t("next.editor.frame.loading", { url: frameUrl }));
+      notice.setAttribute("data-acp-editor-notice", "loading");
+      notice.setAttribute("role", "status");
+      paper.appendChild(notice);
+      body.appendChild(paper);
+
+      var props = el("aside", "acp-se-props", null);
+      props.id = "acp-se-props";
+      props.setAttribute("data-acp-editor-props", "true");
+      props.setAttribute("aria-label", t("next.editor.props.title"));
+      var propsHead = el("div", "acp-se-props-head", null);
+      propsHead.appendChild(i18nNode("h3", "acp-se-props-title", "next.editor.props.title"));
+      var propsClose = el("button", "acp-se-props-close", "×");
+      propsClose.type = "button";
+      propsClose.setAttribute("aria-label", t("next.editor.props.collapse"));
+      propsClose.setAttribute("data-i18n-aria", "next.editor.props.collapse");
+      propsClose.setAttribute("data-i18n-title", "next.editor.props.collapse");
+      propsClose.title = t("next.editor.props.collapse");
+      propsClose.setAttribute("data-acp-editor-action", "props-close");
+      propsHead.appendChild(propsClose);
+      props.appendChild(propsHead);
+
+      var formatTabs = el("div", "acp-se-format-tabs", null);
+      formatTabs.setAttribute("role", "group");
+      formatTabs.setAttribute("aria-label", t("next.editor.props.format"));
+      formatTabs.setAttribute("data-i18n-aria", "next.editor.props.format");
+      var smilesTab = el("button", "acp-se-format-tab", "SMILES");
+      smilesTab.type = "button";
+      smilesTab.setAttribute("data-acp-editor-action", "format-smiles");
+      smilesTab.setAttribute("aria-pressed", "true");
+      var molTab = el("button", "acp-se-format-tab", "MOL");
+      molTab.type = "button";
+      molTab.setAttribute("data-acp-editor-action", "format-mol");
+      molTab.setAttribute("aria-pressed", "false");
+      formatTabs.appendChild(smilesTab);
+      formatTabs.appendChild(molTab);
+      props.appendChild(formatTabs);
+
+      var status = el("p", "acp-se-status", "");
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      status.hidden = true;
+      var text = doc().createElement("textarea");
+      text.id = "acp-se-text";
+      text.className = "acp-se-text";
+      text.setAttribute("data-acp-editor-text", "true");
+      text.setAttribute("spellcheck", "false");
+      text.setAttribute("placeholder", t("next.editor.props.placeholder"));
+      text.setAttribute("data-i18n-ph", "next.editor.props.placeholder");
+      text.setAttribute("aria-label", t("next.editor.props.exchange"));
+      text.setAttribute("data-i18n-aria", "next.editor.props.exchange");
+      props.appendChild(text);
+
+      var exchangeActions = el("div", "acp-se-exchange-actions", null);
+      var loadButton = actionButton("load-text", "next.editor.action.load_text", "primary");
+      var readButton = actionButton("read-text", "next.editor.action.read_text");
+      exchangeActions.appendChild(loadButton);
+      exchangeActions.appendChild(readButton);
+      props.appendChild(exchangeActions);
+      props.appendChild(status);
+      body.appendChild(props);
+      root.appendChild(body);
+
+      var propsToggle = actionButton("props", "next.editor.props.expand");
+      propsToggle.className += " acp-se-props-toggle";
+      propsToggle.setAttribute("aria-controls", props.id);
+      (deps.toolbar || root).appendChild(propsToggle);
+      propsToggle.addEventListener("click", function () { toggleProps(); });
+      props.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+        toggleProps(false);
+      });
+
+      ui = {
+        root: root, paper: paper,
+        frame: frame, notice: notice, props: props, propsClose: propsClose, status: status,
+        smilesTab: smilesTab, molTab: molTab,
+        text: text, propsToggle: propsToggle, loadButton: loadButton, readButton: readButton
+      };
+
+      root.addEventListener("click", function (event) {
+        var node = event && event.target;
+        while (node && node !== root && !(node.getAttribute && node.getAttribute("data-acp-editor-action"))) node = node.parentNode;
+        if (!node || node === root) return;
+        var id = node.getAttribute("data-acp-editor-action");
+        if (node.disabled) return;
+        if (id === "format-smiles" || id === "format-mol") {
+          state.exchangeFormat = id === "format-mol" ? "molfile" : "smiles";
+          renderProps();
+        }
+        else if (id === "load-text") loadFromText();
+        else if (id === "read-text") readToText(state.exchangeFormat);
+        else if (id === "props-close") toggleProps(false);
+      });
+    }
+
+    function renderPropsLayout() {
+      root.setAttribute("data-acp-editor-compact", String(compact));
+      ui.props.hidden = !propsOpen;
+      ui.propsToggle.setAttribute("aria-expanded", String(propsOpen));
+    }
+
+    function syncPropsLayout() {
+      if (!root) return;
+      var width = root.clientWidth;
+      if (!width) {
+        renderPropsLayout();
+        return;
+      }
+      var inMacro = macroWrapper && macroWrapper.style.display !== "none";
+      var nextCompact = width <= 900 || !!inMacro;
+      if (compact !== nextCompact) {
+        compact = nextCompact;
+        if (compact && ui.props.contains(doc().activeElement)) ui.propsToggle.focus();
+        propsOpen = !compact;
+      }
+      renderPropsLayout();
+      var nextMacroNarrow = !!inMacro && ui.frame.clientWidth <= MACRO_BREAKPOINT;
+      if (nextMacroNarrow && !macroNarrow) {
+        var closeLibrary = macroWrapper.querySelector('[data-testid="hide-monomer-library"]');
+        if (closeLibrary && closeLibrary.offsetWidth) closeLibrary.click();
+      }
+      macroNarrow = nextMacroNarrow;
+    }
+
+    function toggleProps(open) {
+      if (!root || !ui) return null;
+      propsOpen = typeof open === "boolean" ? open : !propsOpen;
+      renderPropsLayout();
+      var focus = propsOpen ? ui.propsClose : ui.propsToggle;
+      if (typeof focus.focus === "function") focus.focus();
+      return propsOpen;
+    }
+
+    /* ── rendering ─────────────────────────────────────────────────────── */
+
+    function renderState() {
+      if (!root || !ui) return;
+      root.setAttribute("data-acp-editor-phase", state.phase);
+      var notice = ui.notice;
+      if (!notice) return;
+      if (state.phase === "loading") {
+        notice.hidden = false;
+        notice.setAttribute("data-acp-editor-notice", "loading");
+        notice.textContent = t("next.editor.frame.loading", { url: frameUrl });
+      } else if (state.phase === "unavailable" || state.phase === "failed") {
+        notice.hidden = false;
+        notice.setAttribute("data-acp-editor-notice", "blocked");
+        notice.textContent = t("next.editor.frame.blocked", {
+          reason: state.error && state.error.message ? state.error.message : t("next.editor.state.unavailable")
+        });
+      } else {
+        notice.hidden = true;
+        notice.setAttribute("data-acp-editor-notice", "ready");
+        notice.textContent = "";
+      }
+    }
+
+    function renderProps() {
+      if (!root || !ui) return;
+      var caps = state.capabilities;
+      var ready = state.phase === "ready";
+      var isMol = state.exchangeFormat === "molfile";
+      ui.smilesTab.setAttribute("aria-pressed", String(!isMol));
+      ui.molTab.setAttribute("aria-pressed", String(isMol));
+      ui.smilesTab.disabled = ready && !caps.getSmiles;
+      ui.molTab.disabled = ready && !caps.getMolfile;
+      ui.loadButton.disabled = !ready || !caps.setMolecule;
+      ui.readButton.disabled = !ready || !(isMol ? caps.getMolfile : caps.getSmiles);
+    }
+
+    function render() {
+      renderState();
+      renderProps();
+    }
+
+    /* ── lifecycle ─────────────────────────────────────────────────────── */
+
+    function bindFrame() {
+      if (frameBound || !ui || !ui.frame) return;
+      frameBound = true;
+      if (typeof ui.frame.addEventListener !== "function") return;
+      ui.frame.addEventListener("load", function () {
+        if (!disposed) {
+          syncFrameTheme();
+          whenReady();
+        }
+      });
+    }
+
+    function mount(host) {
+      var target = host || (deps.panel && deps.panel.bodyEl) || doc().createElement("div");
+      if (!target || disposed) return null;
+      build();
+      target.appendChild(root);
+      syncPropsLayout();
+      if (typeof window.ResizeObserver === "function") {
+        sizeObserver = new window.ResizeObserver(syncPropsLayout);
+        sizeObserver.observe(root);
+      }
+      bindThemeSync();
+      syncFrameTheme();
+      bindFrame();
+      render();
+      whenReady();
+      return { ok: true, moduleId: MODULE_ID };
+    }
+
+    function updateContext() {
+      // The editor owns no structure binding of its own: the canvas decides what
+      // is loaded. A project switch must not silently rewrite the drawing.
+    }
+
+    function dispose() {
+      disposed = true;
+      state.token += 1;
+      if (readyTimer && typeof window.clearTimeout === "function") {
+        try { window.clearTimeout(readyTimer); } catch (error) { /* timer already gone */ }
+      }
+      readyTimer = null;
+      if (themeListener) {
+        try { doc().removeEventListener("acp:themechange", themeListener); } catch (error) { /* doc gone */ }
+      }
+      themeListener = null;
+      if (themeObserver && typeof themeObserver.disconnect === "function") {
+        try { themeObserver.disconnect(); } catch (error) { /* observer gone */ }
+      }
+      themeObserver = null;
+      if (sizeObserver) sizeObserver.disconnect();
+      sizeObserver = null;
+      if (macroObserver) macroObserver.disconnect();
+      macroObserver = null;
+      macroWrapper = null;
+      state.ketcher = null;
+      pendingDocument = null;
+      if (deps.toolbar && ui && ui.propsToggle.parentNode === deps.toolbar) {
+        deps.toolbar.removeChild(ui.propsToggle);
+      }
+      if (root && root.parentNode && root.parentNode.removeChild) {
+        try { root.parentNode.removeChild(root); } catch (error) { /* host already gone */ }
+      }
+      ui = null;
+      root = null;
+    }
+
+    return {
+      mount: mount,
+      updateContext: updateContext,
+      suspend: function () { /* the local draft survives a hidden panel */ },
+      resume: function () { render(); },
+      dispose: dispose,
+      // Public exchange API used by research-canvas / tests.
+      getDocument: getDocument,
+      setDocument: setDocument,
+      isDirty: function () { return state.dirty; },
+      markClean: function () { setDirty(false, "clean"); },
+      undo: runUndo,
+      redo: runRedo,
+      clear: runClear,
+      zoom: runZoom,
+      whenReady: whenReady,
+      // Test seams: pure reads plus the explicit actions above.
+      _state: function () { return state; },
+      _ui: function () { return ui; },
+      _status: function () { return state.status; },
+      _capabilities: function () { return state.capabilities; },
+      _setFrameUrl: function (url) { frameUrl = String(url || frameUrl); return frameUrl; },
+      _syncFrameTheme: syncFrameTheme,
+      _toggleProps: toggleProps,
+      _loadFromText: loadFromText,
+      _readToText: readToText
+    };
+  }
+
+  window.ACPNextModules[MODULE_ID] = {
+    descriptor: DESCRIPTOR,
+    factory: create,
+    // Module-level facts other surfaces may cite without instantiating.
+    ketcherVersion: KETCHER_VERSION,
+    iframeUrl: DEFAULT_FRAME_URL
+  };
+})();
+
+}).call(window);
+ACPAdapters = window.ACPAdapters;
+ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
+ACPGeometryStore = window.ACPGeometryStore;
+ACPNetworkCache = window.ACPNetworkCache;
+ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
+ACPNextConfigWorkspace = window.ACPNextConfigWorkspace;
+ACPNextModules = window.ACPNextModules;
+ACPNextPlanPreview = window.ACPNextPlanPreview;
+ACPNextReactionNetwork = window.ACPNextReactionNetwork;
+ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
+ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -49822,28 +57742,36 @@ ACPWorkbench = window.ACPWorkbench;
 /* file: js/modules/research-canvas/module.js */
 (function () {
 /*
- * ACP3 A-PR7 / UI-05a — Research Canvas shell.
+ * ACP3 A-PR7 / UI-05a (P2) — Research Canvas shell: the 2D drawing workspace.
  *
- * Authority: ACP_Frontend_DSH_Pluginization_Plan_20261102.md
- *   §13.16.5  Canvas 外壳接入现有 structure-import: the BROWSER keeps only the
- *             edit document, the undo history, the layout and the dirty flag;
- *             「解析研究内容」 asks the SERVER for the authoritative
- *             import → Chemical IR result and displays it; a project-less draft
- *             stays local (save / export) because the preview API requires a
- *             real project_id and a placeholder id must never be sent; the
- *             object-save protocol (ChemicalDocument) is a C0 open item, so
- *             「保存到项目」/「确认并进入网络」 stay DISABLED with the reason
- *             and the UI never claims the project network was updated;
- *             the semantic confirmation panel is 540px wide (never wider than
- *             the container − 24px), at most 80% tall, with a summary row, a
- *             scrollable diagnostics region and a ≥60px action area; rows
- *             auto-height; closing keeps the draft; a 422 shows the field
- *             locator from `params.where` and a 409 keeps the local edits and
- *             asks for a re-read; unknown values may be KEPT AS HYPOTHESES
- *             (only computations depending on them are blocked) and several
- *             competing hypotheses may coexist — no either/or arbitration.
- *   §13.16.2  the Canvas is the `drawing` surface route, hosting the existing
- *             structure-import panel (no Ketcher, nothing faked).
+ * Authority: docs/reference/next-change/ACP_NEXT_Molecule_Workspace_Implementation_20261203.md
+ *   §4 2D 工作区 / §0 boundaries:
+ *   - the drawing route hosts ONE chemical module — `structure-editor` — which
+ *     owns the real Ketcher canvas (white paper, 44x44 touch toolbar, 320px
+ *     properties sidebar, narrow Drawer). The shell keeps only the edit
+ *     document, its history, the layout and the dirty flag;
+ *   - the edit document is exchanged as plain SMILES / MOL TEXT. The browser
+ *     never recomputes valence, aromaticity or molecular identity: 「解析研究内容」
+ *     delegates the closed parse→source.kind mapping to the structure-import
+ *     module's single implementation, posts to the shipped `/structures/parse`
+ *     seam and then to `POST /api/v2/chemistry/import` through the existing
+ *     facade, and renders the server's IR / diagnostics / provenance as received;
+ *   - a project-less draft stays local: no placeholder project id is ever sent;
+ *   - 「保存到项目」/「确认并进入网络」 stay DISABLED (the ChemicalDocument object
+ *     save protocol is a C0 open item) and the copy says the network was NOT
+ *     updated;
+ *   - imports happen ONLY in the structure-import MODAL (文件 / 粘贴文本 / 任务 /
+ *     RPH-P), preview first, confirm second. Closing the modal keeps the current
+ *     object and draft. An XYZ document carries coordinates only: it is refused
+ *     for the 2D paper with 「二维拓扑未感知」 and offered to the 3D viewer
+ *     instead of guessed into a sketch;
+ *   - the semantic confirmation panel is 540px wide (never wider than the
+ *     container − 24px), at most 80% tall, with a summary row, a scrollable
+ *     diagnostics region and a ≥60px action area; rows auto-height; closing keeps
+ *     the draft; a 422 shows the field locator from `params.where`; a 409 keeps
+ *     the local edits and asks for a re-read; unknown values may be KEPT AS
+ *     HYPOTHESES (only computations depending on them are blocked) and several
+ *     competing hypotheses may coexist — no either/or arbitration.
  *
  * WHAT THIS MODULE DELIBERATELY DOES NOT DO (ANTI-UI-02)
  *   - it never recomputes molecule identity: kind, digest, bonds, index map and
@@ -49854,11 +57782,11 @@ ACPWorkbench = window.ACPWorkbench;
  *     as facts — those rows come from the IR the server built, and an unknown
  *     stays an unknown (`{unknown_reason}`);
  *   - it never calls the preview/import facade without a real project;
- *   - it never writes to the project: 保存到项目 and 确认并进入网络 are disabled
- *     while `ChemicalDocument` is undelivered, and no navigation is performed;
+ *   - it never writes to the project and performs no navigation from the
+ *     disabled actions;
  *   - the closed parse → import `source.kind` mapping is NOT re-implemented
- *     here: it is delegated to the hosted structure-import panel's own
- *     `_importSource` seam, and the IR scalar reader to its `_readIrFact`, so
+ *     here: it is delegated to the registered structure-import module's
+ *     `api.importSource`, and the IR scalar reader to `api.readIrFact`, so
  *     there is exactly one implementation of each.
  */
 (function () {
@@ -49866,8 +57794,8 @@ ACPWorkbench = window.ACPWorkbench;
 
   var MODULE_ID = "research-canvas";
   var DRAFT_KEY = "acp-next-canvas-draft-v1";
-  var HOST_MODULE_ID = "structure-import";
-  var TEXT_INPUT_ID = "acp-structure-import-text";
+  var EDITOR_MODULE_ID = "structure-editor";
+  var IMPORT_MODULE_ID = "structure-import";
   var UNDO_LIMIT = 50;
   // Roles whose unknown value blocks only the computations that depend on it.
   var HYPOTHESIS_ROLES = ["charge", "multiplicity", "mechanism"];
@@ -49875,8 +57803,8 @@ ACPWorkbench = window.ACPWorkbench;
   var DESCRIPTOR = {
     id: MODULE_ID,
     interfaceVersion: 1,
-    version: "0.5.0",
-    provides: ["structure.import", "research.canvas"],
+    version: "0.6.0",
+    provides: ["structure.import", "structure.edit", "research.canvas"],
     binds: [],
     hosts: ["acp-web"],
     supportedInstancing: "single",
@@ -49889,19 +57817,19 @@ ACPWorkbench = window.ACPWorkbench;
     mechanism: "next.confirm.role.mechanism"
   };
 
-  // Fallback copy for the keys this module adds. Every key above already exists
-  // in js/shell/i18n.js (zh-CN + en-US, same batch); this table only keeps an
-  // isolated panel readable.
+  // Fallback copy for the keys this module adds. Every shared key above already
+  // exists in js/shell/i18n.js; this table only keeps an isolated panel readable.
   var ZH = {
-    "next.canvas.kicker": "机理绘图 · 本地草稿",
-    "next.canvas.title": "记录结构与假设",
-    "next.canvas.lead": "导入分子结构，或整理已有计算文件。解析不会启动计算。",
-    "next.canvas.doc.clean": "草稿未修改",
-    "next.canvas.doc.dirty": "草稿已修改（尚未保存到本地）",
+    "next.canvas.kicker": "2D 分子结构 · 绘制工作区",
+    "next.canvas.title": "分子草稿",
+    "next.canvas.lead": "在结构纸上绘制分子；编辑文档以 SMILES / MOL 文本与 ACP 交换。解析不会启动计算，浏览器不重算价态或分子身份。",
+    "next.canvas.doc.clean": "未修改",
+    "next.canvas.doc.dirty": "已修改",
+    "next.canvas.action.import": "导入结构…",
     "next.canvas.action.analyse": "解析研究内容",
     "next.canvas.action.undo": "撤销上一处编辑",
-    "next.canvas.action.save_local": "保存本地草稿",
-    "next.canvas.action.export": "导出草稿",
+    "next.canvas.action.save_local": "保存草稿",
+    "next.canvas.action.export": "导出",
     "next.canvas.action.save_project": "保存到项目",
     "next.canvas.action.confirm_network": "确认并进入网络",
     "next.canvas.state.parsing": "正在由服务端解析结构…",
@@ -49911,14 +57839,21 @@ ACPWorkbench = window.ACPWorkbench;
     "next.canvas.state.exported": "已导出草稿文件。",
     "next.canvas.state.export_failed": "导出失败：当前浏览器不支持下载；草稿仍在编辑器中。",
     "next.canvas.state.kept": "导航前保留了本地草稿。",
+    "next.canvas.state.editor_loading": "正在准备二维编辑工作区…",
+    "next.canvas.state.imported": "已把结构载入二维画布：{format}。修改后请解析研究内容。",
+    "next.canvas.state.import_cancelled": "已关闭导入窗口：当前对象与草稿都保留。",
     "next.canvas.blocked.project": "未选择项目：草稿只保存在本地（保存/导出）。服务端解析与 IR 需要真实的 project_id，界面不会用占位项目发送请求。",
-    "next.canvas.blocked.no_document": "还没有可解析的内容：先粘贴或导入结构。",
+    "next.canvas.blocked.no_document": "还没有可解析的内容：先在画布上绘制，或导入结构。",
     "next.canvas.blocked.save_project": "当前可保存本地草稿或导出；暂不支持将草稿加入网络。",
     "next.canvas.blocked.confirm_network": "草稿尚未加入项目网络，请先保存到本地。",
     "next.canvas.blocked.unavailable": "导入接口不可用：HTTP {status}。草稿仍保存在本地。",
     "next.canvas.blocked.failed": "解析/导入失败：{message}。草稿仍保存在本地。",
-    "next.canvas.blocked.module": "结构导入面板不可用：模块未注册。草稿仍可保存/导出。",
-    "next.canvas.hosted_label": "真实结构导入（现有面板）",
+    "next.canvas.blocked.module": "二维绘制模块未注册：草稿仍可保存/导出，但还没有可用的画布。",
+    "next.canvas.blocked.import_module": "导入模块不可用：structure-import 未注册。",
+    "next.canvas.blocked.editor": "二维编辑器尚未就绪：{reason}。可先保存/导出本地草稿。",
+    "next.canvas.blocked.xyz": "二维拓扑未感知：XYZ 只有原子坐标，未载入 2D 画布。",
+    "next.canvas.state.xyz_3d": "二维拓扑未感知：已把该 XYZ 几何交给 3D 视图。",
+    "next.canvas.hosted_label": "二维绘制工作区（本地 Ketcher）",
     "next.canvas.question": "预置问题：{text}（没有选择路径，也没有预填机理）",
     "next.canvas.reasons_title": "为什么这两个动作是禁用的",
     "next.confirm.title": "语义确认",
@@ -49955,33 +57890,33 @@ ACPWorkbench = window.ACPWorkbench;
     "next.confirm.action.kept": "已关闭确认面板：草稿仍然保留。",
     "next.confirm.readonly": "保存接口尚未交付：这里只显示服务端的只读结果。",
     "next.confirm.not_updated": "项目网络没有被更新。",
-    "next.canvas.errorTitle": "机理绘图外壳不可用",
-    "next.canvas.errorMessage": "研究绘图外壳加载失败；请查看控制台。"
+    "next.canvas.errorTitle": "二维绘制工作区不可用",
+    "next.canvas.errorMessage": "研究绘图工作区加载失败；请查看控制台。"
   };
 
   function create(deps) {
     deps = deps || {};
     var disposed = false;
-    var generation = 0;
     var root = null;
     var ui = { actions: [] };
     var docRef = null;
-    var hosted = null;
-    var hostedHostEl = null;
+    var editor = null;
+    var editorHostEl = null;
     var unregisterDirty = null;
-    var lastProjectId = null;
+    var syncing = null;
 
     /*
-     * Browser state ONLY: the edit document, its undo history, the layout and
-     * the dirty flag. `result` is the server's receipt (displayed, never
-     * recomputed) and `error` is a transport/server answer.
+     * Browser state ONLY: the edit document (a mirror of the editor's exported
+     * text), its history, the layout and the dirty flag. `result` is the
+     * server's receipt (displayed, never recomputed) and `error` is a
+     * transport/server answer.
      */
     var state = {
       projectId: "",
       questionRef: null,
       document: "",
+      format: "smiles",
       filename: "",
-      format: "",
       parseInfo: null,        // {formula, atomCount} exactly as the parse reported
       undo: [],
       dirty: false,
@@ -49995,6 +57930,8 @@ ACPWorkbench = window.ACPWorkbench;
       status: "",
       statusKey: null,
       lastAction: null,
+      editorReady: false,
+      editorError: null,
       token: 0
     };
 
@@ -50092,116 +58029,151 @@ ACPWorkbench = window.ACPWorkbench;
       return env && env.storage ? env.storage : null;
     }
 
-    /* ── the hosted structure-import panel ──────────────────────────────── */
-
-    function hostModule() {
+    function moduleEntry(id) {
       var table = window.ACPNextModules;
-      var entry = table && table[HOST_MODULE_ID];
+      var entry = table && table[id];
       return entry && typeof entry.factory === "function" ? entry : null;
     }
 
-    /**
-     * The edit document lives in the hosted panel's textarea — the canvas keeps
-     * a mirror for the dirty flag and the undo history, and reads the live value
-     * again at action time so a keystroke can never be lost.
-     */
-    function readTextInput() {
-      var d = doc();
-      var input = d && d.getElementById ? d.getElementById(TEXT_INPUT_ID) : null;
-      return input && typeof input.value === "string" ? input.value : null;
-    }
+    /* ── the structure-import module's single source/IR implementation ──── */
 
-    function currentDocument() {
-      var live = readTextInput();
-      if (live != null) return live;
-      return state.document || "";
-    }
-
-    function hasDraft() { return !!String(currentDocument()).trim(); }
-
-    function noteDocument(text) {
-      var next = String(text == null ? "" : text);
-      if (next === state.document) return false;
-      state.undo.push({ text: state.document, at: Date.now() });
-      if (state.undo.length > UNDO_LIMIT) state.undo.shift();
-      state.document = next;
-      state.dirty = true;
-      renderBar();
-      return true;
-    }
-
-    function undoDocument() {
-      if (!state.undo.length) return { ok: false, code: "E_NO_HISTORY" };
-      var previous = state.undo.pop();
-      state.document = previous.text;
-      var input = doc().getElementById ? doc().getElementById(TEXT_INPUT_ID) : null;
-      if (input) input.value = previous.text;
-      state.dirty = true;
-      renderBar();
-      return { ok: true, text: previous.text, remaining: state.undo.length };
-    }
-
-    /** Mount the real import panel. Without it the canvas still saves/exports. */
-    function mountHosted() {
-      if (hosted || !ui.host) return hosted;
-      var entry = hostModule();
-      if (!entry) {
-        state.statusKey = "next.canvas.blocked.module";
-        setStatus(t("next.canvas.blocked.module"));
-        return null;
-      }
-      try {
-        hosted = entry.factory({
-          context: deps.context || (window.ACPShell && ACPShell.context) || null,
-          i18n: deps.i18n || (window.ACPShell && ACPShell.i18n) || null,
-          request: deps.request || undefined,
-          commands: commands()
-        });
-        if (hosted && typeof hosted.mount === "function") hosted.mount(ui.host);
-      } catch (error) {
-        hosted = null;
-        setStatus(t("next.canvas.blocked.module"));
-        return null;
-      }
-      applyHostedContext();
-      bindHostedInput();
-      return hosted;
-    }
-
-    function applyHostedContext() {
-      if (!hosted || typeof hosted.updateContext !== "function") return;
-      try {
-        hosted.updateContext({ projectId: state.projectId || null, structureRef: null, taskRef: null });
-      } catch (error) { /* the panel is gone; the draft is unaffected */ }
-    }
-
-    function bindHostedInput() {
-      var input = doc().getElementById ? doc().getElementById(TEXT_INPUT_ID) : null;
-      if (!input || typeof input.addEventListener !== "function" || input.__acpCanvasBound) return;
-      input.__acpCanvasBound = true;
-      input.addEventListener("input", function () { noteDocument(input.value); });
-      input.addEventListener("change", function () { noteDocument(input.value); });
+    function importBridge() {
+      var entry = moduleEntry(IMPORT_MODULE_ID);
+      return entry && entry.api ? entry.api : null;
     }
 
     /** The closed parse → import `source.kind` mapping: ONE implementation. */
     function importSource(asset, inputText, detectedFormat) {
-      if (hosted && typeof hosted._importSource === "function") {
-        return hosted._importSource(asset, inputText, detectedFormat);
+      var bridge = importBridge();
+      if (bridge && typeof bridge.importSource === "function") {
+        return bridge.importSource(asset, inputText, detectedFormat);
       }
-      // No hosted panel: the mapping is NOT re-implemented here (that would be
+      // No import module: the mapping is NOT re-implemented here (that would be
       // a second closed-kind authority). The canvas reports it as unavailable.
       return { ok: false, reason: "module-missing" };
     }
 
     /** One IR scalar in the frozen integer-or-unknown shape — the panel's reader. */
     function readFact(value) {
-      if (hosted && typeof hosted._readIrFact === "function") return hosted._readIrFact(value);
+      var bridge = importBridge();
+      if (bridge && typeof bridge.readIrFact === "function") return bridge.readIrFact(value);
       return { state: "missing", text: t("next.ir.missing"), value: null };
     }
 
     function shortDigest(digest) {
-      if (hosted && typeof hosted._shortDigest === "function") return hosted._shortDigest(digest);
+      var bridge = importBridge();
+      if (bridge && typeof bridge.shortDigest === "function") return bridge.shortDigest(digest);
       return String(digest == null ? "" : digest);
+    }
+
+    /* ── the 2D editor (real Ketcher workspace) ─────────────────────────── */
+
+    function mountEditor() {
+      if (editor || !ui.host || disposed) return editor;
+      var entry = moduleEntry(EDITOR_MODULE_ID);
+      if (!entry) {
+        state.editorError = "module-missing";
+        state.phase = "blocked";
+        setStatus(t("next.canvas.blocked.module"));
+        renderBar();
+        return null;
+      }
+      try {
+        editor = entry.factory({
+          context: deps.context || (window.ACPShell && ACPShell.context) || null,
+          i18n: deps.i18n || (window.ACPShell && ACPShell.i18n) || null,
+          request: deps.request || undefined,
+          commands: commands(),
+          ketcher: deps.ketcher,
+          toolbar: ui.toolbar,
+          onChange: onEditorChange
+        });
+        if (editor && typeof editor.mount === "function") editor.mount(ui.host);
+      } catch (error) {
+        editor = null;
+        state.editorError = error && error.message ? String(error.message) : String(error);
+        state.phase = "blocked";
+        setStatus(t("next.canvas.blocked.editor", { reason: state.editorError }));
+        renderBar();
+        return null;
+      }
+      state.editorReady = true;
+      state.editorError = null;
+      // Mount succeeded: the editor reports its own ready state, so the
+      // pre-mount "准备二维编辑工作区…" line is stale. Clear it; never leave a
+      // loading sentence under a ready canvas.
+      if (state.phase === "idle") setStatus("");
+      renderBar();
+      return editor;
+    }
+
+    function onEditorChange(info) {
+      if (disposed) return;
+      state.dirty = true;
+      state.phase = state.phase === "ready" ? "ready" : state.phase;
+      var format = info && info.format ? String(info.format) : state.format;
+      state.format = format === "molfile" ? "molfile" : "smiles";
+      renderBar();
+      // Snapshot the exchanged text for the local draft mirror and history. The
+      // export is async (Ketcher), so a stale result is dropped by the token.
+      syncEditorDocument({ kind: info && info.kind ? info.kind : "edit" });
+    }
+
+    function syncEditorDocument(options) {
+      if (!editor || typeof editor.getDocument !== "function") return Promise.resolve({ ok: false, code: "E_NO_EDITOR" });
+      var format = state.format === "molfile" ? "molfile" : "smiles";
+      var promise;
+      try {
+        promise = Promise.resolve(editor.getDocument(format));
+      } catch (error) {
+        return Promise.resolve({ ok: false, code: "E_EDITOR_THROW", message: String(error && error.message || error) });
+      }
+      return promise.then(function (result) {
+        if (disposed || !result || result.ok !== true) return result || { ok: false };
+        applyEditorDocument(result, options);
+        return result;
+      });
+    }
+
+    function applyEditorDocument(result, options) {
+      var text = String(result.text == null ? "" : result.text);
+      var format = result.format === "molfile" ? "molfile" : "smiles";
+      if (text === state.document && format === state.format) return false;
+      state.undo.push({ text: state.document, format: state.format, at: Date.now() });
+      if (state.undo.length > UNDO_LIMIT) state.undo.shift();
+      state.document = text;
+      state.format = format;
+      state.dirty = true;
+      renderBar();
+      return true;
+    }
+
+    function hasDraft() {
+      return !!String(state.document || "").trim() || state.dirty;
+    }
+
+    function currentDocument() { return state.document; }
+
+    /** Undo: the editor owns drawing undo; the document history is the fallback. */
+    function undoDocument() {
+      if (editor && typeof editor.undo === "function") {
+        var result = editor.undo();
+        if (result && result.ok) {
+          syncEditorDocument({ kind: "undo" });
+          renderBar();
+          return { ok: true, via: "editor" };
+        }
+      }
+      if (!state.undo.length) return { ok: false, code: "E_NO_HISTORY" };
+      var previous = state.undo.pop();
+      state.document = previous.text;
+      state.format = previous.format;
+      if (editor && typeof editor.setDocument === "function") {
+        try { editor.setDocument(previous.text, previous.format); } catch (error) { /* editor gone */ }
+      }
+      state.dirty = true;
+      renderBar();
+      return { ok: true, via: "history", text: previous.text, remaining: state.undo.length };
     }
 
     /* ── status line ────────────────────────────────────────────────────── */
@@ -50220,91 +58192,102 @@ ACPWorkbench = window.ACPWorkbench;
 
     /**
      * 「解析研究内容」. SERVER authority only:
-     *   POST /structures/parse  (the same seam structure-import uses)
-     *   → the hosted panel's `_importSource` maps the document to the closed
-     *     `source.kind`
-     *   → POST /api/v2/chemistry/import via the existing facade
-     * A project-less draft never reaches the second call: no placeholder
-     * project id is ever sent.
+     *   1. the editor exports its current SMILES/MOL text (the browser's edit
+     *      document — no chemistry is derived from it here);
+     *   2. POST /structures/parse (the same seam structure-import uses);
+     *   3. the structure-import module's `importSource` maps the document to the
+     *      closed `source.kind`;
+     *   4. POST /api/v2/chemistry/import via the existing facade.
+     * A project-less draft never reaches step 2: no placeholder id is sent.
      */
     function analyse() {
       if (disposed) return Promise.resolve({ ok: false, code: "E_DISPOSED" });
-      var text = String(currentDocument() || "");
-      noteDocument(text);
-      if (!text.trim()) {
-        state.phase = "blocked";
-        state.lastAction = "analyse-blocked-empty";
-        setStatus(t("next.canvas.blocked.no_document"));
-        renderBar();
-        return Promise.resolve({ ok: false, code: "E_NO_DOCUMENT" });
-      }
-      if (!state.projectId) {
-        // Draft-only path: no project, no preview call, no invented id.
-        state.phase = "blocked";
-        state.lastAction = "analyse-blocked-project";
-        setStatus(t("next.canvas.blocked.project"));
-        renderBar();
-        return Promise.resolve({ ok: false, code: "E_PROJECT" });
-      }
-      var run = importApi();
-      if (!run) {
-        state.phase = "failed";
-        setStatus(t("next.canvas.blocked.module"));
-        renderBar();
-        return Promise.resolve({ ok: false, code: "E_CLIENT" });
-      }
-      state.error = null;
-      state.unavailable = null;
-      state.phase = "parsing";
-      state.lastAction = "analyse";
-      setStatus(t("next.canvas.state.parsing"));
-      renderBar();
       var token = state.token + 1;
       state.token = token;
-      return Promise.resolve(request("/structures/parse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text, format: "auto", filename: state.filename || "" }),
-        timeoutMs: 0
-      })).then(function (body) {
+      var fetchDoc = editor && typeof editor.getDocument === "function"
+        ? Promise.resolve(editor.getDocument(state.format)).then(function (result) {
+          if (result && result.ok) applyEditorDocument(result, { kind: "analyse" });
+          return result;
+        })
+        : Promise.resolve({ ok: false, code: "E_NO_EDITOR" });
+      return fetchDoc.then(function (exported) {
         if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
-        var asset = body && Array.isArray(body.structures) && body.structures.length ? body.structures[0] : null;
-        if (!asset || !asset.xyz) {
-          state.phase = "failed";
-          setStatus(t("next.canvas.blocked.failed", { message: firstError(body) || t("next.ir.blocked.unknown") }));
+        var text = String(currentDocument() || "");
+        if (!text.trim()) {
+          state.phase = "blocked";
+          state.lastAction = "analyse-blocked-empty";
+          setStatus(t("next.canvas.blocked.no_document"));
           renderBar();
-          return { ok: false, code: "E_PARSE" };
+          return { ok: false, code: "E_NO_DOCUMENT" };
         }
-        state.format = typeof body.detected_format === "string" ? body.detected_format : "";
-        state.parseInfo = { formula: asset.formula || null, atomCount: asset.atom_count == null ? null : asset.atom_count };
-        var source = importSource(asset, text, state.format);
-        if (!source.ok) {
-          state.phase = "failed";
-          setStatus(t("next.canvas.blocked.failed", {
-            message: source.reason === "format"
-              ? fill(t("next.ir.blocked.format"), { format: source.format || "unknown" })
-              : t("next.ir.blocked.input")
-          }));
+        if (!state.projectId) {
+          // Draft-only path: no project, no preview call, no invented id.
+          state.phase = "blocked";
+          state.lastAction = "analyse-blocked-project";
+          setStatus(t("next.canvas.blocked.project"));
           renderBar();
-          return { ok: false, code: "E_IMPORT_SOURCE" };
+          return { ok: false, code: "E_PROJECT" };
         }
-        state.phase = "importing";
-        setStatus(t("next.canvas.state.importing"));
+        var run = importApi();
+        if (!run) {
+          state.phase = "failed";
+          setStatus(t("next.canvas.blocked.module"));
+          renderBar();
+          return { ok: false, code: "E_CLIENT" };
+        }
+        state.error = null;
+        state.unavailable = null;
+        state.phase = "parsing";
+        state.lastAction = "analyse";
+        setStatus(t("next.canvas.state.parsing"));
         renderBar();
-        // charge / multiplicity are sent as null: the parse response's 0/1 are
-        // silent defaults, and only the server may state them.
-        return run({
-          projectId: state.projectId,
-          source: { kind: source.kind, value: source.value, relativePath: null, charge: null, multiplicity: null },
-          formatHint: null
+        var format = state.format === "molfile" ? "molfile" : "smiles";
+        return Promise.resolve(request("/structures/parse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: text, format: "auto", filename: state.filename || "" }),
+          timeoutMs: 0
+        })).then(function (body) {
+          if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
+          var asset = body && Array.isArray(body.structures) && body.structures.length ? body.structures[0] : null;
+          if (!asset || !asset.xyz) {
+            state.phase = "failed";
+            setStatus(t("next.canvas.blocked.failed", { message: firstError(body) || t("next.ir.blocked.unknown") }));
+            renderBar();
+            return { ok: false, code: "E_PARSE" };
+          }
+          state.format = typeof body.detected_format === "string" && body.detected_format
+            ? String(body.detected_format).toLowerCase() : format;
+          state.parseInfo = { formula: asset.formula || null, atomCount: asset.atom_count == null ? null : asset.atom_count };
+          var source = importSource(asset, text, state.format);
+          if (!source.ok) {
+            state.phase = "failed";
+            setStatus(t("next.canvas.blocked.failed", {
+              message: source.reason === "format"
+                ? fill(t("next.ir.blocked.format"), { format: source.format || "unknown" })
+                : t("next.ir.blocked.input")
+            }));
+            renderBar();
+            return { ok: false, code: "E_IMPORT_SOURCE" };
+          }
+          state.phase = "importing";
+          setStatus(t("next.canvas.state.importing"));
+          renderBar();
+          // charge / multiplicity are sent as null: the parse response's 0/1 are
+          // silent defaults, and only the server may state them.
+          return run({
+            projectId: state.projectId,
+            source: { kind: source.kind, value: source.value, relativePath: null, charge: null, multiplicity: null },
+            formatHint: null
+          });
+        }).then(function (result) {
+          if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
+          if (!result || result.ok === false) return result;
+          return applyImport(result, token);
+        }).catch(function (error) {
+          if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
+          return applyServerError(error);
         });
-      }).then(function (result) {
-        if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
-        if (!result || result.ok === false) return result;
-        return applyImport(result, token);
-      }).catch(function (error) {
-        if (disposed || token !== state.token) return { ok: false, code: "E_STALE" };
-        return applyServerError(error);
       });
     }
 
@@ -50411,6 +58394,85 @@ ACPWorkbench = window.ACPWorkbench;
       return { ok: false, code: state.error.code || "E_SERVER", status: state.error.status, error: state.error };
     }
 
+    /* ── import modal (file / text / task / RPH-P, preview then confirm) ── */
+
+    function openImportModal() {
+      var bridge = importBridge();
+      if (!bridge || typeof bridge.openModal !== "function") {
+        state.phase = "blocked";
+        setStatus(t("next.canvas.blocked.import_module"));
+        return { ok: false, code: "E_NO_IMPORT_MODULE" };
+      }
+      if (typeof deps.importModal === "function") {
+        // Test seam: a deterministic modal double.
+        var doubled = deps.importModal({ onConfirm: onModalConfirm, onClose: onModalClose });
+        return { ok: !!doubled, modal: doubled };
+      }
+      var modal = bridge.openModal({
+        request: request,
+        context: deps.context || (window.ACPShell && ACPShell.context) || null,
+        triggerEl: ui.importButton || null,
+        onConfirm: onModalConfirm,
+        onClose: onModalClose
+      });
+      return { ok: true, modal: modal };
+    }
+
+    /** The modal never writes: confirming hands a candidate to the canvas. */
+    function onModalConfirm(ref) {
+      if (disposed || !ref) return { ok: false, code: "E_NO_REF" };
+      var format = String(ref.format || ref.detection || "auto").toLowerCase();
+      var content = String(ref.content == null ? "" : ref.content);
+      var asset = ref.asset && typeof ref.asset === "object" ? ref.asset : {};
+      if (!content.trim()) {
+        setStatus(t("next.canvas.blocked.no_document"));
+        return { ok: false, code: "E_NO_CONTENT" };
+      }
+      if (format === "xyz" || (!asset.molfile && format !== "smiles" && format !== "smi" && format !== "mol" && format !== "sdf" && format !== "molfile")) {
+        if (format === "xyz") {
+          // XYZ is coordinates only. Never sketch it: route to the 3D viewer.
+          setStatus(t("next.canvas.state.xyz_3d"));
+          var cmds = commands();
+          if (cmds && typeof cmds.openStructure === "function" && asset.xyz) {
+            try { cmds.openStructure({ kind: "inline-xyz", text: String(asset.xyz), source: "structure-import-modal" }); } catch (error) { /* command unavailable */ }
+          }
+          return { ok: false, code: "E_XYZ_NO_2D", reason: t("next.canvas.blocked.xyz") };
+        }
+      }
+      var editorFormat = /^mol|sdf/.test(format) || asset.molfile ? "molfile" : "smiles";
+      if (!editor || typeof editor.setDocument !== "function") {
+        setStatus(t("next.canvas.blocked.module"));
+        return { ok: false, code: "E_NO_EDITOR" };
+      }
+      state.filename = ref.filename || "";
+      var loaded;
+      try {
+        loaded = Promise.resolve(editor.setDocument(content, editorFormat, state.filename));
+      } catch (error) {
+        loaded = Promise.resolve({ ok: false, code: "E_EDITOR_THROW", message: String(error && error.message || error) });
+      }
+      return loaded.then(function (result) {
+        if (disposed) return { ok: false, code: "E_DISPOSED" };
+        if (!result || result.ok !== true) {
+          setStatus(result && result.message ? String(result.message) : t("next.canvas.blocked.no_document"));
+          return result || { ok: false };
+        }
+        state.dirty = true;
+        state.format = editorFormat;
+        setStatus(t("next.canvas.state.imported", { format: editorFormat === "molfile" ? "MOL" : "SMILES" }));
+        renderBar();
+        return { ok: true, format: editorFormat };
+      });
+    }
+
+    function onModalClose(info) {
+      if (disposed) return;
+      // Closing NEVER replaces the current object or the draft.
+      setStatus(t("next.canvas.state.import_cancelled"));
+      renderBar();
+      return { ok: true, kept: true, reason: info && info.reason ? info.reason : "cancel" };
+    }
+
     /* ── hypotheses (unknown values may be KEPT, never arbitrated) ──────── */
 
     function addHypothesis(role, value) {
@@ -50456,43 +58518,56 @@ ACPWorkbench = window.ACPWorkbench;
 
     /* ── draft-only actions ─────────────────────────────────────────────── */
 
-    function saveLocalDraft() {
-      var text = currentDocument();
-      noteDocument(text);
-      state.dirty = false;
-      var store = storage();
-      var saved = false;
-      if (store && typeof store.set === "function") {
-        store.set(DRAFT_KEY, JSON.stringify({
-          text: text,
-          format: state.format || "",
-          filename: state.filename || "",
-          savedAt: Date.now(),
-          source: "research-canvas"
-        }));
-        saved = true;
+    function exportDocument() {
+      if (editor && typeof editor.getDocument === "function") {
+        var format = state.format === "molfile" ? "molfile" : "smiles";
+        return Promise.resolve(editor.getDocument(format)).then(function (result) {
+          if (result && result.ok) applyEditorDocument(result, { kind: "export" });
+          return result || { ok: false };
+        });
       }
-      setStatus(t("next.canvas.state.saved"));
-      renderBar();
-      return { ok: true, saved: saved, draftOnly: true, networkUpdated: false };
+      return Promise.resolve({ ok: false, code: "E_NO_EDITOR" });
+    }
+
+    function saveLocalDraft() {
+      return exportDocument().then(function () {
+        var text = currentDocument();
+        state.dirty = false;
+        var store = storage();
+        var saved = false;
+        if (store && typeof store.set === "function") {
+          store.set(DRAFT_KEY, JSON.stringify({
+            text: text,
+            format: state.format || "",
+            filename: state.filename || "",
+            savedAt: Date.now(),
+            source: "research-canvas"
+          }));
+          saved = true;
+        }
+        setStatus(t("next.canvas.state.saved"));
+        renderBar();
+        return { ok: true, saved: saved, draftOnly: true, networkUpdated: false };
+      });
     }
 
     function exportDraft() {
-      var text = currentDocument();
-      noteDocument(text);
-      var ok = false;
-      try {
-        var d = doc();
-        var anchor = d.createElement("a");
-        anchor.setAttribute("href", "data:text/plain;charset=utf-8," + encodeURIComponent(text));
-        anchor.setAttribute("download", draftFilename());
-        if (typeof anchor.click === "function") { anchor.click(); ok = true; }
-      } catch (error) {
-        ok = false;
-      }
-      setStatus(ok ? t("next.canvas.state.exported") : t("next.canvas.state.export_failed"));
-      renderBar();
-      return { ok: ok, draftOnly: true };
+      return exportDocument().then(function () {
+        var text = currentDocument();
+        var ok = false;
+        try {
+          var d = doc();
+          var anchor = d.createElement("a");
+          anchor.setAttribute("href", "data:text/plain;charset=utf-8," + encodeURIComponent(text));
+          anchor.setAttribute("download", draftFilename());
+          if (typeof anchor.click === "function") { anchor.click(); ok = true; }
+        } catch (error) {
+          ok = false;
+        }
+        setStatus(ok ? t("next.canvas.state.exported") : t("next.canvas.state.export_failed"));
+        renderBar();
+        return { ok: ok, draftOnly: true };
+      });
     }
 
     function draftFilename() {
@@ -50551,13 +58626,18 @@ ACPWorkbench = window.ACPWorkbench;
 
       var bar = el("div", "acp-canvas-bar", null);
       var head = el("div", "acp-canvas-head", null);
-      head.appendChild(i18nNode("p", "acp-canvas-kicker", "next.canvas.kicker"));
-      head.appendChild(i18nNode("h2", "acp-canvas-title", "next.canvas.title"));
-      head.appendChild(i18nNode("p", "acp-canvas-lead", "next.canvas.lead"));
+      var heading = el("div", "acp-canvas-heading", null);
+      heading.appendChild(i18nNode("h2", "acp-canvas-title", "next.canvas.title"));
+      var docState = el("p", "acp-canvas-doc-state", "");
+      docState.setAttribute("role", "status");
+      docState.setAttribute("aria-live", "polite");
+      heading.appendChild(docState);
+      head.appendChild(heading);
 
       var actions = el("div", "acp-canvas-actions", null);
       actions.setAttribute("role", "group");
-      actions.appendChild(actionButton("analyse", "next.canvas.action.analyse", "primary"));
+      actions.appendChild(actionButton("import", "next.canvas.action.import", "primary"));
+      actions.appendChild(actionButton("analyse", "next.canvas.action.analyse", "secondary"));
       actions.appendChild(actionButton("undo", "next.canvas.action.undo", "ghost"));
       actions.appendChild(actionButton("save-local", "next.canvas.action.save_local", "secondary"));
       actions.appendChild(actionButton("export", "next.canvas.action.export", "secondary"));
@@ -50565,11 +58645,6 @@ ACPWorkbench = window.ACPWorkbench;
       actions.appendChild(actionButton("save-project", "next.canvas.action.save_project", "secondary", "acp-canvas-reason-save"));
       actions.appendChild(actionButton("confirm-network", "next.canvas.action.confirm_network", "secondary", "acp-canvas-reason-confirm"));
       head.appendChild(actions);
-
-      var docState = el("p", "acp-canvas-doc-state", t("next.canvas.doc.clean"));
-      docState.setAttribute("role", "status");
-      docState.setAttribute("aria-live", "polite");
-      head.appendChild(docState);
 
       var reasons = el("ul", "acp-canvas-reasons", null);
       reasons.setAttribute("aria-label", t("next.canvas.reasons_title"));
@@ -50596,40 +58671,6 @@ ACPWorkbench = window.ACPWorkbench;
 
       bar.appendChild(head);
       root.appendChild(bar);
-      var intake = el("section", "acp-canvas-intake"), entries = el("div", "acp-segmented acp-canvas-modes");
-      entries.setAttribute("role", "group"); entries.setAttribute("aria-label", "节点来源");
-      var structures = el("button", "", "分子结构 / 绘制"), results = el("button", "", "导入计算任务节点");
-      structures.type = results.type = "button";
-      structures.setAttribute("aria-pressed", "true"); results.setAttribute("aria-pressed", "false");
-      var inventory = el("section", "acp-result-inventory"); inventory.hidden = true;
-      var queue = el("div", "acp-result-queue"), drop = el("button", "acp-file-drop", "选择或拖入计算文件"), pick = el("input");
-      pick.type = "file"; pick.multiple = true; pick.hidden = true; pick.accept = ".out,.hess,.log,.fchk,.xyz,.xtb,.engrad"; pick.setAttribute("aria-label", "选择已有计算结果文件");
-      drop.type = "button"; drop.appendChild(el("small", "", "ORCA · Gaussian · xTB · XYZ / 每个文件最多 20 MiB"));
-      var table = el("div", "acp-result-inventory-list"), notice = el("p", "acp-result-note", "文件清单仅保留在本页。驻点性质、能量与网络关联需完成结果解析后确认。");
-      queue.appendChild(drop); queue.appendChild(pick); queue.appendChild(notice); queue.appendChild(table);
-      var preview = el("aside", "acp-result-preview"); preview.appendChild(el("h3", "", "构型与网络挂载")); preview.appendChild(el("div", "acp-result-empty", "尚无可预览构型")); preview.appendChild(el("p", "", "当前支持整理文件清单。计算结果解析与入网暂不可用；结构坐标可通过分子结构入口解析并查看三维构型。"));
-      var confirm = el("button", "acp-primary", "引入选中节点至化学网络"); confirm.type = "button"; confirm.disabled = true; confirm.title = "请等待计算结果解析与入网功能可用"; preview.appendChild(confirm);
-      inventory.appendChild(queue); inventory.appendChild(preview);
-      function setMode(resultMode) { inventory.hidden = !resultMode; bodyWrap.hidden = resultMode; structures.setAttribute("aria-pressed", String(!resultMode)); results.setAttribute("aria-pressed", String(resultMode)); root.setAttribute("data-intake-mode", resultMode ? "results" : "structure"); }
-      results.addEventListener("click", function() { setMode(true); }); structures.addEventListener("click", function() { setMode(false); });
-      drop.addEventListener("click", function() { pick.click(); });
-      function addFiles(files) {
-        Array.prototype.forEach.call(files || [], function(file) {
-          var row = el("article", "acp-result-inventory-row"); row.appendChild(el("strong", "", file.name));
-          var summary = el("p", "", "正在识别来源…"), badge = el("span", "acp-badge", "待解析"); row.appendChild(badge); row.appendChild(summary); table.appendChild(row);
-          if (file.size > 20 * 1024 * 1024) { summary.textContent = "文件超过 20 MiB，请选择更小的文件。"; return; }
-          file.text().then(function(text) {
-            if (disposed) return;
-            var software = /O\s+R\s+C\s+A|ORCA TERMINATED|Program Version.*ORCA/i.test(text) ? "ORCA" : /Gaussian, Inc|Entering Gaussian System|Gaussian \d+|Normal termination of Gaussian/i.test(text) ? "Gaussian" : /xtb version|x T B|GFN[12]-xTB/i.test(text) ? "xTB" : /\.xyz$/i.test(file.name) ? "XYZ" : "未知来源";
-            summary.textContent = software + " · " + (file.size / 1024).toFixed(1) + " KB · 尚未上传";
-          }).catch(function(err) { summary.textContent = "读取失败：" + err.message; });
-        });
-      }
-      pick.addEventListener("change", function() { addFiles(pick.files); pick.value = ""; });
-      drop.addEventListener("dragover", function(e) { e.preventDefault(); drop.classList.add("is-dragging"); });
-      drop.addEventListener("dragleave", function() { drop.classList.remove("is-dragging"); });
-      drop.addEventListener("drop", function(e) { e.preventDefault(); drop.classList.remove("is-dragging"); addFiles(e.dataTransfer.files); });
-      entries.appendChild(structures); entries.appendChild(results); intake.appendChild(entries); intake.appendChild(inventory); root.appendChild(intake);
 
       var bodyWrap = el("div", "acp-canvas-body", null);
       var host = el("div", "acp-canvas-host", null);
@@ -50671,10 +58712,12 @@ ACPWorkbench = window.ACPWorkbench;
       panel.appendChild(footer);
       root.appendChild(panel);
 
+      var importButton = null;
       ui = {
         root: root, bar: bar, actions: ui.actions, host: host, status: status,
-        docState: docState, reasons: reasons, question: question,
-        panel: panel, summary: summary, counts: counts, panelBody: panelBody, footer: footer
+        docState: docState, reasons: reasons, question: question, toolbar: actions,
+        panel: panel, summary: summary, counts: counts, panelBody: panelBody, footer: footer,
+        importButton: importButton
       };
 
       // One delegated handler: the panel and the bar share action ids.
@@ -50684,7 +58727,8 @@ ACPWorkbench = window.ACPWorkbench;
         if (!node || node === root) return;
         var id = node.getAttribute("data-canvas-action");
         if (node.disabled) return;                       // disabled is disabled
-        if (id === "analyse" || id === "retry") analyse();
+        if (id === "import") openImportModal();
+        else if (id === "analyse" || id === "retry") analyse();
         else if (id === "undo") undoDocument();
         else if (id === "save-local") saveLocalDraft();
         else if (id === "export") exportDraft();
@@ -50703,7 +58747,7 @@ ACPWorkbench = window.ACPWorkbench;
       root.setAttribute("data-canvas-phase", state.phase);
       root.setAttribute("data-canvas-dirty", state.dirty ? "true" : "false");
       if (ui.docState) {
-        ui.docState.textContent = state.dirty ? t("next.canvas.doc.dirty") : t("next.canvas.doc.clean");
+        ui.docState.textContent = state.dirty ? t("next.canvas.doc.dirty") : "";
         ui.docState.setAttribute("data-canvas-doc-state", state.dirty ? "dirty" : "clean");
       }
       if (ui.question) {
@@ -50720,8 +58764,9 @@ ACPWorkbench = window.ACPWorkbench;
       var draft = hasDraft();
       ui.actions.forEach(function (action) {
         var disabled = false;
-        if (action.id === "analyse") disabled = busy || !draft;
-        else if (action.id === "undo") disabled = !state.undo.length;
+        if (action.id === "import") disabled = busy || !state.editorReady && !!state.editorError;
+        else if (action.id === "analyse") disabled = busy || !draft;
+        else if (action.id === "undo") disabled = !state.undo.length && !(editor && state.editorReady);
         else if (action.id === "save-local" || action.id === "export") disabled = !draft;
         // C0: the object-save protocol is not delivered → these stay disabled,
         // and the reason sits next to them (aria-describedby).
@@ -51050,11 +59095,11 @@ ACPWorkbench = window.ACPWorkbench;
       if (!target || disposed) return null;
       build();
       target.appendChild(root);
-      mountHosted();
+      mountEditor();
       registerDirty();
       applyContext(deps.context ? deps.context.getSnapshot() : null, true);
       render();
-      return { ok: true, moduleId: MODULE_ID, hosted: !!hosted };
+      return { ok: true, moduleId: MODULE_ID, editor: !!editor };
     }
 
     function registerDirty() {
@@ -51069,10 +59114,11 @@ ACPWorkbench = window.ACPWorkbench;
         flush: function (decision) {
           if (decision === "save-copy") { saveLocalDraft(); return; }
           if (decision === "discard") {
+            if (editor && typeof editor.clear === "function") {
+              try { editor.clear(); } catch (error) { /* editor gone */ }
+            }
             state.undo = [];
             state.document = "";
-            var input = doc().getElementById ? doc().getElementById(TEXT_INPUT_ID) : null;
-            if (input) input.value = "";
             state.dirty = false;
             renderBar();
             return;
@@ -51095,9 +59141,15 @@ ACPWorkbench = window.ACPWorkbench;
         state.phase = "idle";
         state.confirmOpen = false;
       }
-      lastProjectId = state.projectId;
-      applyHostedContext();
+      applyEditorContext();
       render();
+    }
+
+    function applyEditorContext() {
+      if (!editor || typeof editor.updateContext !== "function") return;
+      try {
+        editor.updateContext({ projectId: state.projectId || null, structureRef: null, taskRef: null });
+      } catch (error) { /* the editor is gone; the draft is unaffected */ }
     }
 
     function updateContext(snapshot) {
@@ -51107,16 +59159,15 @@ ACPWorkbench = window.ACPWorkbench;
 
     function dispose() {
       disposed = true;
-      generation += 1;
       state.token += 1;
       if (typeof unregisterDirty === "function") {
         try { unregisterDirty(); } catch (error) { /* provider already gone */ }
       }
       unregisterDirty = null;
-      if (hosted && typeof hosted.dispose === "function") {
-        try { hosted.dispose(); } catch (error) { /* panel already gone */ }
+      if (editor && typeof editor.dispose === "function") {
+        try { editor.dispose(); } catch (error) { /* editor already gone */ }
       }
-      hosted = null;
+      editor = null;
       if (root && root.parentNode && root.parentNode.removeChild) {
         try { root.parentNode.removeChild(root); } catch (error) { /* host already gone */ }
       }
@@ -51150,7 +59201,22 @@ ACPWorkbench = window.ACPWorkbench;
       _importSource: importSource,
       _readFact: readFact,
       _shortDigest: shortDigest,
-      _noteDocument: noteDocument,
+      _openImportModal: openImportModal,
+      _onModalConfirm: onModalConfirm,
+      _onModalClose: onModalClose,
+      _syncDocument: syncEditorDocument,
+      _setDocument: function (text, format) {
+        state.document = String(text == null ? "" : text);
+        state.format = format === "molfile" ? "molfile" : "smiles";
+        state.dirty = true;
+        renderBar();
+        return state.document;
+      },
+      _getEditor: function () { return editor; },
+      _getDocument: function (format) {
+        if (editor && typeof editor.getDocument === "function") return Promise.resolve(editor.getDocument(format || state.format));
+        return Promise.resolve({ ok: false, code: "E_NO_EDITOR" });
+      },
       _setDecision: function (decision) { state.decide = String(decision || "keep-draft"); return state.decide; },
       _setProject: function (projectId) { applyContext({ projectId: projectId || null, questionRef: state.questionRef }, false); return state.projectId; },
       _projectImport: projectImport
@@ -51164,6 +59230,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -51173,6 +59240,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -51482,14 +59550,33 @@ ACPWorkbench = window.ACPWorkbench;
         if (!switcher || !switcher.recentProjects) return;
         recent.replaceChildren();
         var items = switcher.recentProjects();
-        if (!items.length) { recent.appendChild(el("p", "acp-recent-empty", "创建第一个项目，开始构建您的化学网络。")); return; }
+        if (!items.length) {
+          recent.appendChild(el("p", "acp-recent-empty", "创建项目或导入 RPH 结果，开始构建化学网络。"));
+          var rphSrc = window.ACPRphPSnapshotSource;
+          if (rphSrc && typeof rphSrc.openPicker === "function") {
+            var rphEmptyBtn = el("button", "acp-ghost", "导入 RPH 结果并登记为独立项目…");
+            rphEmptyBtn.type = "button";
+            rphEmptyBtn.addEventListener("click", function () { rphSrc.openPicker(); });
+            recent.appendChild(rphEmptyBtn);
+          }
+          return;
+        }
         recent.appendChild(el("h3", "", "最近项目"));
         items.forEach(function(project) {
           var button = el("button", "acp-recent-project"); button.type = "button";
-          button.appendChild(el("strong", "", project.name || project.project_id));
-          button.appendChild(el("time", "", switcher.formatProjectTime(project.updated_at)));
+          var nameWrap = el("strong", "", project.name || project.project_id);
+          button.appendChild(nameWrap);
+          var isRph = Array.isArray(project.tags) && project.tags.indexOf("rph") !== -1;
+          button.appendChild(el("time", "", (isRph ? "RPH · " : "") + switcher.formatProjectTime(project.updated_at)));
           button.addEventListener("click", function() { switcher.openProject(project.project_id, false); }); recent.appendChild(button);
         });
+        var rphSource = window.ACPRphPSnapshotSource;
+        if (rphSource && typeof rphSource.openPicker === "function") {
+          var rphMoreBtn = el("button", "acp-ghost", "导入 RPH 结果…");
+          rphMoreBtn.type = "button";
+          rphMoreBtn.addEventListener("click", function () { rphSource.openPicker(); });
+          recent.appendChild(rphMoreBtn);
+        }
       }
       renderRecent();
       if (ACPShell.projectSwitcher && ACPShell.projectSwitcher.subscribeProjects) unsubscribeProjects = ACPShell.projectSwitcher.subscribeProjects(renderRecent);
@@ -51569,6 +59656,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -51578,6 +59666,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -52814,6 +60903,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -52823,6 +60913,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -54372,6 +62463,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -54381,6 +62473,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -55787,6 +63880,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -55796,6 +63890,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -57100,6 +65195,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -57109,6 +65205,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -59301,6 +67398,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -59310,6 +67408,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -61274,6 +69373,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -61283,6 +69383,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -68281,6 +76382,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -68290,6 +76392,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -70369,6 +78472,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -70378,6 +78482,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -73007,6 +81112,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -73016,6 +81122,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -74970,6 +83077,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -74979,6 +83087,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -77497,6 +85606,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -77506,6 +85616,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -79850,6 +87961,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -79859,6 +87971,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -82130,6 +90243,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -82139,6 +90253,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -84037,6 +92152,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -84046,6 +92162,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;
@@ -86309,6 +94426,7 @@ ACPWorkbench = window.ACPWorkbench;
 }).call(window);
 ACPAdapters = window.ACPAdapters;
 ACPClient = window.ACPClient;
+ACPDiagnostics = window.ACPDiagnostics;
 ACPGeometryStore = window.ACPGeometryStore;
 ACPNetworkCache = window.ACPNetworkCache;
 ACPNextChemistryDiagnostics = window.ACPNextChemistryDiagnostics;
@@ -86318,6 +94436,7 @@ ACPNextPlanPreview = window.ACPNextPlanPreview;
 ACPNextReactionNetwork = window.ACPNextReactionNetwork;
 ACPNextTaskConfigModel = window.ACPNextTaskConfigModel;
 ACPResultTools = window.ACPResultTools;
+ACPRphPSnapshotSource = window.ACPRphPSnapshotSource;
 ACPShell = window.ACPShell;
 ACPView = window.ACPView;
 ACPViewFixtures = window.ACPViewFixtures;

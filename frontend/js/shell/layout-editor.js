@@ -13,8 +13,24 @@ window.ACPShell = window.ACPShell || {};
 ACPShell.layoutEditor = (function () {
   "use strict";
   var FOCUSABLE_TAGS = { A: true, BUTTON: true, SELECT: true, INPUT: true, TEXTAREA: true };
-  var dialog, opener, returnFocus, workspace, draft, controls, status, preview;
+  var dialog, opener, returnFocus, workspace, draft, controls, status, preview, savedDraft;
   function t(key) { return ACPShell.i18n.t("layout." + key); }
+  function win() { return ACPShell.env ? ACPShell.env.win() : window; }
+  /* ONE overlay owner (js/shell/overlay-manager.js). The dialog keeps its A-63
+   * modal contract and hands exclusivity/positioning/Esc to the owner when it
+   * is present; without the file the local behaviour below is unchanged. */
+  function overlays() { return window.ACPShell && ACPShell.overlayManager && typeof ACPShell.overlayManager.open === "function" ? ACPShell.overlayManager : null; }
+  function isDirty() {
+    if (!dialog || !isOpen() || !draft || !savedDraft) return false;
+    try { return JSON.stringify(draft) !== JSON.stringify(savedDraft); } catch (error) { return false; }
+  }
+  function discardMessage() {
+    try {
+      var message = ACPShell.i18n.t("layout.discard");
+      if (message && message !== "layout.discard") return message;
+    } catch (error) { /* fallback below */ }
+    return "布局尚未应用，确定放弃修改？";
+  }
   function node(tag, text) { var e = document.createElement(tag); if (text) e.textContent = text; return e; }
   function focusNode(target) {
     if (!target || typeof target.focus !== "function") return false;
@@ -59,13 +75,40 @@ ACPShell.layoutEditor = (function () {
   function isOpen() {
     return !!(dialog && dialog.getAttribute && dialog.getAttribute("data-acp-dialog-open") === "true");
   }
-  function close() {
-    if (!dialog || !isOpen()) { restoreFocus(); return; }
+  function closeNow() {
+    if (!dialog || !isOpen()) return;
     if (dialog.open !== false && typeof dialog.close === "function") {
       try { dialog.close(); } catch (error) { /* not open in this environment */ }
     }
     dialog.open = false;
     dialog.setAttribute("data-acp-dialog-open", "false");
+    // When the overlay owner is present it restores focus (it also knows how to
+    // fall back to the Settings trigger when the opener was a menu item).
+    if (!overlays()) restoreFocus();
+  }
+  /** User-initiated close: an unapplied draft asks first (owner or local path). */
+  function close() {
+    if (!dialog || !isOpen()) { restoreFocus(); return false; }
+    var mgr = overlays();
+    if (mgr && typeof mgr.isOpen === "function" && mgr.isOpen("layout-editor")) {
+      return mgr.close("layout-editor", { restoreFocus: true }) !== false;
+    }
+    if (isDirty()) {
+      var w = win();
+      if (w && typeof w.confirm === "function" && !w.confirm(discardMessage())) return false;
+    }
+    closeNow();
+    restoreFocus();
+    return true;
+  }
+  /** Applied/declined path: close without asking about the draft. */
+  function forceClose() {
+    var mgr = overlays();
+    if (mgr && typeof mgr.isOpen === "function" && mgr.isOpen("layout-editor")) {
+      mgr.close("layout-editor", { force: true, restoreFocus: true });
+      return;
+    }
+    closeNow();
     restoreFocus();
   }
   /** A-63 modal keyboard contract: Escape closes, Tab cycles inside the dialog. */
@@ -119,6 +162,7 @@ ACPShell.layoutEditor = (function () {
   function open() {
     workspace = ACPShell.layout.getCurrentWorkspace();
     draft = ACPShell.preferences.get(workspace);
+    savedDraft = JSON.parse(JSON.stringify(draft));
     returnFocus = document.activeElement &&
       document.activeElement !== document.body &&
       !isInside(dialog, document.activeElement)
@@ -192,7 +236,7 @@ ACPShell.layoutEditor = (function () {
         // A-63: never let the re-render steal focus out of the modal; focus is
         // restored to the opener by close() on the persisted path.
         ACPShell.layout.applyRecipe(workspace, { focus: "none" });
-        if (saved.persisted) close();
+        if (saved.persisted) forceClose();
         else status.textContent = t("sessionOnly");
       } catch (error) { status.textContent = t("invalid"); }
     });
@@ -211,13 +255,29 @@ ACPShell.layoutEditor = (function () {
       dialog.open = true;
     }
     focusNode(controls.main || focusables()[0]);
+    // Hand the open dialog to the shell's overlay owner: it closes any other
+    // overlay, applies the collision-fit/dialog mode and owns Esc + focus return.
+    var mgr = overlays();
+    if (mgr && typeof mgr.open === "function") mgr.open("layout-editor", { trigger: opener });
   }
   function init() {
     opener = document.getElementById("acp-layout-edit");
     if (!opener || typeof opener.addEventListener !== "function") return;
+    var mgr = overlays();
+    if (mgr && typeof mgr.register === "function") {
+      mgr.register("layout-editor", {
+        kind: "dialog",
+        trigger: function () { return opener; },
+        element: function () { return dialog; },
+        isDirty: isDirty,
+        dirtyMessage: discardMessage,
+        onOpen: function () { /* open() already built and showed the dialog */ },
+        onClose: closeNow
+      });
+    }
     if (opener.getAttribute && opener.getAttribute("data-acp-bound") === "true") return;
     if (opener.setAttribute) opener.setAttribute("data-acp-bound", "true");
     opener.addEventListener("click", open);
   }
-  return { init: init, open: open, close: close, _isOpen: isOpen };
+  return { init: init, open: open, close: close, forceClose: forceClose, _isOpen: isOpen, _isDirty: isDirty };
 })();

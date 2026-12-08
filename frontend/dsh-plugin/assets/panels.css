@@ -886,6 +886,18 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   --next-danger: var(--red);
   --next-warn: var(--amber);
 
+  /* recursive chemical space (network canvas V1.0 palette). The canvas is a
+     deep plate inside the panel; it lives here as one more role group so the
+     module aliases it instead of declaring a second :scope palette (A-62). */
+  --next-rcs-canvas-bg: #02050b;
+  --next-rcs-toolbar-bg: #0b1220;
+  --next-rcs-node-bg: #111c30;
+  --next-rcs-border: #1e2e48;
+  --next-rcs-text: #e2ecf8;
+  --next-rcs-text-muted: #8ba2be;
+  --next-rcs-selected: #60a5fa;
+  --next-rcs-paper: #e5eaf0;
+
   /* elevation (floating layers only — no decorative shadows) */
   --next-shadow-pop: 0 14px 38px rgba(2, 6, 23, 0.65);
   --next-shadow-drawer: -16px 0 40px rgba(2, 6, 23, 0.55);
@@ -935,6 +947,9 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   --next-z-canvas: 0;
   --next-z-controls: 10;
   --next-z-detail: 20;
+  /* chrome (the topbar) sits above in-panel detail plates and below the dock,
+     so a task drawer or rail still covers the chrome it belongs to. */
+  --next-z-chrome: 25;
   --next-z-dock: 30;
   --next-z-config: 40;
   --next-z-confirm: 50;
@@ -1613,6 +1628,67 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   .acp-layout-actions > * { flex: 1 1 140px; }
 }
 
+/* ── Recursive Chemical Space V1.0 / Deep Space Nebula V1.2 Theme Roles ── */
+.acp-shell {
+  --next-topbar-h: 44px;
+  --next-footer-h: 24px;
+  --next-bg-canvas: #02050B;
+  --next-bg-panel: #0B1220;
+  --next-bg-inset: #111C30;
+  --next-border: #1E2E48;
+  --next-border-strong: #2C4164;
+  --next-fg: #E2ECF8;
+  --next-fg-secondary: #8BA2BE;
+  --next-accent: #60A5FA;
+}
+
+:scope[data-theme="light"] {
+  --bg-base: #F3F5F8;
+  --bg-panel: #FFFFFF;
+  --bg-elevated: #E8EEF5;
+  --bg-canvas: #F3F5F8;
+  --border-subtle: #DCE3EC;
+  --border-default: #CDD7E2;
+  --text-primary: #243240;
+  --text-secondary: #64748B;
+  --text-tertiary: #64748B;
+  --accent: #3979CE;
+  --accent-rgb: 57, 121, 206;
+  --white-rgb: 15, 23, 42;
+}
+
+:scope[data-theme="light"] .acp-shell {
+  --next-bg-canvas: #F3F5F8;
+  --next-bg-panel: #FFFFFF;
+  --next-bg-inset: #E8EEF5;
+  --next-bg-structure: #FAFBFC;
+  --next-border: #CDD7E2;
+  --next-border-strong: #B6C3D1;
+  --next-fg: #243240;
+  --next-fg-secondary: #64748B;
+  --next-fg-tertiary: #64748B;
+  --next-accent: #3979CE;
+  --next-wash: rgba(15, 23, 42, 0.06);
+  --next-rcs-canvas-bg: #f3f5f8;
+  --next-rcs-toolbar-bg: #ffffff;
+  --next-rcs-node-bg: #e8eef5;
+  --next-rcs-border: #cdd7e2;
+  --next-rcs-text: #243240;
+  --next-rcs-text-muted: #64748b;
+  --next-rcs-selected: #3979ce;
+  --next-rcs-paper: #fafbfc;
+}
+
+:scope[data-theme="light"] .acp-shell-topbar {
+  background: #FFFFFF;
+  border-bottom-color: #CDD7E2;
+}
+
+:scope[data-theme="light"] .acp-shell .acp-primary {
+  background: #243240;
+  color: #FFFFFF;
+}
+
 /* source: css/shell/platform-panels.css */
 /* Platform contexts: system status, approvals, research capability plan. */
 .acp-platform-panel {
@@ -1628,6 +1704,7 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 .acp-platform-host { flex: 1; min-height: 0; overflow: auto; padding: 12px; }
 .acp-platform-module { min-height: 100%; }
 .acp-next-research-tools { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 12px; border-bottom: 1px solid #24303b; background: #111821; font-size: 12px; color: #93a5b5; }
+.acp-next-research-tools[hidden] { display: none !important; }
 .acp-next-research-tools button { min-height: 28px; padding: 3px 8px; border: 1px solid #24303b; border-radius: 4px; background: #1a2332; color: #e5edf5; }
 .acp-config-workspace { height: 100%; min-height: 0; display: flex; flex-direction: column; }
 .acp-config-routebar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 4px 12px; border-bottom: 1px solid #24303b; background: #111821; color: #93a5b5; font-size: 12px; }
@@ -1639,6 +1716,13 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   .acp-next-research-tools span { display: none; }
   .acp-platform-panel { width: 100vw; top: 48px; }
 }
+/* ACP-NEXT §4 弹层: under 480 px the overlay owner turns this side sheet into a
+ * bottom sheet (js/shell/overlay-manager.js sets data-acp-overlay-mode). The
+ * narrow-pane geometry lives in next-layout.css; only the panel's own chrome
+ * is adjusted here, with --next-* roles instead of new literals. */
+.acp-platform-panel[data-acp-overlay-mode="sheet"] { max-height: min(70dvh, 560px); }
+.acp-platform-panel[data-acp-overlay-mode="sheet"] > header { border-radius: var(--next-radius-panel) var(--next-radius-panel) 0 0; }
+
 
 /* source: css/shell/agent.css */
 /*
@@ -3342,6 +3426,277 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 
   .acp-mod-viewer-warning {
     bottom: 38px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+ * P2 — the 3D main interface toolbar (2026-12-03):
+ *   当前分子 / 构象 · 绘制分子 · 导入结构 · 测量 · 2D 视图
+ *
+ * The toolbar is the LAST root child in the DOM so the frozen
+ * children[0]=canvas / [1]=overlay contract is untouched; it is pinned to the
+ * top visually and the older absolute bars are pushed below it.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+.acp-mod-viewer-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+
+.acp-mod-viewer-topbar-context {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.acp-mod-viewer-topbar-context[data-acp-topbar-context="structure"] {
+  color: var(--text-primary);
+}
+
+.acp-mod-viewer-topbar-btn {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.acp-mod-viewer-topbar-btn--icon {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.acp-mod-viewer-topbar-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.acp-mod-viewer-topbar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.acp-mod-viewer-topbar-status {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.acp-mod-viewer-topbar-status.is-error {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.acp-mod-viewer-topbar-status[hidden] {
+  display: none;
+}
+
+/* The older absolute bars start below the toolbar. */
+.acp-mod-viewer .acp-mod-viewer-catalog-toggle,
+.acp-mod-viewer .acp-mod-viewer-stylebar {
+  top: 46px;
+}
+
+.acp-mod-viewer .acp-mod-viewer-catalog,
+.acp-mod-viewer .acp-mod-viewer-irc-bar,
+.acp-mod-viewer .acp-mod-viewer-vibration-drawer,
+.acp-mod-viewer .acp-mod-viewer-measure-drawer {
+  top: 80px;
+}
+
+/* ── 2D read-only drawer (server depiction only) ─────────────────────── */
+
+.acp-mod-viewer-2d {
+  position: absolute;
+  top: 46px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(420px, calc(100% - 16px));
+  padding: 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  box-shadow: var(--next-shadow-pop);
+}
+
+.acp-mod-viewer-2d[hidden] {
+  display: none;
+}
+
+.acp-mod-viewer-2d-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.acp-mod-viewer-2d-close {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.acp-mod-viewer-2d-close:hover {
+  color: var(--text-primary);
+}
+
+.acp-mod-viewer-2d-status {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.acp-mod-viewer-2d-status[hidden] {
+  display: none;
+}
+
+.acp-mod-viewer-2d-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+/* A server depiction is a white structure sheet, like the 2D workspace paper. */
+.acp-mod-viewer-2d-depiction {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  overflow: auto;
+}
+
+.acp-mod-viewer-2d-depiction svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.acp-mod-viewer-2d-empty {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.acp-mod-viewer-2d-open {
+  align-self: flex-start;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.acp-mod-viewer-2d-open:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Narrow bucket: the toolbar wraps its label to one line and the 2D drawer
+   becomes a bottom sheet so the canvas keeps its height. */
+.acp-mod-viewer[data-acp-viewer-narrow="true"] .acp-mod-viewer-topbar {
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.acp-mod-viewer[data-acp-viewer-narrow="true"] .acp-mod-viewer-topbar-context {
+  display: none;
+}
+
+.acp-mod-viewer[data-acp-viewer-narrow="true"] .acp-mod-viewer-stylebar {
+  top: 46px;
+}
+
+.acp-mod-viewer[data-acp-viewer-narrow="true"] .acp-mod-viewer-irc-bar {
+  top: 84px;
+}
+
+.acp-mod-viewer[data-acp-viewer-narrow="true"] .acp-mod-viewer-catalog,
+.acp-mod-viewer[data-acp-viewer-narrow="true"] .acp-mod-viewer-vibration-drawer,
+.acp-mod-viewer[data-acp-viewer-narrow="true"] .acp-mod-viewer-measure-drawer {
+  top: auto;
+  bottom: 8px;
+  max-height: 62%;
+}
+
+.acp-mod-viewer[data-acp-viewer-narrow="true"] .acp-mod-viewer-2d {
+  top: auto;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: auto;
+  max-height: 62%;
+}
+
+@media (max-width: 720px) {
+  .acp-mod-viewer-topbar-context {
+    display: none;
+  }
+
+  .acp-mod-viewer-2d {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 62%;
   }
 }
 
@@ -7030,6 +7385,258 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   font-size: 10px;
 }
 
+/* ── ACP-NEXT P3 hover card: identity line, key conformers, pinning ───── */
+
+/* A pinned card is the user's explicit choice: the border says so, and it is
+   never dismissed by a mouse-out (Esc / × / blank tap close it). */
+.acp-net-hover[data-net-hover-pinned="true"] {
+  border-color: var(--net-focus);
+  box-shadow: 0 10px 28px rgba(var(--black-rgb), 0.36), inset 0 0 0 1px var(--net-focus);
+}
+
+.acp-net-hover-close {
+  flex: 0 0 auto;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--net-fg-tertiary);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.acp-net-hover-close:hover {
+  color: var(--net-fg);
+  border-color: var(--border-default);
+}
+
+.acp-net-hover-close:focus-visible,
+.acp-net-hover-conformer:focus-visible,
+.acp-net-conformer-close:focus-visible,
+.acp-net-conformer-open:focus-visible,
+.acp-net-tech-summary:focus-visible {
+  outline: 2px solid var(--net-focus);
+  outline-offset: 2px;
+}
+
+/* Contract-A identity facts: formula · charge · multiplicity, missing = 未登记. */
+.acp-net-hover-identity {
+  margin: 0;
+  color: var(--net-fg-secondary);
+  font-size: 11px;
+  font-family: var(--net-font-number);
+  overflow-wrap: anywhere;
+}
+
+.acp-net-hover-conformers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.acp-net-hover-conformers-title {
+  margin: 0;
+  color: var(--net-fg-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.acp-net-hover-no-conformers {
+  margin: 0;
+  color: var(--net-fg-tertiary);
+  font-size: 11px;
+}
+
+.acp-net-hover-conformer {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--net-fg-secondary);
+  font: 500 11px/1.35 var(--net-font-number);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.acp-net-hover-conformer:hover {
+  border-color: var(--net-focus);
+  color: var(--net-fg);
+}
+
+/* ── conformer mini window: metadata only, never a second 3D scene ─────── */
+
+.acp-net-conformer {
+  position: absolute;
+  z-index: 22;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(320px, calc(100% - 24px));
+  max-height: min(70%, 420px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--net-bg-panel);
+  box-shadow: 0 14px 34px rgba(var(--black-rgb), 0.4);
+}
+
+.acp-net-conformer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acp-net-conformer-title {
+  margin: 0;
+  color: var(--net-fg);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-conformer-close {
+  flex: 0 0 auto;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--net-fg-tertiary);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.acp-net-conformer-close:hover {
+  color: var(--net-fg);
+  border-color: var(--border-default);
+}
+
+.acp-net-conformer-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.acp-net-conformer-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.acp-net-conformer-label {
+  flex: 0 0 auto;
+  color: var(--net-fg-tertiary);
+}
+
+.acp-net-conformer-value {
+  color: var(--net-fg-secondary);
+  font-family: var(--net-font-number);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.acp-net-conformer-note,
+.acp-net-conformer-warning {
+  margin: 0;
+  color: var(--net-fg-tertiary);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.acp-net-conformer-warning {
+  color: var(--net-sci-inconclusive);
+}
+
+.acp-net-conformer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.acp-net-conformer-open {
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--net-fg);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.acp-net-conformer-open:hover:not(:disabled) {
+  border-color: var(--net-focus);
+}
+
+.acp-net-conformer-open:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── empty state: collapsed technical details ─────────────────────────── */
+
+.acp-net-tech {
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.acp-net-tech-summary {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.acp-net-tech-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 4px;
+}
+
+.acp-net-tech-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.acp-net-tech-label {
+  color: var(--text-tertiary);
+}
+
+.acp-net-tech-value {
+  color: var(--text-secondary);
+  font-family: var(--net-font-number);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
 /* ── accessible tree view (same data, keyboard traversable) ──────────── */
 
 .acp-net-list {
@@ -7716,6 +8323,97 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 .acp-net-control:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* ── Recursive Chemical Space V1.0 role aliases ─────────────────────────── */
+/* The palette itself is the shell role table (css/shell/shell.css, once per
+   scheme). This module only aliases it under its own --net-* namespace, on the
+   canvas host that consumes it — never on :scope, never as a second palette. */
+
+.rcs-canvas-host {
+  --net-rcs-canvas-bg: var(--next-rcs-canvas-bg);
+  --net-rcs-toolbar-bg: var(--next-rcs-toolbar-bg);
+  --net-rcs-node-bg: var(--next-rcs-node-bg);
+  --net-rcs-border: var(--next-rcs-border);
+  --net-rcs-text: var(--next-rcs-text);
+  --net-rcs-text-muted: var(--next-rcs-text-muted);
+  --net-rcs-selected: var(--next-rcs-selected);
+  --net-rcs-paper: var(--next-rcs-paper);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+  background: var(--net-rcs-canvas-bg);
+  color: var(--net-rcs-text);
+  overflow: hidden;
+}
+
+.rcs-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.rcs-canvas-host canvas:active {
+  cursor: grabbing;
+}
+
+.rcs-metric-select {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--next-border);
+  border-radius: 6px;
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.rcs-unified-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  min-width: 260px;
+}
+
+.rcs-help-popover {
+  padding: 10px 12px;
+  min-width: 260px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rcs-status-counts {
+  font-size: 11px;
+  color: var(--next-fg-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.acp-net[data-net-renderer="recursive-space"] .acp-net-controls {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--next-border);
+  background: var(--next-bg-panel);
+}
+
+.acp-net[data-net-renderer="recursive-space"] .acp-net-summary,
+.acp-net[data-net-renderer="recursive-space"] .acp-net-legend {
+  display: none;
+}
+
+.acp-net[data-net-renderer="recursive-space"] .acp-net-viewport {
+  border: 0;
+  border-radius: 0;
+  background-image: none !important;
+}
+
+.acp-net[data-net-renderer="recursive-space"] .acp-net-head,
+.acp-net[data-net-renderer="recursive-space"] .acp-net-source,
+.acp-net[data-net-renderer="recursive-space"] .acp-net-discovery,
+.acp-net[data-net-renderer="recursive-space"] .acp-net-hint,
+.acp-net[data-net-renderer="recursive-space"] .acp-net-hover {
+  display: none !important;
 }
 
 /* source: css/modules/approval-card.css */
@@ -13900,6 +14598,43 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   }
 }
 
+/* ── structure-import MODAL (P2, 2026-12-03): the one overlay above the shell.
+      It is appended to <body>, not to the shell, so without these rules the
+      dialog sits in flow after the footer (below the fold, no backdrop). ── */
+.acp-import-modal-overlay {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  padding: 16px; background: rgba(4, 10, 18, 0.66); overflow: auto;
+}
+.acp-import-modal {
+  width: min(720px, 100%); max-height: min(86dvh, 760px); overflow: auto;
+  padding: 18px 20px; border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-panel); background: #0f1a26;
+  color: var(--next-fg); box-shadow: var(--next-shadow-pop);
+}
+.acp-import-modal-head { position: relative; padding-right: 40px; }
+.acp-import-modal-head .acp-import-modal-lead { margin: 6px 0 0; }
+.acp-import-modal-close {
+  position: absolute; top: 0; right: 0; width: 32px; height: 32px;
+  border: 1px solid var(--next-border-strong); border-radius: var(--next-radius-control);
+  background: var(--next-bg-panel); color: var(--next-fg); cursor: pointer;
+}
+.acp-import-modal-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
+.acp-import-modal-tab, .acp-import-modal-action {
+  min-height: 32px; padding: 0 10px; border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-control); background: var(--next-bg-panel);
+  color: var(--next-fg); cursor: pointer;
+}
+.acp-import-modal-tab[aria-selected="true"] { outline: 2px solid var(--next-accent); }
+.acp-import-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.acp-import-modal-text { width: 100%; min-height: 120px; }
+.acp-import-modal-drop {
+  padding: 18px; border: 1px dashed var(--next-border-strong);
+  border-radius: var(--next-radius-control); text-align: center;
+}
+@media (max-width: 480px) {
+  .acp-import-modal-overlay { padding: 8px; place-items: end center; }
+}
+
 /* source: css/modules/chemistry-diagnostics.css */
 /*
  * ACP Next — chemistry diagnostics panel (ACP3 A-PR7).
@@ -15172,6 +15907,234 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   }
 }
 
+/* source: css/modules/structure-editor.css */
+/* ACP frame around the standalone Ketcher document. */
+.acp-se {
+  --acp-se-paper: color-mix(in srgb, var(--next-bg-panel, #0b1220) 70%, var(--next-bg-canvas, #02050b));
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--next-border, #1e2e48);
+  border-radius: 10px;
+  background: var(--acp-se-paper);
+  color: var(--next-fg, #e2ecf8);
+}
+
+.acp-se[data-acp-editor-theme="light"] {
+  --acp-se-paper: var(--next-bg-structure, #fafbfc);
+}
+
+.acp-se-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.acp-se-paper {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  background: var(--acp-se-paper);
+}
+
+.acp-se-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.acp-se-paper-notice {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: min(380px, calc(100% - 24px));
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  padding: 12px 16px;
+  border: 1px solid var(--next-border-strong, #2c4164);
+  border-radius: 8px;
+  background: var(--next-bg-panel, #0b1220);
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.acp-se-paper-notice[data-acp-editor-notice="blocked"] {
+  border-color: var(--next-warn, #c8831a);
+}
+
+.acp-se-props {
+  width: clamp(246px, 24%, 288px);
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-inline-start: 1px solid var(--next-border, #1e2e48);
+  background: var(--next-bg-panel, #0b1220);
+  overflow: auto;
+}
+
+.acp-se-props[hidden],
+.acp-se-paper-notice[hidden],
+.acp-se-status[hidden] {
+  display: none;
+}
+
+.acp-se-props-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acp-se-props-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.acp-se-action,
+.acp-se-props-close,
+.acp-se-format-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--next-border, #1e2e48);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--next-fg, #e2ecf8);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.acp-se-props-close {
+  width: 32px;
+  padding: 0;
+  border-color: transparent;
+  color: var(--next-fg-secondary, #8ba2be);
+  font-size: 20px;
+}
+
+.acp-se > .acp-se-props-toggle {
+  order: -1;
+  align-self: flex-end;
+  margin: 6px;
+}
+
+.acp-se-format-tabs,
+.acp-se-exchange-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.acp-se-format-tabs {
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--next-border, #1e2e48);
+  border-radius: 8px;
+  background: var(--next-bg-inset, #111c30);
+}
+
+.acp-se-format-tab {
+  min-height: 28px;
+  border-color: transparent;
+  color: var(--next-fg-secondary, #8ba2be);
+  font-weight: 500;
+}
+
+.acp-se-format-tab[aria-pressed="true"],
+.acp-se-action--primary,
+.acp-se-props-toggle[aria-expanded="true"] {
+  border-color: var(--next-accent-border, #2c4164);
+  background: var(--next-accent-soft, rgba(96, 165, 250, 0.14));
+  color: var(--next-accent, #60a5fa);
+}
+
+:is(.acp-se-action, .acp-se-props-close, .acp-se-format-tab):hover:not(:disabled) {
+  border-color: var(--next-accent-border, #2c4164);
+  background: var(--next-wash, rgba(96, 165, 250, 0.14));
+}
+
+:is(.acp-se-action, .acp-se-props-close, .acp-se-format-tab):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:is(.acp-se-action, .acp-se-props-close, .acp-se-format-tab, .acp-se-text):focus-visible {
+  outline: 2px solid var(--next-focus, #6ea8ff);
+  outline-offset: 2px;
+}
+
+.acp-se-text {
+  width: 100%;
+  height: clamp(108px, 23vh, 200px);
+  min-height: 96px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--next-border, #1e2e48);
+  border-radius: 8px;
+  background: var(--next-bg-canvas, #02050b);
+  color: inherit;
+  font: 12px/1.55 var(--next-font-number, ui-monospace, Consolas, monospace);
+  resize: vertical;
+}
+
+.acp-se-text::placeholder,
+.acp-se-status {
+  color: var(--next-fg-secondary, #8ba2be);
+}
+
+.acp-se-status {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.acp-se-status.is-error {
+  color: var(--next-danger, #e06666);
+}
+
+.acp-se[data-acp-editor-compact="true"] .acp-se-props {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 3;
+  width: min(288px, calc(100% - 12px));
+  box-shadow: var(--next-shadow-drawer, -12px 0 28px rgba(0, 0, 0, 0.25));
+}
+
+@media (pointer: coarse) {
+  .acp-se-props-close {
+    width: 44px;
+  }
+
+  .acp-se-action,
+  .acp-se-props-close,
+  .acp-se-format-tab {
+    min-height: 44px;
+  }
+}
+
 /* source: css/modules/config-workspace.css */
 /* ACP3 A-PR9 / UI-06a — task configuration mode (§13.16.8).
  *
@@ -15954,9 +16917,7 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
  * ACP3 A-PR7 / UI-05a — Research Canvas shell styles (plan §13.16.5).
  *
  * Two things live here:
- *   1. the canvas frame around the HOSTED structure-import panel (kicker, the
- *      action bar, the two disabled actions with their reason list, the status
- *      line and the seeded-question line);
+ *   1. the draft bar and the hosted structure editor;
  *   2. the semantic confirmation panel — 540px target, never wider than
  *      `calc(100% - 24px)`, at most 80% of the container, with a summary row, a
  *      SCROLLABLE diagnostics region and a ≥60px action area. Rows are
@@ -15971,8 +16932,10 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
+  background: var(--next-bg-canvas);
 }
 
 /* ── frame ─────────────────────────────────────────────────────────────── */
@@ -15981,59 +16944,54 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   flex: 0 0 auto;
   display: grid;
   gap: var(--next-space-2);
-  padding: var(--next-space-3) var(--next-space-4);
+  padding: 8px 14px;
   border-bottom: 1px solid var(--next-border);
   background: var(--next-bg-panel);
 }
 
 .acp-canvas-head {
-  display: grid;
-  gap: var(--next-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   min-width: 0;
 }
 
-.acp-canvas-kicker {
-  margin: 0;
-  color: var(--next-fg-secondary);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.acp-canvas-heading {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
 }
 
 .acp-canvas-title {
   margin: 0;
   color: var(--next-fg);
-  font-size: 18px;
-  line-height: 26px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
-}
-
-.acp-canvas-lead {
-  margin: 0;
-  max-width: 84ch;
-  color: var(--next-fg-secondary);
-  font-size: 12px;
-  line-height: 18px;
 }
 
 .acp-canvas-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--next-space-2);
+  gap: 6px;
   align-items: center;
 }
 
 .acp-canvas-action {
-  min-height: var(--next-control-secondary-h);
-  padding: 0 var(--next-space-3);
-  border: 1px solid var(--next-border-strong);
-  border-radius: var(--next-radius-control);
-  background: var(--next-bg-inset);
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--next-border);
+  border-radius: 6px;
+  background: transparent;
   color: var(--next-fg);
   font: inherit;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
   cursor: pointer;
   transition: background var(--next-motion), border-color var(--next-motion), color var(--next-motion);
 }
@@ -16044,14 +17002,12 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 }
 
 .acp-canvas-action--primary {
-  min-height: var(--next-control-primary-h);
   border-color: var(--next-accent-border);
   background: var(--next-accent-soft);
-  color: var(--next-fg);
+  color: var(--next-accent);
 }
 
 .acp-canvas-action--ghost {
-  min-height: var(--next-control-ghost-h);
   border-color: transparent;
   background: transparent;
   color: var(--next-fg-secondary);
@@ -16069,13 +17025,20 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 
 .acp-canvas-doc-state {
   margin: 0;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--next-wash);
   color: var(--next-fg-secondary);
   font-size: 11px;
   line-height: 16px;
 }
 
+.acp-canvas-doc-state:empty {
+  display: none;
+}
+
 .acp-canvas-doc-state[data-canvas-doc-state="dirty"] {
-  color: var(--next-fg);
+  color: var(--next-warn);
 }
 
 /* Why 保存到项目 / 确认并进入网络 are disabled, right next to them. */
@@ -16091,6 +17054,14 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 
 .acp-canvas-reasons li {
   overflow-wrap: anywhere;
+}
+
+.acp-canvas-head .acp-canvas-reasons,
+.acp-canvas-head [data-canvas-action="undo"],
+.acp-canvas-head [data-canvas-action="analyse"],
+.acp-canvas-head [data-canvas-action="save-project"],
+.acp-canvas-head [data-canvas-action="confirm-network"] {
+  display: none;
 }
 
 .acp-canvas-question {
@@ -16116,13 +17087,14 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   display: none;
 }
 
-/* ── hosted structure-import panel ─────────────────────────────────────── */
+/* ── hosted structure editor ───────────────────────────────────────────── */
 
 .acp-canvas-body {
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
   display: flex;
+  padding: 12px 14px;
 }
 
 .acp-canvas-host {
@@ -16548,11 +17520,13 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 
 @media (max-width: 720px) {
   .acp-canvas-bar {
-    padding: var(--next-space-2) var(--next-space-3);
+    padding-inline: 8px;
   }
-  .acp-canvas-actions {
-    flex-direction: column;
-    align-items: stretch;
+  .acp-canvas-head {
+    gap: 6px 12px;
+  }
+  .acp-canvas-body {
+    padding: 6px 8px 8px;
   }
   .acp-canvas-confirm {
     right: var(--next-space-2);
@@ -16567,6 +17541,12 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   }
   .acp-canvas-confirm-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .acp-canvas-action {
+    min-height: 44px;
   }
 }
 
@@ -16606,7 +17586,7 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   background: var(--next-bg-canvas); color: var(--next-fg);
   font-family: var(--next-font-ui); font-size: 13px; line-height: 1.45;
 }
-.acp-shell-topbar { position: relative; z-index: var(--next-z-controls); display: flex; align-items: center; gap: var(--next-space-1); padding: 0 10px; background: var(--next-bg-panel); backdrop-filter: none; min-width: 0; border-bottom: 1px solid var(--next-border); }
+.acp-shell-topbar { position: relative; z-index: var(--next-z-chrome); display: flex; align-items: center; gap: var(--next-space-1); padding: 0 10px; background: var(--next-bg-panel); backdrop-filter: none; min-width: 0; border-bottom: 1px solid var(--next-border); }
 .acp-shell-brand { flex: none; display: flex; align-items: center; }
 .acp-shell-brand-mark { border: 0; padding: 0; cursor: pointer; width: 28px; height: 28px; border-radius: var(--next-radius-object); box-shadow: none; display: grid; place-items: center; color: var(--next-fg); background: linear-gradient(135deg, var(--next-accent), var(--next-accent-deep)); }
 .acp-shell-brand-mark svg { display: block; }
@@ -16627,7 +17607,8 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 .acp-conn-status { margin-left: auto; flex: none; height: var(--next-control-ghost-h); display: inline-flex; align-items: center; gap: 6px; padding: 0 7px; border: 1px solid transparent; border-radius: var(--next-radius-control); background: transparent; color: var(--next-fg-secondary); font: inherit; font-size: 11px; line-height: 16px; cursor: pointer; transition: background var(--next-motion), color var(--next-motion); }
 .acp-conn-status:hover { background: var(--next-wash); color: var(--next-fg); }
 .acp-conn-status #acp-conn-label { max-width: 68px; overflow: hidden; white-space: nowrap; }
-.acp-theme-btn { flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: var(--next-radius-control); background: transparent; color: var(--next-fg-tertiary); cursor: not-allowed; opacity: .55; }
+.acp-theme-btn { flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: var(--next-radius-control); background: transparent; color: var(--next-fg-secondary); cursor: pointer; opacity: 1; transition: background var(--next-motion), color var(--next-motion); }
+.acp-theme-btn:hover { background: var(--next-wash); color: var(--next-fg); }
 .acp-settings-btn { flex: none; }
 .acp-settings-btn > span { color: var(--next-fg); white-space: nowrap; }
 .acp-settings-wrap { flex: none; margin-left: 0; }
@@ -16642,7 +17623,7 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 .acp-topbar-popover[hidden] { display: none; }
 .acp-project-popover { left: 0; width: min(400px, calc(100vw - 24px)); padding: var(--next-space-3); }
 .acp-view-menu { left: 0; width: 380px; }
-.acp-settings-menu { right: 0; width: 284px; padding: var(--next-space-2); }
+.acp-settings-menu { width: 284px; max-width: calc(100vw - (var(--next-space-2) * 2)); padding: var(--next-space-2); }
 .acp-view-item, .acp-settings-item, .acp-project-option { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: var(--next-space-2) 10px; border: 1px solid transparent; border-radius: var(--next-radius-control); background: transparent; color: var(--next-fg); font: inherit; font-size: 13px; line-height: 18px; text-align: left; cursor: pointer; transition: background var(--next-motion), color var(--next-motion), border-color var(--next-motion); }
 .acp-view-item:hover, .acp-settings-item:hover, .acp-project-option:hover { background: var(--next-bg-inset); }
 .acp-view-item.is-active, .acp-view-item[aria-checked="true"], .acp-project-option[aria-selected="true"] { border-color: var(--next-accent-border); background: var(--next-accent-soft); }
@@ -16908,7 +17889,9 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 .acp-mod-viewer[data-acp-module-state="empty"] .acp-mod-viewer-canvas { display: none; }
 .acp-mod-viewer[data-acp-module-state="empty"] { max-height: 180px; }
 
-.acp-theme-btn { display:none; }
+.acp-theme-btn { display:inline-grid; }
+[data-module-id="reaction-network"] > .acp-panel-head { display: none; }
+.acp-next-statusbar { height: 24px; min-height: 24px; }
 @container acp (max-width:850px) { .acp-surface-nav:not([hidden]) { display:flex; overflow-x:auto; } .acp-surface-item { flex:none; } .acp-surface-item strong { display:inline; } .acp-shell-topbar { flex-wrap:wrap; } }
 
 .acp-result-structure-export { left: 120px; }
@@ -16920,6 +17903,49 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 .acp-result-source { position: absolute; top: 48px; left: 12px; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 
 .acp-result-energy-return { left: 260px; }
+
+/* ── ACP-NEXT §4 弹层: one overlay owner (js/shell/overlay-manager.js) ─────
+ * JS does the collision fit against `.acp-shell` (≥8 px left/right, never above
+ * the top edge, height ≤ min(70dvh, 560px)); CSS owns only what it can say
+ * declaratively: the internal scroll, the narrow-pane bottom sheet, the fixed
+ * dialog cap, and the read-only diagnostics block. No colour literal here —
+ * every colour is a --next-* role from shell.css. */
+.acp-topbar-popover { max-height: min(70dvh, 560px); overflow-y: auto; overscroll-behavior: contain; }
+.acp-topbar-popover[data-acp-overlay-mode="sheet"],
+.acp-platform-panel[data-acp-overlay-mode="sheet"] {
+  position: fixed;
+  z-index: var(--next-z-dock);
+  top: auto;
+  left: var(--next-space-2);
+  right: var(--next-space-2);
+  bottom: var(--next-space-2);
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: min(70dvh, 560px);
+  border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-panel);
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  box-shadow: var(--next-shadow-pop);
+  overscroll-behavior: contain;
+}
+/* <480 px container/window: every menu becomes a reachable bottom sheet. */
+@container (max-width: 479px) {
+  .acp-topbar-popover[data-acp-overlay-mode="sheet"] .acp-settings-item,
+  .acp-topbar-popover[data-acp-overlay-mode="sheet"] .acp-view-item { min-height: var(--next-tap-target); }
+}
+.acp-layout-dialog[data-acp-overlay-mode="dialog"] { max-height: min(70dvh, 560px); overflow: auto; overscroll-behavior: contain; }
+/* Read-only host diagnostics at the bottom of Settings (js/shell/diagnostics.js).
+ * It names the count and the latest entries; an empty buffer says 正常. */
+.acp-settings-diag { margin-top: var(--next-space-2); padding-top: var(--next-space-2); border-top: 1px solid var(--next-border); }
+.acp-settings-diag-status { margin: 0 var(--next-space-2) var(--next-space-1); font-size: 12px; line-height: 17px; color: var(--next-fg-secondary); }
+.acp-settings-diag-status.is-ok { color: var(--next-exec-success); }
+.acp-settings-diag-status.is-error { color: var(--next-danger); }
+.acp-settings-diag-list { display: grid; gap: var(--next-space-1); max-height: 128px; overflow: auto; }
+.acp-settings-diag-item { margin: 0; padding: var(--next-space-1) var(--next-space-2); border-radius: var(--next-radius-control); background: var(--next-bg-canvas); color: var(--next-fg-secondary); font-size: 11px; line-height: 15px; overflow-wrap: anywhere; }
+.acp-settings-diag-item strong { display: block; font-weight: 500; color: var(--next-warn); }
+
 
 /* source: css/shell/studio-entry.css */
 /* Entry, project hub and intake share the existing ACP role tokens. */
@@ -16963,11 +17989,16 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 .acp-dialog-actions { display:flex; gap:8px; justify-content:flex-end; }
 .acp-next-statusbar { font-size:12px; }
 #acp-next-status::before { content:""; display:inline-block; width:6px; height:6px; margin-right:8px; border-radius:50%; background:var(--next-fg-secondary); vertical-align:middle; }
-.acp-canvas-bar { background:transparent; padding:16px 24px 0; border:0; }
-.acp-canvas-head { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
-.acp-canvas-actions { margin-left:auto; }
-.acp-canvas-head .acp-canvas-kicker,.acp-canvas-head .acp-canvas-lead,.acp-canvas-head .acp-canvas-reasons,.acp-canvas-head [data-canvas-action=analyse],.acp-canvas-head [data-canvas-action=save-project],.acp-canvas-head [data-canvas-action=confirm-network] { display:none; }
-.acp-canvas-doc-state { margin:0; font-size:12px; }
+[data-module-id="research-canvas"] { grid-template-rows:minmax(0, 1fr); }
+[data-module-id="research-canvas"] > .acp-panel-head { display:none; }
+/* The drawing route needs a full-height main slot at every width. */
+#acp-ws-drawing {
+  height:100%;
+  grid-template-areas:"main" !important;
+  grid-template-rows:minmax(0, 1fr) !important;
+}
+#acp-slot-drawing-main { min-height:0; border:0 !important; }
+#acp-ws-drawing .acp-panel-body.is-flush { display:flex; flex-direction:column; overflow:hidden; min-height:0; }
 .acp-canvas-intake { padding:16px 24px; border:0; }
 .acp-canvas-modes { display:flex; width:fit-content; margin:0 auto 16px; }
 .acp-canvas [hidden],.acp-import-page [hidden] { display:none !important; }
@@ -16985,7 +18016,7 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
 .acp-import-tools { padding:12px 4px; }
 .acp-import-tools button { text-align:center; background:transparent; border-radius:7px; height:44px; font-size:20px; }
 .acp-import-notice { border-left:0; border-bottom:0; padding:8px 24px; }
-.acp-import-paper { margin:0; padding:24px; border-radius:0; background-color:var(--next-bg-canvas); background-image:radial-gradient(var(--next-border-strong) 1px,transparent 1px); background-size:20px 20px; color:var(--next-fg); }
+.acp-import-paper { margin:0; padding:24px; border-radius:0; background-color:var(--next-bg-canvas); color:var(--next-fg); }
 .acp-import-paper textarea { width:100%; min-height:260px; color:var(--next-fg); background:var(--next-bg-panel); border-color:var(--next-border); border-radius:10px; }
 .acp-import-paper > p { color:var(--next-fg-secondary); font-size:13px; }
 .acp-quick-import { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
@@ -17029,6 +18060,488 @@ g[data-energy-draggable].dragging { cursor: grabbing; opacity: 0.85; }
   .acp-recent-project time { flex-shrink:0; }
 }
 @media (prefers-reduced-motion:reduce) { .acp-project-page-row { transition:none; } }
+
+/* Clean centered empty workspace hub for chemical network (eliminates awkward void). */
+.acp-net[data-acp-net-state="empty"],
+.acp-net[data-acp-net-state="idle"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  flex: 1 1 auto;
+  min-height: clamp(380px, 68vh, 660px);
+  padding: clamp(24px, 6vh, 64px) 24px;
+  background: radial-gradient(ellipse at 50% 35%, var(--next-accent-soft), transparent 66%), var(--next-bg-canvas);
+}
+.acp-net[data-acp-net-state="empty"] .acp-net-body,
+.acp-net[data-acp-net-state="idle"] .acp-net-body,
+.acp-net[data-acp-net-state="empty"] .acp-net-source,
+.acp-net[data-acp-net-state="idle"] .acp-net-source {
+  display: none;
+}
+.acp-net[data-acp-net-state="empty"] .acp-net-state,
+.acp-net[data-acp-net-state="idle"] .acp-net-state {
+  padding: 0 14px 4px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--next-fg);
+  text-align: center;
+}
+.acp-net[data-acp-net-state="empty"] .acp-net-empty-actions,
+.acp-net[data-acp-net-state="idle"] .acp-net-empty-actions {
+  width: min(720px, 100%);
+  align-items: center;
+  padding: 4px 14px 14px;
+}
+.acp-shell:has(#acp-guide:not([hidden])) #acp-next-space-counts,
+.acp-shell:has(#acp-ws-research[hidden]) #acp-next-space-counts {
+  display: none;
+}
+.acp-net-empty-hub {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.acp-net-empty-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.acp-net-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 18px;
+  min-height: 82px;
+  border: 1px solid var(--next-border);
+  border-radius: 10px;
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--next-motion), border-color var(--next-motion);
+}
+.acp-net-empty-card.is-primary {
+  border-color: var(--next-accent-border);
+  background: var(--next-accent-soft);
+}
+.acp-net-empty-card:hover {
+  background: var(--next-bg-inset);
+  border-color: var(--next-accent);
+}
+.acp-net-empty-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--next-fg);
+}
+.acp-net-empty-card-hint {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--next-fg-secondary);
+}
+.acp-net-empty-projects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--next-border);
+  width: 100%;
+}
+.acp-net-empty-projects-label {
+  font-size: 12px;
+  color: var(--next-fg-secondary);
+}
+.acp-net-empty-project-chip {
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--next-border);
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.acp-net-empty-project-chip:hover {
+  border-color: var(--next-accent);
+  background: var(--next-bg-inset);
+}
+@media (prefers-reduced-motion: reduce) {
+  .acp-net-empty-card { transition: none; }
+}
+
+/* Native RPH picker modal extensions */
+.acp-rph-p-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+.acp-rph-p-presets, .acp-rph-p-modes { display:flex; flex-wrap:wrap; gap:6px; }
+.acp-rph-p-chip { min-height:28px; padding:4px 10px; border:1px solid var(--next-border); border-radius:99px; background:var(--next-bg-canvas); color:var(--next-fg-secondary); font:inherit; font-size:12px; cursor:pointer; }
+.acp-rph-p-chip:hover { color:var(--next-fg); border-color:var(--next-border-strong); }
+.acp-rph-p-chip.is-active { background:var(--next-accent-soft); border-color:var(--next-accent-border); color:var(--next-fg); font-weight:500; }
+.acp-rph-p-status-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.acp-rph-p-item { display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:12px; }
+.acp-rph-p-item-info { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }
+.acp-rph-p-item-top { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.acp-rph-p-item-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.acp-badge.is-registered { background:var(--next-accent-soft); color:var(--next-accent); }
+
+/* source: css/shell/rph-p-snapshot.css */
+/*
+ * ACP Next Shell — external RPH-P snapshot source chrome (ACP-NEXT P4).
+ *
+ * The picker modal and the provenance banner only. Every colour comes from a
+ * `--next-*` role (or from a base palette channel through rgba()), so the light
+ * theme reaches this layer without a second stylesheet; no literal colour is
+ * declared here. Layout is a plain fixed layer: the banner sits below the
+ * topbar (height measured by JS, `--next-topbar-h` as the no-JS fallback) and
+ * the modal is centred, becoming a bottom sheet on a narrow pane.
+ */
+
+/* ── external-snapshot banner ───────────────────────────────────────────── */
+
+.acp-rph-p-banner {
+  position: fixed;
+  top: var(--next-topbar-h);
+  left: 0;
+  right: 0;
+  z-index: var(--next-z-dock);
+  display: flex;
+  align-items: center;
+  gap: var(--next-space-3);
+  min-height: var(--next-control-secondary-h);
+  padding: var(--next-space-1) var(--next-space-4);
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  border-bottom: 1px solid var(--next-warn);
+  border-left: 3px solid var(--next-warn);
+  box-shadow: var(--next-shadow-pop);
+  font-family: var(--next-font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.acp-rph-p-banner-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.acp-rph-p-banner-close,
+.acp-rph-p-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--next-control-ghost-h);
+  height: var(--next-control-ghost-h);
+  padding: 0;
+  border: 1px solid var(--next-border);
+  border-radius: var(--next-radius-control);
+  background: transparent;
+  color: var(--next-fg-secondary);
+  font-size: var(--next-icon-size);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.acp-rph-p-banner-close:hover,
+.acp-rph-p-close:hover {
+  color: var(--next-fg);
+  border-color: var(--next-accent-border);
+  background: var(--next-wash);
+}
+
+.acp-rph-p-banner-close:focus-visible,
+.acp-rph-p-close:focus-visible,
+.acp-rph-p-btn:focus-visible,
+.acp-rph-p-item:focus-visible,
+.acp-rph-p-root-input:focus-visible {
+  outline: 2px solid var(--next-focus);
+  outline-offset: 2px;
+}
+
+/* ── picker modal ───────────────────────────────────────────────────────── */
+
+.acp-rph-p-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--next-z-confirm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--next-space-4);
+  background: rgba(var(--black-rgb), 0.62);
+}
+
+.acp-rph-p-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--next-space-3);
+  width: min(620px, 100%);
+  max-height: calc(100vh - var(--next-space-6));
+  overflow: auto;
+  padding: var(--next-space-5);
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-panel);
+  box-shadow: var(--next-shadow-pop);
+  font-family: var(--next-font-ui);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.acp-rph-p-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--next-space-3);
+}
+
+.acp-rph-p-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.acp-rph-p-note {
+  margin: 0;
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+}
+
+.acp-rph-p-root {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--next-space-2);
+  min-width: 0;
+}
+
+.acp-rph-p-root-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--next-space-1);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.acp-rph-p-root-caption {
+  color: var(--next-fg-secondary);
+  font-size: 11px;
+}
+
+.acp-rph-p-root-input {
+  width: 100%;
+  height: var(--next-control-secondary-h);
+  padding: 0 var(--next-space-2);
+  background: var(--next-bg-canvas);
+  color: var(--next-fg);
+  border: 1px solid var(--next-border);
+  border-radius: var(--next-radius-control);
+  font-family: var(--next-font-number);
+  font-size: 12px;
+}
+
+.acp-rph-p-btn {
+  flex: none;
+  height: var(--next-control-secondary-h);
+  padding: 0 var(--next-space-3);
+  border: 1px solid var(--next-border);
+  border-radius: var(--next-radius-control);
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  font-family: var(--next-font-ui);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.acp-rph-p-btn:hover {
+  border-color: var(--next-accent-border);
+}
+
+.acp-rph-p-btn--primary {
+  background: var(--next-accent-soft);
+  border-color: var(--next-accent-border);
+}
+
+.acp-rph-p-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.acp-rph-p-status {
+  min-height: var(--next-space-4);
+  color: var(--next-fg-secondary);
+  font-size: 12px;
+}
+
+.acp-rph-p-status.is-loading {
+  color: var(--next-fg);
+}
+
+.acp-rph-p-status.is-error {
+  color: var(--next-danger);
+}
+
+.acp-rph-p-status.is-empty {
+  color: var(--next-fg-tertiary);
+}
+
+.acp-rph-p-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--next-space-2);
+  max-height: 44vh;
+  overflow: auto;
+}
+
+.acp-rph-p-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--next-space-3);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--next-space-2) var(--next-space-3);
+  text-align: left;
+  background: var(--next-bg-inset);
+  color: var(--next-fg);
+  border: 1px solid var(--next-border);
+  border-radius: var(--next-radius-object);
+  font-family: var(--next-font-ui);
+}
+
+.acp-rph-p-item:hover {
+  border-color: var(--next-accent-border);
+  background: var(--next-wash);
+}
+
+.acp-rph-p-item:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.acp-rph-p-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.acp-rph-p-item-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--next-space-2);
+}
+
+.acp-rph-p-item-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.acp-rph-p-item-meta {
+  color: var(--next-fg-secondary);
+  font-family: var(--next-font-number);
+  font-size: 11px;
+}
+
+.acp-rph-p-item-path {
+  color: var(--next-fg-tertiary);
+  font-family: var(--next-font-number);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acp-rph-p-item-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--next-space-1);
+  flex: 0 0 auto;
+}
+
+.acp-rph-p-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--next-space-2);
+}
+
+/* ── narrow pane: the dialog becomes a bottom sheet ─────────────────────── */
+
+@media (max-width: 520px) {
+  .acp-rph-p-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .acp-rph-p-dialog {
+    width: 100%;
+    max-height: 88vh;
+    border-radius: var(--next-radius-panel) var(--next-radius-panel) 0 0;
+    border-bottom: 0;
+    padding: var(--next-space-4);
+  }
+
+  .acp-rph-p-root {
+    flex-wrap: wrap;
+  }
+
+  .acp-rph-p-root-label {
+    flex-basis: 100%;
+  }
+
+  .acp-rph-p-banner {
+    padding: var(--next-space-1) var(--next-space-2);
+    font-size: 12px;
+  }
+}
+
+/* Compact footer placement for external RPH-P read-only badge */
+.rcs-status-rphp {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+.rcs-status-rphp[hidden] {
+  display: none !important;
+}
+.rcs-status-rphp .acp-rph-p-banner {
+  position: static;
+  min-height: 20px;
+  padding: 0 8px;
+  gap: 6px;
+  border: 1px solid var(--next-warn);
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: 11px;
+  line-height: 18px;
+  background: transparent;
+}
+.rcs-status-rphp .acp-rph-p-banner-text::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--next-warn);
+  vertical-align: middle;
+}
+.rcs-status-rphp .acp-rph-p-banner-close {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  font-size: 13px;
+}
 
 }
 /* The native docking surface owns all outer geometry. */

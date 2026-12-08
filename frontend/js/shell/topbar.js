@@ -29,6 +29,15 @@ ACPShell.topbar = (function () {
   function recipes() { return window.ACPShell && ACPShell.recipes ? ACPShell.recipes : null; }
   function commands() { return window.ACPShell && ACPShell.commands ? ACPShell.commands : null; }
   function navigation() { return window.ACPShell && ACPShell.researchNavigation ? ACPShell.researchNavigation : null; }
+  /* The shell's ONE overlay owner (js/shell/overlay-manager.js). When the file
+   * is absent the menus keep the historical local behaviour below, so this
+   * module never depends on load order. */
+  function overlays() { return window.ACPShell && ACPShell.overlayManager && typeof ACPShell.overlayManager.open === "function" ? ACPShell.overlayManager : null; }
+  function menuId(menu) {
+    if (menu && menu === viewMenu) return "view-menu";
+    if (menu && menu === settingsMenu) return "settings-menu";
+    return null;
+  }
   function setOpen(menu, button, open) {
     if (!menu || !button) return;
     menu.hidden = !open;
@@ -44,8 +53,28 @@ ACPShell.topbar = (function () {
     if (!root || !root.querySelectorAll) return [];
     return Array.prototype.slice.call(root.querySelectorAll("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex='0']"));
   }
+  function focusMenuEntry(menu) {
+    var list = focusables(menu);
+    var selected = menu.querySelector ? menu.querySelector("[aria-current='page']") : null;
+    if (selected && selected.focus) selected.focus();
+    else if (list[0] && list[0].focus) list[0].focus();
+  }
   function closeMenus(restore) {
     var viewWas = isOpen(viewMenu), settingsWas = isOpen(settingsMenu);
+    var mgr = overlays();
+    if (mgr) {
+      // Route both menus through the owner; it is the authority on which one is
+      // actually open, and it restores focus to the same trigger as below.
+      if (viewWas) mgr.close("view-menu", { restoreFocus: false });
+      if (settingsWas) mgr.close("settings-menu", { restoreFocus: false });
+      setOpen(viewMenu, viewButton, false);
+      setOpen(settingsMenu, settingsButton, false);
+      if (restore && (viewWas || settingsWas)) {
+        var managed = viewWas ? viewButton : settingsButton;
+        if (managed && managed.focus) managed.focus();
+      }
+      return;
+    }
     setOpen(viewMenu, viewButton, false);
     setOpen(settingsMenu, settingsButton, false);
     if (restore && (viewWas || settingsWas)) {
@@ -53,21 +82,36 @@ ACPShell.topbar = (function () {
       if (target && target.focus) target.focus();
     }
   }
-  function toggle(menu, button, otherMenu, otherButton) {
+  function toggle(menu, button) {
     var open = !isOpen(menu);
+    var otherMenu = menu === viewMenu ? settingsMenu : viewMenu;
+    var otherButton = menu === viewMenu ? settingsButton : viewButton;
+    var mgr = overlays(), id = menuId(menu);
+    if (mgr && id) {
+      if (open) {
+        if (ACPShell.projectSwitcher && ACPShell.projectSwitcher.close) ACPShell.projectSwitcher.close(false);
+        mgr.open(id, { trigger: button });
+      } else {
+        mgr.close(id, { restoreFocus: true });
+      }
+      return;
+    }
     setOpen(otherMenu, otherButton, false);
     setOpen(menu, button, open);
     if (open) {
       if (ACPShell.projectSwitcher && ACPShell.projectSwitcher.close) ACPShell.projectSwitcher.close(false);
-      var list = focusables(menu);
-      var selected = menu.querySelector && menu.querySelector("[aria-current='page']");
-      if (selected && selected.focus) selected.focus();
-      else if (list[0] && list[0].focus) list[0].focus();
+      focusMenuEntry(menu);
     }
   }
   function menuKeys(event, menu, button, deferArrows) {
     if (!event) return;
-    if (event.key === "Escape") { event.preventDefault(); setOpen(menu, button, false); if (button.focus) button.focus(); return; }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      var mgr = overlays(), id = menuId(menu);
+      if (mgr && id) mgr.close(id, { restoreFocus: true });
+      else { setOpen(menu, button, false); if (button.focus) button.focus(); }
+      return;
+    }
     if (deferArrows && event.key !== "Tab") return;
     var items = Array.prototype.slice.call(menu.querySelectorAll("[role='menuitem'], [role='menuitemradio']"));
     if (!items.length) return;
@@ -242,6 +286,8 @@ ACPShell.topbar = (function () {
 
   function openSurfaceMenu() {
     if (!surfaceMenu || !surfaceSelectBtn) return;
+    var mgr = overlays();
+    if (mgr && typeof mgr.open === "function" && mgr.open("surface-menu", { trigger: surfaceSelectBtn })) return;
     surfaceMenu.hidden = false;
     surfaceMenuOpen = true;
     surfaceSelectBtn.setAttribute("aria-expanded", "true");
@@ -251,6 +297,11 @@ ACPShell.topbar = (function () {
 
   function closeSurfaceMenu(restoreFocus) {
     if (!surfaceMenu || !surfaceSelectBtn) return;
+    var mgr = overlays();
+    if (mgr && typeof mgr.isOpen === "function" && mgr.isOpen("surface-menu")) {
+      mgr.close("surface-menu", { restoreFocus: !!restoreFocus });
+      return;
+    }
     var was = surfaceMenuOpen;
     surfaceMenu.hidden = true;
     surfaceMenuOpen = false;
@@ -360,8 +411,40 @@ ACPShell.topbar = (function () {
     if (!viewButton || !viewMenu || !settingsButton || !settingsMenu) return;
     setOpen(viewMenu, viewButton, false);
     setOpen(settingsMenu, settingsButton, false);
-    viewButton.addEventListener("click", function (e) { e.stopPropagation(); toggle(viewMenu, viewButton, settingsMenu, settingsButton); });
-    settingsButton.addEventListener("click", function (e) { e.stopPropagation(); toggle(settingsMenu, settingsButton, viewMenu, viewButton); });
+    // ONE overlay owner (§4 弹层): register the two topbar menus so opening one
+    // closes the other, the geometry is collision-fit and Esc/focus are shared.
+    var mgr = overlays();
+    if (mgr && typeof mgr.register === "function") {
+      mgr.register("view-menu", {
+        kind: "popover", align: "left", width: 380,
+        trigger: function () { return viewButton; },
+        element: function () { return viewMenu; },
+        onOpen: function () { setOpen(viewMenu, viewButton, true); focusMenuEntry(viewMenu); },
+        onClose: function () { setOpen(viewMenu, viewButton, false); }
+      });
+      mgr.register("settings-menu", {
+        kind: "popover", align: "right", width: 284,
+        trigger: function () { return settingsButton; },
+        element: function () { return settingsMenu; },
+        onOpen: function () { setOpen(settingsMenu, settingsButton, true); focusMenuEntry(settingsMenu); },
+        onClose: function () { setOpen(settingsMenu, settingsButton, false); }
+      });
+      if (surfaceMenu && surfaceSelectBtn) {
+        mgr.register("surface-menu", {
+          kind: "popover", align: "left", width: 300,
+          trigger: function () { return surfaceSelectBtn; },
+          element: function () { return surfaceMenu; },
+          onOpen: function () { surfaceMenu.hidden = false; surfaceMenuOpen = true; surfaceSelectBtn.setAttribute("aria-expanded", "true"); },
+          onClose: function () { surfaceMenu.hidden = true; surfaceMenuOpen = false; surfaceSelectBtn.setAttribute("aria-expanded", "false"); }
+        });
+      }
+    }
+    // Read-only host diagnostics at the bottom of Settings (js/shell/diagnostics.js).
+    if (ACPShell.diagnostics && typeof ACPShell.diagnostics.mountSettingsSection === "function") {
+      try { ACPShell.diagnostics.mountSettingsSection(settingsMenu); } catch (e) { /* diagnostics are additive */ }
+    }
+    viewButton.addEventListener("click", function (e) { e.stopPropagation(); toggle(viewMenu, viewButton); });
+    settingsButton.addEventListener("click", function (e) { e.stopPropagation(); toggle(settingsMenu, settingsButton); });
     viewMenu.addEventListener("keydown", function (e) { menuKeys(e, viewMenu, viewButton, true); });
     settingsMenu.addEventListener("keydown", function (e) { menuKeys(e, settingsMenu, settingsButton); });
     viewMenu.addEventListener("click", function (e) {
@@ -408,6 +491,11 @@ ACPShell.topbar = (function () {
     }
     renderSurfaces();
     syncView(currentView);
+    // The diagnostics block is built DOM: re-mount it so its fallback copy is
+    // repainted (no i18n.js edit this round; the section re-reads t()).
+    if (ACPShell.diagnostics && typeof ACPShell.diagnostics.mountSettingsSection === "function" && settingsMenu) {
+      try { ACPShell.diagnostics.mountSettingsSection(settingsMenu); } catch (e) { /* additive */ }
+    }
   }
   return {
     init: init,

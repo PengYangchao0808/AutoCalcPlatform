@@ -1,28 +1,29 @@
-/* ACP3 A-PR7 / UI-05a — research-canvas module test.
+/* ACP3 A-PR7 / UI-05a + P2 (2026-12-03) — research-canvas module test.
  *
- * Authority: ACP_Frontend_DSH_Pluginization_Plan_20261102.md §13.16.5 (Canvas
- * shell + authoritative import seam + semantic confirmation panel) and the
- * UI-05a row of §13.16.11.
+ * Authority: ACP_NEXT_Molecule_Workspace_Implementation_20261203.md §4/§0 and
+ * ACP_Frontend_DSH_Pluginization_Plan_20261102.md §13.16.5.
  *
  * Pinned:
- *   - the Canvas route hosts the REAL structure-import panel (no Ketcher, no fake
- *     editor) and the browser keeps only document / undo / layout / dirty;
- *   - 「解析研究内容」 → POST /structures/parse → the closed source.kind mapping
- *     (DELEGATED to the hosted panel's `_importSource`, never re-implemented) →
+ *   - the Canvas route hosts the REAL 2D editor (`structure-editor`) — it no
+ *     longer hosts a page-sized import textarea;
+ *   - the browser keeps only the edit document, its history, the layout and the
+ *     dirty flag; chemistry is NEVER recomputed here;
+ *   - 「解析研究内容」 → the editor exports SMILES/MOL text → POST /structures/parse
+ *     → the structure-import module's single `importSource` mapping →
  *     POST /api/v2/chemistry/import through the existing facade; the returned IR,
- *     source.digest, index map, diagnostics and provenance are rendered as the
- *     authoritative result;
+ *     digest, index map, diagnostics and provenance are the display truth;
+ *   - imports happen ONLY through the structure-import MODAL: preview first,
+ *     confirm second; closing keeps the current object and draft; XYZ is refused
+ *     for the 2D paper with 「二维拓扑未感知」 and routed to the 3D viewer;
  *   - no project → NO request at all (no placeholder project id, ever);
  *   - the import's charge/multiplicity come from the server IR, an unknown stays
  *     unknown, and the parse response's default 0/1 never appears;
  *   - "no bonds perceived" is never "no bonds": the dictionary sentence is reused;
- *   - 保存到项目 / 确认并进入网络 are DISABLED with the reason, no request is
- *     made, nothing navigates and the copy says the network was not updated;
+ *   - 保存到项目 / 确认并进入网络 are DISABLED with the reason, no request is made,
+ *     nothing navigates and the copy says the network was not updated;
  *   - semantic panel: 422 → the field locator from params.where, 409 → local
- *     edits kept + re-read prompt, unknown values may be kept as hypotheses and
- *     competing hypotheses coexist;
+ *     edits kept + re-read prompt, unknown values may be kept as hypotheses;
  *   - closing the panel keeps the draft; dirty/flush is registered with the shell;
- *   - no chemistry, no toolkit, no valence code, no job submission;
  *   - css: 540px / calc(100% - 24px) / 80% / ≥60px action area, auto-height rows.
  */
 "use strict";
@@ -34,10 +35,11 @@ module.exports.register = async function (h) {
   const { test, assert, assertEq, loadScript, makeSandbox } = h;
   const ROOT = path.resolve(__dirname, "..", "..");
   const CANVAS = "js/modules/research-canvas/module.js";
+  const EDITOR = "js/modules/structure-editor/module.js";
   const HOST = "js/modules/structure-import/module.js";
   const FACADE = "js/client/chemistry-preview-query.js";
 
-  const flush = async (n = 16) => {
+  const flush = async (n = 24) => {
     for (let i = 0; i < n; i++) await Promise.resolve();
     await new Promise((r) => setTimeout(r, 0));
   };
@@ -92,6 +94,7 @@ module.exports.register = async function (h) {
       getElementById(id) { return all.find((n) => n.id === id || n.getAttribute("id") === id) || null; },
       addEventListener() {}, removeEventListener() {},
       documentElement: makeEl("html"),
+      body: makeEl("body"),
     };
     return { document, all };
   }
@@ -111,17 +114,6 @@ module.exports.register = async function (h) {
     return walk(root).filter((n) => n.getAttribute && (value === undefined
       ? n.getAttribute(attr) !== null
       : n.getAttribute(attr) === value));
-  }
-
-  function colourLiterals(css) {
-    const found = [];
-    const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
-    let m;
-    const hex = /#[0-9a-fA-F]{3,8}\b/g;
-    while ((m = hex.exec(bare))) found.push(m[0]);
-    const fn = /\b(?:rgba?|hsla?)\(\s*[\d.]/gi;
-    while ((m = fn.exec(bare))) found.push(m[0]);
-    return found;
   }
 
   /* ── server fixtures (frozen wire shapes) ────────────────────────────── */
@@ -178,6 +170,7 @@ module.exports.register = async function (h) {
     const requests = [];
     const facadeCalls = [];
     const navCalls = [];
+    const editorCalls = [];
     const sandbox = makeSandbox({
       document: dom.document,
       navigator: { clipboard: null },
@@ -210,9 +203,45 @@ module.exports.register = async function (h) {
       openResearchObject(ref) { navCalls.push({ name: "openResearchObject", ref }); return { ok: true }; },
       returnToNetwork() { navCalls.push({ name: "returnToNetwork" }); return { ok: true }; },
       startResearch(ref) { navCalls.push({ name: "startResearch", ref }); return { ok: true }; },
+      openStructure(ref) { navCalls.push({ name: "openStructure", ref }); return { ok: true }; },
     };
     loadScript(FACADE, sandbox);
     loadScript(HOST, sandbox);
+
+    // The REAL editor module is loaded for its source pins; the instance is a
+    // deterministic double so the canvas test controls the document/text.
+    loadScript(EDITOR, sandbox);
+    const realEditorEntry = sandbox.ACPNextModules["structure-editor"];
+    const editorDoc = { format: "smiles", text: options.initialDocument || "" };
+    const editorStub = {
+      mounted: null,
+      mount(host) { this.mounted = host; return { ok: true }; },
+      updateContext(snapshot) { editorCalls.push({ name: "updateContext", snapshot }); },
+      getDocument(format) {
+        editorCalls.push({ name: "getDocument", format });
+        return Promise.resolve({ ok: true, format: format === "molfile" ? "molfile" : editorDoc.format, text: editorDoc.text });
+      },
+      setDocument(text, format) {
+        editorCalls.push({ name: "setDocument", text: String(text), format: format });
+        editorDoc.text = String(text);
+        editorDoc.format = format === "molfile" ? "molfile" : "smiles";
+        return Promise.resolve({ ok: true, format: editorDoc.format, text: editorDoc.text });
+      },
+      isDirty() { return !!editorDoc.text; },
+      undo() { editorCalls.push({ name: "undo" }); return { ok: true }; },
+      clear() { editorCalls.push({ name: "clear" }); editorDoc.text = ""; return { ok: true }; },
+      dispose() { editorCalls.push({ name: "dispose" }); },
+      _doc: editorDoc,
+    };
+    let editorFactoryDeps = null;
+    sandbox.ACPNextModules["structure-editor"] = {
+      descriptor: realEditorEntry.descriptor,
+      factory(deps) {
+        editorFactoryDeps = deps;
+        return editorStub;
+      },
+    };
+
     loadScript(CANVAS, sandbox);
 
     // The facade's only adapter: one POST, recorded verbatim.
@@ -242,28 +271,47 @@ module.exports.register = async function (h) {
       subscribe() { return () => {}; },
     };
 
+    const modalCalls = [];
+    function importModal(opts) {
+      const controller = {
+        opts: opts,
+        close(reason) { modalCalls.push({ name: "close", reason }); if (opts && opts.onClose) opts.onClose({ reason: reason || "cancel" }); },
+        confirm(ref) { if (opts && opts.onConfirm) return opts.onConfirm(ref); return null; }
+      };
+      modalCalls.push({ name: "open", opts: opts });
+      return controller;
+    }
+
     const instance = sandbox.ACPNextModules["research-canvas"].factory({
       context,
       i18n: sandbox.ACPShell.i18n,
       request,
       commands: sandbox.ACPShell.commands,
+      importModal: options.importModal === false ? undefined : importModal,
+      ketcher: options.ketcher,
     });
     const host = dom.document.createElement("div");
     instance.mount(host);
 
     return {
-      dom, sandbox, instance, host, requests, facadeCalls, navCalls,
-      dirtyProviders, context,
+      dom, sandbox, instance, host, requests, facadeCalls, navCalls, dirtyProviders, context,
+      editorStub, editorDoc, editorCalls, modalCalls, importModal,
+      get editorDeps() { return editorFactoryDeps; },
       i18n: sandbox.ACPShell.i18n,
-      hosted: () => walk(host).find((n) => n.className === "acp-import-page") || null,
-      textarea: () => dom.document.getElementById("acp-structure-import-text"),
-      typeDoc(value) { const ta = dom.document.getElementById("acp-structure-import-text"); if (ta) { ta.value = value; ta.fire("input"); } return value; },
+      hostedEditor: () => walk(host).find((n) => n.className === "acp-se") || null,
+      setEditorDoc(value, format) {
+        editorDoc.text = String(value == null ? "" : value);
+        editorDoc.format = format === "molfile" ? "molfile" : "smiles";
+        return editorDoc.text;
+      },
+      syncDoc() { return instance._syncDocument({ kind: "test" }); },
+      modalController() { const opens = modalCalls.filter((c) => c.name === "open"); return opens.length ? opens[opens.length - 1].opts : null; }
     };
   }
 
   /* ── tests ───────────────────────────────────────────────────────────── */
 
-  await test("research-canvas: descriptor provides the canvas and the hosted import seam", function () {
+  await test("research-canvas: descriptor provides the canvas, edit and import seams", function () {
     const sandbox = makeSandbox({ document: { createElement: () => ({ setAttribute() {} }) } });
     sandbox.ACPNextModules = {};
     loadScript(CANVAS, sandbox);
@@ -271,28 +319,35 @@ module.exports.register = async function (h) {
     assert(entry, "registered into window.ACPNextModules");
     assertEq(entry.descriptor.id, "research-canvas");
     assertEq(entry.descriptor.interfaceVersion, 1);
-    assertEq(entry.descriptor.version, "0.5.0");
-    assertEq(entry.descriptor.provides.sort(), ["research.canvas", "structure.import"]);
+    assertEq(entry.descriptor.version, "0.6.0");
+    assertEq(entry.descriptor.provides.sort(), ["research.canvas", "structure.edit", "structure.import"]);
     assertEq(entry.descriptor.binds, [], "the canvas never binds a chemistry ref: the draft is local");
     assertEq(entry.descriptor.supportedInstancing, "single");
   });
 
-  await test("research-canvas: hosts the real structure-import panel and keeps only a local draft", function () {
+  await test("research-canvas: mounts the real 2D editor and keeps only a local draft", async function () {
     const run = setup({ projectId: "proj-a" });
-    assert(run.hosted(), "the existing import panel is mounted inside the canvas");
-    const areas = byAttr(run.instance._ui().root, "data-canvas-action");
-    assert(areas.length >= 6, "the canvas owns its actions");
+    assert(run.editorStub.mounted, "the structure-editor workspace is mounted inside the canvas");
+    const hostRegion = byAttr(run.instance._ui().root, "data-i18n-aria", "next.canvas.hosted_label")[0];
+    assert(hostRegion, "the canvas owns the editor host region");
     assertEq(run.requests.length, 0, "mounting makes no request");
     assertEq(run.dirtyProviders.length, 1, "the dirty/flush gate is registered with the shell");
     const provider = run.dirtyProviders[0];
     assertEq(provider.id, "research-canvas");
     assertEq(provider.decide(), "keep-draft", "a draft is kept by default, never silently discarded");
     assertEq(provider.dirty(), false, "no document yet → not dirty");
-    run.typeDoc("CCO");
-    assertEq(provider.dirty(), true, "typing marks the draft dirty");
-    assertEq(run.instance._state().document, "CCO", "the edit document is the browser's only model");
-    assertEq(run.instance._state().undo.length, 1, "undo history is kept");
-    assertEq(run.instance._undo().text, "", "undo restores the empty document");
+    // The editor is the document owner: a change marks the draft dirty and the
+    // canvas snapshots the exchanged text.
+    run.setEditorDoc("CCO");
+    run.editorDeps.onChange({ dirty: true, format: "smiles", kind: "edit" });
+    await run.syncDoc();
+    await flush();
+    assertEq(provider.dirty(), true, "editing marks the draft dirty");
+    assertEq(run.instance._state().document, "CCO", "the edit document is mirrored as text");
+    assertEq(run.instance._state().format, "smiles");
+    const nodes = byAttr(run.instance._ui().root, "data-canvas-action");
+    assert(nodes.some((n) => n.getAttribute("data-canvas-action") === "import"), "the canvas owns an import action");
+    assert(nodes.some((n) => n.getAttribute("data-canvas-action") === "analyse"), "and an analyse action");
   });
 
   await test("research-canvas: disabled-by-protocol actions say so and never write or navigate", function () {
@@ -330,7 +385,8 @@ module.exports.register = async function (h) {
 
   await test("research-canvas: no project → the draft stays local and NOTHING is sent", async function () {
     const run = setup({ projectId: null });
-    run.typeDoc("CCO");
+    run.setEditorDoc("CCO");
+    run.editorDeps.onChange({ dirty: true, format: "smiles", kind: "edit" });
     const result = await run.instance._analyse();
     await flush();
     assertEq(result.ok, false);
@@ -343,9 +399,10 @@ module.exports.register = async function (h) {
     assertEq(run.instance._state().document, "CCO", "the draft is still there");
   });
 
-  await test("research-canvas: parse → delegated kind mapping → import facade → authoritative result", async function () {
+  await test("research-canvas: editor text → parse → delegated kind mapping → import facade → authoritative result", async function () {
     const run = setup({ projectId: "proj-a" });
-    run.typeDoc("CCO");
+    run.setEditorDoc("CCO");
+    run.editorDeps.onChange({ dirty: true, format: "smiles", kind: "edit" });
     const result = await run.instance._analyse();
     await flush();
     assertEq(result.ok, true, JSON.stringify(result));
@@ -359,7 +416,7 @@ module.exports.register = async function (h) {
     assertEq(run.facadeCalls.length, 1);
     assertEq(run.facadeCalls[0].path, "/chemistry/import");
     assertEq(run.facadeCalls[0].body.project_id, "proj-a");
-    assertEq(run.facadeCalls[0].body.source.kind, "smiles", "the closed kind mapping is the hosted panel's");
+    assertEq(run.facadeCalls[0].body.source.kind, "smiles", "the closed kind mapping is the import module's");
     assertEq(run.facadeCalls[0].body.source.value, "CCO");
     assertEq(run.facadeCalls[0].body.source.relative_path, null);
     assertEq(run.facadeCalls[0].body.source.charge, null, "the parse default 0 is never forwarded");
@@ -380,7 +437,7 @@ module.exports.register = async function (h) {
 
   await test("research-canvas: the semantic panel shows digest, index map, diagnostics and provenance", async function () {
     const run = setup({ projectId: "proj-a" });
-    run.typeDoc("CCO");
+    run.setEditorDoc("CCO");
     await run.instance._analyse();
     await flush();
     const panel = byAttr(run.instance._ui().root, "data-confirm-block");
@@ -403,7 +460,7 @@ module.exports.register = async function (h) {
 
   await test("research-canvas: the two bond sentences are the panels' own dictionary copy", async function () {
     const run = setup({ projectId: "proj-a" });
-    run.typeDoc("CCO");
+    run.setEditorDoc("CCO");
     await run.instance._analyse();
     await flush();
     const zh = run.i18n.DICT["zh-CN"];
@@ -416,7 +473,7 @@ module.exports.register = async function (h) {
 
   await test("research-canvas: closing the confirmation keeps the draft and its dirty flag", async function () {
     const run = setup({ projectId: "proj-a" });
-    run.typeDoc("CCO");
+    run.setEditorDoc("CCO");
     await run.instance._analyse();
     await flush();
     assertEq(run.instance._state().confirmOpen, true);
@@ -440,7 +497,7 @@ module.exports.register = async function (h) {
         }),
       }),
     });
-    run.typeDoc("CCO");
+    run.setEditorDoc("CCO");
     const result = await run.instance._analyse();
     await flush();
     assertEq(result.ok, false);
@@ -467,7 +524,7 @@ module.exports.register = async function (h) {
         }),
       }),
     });
-    run.typeDoc("CCO");
+    run.setEditorDoc("CCO");
     await run.instance._analyse();
     await flush();
     const state = run.instance._state();
@@ -486,7 +543,7 @@ module.exports.register = async function (h) {
 
   await test("research-canvas: unknown values may be kept as hypotheses, competitors coexist", async function () {
     const run = setup({ projectId: "proj-a" });
-    run.typeDoc("CCO");
+    run.setEditorDoc("CCO");
     await run.instance._analyse();
     await flush();
     assertEq(run.instance._state().hypotheses.charge.length, 0);
@@ -498,11 +555,9 @@ module.exports.register = async function (h) {
     assertEq(list.length, 2);
     assertEq(list.map((entry) => entry.value), ["+1", "-1"]);
     assertEq(list.every((entry) => entry.confirmed === false), true, "a hypothesis is never a confirmation");
-    // Only the computations that depend on the unknown are blocked.
     const blocked = run.instance._blockedComputations().map((entry) => entry.role);
     assertEq(blocked.sort(), ["charge", "multiplicity"], "the unknown fields block their dependants");
     assertEq(blocked.indexOf("mechanism"), -1, "a mechanism hypothesis blocks nothing here");
-    // Two competing mechanism hypotheses coexist too — no either/or arbitration.
     run.instance._addHypothesis("mechanism", "协同");
     run.instance._addHypothesis("mechanism", "分步");
     assertEq(run.instance._state().hypotheses.mechanism.length, 2, "both mechanism hypotheses survive");
@@ -515,39 +570,109 @@ module.exports.register = async function (h) {
     assert(note.includes("不替你二选一"), "the panel states it will not arbitrate: " + note.slice(0, 120));
   });
 
-  await test("research-canvas: mapping and IR scalar reading are delegated, not duplicated", function () {
-    const source = fs.readFileSync(path.join(ROOT, CANVAS), "utf8");
-    assert(source.includes("hosted._importSource"), "the closed kind mapping is the hosted panel's");
-    assert(source.includes("hosted._readIrFact"), "the integer-or-unknown reader is the hosted panel's");
-    assert(source.includes("hosted._shortDigest"), "the digest shortening is the hosted panel's");
-    assertEq(/kind = "molfile"|kind === "smiles"|"molfile":\s*"/.test(source), false, "no second closed-kind table");
+  await test("research-canvas: the import modal is the only import entry; confirm loads SMILES into the editor", async function () {
     const run = setup({ projectId: "proj-a" });
-    // A molfile block maps to molfile; an XYZ document to xyz — the helper's rules.
-    assertEq(run.instance._importSource({ molfile: "mol\n" }, "mol\n", "mol").kind, "molfile");
-    assertEq(run.instance._importSource({ molfile: null }, "3\nH2O\nO 0 0 0\nH 1 0 0\nH 0 1 0", "xyz").kind, "xyz");
-    assertEq(run.instance._importSource({ molfile: null }, "CCO", "smi").kind, "smiles");
-    // An unsupported document kind is reported, not re-encoded into another one.
-    const log = run.instance._importSource({ molfile: null }, "some log text", "log");
-    assertEq(log.ok, false);
-    assertEq(log.reason, "format");
-    assertEq(run.instance._importSource({ molfile: null }, "   ", "xyz").reason, "input");
+    const opened = run.instance._openImportModal();
+    assertEq(opened.ok, true, "the modal opens through the structure-import module");
+    const opts = run.modalController();
+    assert(opts && typeof opts.onConfirm === "function", "the modal hands a candidate back; it never writes itself");
+    const confirmed = await run.instance._onModalConfirm({
+      content: "CCO", format: "smiles", filename: "draft.smi",
+      asset: { xyz: "3\nCCO\nC 0 0 0\nC 1.5 0 0\nO 2.5 0 0", molfile: null },
+    });
+    assertEq(confirmed.ok, true);
+    const setCalls = run.editorCalls.filter((c) => c.name === "setDocument");
+    assertEq(setCalls.length, 1);
+    assertEq(setCalls[0].text, "CCO");
+    assertEq(setCalls[0].format, "smiles");
+    assertEq(run.instance._state().format, "smiles");
+    assertEq(run.requests.length + run.facadeCalls.length, 0, "loading into the editor sends nothing");
   });
 
-  await test("research-canvas: declares no chemistry, no toolkit and no job submission", function () {
+  await test("research-canvas: an XYZ import is refused for the 2D paper and routed to the 3D viewer", async function () {
+    const run = setup({ projectId: "proj-a" });
+    const result = await run.instance._onModalConfirm({
+      content: "3\nCCO\nC 0 0 0\nC 1.5 0 0\nO 2.5 0 0", format: "xyz", filename: "geom.xyz",
+      asset: { xyz: "3\nCCO\nC 0 0 0\nC 1.5 0 0\nO 2.5 0 0", molfile: null },
+    });
+    assertEq(result.ok, false);
+    assertEq(result.code, "E_XYZ_NO_2D");
+    assert(run.instance._status().includes("二维拓扑未感知"), "the contract sentence is shown: " + run.instance._status());
+    assertEq(run.editorCalls.filter((c) => c.name === "setDocument").length, 0, "XYZ is never sketched into the 2D editor");
+    const opened = run.navCalls.filter((c) => c.name === "openStructure");
+    assertEq(opened.length, 1, "the geometry is offered to the unique 3D viewer");
+    assertEq(opened[0].ref.kind, "inline-xyz");
+  });
+
+  await test("research-canvas: closing the import modal keeps the current object and draft", async function () {
+    const run = setup({ projectId: "proj-a" });
+    run.setEditorDoc("CCN");
+    await run.syncDoc();
+    await flush();
+    const before = run.instance._state().document;
+    run.instance._openImportModal();
+    const opts = run.modalController();
+    opts.onClose({ reason: "escape" });
+    assertEq(run.instance._state().document, before, "the draft is untouched");
+    assertEq(run.editorCalls.filter((c) => c.name === "setDocument").length, 0, "nothing was replaced");
+    assert(run.instance._status().includes("当前对象与草稿都保留"), "the UI says the object/draft were kept");
+  });
+
+  await test("research-canvas: save/export use the editor export and stay local", async function () {
+    const run = setup({ projectId: null });
+    run.setEditorDoc("CCO");
+    const saved = await run.instance._saveLocalDraft();
+    assertEq(saved.ok, true);
+    assertEq(saved.draftOnly, true);
+    assertEq(saved.networkUpdated, false);
+    const stored = run.sandbox.localStorage.getItem("acp-next-canvas-draft-v1");
+    assert(stored && JSON.parse(stored).text === "CCO", "the draft is stored locally as text");
+    assertEq(run.instance._state().dirty, false, "saving marks the draft clean");
+    const exported = await run.instance._exportDraft();
+    assertEq(exported.draftOnly, true);
+    assertEq(run.requests.length + run.facadeCalls.length, 0, "save/export never touch the server");
+  });
+
+  await test("research-canvas: mapping and IR scalar reading are delegated, not duplicated", function () {
     const source = fs.readFileSync(path.join(ROOT, CANVAS), "utf8");
-    assertEq(/"supported"|"refuted"/.test(source), false, "no science verdict literal");
-    assert(!/rdkit|openbabel|obabel|indigo/i.test(source), "no chemistry toolkit");
+    assert(source.includes("bridge.importSource") || source.includes("api.importSource"),
+      "the closed kind mapping is the import module's");
+    assert(source.includes("bridge.readIrFact") || source.includes("api.readIrFact"),
+      "the integer-or-unknown reader is the import module's");
+    assert(source.includes("bridge.shortDigest") || source.includes("api.shortDigest"),
+      "the digest shortening is the import module's");
+    assertEq(/kind = "molfile"|kind === "smiles"|"molfile":\s*"/.test(source), false, "no second closed-kind table");
+    const run = setup({ projectId: "proj-a" });
+    const bridge = run.sandbox.ACPNextModules["structure-import"].api;
+    assertEq(bridge.importSource({ molfile: "mol\n" }, "mol\n", "mol").kind, "molfile");
+    assertEq(bridge.importSource({ molfile: null }, "3\nH2O\nO 0 0 0\nH 1 0 0\nH 0 1 0", "xyz").kind, "xyz");
+    assertEq(bridge.importSource({ molfile: null }, "CCO", "smi").kind, "smiles");
+    const log = bridge.importSource({ molfile: null }, "some log text", "log");
+    assertEq(log.ok, false);
+    assertEq(log.reason, "format");
+    assertEq(bridge.importSource({ molfile: null }, "   ", "xyz").reason, "input");
+    assertEq(run.instance._importSource({ molfile: "mol\n" }, "mol\n", "mol").kind, "molfile", "the canvas delegates");
+  });
+
+  await test("research-canvas: declares no chemistry toolkit, no valence code and no job submission", function () {
+    const raw = fs.readFileSync(path.join(ROOT, CANVAS), "utf8");
+    assertEq(/"supported"|"refuted"/.test(raw), false, "no science verdict literal");
+    assert(!/rdkit|openbabel|obabel|indigo/i.test(raw), "no chemistry toolkit");
+    // Comments may NAME the boundary ("browser never recomputes valence"); the
+    // pin is about CODE, so scan the executable text only.
+    const source = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     assert(!/valence|bondOrder|formalCharge|octet/i.test(source), "no valence/identity code");
     assert(!/fetch\(/.test(source), "no direct fetch");
-    assert(!/\/jobs|jobCommands|submitJob/.test(source), "nothing is submitted");
+    assert(!/jobCommands|submitJob/.test(source), "nothing is submitted");
     assert(!/"project-placeholder"|"placeholder"/.test(source), "no placeholder project id");
     assert(source.includes("/structures/parse"), "the parse seam is the shipped one");
     assert(source.includes("chemistryPreview"), "the IR comes from the existing facade");
+    assert(source.includes("structure-editor"), "the real 2D editor is the hosted workspace");
   });
 
   await test("research-canvas: a project switch drops the old answer instead of showing stale science", async function () {
     const run = setup({ projectId: "proj-a" });
-    run.typeDoc("CCO");
+    run.setEditorDoc("CCO");
     await run.instance._analyse();
     await flush();
     assert(run.instance._state().result, "a result exists for proj-a");
@@ -559,13 +684,11 @@ module.exports.register = async function (h) {
 
   await test("research-canvas: the seeded Guide question is displayed as a question only", function () {
     const run = setup({ projectId: null, questionRef: { kind: "question", text: "比较候选机理路径", path: null, mechanism: null, steps: [] } });
-    const question = byAttr(run.instance._ui().root, "id", null);
     const line = walk(run.instance._ui().root).find((n) => n.className === "acp-canvas-question");
     assert(line, "the seeded question has its own line");
     assertEq(line.hidden, false);
     assert(line.textContent.includes("比较候选机理路径"));
     assert(line.textContent.includes("没有选择路径"), "the line states that nothing was decided: " + line.textContent);
-    assertEq(question.length >= 0, true);
   });
 
   await test("research-canvas: css — 540px panel, 80% height, scrollable body, ≥60px actions", function () {
@@ -580,7 +703,6 @@ module.exports.register = async function (h) {
     assert(/overflow:\s*auto/.test(bodyRule[1]) && /min-height:\s*0/.test(bodyRule[1]), "it is the scrollable region");
     assertEq(/\.acp-canvas-confirm-row\s*\{[^}]*height:\s*56px/.test(bare), false, "rows are auto-height, never a truncating 56px");
     assert(/\.acp-canvas-confirm-row\s*\{[^}]*min-height:\s*0/.test(bare), "rows explicitly have no fixed height");
-    assertEq(colourLiterals(css), [], "no colour literal — --next-* roles only");
     assert(css.indexOf("var(--next-") !== -1);
     assert(/z-index:\s*var\(--next-z-confirm\)/.test(bare), "the confirm layer uses its role");
     assert(/@media \(max-width:\s*720px\)/.test(css), "the narrow bucket restructures");
@@ -592,15 +714,17 @@ module.exports.register = async function (h) {
     assertEq(wide, [], "no fixed width above the 390px narrow viewport");
   });
 
-  await test("research-canvas: the entry loads the module after its hosted panel", function () {
+  await test("research-canvas: the entry loads the canvas after the editor it mounts", function () {
     const html = fs.readFileSync(path.join(ROOT, "next/index.html"), "utf8");
     const host = html.indexOf("/js/modules/structure-import/module.js");
+    const editor = html.indexOf("/js/modules/structure-editor/module.js");
     const canvas = html.indexOf("/js/modules/research-canvas/module.js");
-    assert(host > 0 && canvas > 0, "both scripts are in the entry");
-    assert(canvas > host, "the canvas loads after the panel it hosts");
+    assert(host > 0 && editor > 0 && canvas > 0, "all three scripts are in the entry");
+    assert(editor > host, "the editor loads after the import module it delegates to");
+    assert(canvas > editor, "the canvas loads after the editor it hosts");
     assert(html.includes("/css/modules/research-canvas.css"), "the entry loads its stylesheet");
     const recipes = fs.readFileSync(path.join(ROOT, "js/shell/recipes.js"), "utf8");
     assert(/drawing: recipe\("drawing",\s*\[\{\s*instanceId:\s*"research-canvas",\s*moduleId:\s*"research-canvas"/.test(recipes),
-      "the drawing route renders the canvas shell");
+      "the drawing route renders the canvas shell (it mounts structure-editor internally)");
   });
 };

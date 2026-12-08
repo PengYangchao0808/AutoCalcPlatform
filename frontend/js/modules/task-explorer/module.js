@@ -3864,12 +3864,24 @@
 
     // -------------------------------------------------------------- context --
 
+    /**
+     * An external RPH-P snapshot's synthetic project id is not an ACP project:
+     * GET /api/v2/task-view for it is a guaranteed 404. Such a scope is read as
+     * the project-less list instead of querying an id the server cannot know.
+     */
+    function projectScope(pid) {
+      pid = pid ? String(pid) : "";
+      var ext = (typeof window !== "undefined" ? window : null) && window.ACPRphPSnapshotSource;
+      if (pid && ext && typeof ext.isExternalProjectId === "function" && ext.isExternalProjectId(pid)) return "";
+      return pid;
+    }
+
     function applySnapshot(next) {
       if (!next || state.disposed) return;
       state.snapshot = next;
       renderTaskScope();
       if (state.sourceBody) applyBody(state.sourceBody);
-      var pid = next.projectId ? String(next.projectId) : "";
+      var pid = projectScope(next.projectId);
       if (pid !== state.projectId) applyProjectId(pid);
       // External focus from another module: read-only row highlight, no fetch
       // (contract: unrelated focus → silent; relevant taskRef → just mark it).
@@ -4180,7 +4192,7 @@
         state.snapshot = initial || null;
         restoreTaskScope();
         restoreViewPreferences();
-        state.projectId = initial && initial.projectId ? String(initial.projectId) : "";
+        state.projectId = projectScope(initial && initial.projectId);
         buildDom();
         if (state.doc && typeof state.doc.addEventListener === "function") {
           track(state.doc, "acp:langchange", function () {

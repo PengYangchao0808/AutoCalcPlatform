@@ -267,3 +267,40 @@
     transition: none;
   }
 }
+
+/* ── structure-import MODAL (P2, 2026-12-03): the one overlay above the shell.
+      It is appended to <body>, not to the shell, so without these rules the
+      dialog sits in flow after the footer (below the fold, no backdrop). ── */
+.acp-import-modal-overlay {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  padding: 16px; background: rgba(4, 10, 18, 0.66); overflow: auto;
+}
+.acp-import-modal {
+  width: min(720px, 100%); max-height: min(86dvh, 760px); overflow: auto;
+  padding: 18px 20px; border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-panel); background: #0f1a26;
+  color: var(--next-fg); box-shadow: var(--next-shadow-pop);
+}
+.acp-import-modal-head { position: relative; padding-right: 40px; }
+.acp-import-modal-head .acp-import-modal-lead { margin: 6px 0 0; }
+.acp-import-modal-close {
+  position: absolute; top: 0; right: 0; width: 32px; height: 32px;
+  border: 1px solid var(--next-border-strong); border-radius: var(--next-radius-control);
+  background: var(--next-bg-panel); color: var(--next-fg); cursor: pointer;
+}
+.acp-import-modal-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
+.acp-import-modal-tab, .acp-import-modal-action {
+  min-height: 32px; padding: 0 10px; border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-control); background: var(--next-bg-panel);
+  color: var(--next-fg); cursor: pointer;
+}
+.acp-import-modal-tab[aria-selected="true"] { outline: 2px solid var(--next-accent); }
+.acp-import-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.acp-import-modal-text { width: 100%; min-height: 120px; }
+.acp-import-modal-drop {
+  padding: 18px; border: 1px dashed var(--next-border-strong);
+  border-radius: var(--next-radius-control); text-align: center;
+}
+@media (max-width: 480px) {
+  .acp-import-modal-overlay { padding: 8px; place-items: end center; }
+}

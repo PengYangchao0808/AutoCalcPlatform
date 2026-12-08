@@ -525,6 +525,27 @@ module.exports.register = async function (h) {
       "/api/v1/jobs/job-1/structure-viewer/entries/e%201/geometry");
   });
 
+  await test("project-file ref: safe project-scoped XYZ URL and normalization", async () => {
+    const { model, source } = setup();
+    const req = model.normalizeStructureRef({
+      kind: "project-file", projectId: "rph-1", path: "rph/geometries/sp_1.xyz", frameIndex: 0,
+    });
+    assertEq(req.kind, "project-file");
+    assertEq(req.projectId, "rph-1");
+    assertEq(req.path, "rph/geometries/sp_1.xyz");
+    assertEq(req.entryId, "project:rph-1:rph/geometries/sp_1.xyz");
+    assertEq(source.buildStructureUrl(req, "/api/v1"),
+      "/api/v2/projects/rph-1/file?path=rph%2Fgeometries%2Fsp_1.xyz");
+    const adapter = source.create({
+      mode: "live",
+      baseUrl: "/api/v1",
+      fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve({ content: "2\n\nC 0 0 0\nO 1.2 0 0\n" }) }),
+    });
+    const view = await adapter.load("structure:project-file", { family: "structure", structureRef: req });
+    assertEq(view.availability, "ready");
+    assertEq(view.frames.length, 1);
+  });
+
   await test("source: missing fixtures and missing fetch are explicit error views", async () => {
     const { source } = setup({ fixtures: false });
     const fixtureAdapter = source.create({ mode: "fixture", fixtures: {} });

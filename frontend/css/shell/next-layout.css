@@ -27,7 +27,7 @@
   background: var(--next-bg-canvas); color: var(--next-fg);
   font-family: var(--next-font-ui); font-size: 13px; line-height: 1.45;
 }
-.acp-shell-topbar { position: relative; z-index: var(--next-z-controls); display: flex; align-items: center; gap: var(--next-space-1); padding: 0 10px; background: var(--next-bg-panel); backdrop-filter: none; min-width: 0; border-bottom: 1px solid var(--next-border); }
+.acp-shell-topbar { position: relative; z-index: var(--next-z-chrome); display: flex; align-items: center; gap: var(--next-space-1); padding: 0 10px; background: var(--next-bg-panel); backdrop-filter: none; min-width: 0; border-bottom: 1px solid var(--next-border); }
 .acp-shell-brand { flex: none; display: flex; align-items: center; }
 .acp-shell-brand-mark { border: 0; padding: 0; cursor: pointer; width: 28px; height: 28px; border-radius: var(--next-radius-object); box-shadow: none; display: grid; place-items: center; color: var(--next-fg); background: linear-gradient(135deg, var(--next-accent), var(--next-accent-deep)); }
 .acp-shell-brand-mark svg { display: block; }
@@ -48,7 +48,8 @@
 .acp-conn-status { margin-left: auto; flex: none; height: var(--next-control-ghost-h); display: inline-flex; align-items: center; gap: 6px; padding: 0 7px; border: 1px solid transparent; border-radius: var(--next-radius-control); background: transparent; color: var(--next-fg-secondary); font: inherit; font-size: 11px; line-height: 16px; cursor: pointer; transition: background var(--next-motion), color var(--next-motion); }
 .acp-conn-status:hover { background: var(--next-wash); color: var(--next-fg); }
 .acp-conn-status #acp-conn-label { max-width: 68px; overflow: hidden; white-space: nowrap; }
-.acp-theme-btn { flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: var(--next-radius-control); background: transparent; color: var(--next-fg-tertiary); cursor: not-allowed; opacity: .55; }
+.acp-theme-btn { flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: var(--next-radius-control); background: transparent; color: var(--next-fg-secondary); cursor: pointer; opacity: 1; transition: background var(--next-motion), color var(--next-motion); }
+.acp-theme-btn:hover { background: var(--next-wash); color: var(--next-fg); }
 .acp-settings-btn { flex: none; }
 .acp-settings-btn > span { color: var(--next-fg); white-space: nowrap; }
 .acp-settings-wrap { flex: none; margin-left: 0; }
@@ -63,7 +64,7 @@
 .acp-topbar-popover[hidden] { display: none; }
 .acp-project-popover { left: 0; width: min(400px, calc(100vw - 24px)); padding: var(--next-space-3); }
 .acp-view-menu { left: 0; width: 380px; }
-.acp-settings-menu { right: 0; width: 284px; padding: var(--next-space-2); }
+.acp-settings-menu { width: 284px; max-width: calc(100vw - (var(--next-space-2) * 2)); padding: var(--next-space-2); }
 .acp-view-item, .acp-settings-item, .acp-project-option { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: var(--next-space-2) 10px; border: 1px solid transparent; border-radius: var(--next-radius-control); background: transparent; color: var(--next-fg); font: inherit; font-size: 13px; line-height: 18px; text-align: left; cursor: pointer; transition: background var(--next-motion), color var(--next-motion), border-color var(--next-motion); }
 .acp-view-item:hover, .acp-settings-item:hover, .acp-project-option:hover { background: var(--next-bg-inset); }
 .acp-view-item.is-active, .acp-view-item[aria-checked="true"], .acp-project-option[aria-selected="true"] { border-color: var(--next-accent-border); background: var(--next-accent-soft); }
@@ -329,7 +330,9 @@
 .acp-mod-viewer[data-acp-module-state="empty"] .acp-mod-viewer-canvas { display: none; }
 .acp-mod-viewer[data-acp-module-state="empty"] { max-height: 180px; }
 
-.acp-theme-btn { display:none; }
+.acp-theme-btn { display:inline-grid; }
+[data-module-id="reaction-network"] > .acp-panel-head { display: none; }
+.acp-next-statusbar { height: 24px; min-height: 24px; }
 @container acp (max-width:850px) { .acp-surface-nav:not([hidden]) { display:flex; overflow-x:auto; } .acp-surface-item { flex:none; } .acp-surface-item strong { display:inline; } .acp-shell-topbar { flex-wrap:wrap; } }
 
 .acp-result-structure-export { left: 120px; }
@@ -341,3 +344,46 @@
 .acp-result-source { position: absolute; top: 48px; left: 12px; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 
 .acp-result-energy-return { left: 260px; }
+
+/* ── ACP-NEXT §4 弹层: one overlay owner (js/shell/overlay-manager.js) ─────
+ * JS does the collision fit against `.acp-shell` (≥8 px left/right, never above
+ * the top edge, height ≤ min(70dvh, 560px)); CSS owns only what it can say
+ * declaratively: the internal scroll, the narrow-pane bottom sheet, the fixed
+ * dialog cap, and the read-only diagnostics block. No colour literal here —
+ * every colour is a --next-* role from shell.css. */
+.acp-topbar-popover { max-height: min(70dvh, 560px); overflow-y: auto; overscroll-behavior: contain; }
+.acp-topbar-popover[data-acp-overlay-mode="sheet"],
+.acp-platform-panel[data-acp-overlay-mode="sheet"] {
+  position: fixed;
+  z-index: var(--next-z-dock);
+  top: auto;
+  left: var(--next-space-2);
+  right: var(--next-space-2);
+  bottom: var(--next-space-2);
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: min(70dvh, 560px);
+  border: 1px solid var(--next-border-strong);
+  border-radius: var(--next-radius-panel);
+  background: var(--next-bg-panel);
+  color: var(--next-fg);
+  box-shadow: var(--next-shadow-pop);
+  overscroll-behavior: contain;
+}
+/* <480 px container/window: every menu becomes a reachable bottom sheet. */
+@container (max-width: 479px) {
+  .acp-topbar-popover[data-acp-overlay-mode="sheet"] .acp-settings-item,
+  .acp-topbar-popover[data-acp-overlay-mode="sheet"] .acp-view-item { min-height: var(--next-tap-target); }
+}
+.acp-layout-dialog[data-acp-overlay-mode="dialog"] { max-height: min(70dvh, 560px); overflow: auto; overscroll-behavior: contain; }
+/* Read-only host diagnostics at the bottom of Settings (js/shell/diagnostics.js).
+ * It names the count and the latest entries; an empty buffer says 正常. */
+.acp-settings-diag { margin-top: var(--next-space-2); padding-top: var(--next-space-2); border-top: 1px solid var(--next-border); }
+.acp-settings-diag-status { margin: 0 var(--next-space-2) var(--next-space-1); font-size: 12px; line-height: 17px; color: var(--next-fg-secondary); }
+.acp-settings-diag-status.is-ok { color: var(--next-exec-success); }
+.acp-settings-diag-status.is-error { color: var(--next-danger); }
+.acp-settings-diag-list { display: grid; gap: var(--next-space-1); max-height: 128px; overflow: auto; }
+.acp-settings-diag-item { margin: 0; padding: var(--next-space-1) var(--next-space-2); border-radius: var(--next-radius-control); background: var(--next-bg-canvas); color: var(--next-fg-secondary); font-size: 11px; line-height: 15px; overflow-wrap: anywhere; }
+.acp-settings-diag-item strong { display: block; font-weight: 500; color: var(--next-warn); }
+

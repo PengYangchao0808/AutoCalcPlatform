@@ -71,8 +71,20 @@ ACPView.source = (function () {
     return String(path).split("/").map(encodeURIComponent).join("/");
   }
 
+  function v2BaseUrl(baseUrl) {
+    var base = String(baseUrl || DEFAULT_API_BASE);
+    if (/\/api\/v1\/?$/.test(base)) return base.replace(/\/api\/v1\/?$/, "/api/v2");
+    if (/\/v1\/?$/.test(base)) return base.replace(/\/v1\/?$/, "/v2");
+    if (/\/api\/v2\/?$/.test(base)) return base.replace(/\/+$/, "");
+    return "/api/v2";
+  }
+
   function buildStructureUrl(req, baseUrl) {
     var base = baseUrl || DEFAULT_API_BASE;
+    if (req.kind === "project-file") {
+      return v2BaseUrl(base) + "/projects/" + encodeURIComponent(req.projectId) +
+        "/file?path=" + encodeURIComponent(req.path);
+    }
     var jobId = encodeURIComponent(req.jobId);
     if (req.kind === "structure-entry") {
       return base + "/jobs/" + jobId + "/structure-viewer/entries/" +
@@ -105,7 +117,7 @@ ACPView.source = (function () {
     if (isObject(resp) && resp.ok === false) {
       throw new Error("HTTP " + (resp.status || "") + (resp.statusText ? " " + resp.statusText : ""));
     }
-    if (kind === "job-remote-file") {
+    if (kind === "job-remote-file" || kind === "project-file") {
       if (typeof resp.json === "function") return Promise.resolve(resp.json()).then(unwrapRemoteContent);
       return Promise.resolve(unwrapRemoteContent(resp));
     }

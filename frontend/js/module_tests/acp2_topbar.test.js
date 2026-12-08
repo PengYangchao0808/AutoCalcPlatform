@@ -40,7 +40,14 @@ module.exports.register = async function (h) {
     assert(header.indexOf('id="acp-dsh-session-slot"') > header.indexOf('id="acp-view-menu-btn"'));
     assert(header.includes('id="acp-conn-status"') && header.includes('id="acp-conn-pill"'), "connection indicator is independent");
     assert(header.indexOf('id="acp-conn-status"') < header.indexOf('id="acp-settings-btn"'));
-    assert(header.includes('id="acp-theme-toggle"') && /id="acp-theme-toggle"[^>]*disabled/.test(header), "theme control is explicitly disabled");
+    const themeBtn = /<button[^>]*id="acp-theme-toggle"[^>]*>/.exec(header);
+    assert(themeBtn, "theme control lives in the single topbar");
+    assert(!/\sdisabled[\s>]/.test(themeBtn[0]), "theme control is enabled: the shell ships a real light/dark toggle");
+    assert(/aria-pressed="(true|false)"/.test(themeBtn[0]), "theme control exposes its pressed state");
+    assert(/data-i18n-aria="shell\.theme\.toggle"/.test(themeBtn[0]), "theme control is localized");
+    const bootstrap = fs.readFileSync(path.join(root, "js/shell/bootstrap.js"), "utf8");
+    assert(/bindThemeToggle\(\)/.test(bootstrap) && /setAttribute\("data-theme"/.test(bootstrap),
+      "the toggle is bound and flips data-theme on the document");
     ["acp-approvals-btn", "acp-system-btn", "acp-layout-edit", "acp-lang-toggle", "acp-conn-menu-dot"].forEach(function (id) {
       assert(header.includes('id="' + id + '"'), id + " lives in the settings popover");
       assert(header.indexOf('id="' + id + '"') > header.indexOf('id="acp-settings-btn"'), id + " is not flat in the topbar");

@@ -53,6 +53,8 @@ conformer_search.yaml
 *.html
 !frontend/*.html
 !frontend/next/*.html
+!frontend/js/vendor/ketcher/index.html
+!frontend/dsh-plugin/assets/vendor/ketcher/index.html
 !docs/reference/next-change/assets/ACP_NEXT_Layout_20261103/index.html
 
 # --- SQLite databases ---

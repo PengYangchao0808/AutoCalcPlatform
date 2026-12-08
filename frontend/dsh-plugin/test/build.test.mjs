@@ -150,6 +150,81 @@ test('core.bundle.js carries a banner per core source and no demo mocks', () => 
   assert.ok(tree.get('vendor/3Dmol-2.5.5.min.js').equals(vendorSource), 'vendor must be a verbatim copy');
 });
 
+test('the Ketcher 2D editor tree is bundled verbatim under vendor/ketcher/', () => {
+  const { manifest, tree } = ensureBuilt();
+  const sourceRoot = path.join(FRONTEND_ROOT, 'js', 'vendor', 'ketcher');
+
+  const entries = manifest.entries.filter((entry) => entry.path.startsWith('vendor/ketcher/'));
+  assert.ok(entries.length > 0, 'Ketcher files must be manifest entries');
+
+  const walk = (current) => {
+    const out = [];
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const absolute = path.join(current, entry.name);
+      if (entry.isDirectory()) out.push(...walk(absolute));
+      else if (entry.isFile()) out.push(path.relative(sourceRoot, absolute).split(path.sep).join('/'));
+    }
+    return out;
+  };
+  const sourceFiles = walk(sourceRoot).sort();
+  assert.deepEqual(entries.map((entry) => entry.path.slice('vendor/ketcher/'.length)), sourceFiles,
+    'the bundled tree must be exactly the vendored tree, sorted');
+
+  let bytes = 0;
+  for (const rel of sourceFiles) {
+    const target = `vendor/ketcher/${rel}`;
+    assert.ok(tree.has(target), `missing bundled Ketcher file: ${target}`);
+    const sourceBytes = fs.readFileSync(path.join(sourceRoot, rel));
+    assert.ok(tree.get(target).equals(sourceBytes), `Ketcher file is not a verbatim copy: ${target}`);
+    bytes += sourceBytes.length;
+  }
+  assert.equal(manifest.ketcher.source, 'js/vendor/ketcher');
+  assert.equal(manifest.ketcher.target, 'vendor/ketcher');
+  assert.equal(manifest.ketcher.file_count, sourceFiles.length);
+  assert.equal(manifest.ketcher.bytes, bytes);
+  assert.ok(bytes > 30_000_000, `expected the real >30MB editor tree, got ${bytes}`);
+
+  /* The entry HTML names its (content-hashed) main script and stylesheet; both
+   * must exist in the bundle. Discover them from index.html instead of pinning
+   * a build hash. */
+  const indexHtml = tree.get('vendor/ketcher/index.html').toString('utf8');
+  assert.ok(indexHtml.includes('./static/'), 'index.html keeps relative ./static URLs');
+  const mainScript = /<script[^>]*src="\.\/(static\/js\/[^"]+\.js)"/.exec(indexHtml);
+  const mainCss = /<link[^>]*href="\.\/(static\/css\/[^"]+\.css)"/.exec(indexHtml);
+  assert.ok(mainScript, 'index.html names its main script');
+  assert.ok(mainCss, 'index.html names its main stylesheet');
+  for (const rel of [mainScript[1], mainCss[1]]) {
+    assert.ok(tree.has(`vendor/ketcher/${rel}`), `missing bundled entry asset: ${rel}`);
+  }
+  /* The main chunk and the lazy chunks are all listed. */
+  assert.ok(entries.some((entry) => entry.path === `vendor/ketcher/${mainScript[1]}`));
+
+  /* Real media types, so the browser executes/renders the tree. */
+  const media = new Map(entries.map((entry) => [entry.path, entry.media_type]));
+  assert.equal(media.get('vendor/ketcher/index.html'), 'text/html; charset=utf-8');
+  assert.equal(media.get(`vendor/ketcher/${mainScript[1]}`), 'text/javascript; charset=utf-8');
+  assert.equal(media.get(`vendor/ketcher/${mainCss[1]}`), 'text/css; charset=utf-8');
+  for (const entry of entries) {
+    if (!/\.(js|css|html|json|svg|png|ico|md|txt)$/.test(entry.path)) continue;
+    assert.notEqual(entry.media_type, 'application/octet-stream', `octet-stream for ${entry.path}`);
+  }
+  /* This Ketcher build ships its engine as JS chunks (the vendored tree has no
+   * .wasm file). Any wasm a future drop adds must still be served as wasm. */
+  for (const entry of entries.filter((candidate) => candidate.path.endsWith('.wasm'))) {
+    assert.equal(entry.media_type, 'application/wasm', `wrong media type for ${entry.path}`);
+  }
+});
+
+test('the Ketcher iframe entry is addressable as a nested manifest path', () => {
+  const { manifest } = ensureBuilt();
+  const ketcherIndex = manifest.entries.find((entry) => entry.path === 'vendor/ketcher/index.html');
+  assert.ok(ketcherIndex, 'vendor/ketcher/index.html must be a manifest entry');
+  assert.ok(ketcherIndex.size_bytes > 0);
+  assert.match(ketcherIndex.sha256, /^[0-9a-f]{64}$/);
+  /* Directories are not manifest entries; only the files under them are. */
+  assert.equal(manifest.entries.some((entry) => entry.path.endsWith('/')), false);
+});
+
 test('per-module bundles keep document order with model.js first', () => {
   const { manifest, tree } = ensureBuilt();
   const ids = Object.keys(manifest.modules);

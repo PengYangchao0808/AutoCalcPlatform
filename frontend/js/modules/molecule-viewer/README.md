@@ -447,3 +447,39 @@ A-47 的 4 个 `next.viewer.asset_*` 键在 `frontend/js/shell/i18n.js` 的 zh-C
   `currentFrame`）；A-50 路径视图如需复用需先确认该约定。
 - 3D 库异步未就绪时展示 error+重试（不做自动轮询等待）。
 - geometry store 为页面级单例，多实例化前必须先工厂化。
+
+## 7. P2（2026-12-03）：唯一 3D 主界面工具条与导入模态
+
+`molecule-viewer` 是 ACP-NEXT 唯一的 3D 主界面；本轮在根节点末尾追加一个
+**顶部工具条**（DOM 顺序仍是“最后追加”，因此既有的
+`root.children[0]=canvas / [1]=overlay / …` 契约不变，视觉上由 CSS 固定到顶部）：
+
+```text
+当前分子 / 构象：<label>   ✎ 绘制分子   ⇪ 导入结构   ↔ 测量   ▦ 2D 视图
+```
+
+- **当前分子 / 构象**：来自 `currentRef`（name/label/entryId/structureId → jobId →
+  structure source kind），不发明名称；`data-acp-topbar-context="structure|empty"`。
+- **绘制分子**：`commands.startResearch({source:"molecule-viewer:draw"})` → 绘制工作区
+  （`research-canvas` 内部挂 `structure-editor`）。
+- **导入结构**：打开 `structure-import` 模块的**唯一导入模态**（文件 / 粘贴文本 /
+  任务 / RPH-P；先在模态内预览，确认后才替换）。3D Viewer 不会从关闭的对话框里
+  静默换结构；SMILES/MOL 无三维坐标，明确提示去 2D 工作区或提供 XYZ。
+- **测量**：复用既有只读测量抽屉（不新增测量实现）。
+- **2D 视图**：只读抽屉，**只显示服务端 depiction**（`structureRef.depiction`）。
+  没有 depiction 时显示「暂无服务端二维结构（depiction）」+「在 2D 绘制工作区打开」，
+  不自行推断二维结构、不创建第二个 Viewer/WebGL 场景。
+
+### 三态失败（互不混淆）
+
+根节点新增 `data-acp-viewer-failure="webgl|geometry|load"`，仅在 error 态非空：
+
+| 状态 | 触发 | 文案 |
+|---|---|---|
+| `webgl` | 无法创建 WebGL 上下文 / 3D 库不可用且探针 `canvas.getContext("webgl")` 为空 | 当前环境不支持 WebGL，无法显示三维结构 |
+| `geometry` | 结构已取回但 `frame.atoms` 为空（无可用几何） | 结构没有可显示的几何数据 |
+| `load` | 取数/解析/场景渲染的其他失败 | 结构加载失败（保留重试） |
+
+`suspend/resume/dispose`、`ACPViewerSlot` 单实例租约、结果订阅与既有编辑/测量/
+资产保存语义均未改变；导入模态只调用 `commands.openStructure`（或本地 `loadRef`）
+把 **已确认** 的 XYZ 交给同一个实例。

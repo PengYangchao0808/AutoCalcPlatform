@@ -112,6 +112,22 @@
   var DEPICTION_W = 216;
   var DEPICTION_H = 136;
   var HOVER_CACHE_MAX = 64;
+  /* ── ACP-NEXT P3: molecule balls + hover card + conformer window ──────── */
+  // Main-graph species are a FIXED-diameter circle: size never encodes energy,
+  // charge or any other scientific quantity. 60 px sits inside the 56—64 px
+  // spec range (§四 "一个分子一个圆球").
+  var SPECIES_BALL_D = 60;
+  // A reaction step is a small diamond / rounded square, never a molecule ball.
+  var STEP_GLYPH_D = 46;
+  // Hover card: 180—250 ms pointer rest, then a 240 px card. The card is placed
+  // from the node's rendered box with viewport collision detection; `HOVER_EST_H`
+  // is only the fallback height when the host cannot measure the card.
+  var HOVER_GAP = 12;
+  var HOVER_MARGIN = 8;
+  var HOVER_EST_H = 300;
+  var HOVER_HIDE_GRACE_MS = 160;
+  // Contract A: at most three key conformers; the frontend never adds one.
+  var MAX_KEY_CONFORMERS = 3;
   // Presentation transform. Expert-only layers/relations are hidden in the main
   // graph — the model and the accessible tree keep every record regardless.
   var PRESENTATIONS = ["main", "expert"];
@@ -175,6 +191,11 @@
   var DESCRIPTOR = {
     id: MODULE_ID,
     interfaceVersion: 1,
+    // 0.6.0 (ACP-NEXT P3): fixed-diameter molecule balls in the main graph,
+    // expert card retained, TS asset gate, contract-A hover card (formula/charge/
+    // spin + <=3 key conformers + cache-only 2D), pinned/Esc/keyboard/touch entry,
+    // conformer mini window that navigates the single Viewer, and the empty state
+    // with 绘制分子 / 导入结构 and collapsed technical details.
     // 0.5.0 (§13.16.7 mini network): publishes `window.ACPNetworkCache` so the
     // Validation surface can reuse the rendered graph — cache-only `peek`, no
     // second project-network request, no second layout. 0.4.0 (UI-03 / A-PR8):
@@ -183,7 +204,7 @@
     // layers, TS capsules + reaction junctions, patch-only graph updates,
     // focus-only selection. The B0/B1 structure-version renderer is unchanged
     // behind the same contract.
-    version: "0.5.0",
+    version: "0.6.0",
     provides: ["network.read"],
     binds: ["networkNodeId"],
     capabilities: { requires: [], provides: ["network.read"] },
@@ -423,9 +444,6 @@
     "next.network.partial.exhausted": "当前接口没有提供更多页。",
     "next.network.dropped": "已忽略 {nodes} 个节点、{edges} 条边（未知枚举或缺少标识）",
     "next.network.renderer.list_only": "画布不可用，已切换为列表视图。",
-    "next.network.empty.refresh": "重新读取",
-    "next.network.empty.task": "打开当前任务",
-    "next.network.empty.next": "可绘制或导入研究对象；已有历史任务时，请检查项目数据源和结构索引，无需重新计算。",
     "next.network.aria.graph": "化学网络画布",
     "next.network.aria.list": "化学网络列表",
     "next.network.aria.selected_node": "已选择{layer}：{label}",
@@ -512,6 +530,58 @@
     "next.network.snapshot.snapshot_changed": "项目数据已变化",
     "next.network.snapshot.snapshot_expired": "游标已过期",
     "next.network.snapshot.snapshot_cursor_reset_required": "服务端需要重置游标",
+    // ACP-NEXT P3 — molecule balls, hover card, conformer window, empty actions.
+    // Local fallbacks only: frontend/js/shell/i18n.js is another owner's file.
+    "next.network.hover.identity": "分子式 {formula} · 电荷 {charge} · 多重度 {multiplicity}",
+    "next.network.hover.unregistered": "未登记",
+    "next.network.hover.conformers": "关键构象",
+    "next.network.hover.conformer": "{label} · rank {rank} · ΔE {energy} kJ/mol",
+    "next.network.hover.conformer_no_rank": "{label} · 来源顺序",
+    "next.network.hover.conformer_no_energy": "{label} · rank {rank} · 能量未登记",
+    "next.network.hover.conformer_no_energy_no_rank": "{label} · 能量未登记",
+    "next.network.hover.conformer_source": "{source} · {reason}",
+    "next.network.hover.conformer_open": "查看构象 {label}",
+    "next.network.hover.no_conformers": "未登记构象",
+    "next.network.hover.pinned": "已固定 · 点击空白或按 Esc 关闭",
+    "next.network.hover.close": "关闭悬停卡",
+    "next.network.hover.identity_source": "只读 metadata · 不预取 XYZ",
+    "next.network.conformer.title": "{name} / 构象 {label}",
+    "next.network.conformer.title_short": "构象详情",
+    "next.network.conformer.source": "来源",
+    "next.network.conformer.rank": "rank",
+    "next.network.conformer.status": "状态",
+    "next.network.conformer.status.available": "可用",
+    "next.network.conformer.status.pending": "待定",
+    "next.network.conformer.status.unreadable": "不可读",
+    "next.network.conformer.geometry": "几何引用",
+    "next.network.conformer.digest": "结构摘要",
+    "next.network.conformer.dft": "DFT",
+    "next.network.conformer.method": "方法",
+    "next.network.conformer.note": "小窗不创建 WebGL；三维只在唯一 Viewer 中打开。",
+    "next.network.conformer.open_3d": "在 3D VIEW 中打开",
+    "next.network.conformer.no_geometry": "未登记几何引用，无法在 3D VIEW 中定位该构象",
+    "next.network.conformer.external_unavailable": "外部 RPH-P 快照未提供 ACP 结构引用，无法进入 3D VIEW；请先在 ACP 项目登记结构",
+    "next.network.conformer.close": "关闭",
+    "next.network.dft.not_connected": "DFT 结果尚未接入",
+    "next.network.dft.not_planned": "DFT 未计划",
+    "next.network.dft.not_computed": "DFT 未计算",
+    "next.network.dft.failed": "DFT 计算失败",
+    "next.network.dft.partial": "DFT 部分可用",
+    "next.network.dft.synthetic": "合成演示，不是真实 DFT 结果",
+    "next.network.dft.available": "已登记 DFT 资产",
+    "next.network.dft.unknown": "DFT 状态未登记",
+    "next.network.ts.asset_missing": "未登记 TS 资产",
+    "next.network.empty.draw": "绘制分子",
+    "next.network.empty.import_structure": "导入结构",
+    "next.network.empty.import_rph": "导入 RPH 结果",
+    "next.network.empty.draw_hint": "在 2D 编辑器中绘制",
+    "next.network.empty.import_hint": "SMILES · MOL · XYZ · 任务",
+    "next.network.empty.rph_hint": "扫描并登记为独立项目",
+    "next.network.empty.projects_label": "已登记项目",
+    "next.network.empty.refresh": "重新读取",
+    "next.network.empty.task": "打开当前任务",
+    "next.network.empty.next": "绘制分子、导入结构，或将 RPH 结果登记为独立项目。",
+    "next.network.empty.project": "尚无可展示的网络节点",
   };
 
   function t(key, vars) {
@@ -1215,6 +1285,170 @@
     task_attempts: "next.network.count.task_attempts",
     edges: "next.network.count.edges",
   };
+
+  /* ── ACP-NEXT P3 pure helpers (contract A consumption only) ───────────── */
+
+  /**
+   * Contract A `metadata.key_conformers` (with a compatibility read of the
+   * top-level `key_conformers`). This is a DISPLAY projection, not a chemical
+   * computation: values are copied verbatim, at most three survive, and the
+   * deterministic order is the contract's (source_task_id, rank, conformer_id).
+   * `relative_energy_kj` is never compared across methods and `rank` is never
+   * upgraded to "lowest energy".
+   */
+  function conformerList(node) {
+    if (!node) return [];
+    var metadata = node.metadata && typeof node.metadata === "object" && !Array.isArray(node.metadata)
+      ? node.metadata : {};
+    // Contract A keeps conformers in species.metadata; a few producers still put
+    // the array on the node itself, so read that as a fallback — never infer.
+    var raw = Array.isArray(metadata.key_conformers) ? metadata.key_conformers
+      : (Array.isArray(node.key_conformers) ? node.key_conformers : []);
+    var rows = [];
+    raw.forEach(function (item) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return;
+      rows.push({
+        conformer_id: text(item.conformer_id),
+        label: text(item.label) || text(item.conformer_id),
+        rank: typeof item.rank === "number" && isFinite(item.rank) ? item.rank : null,
+        relative_energy_kj: typeof item.relative_energy_kj === "number" && isFinite(item.relative_energy_kj)
+          ? item.relative_energy_kj : null,
+        boltzmann_weight: typeof item.boltzmann_weight === "number" && isFinite(item.boltzmann_weight)
+          ? item.boltzmann_weight : null,
+        geometry_ref: (item.geometry_ref && typeof item.geometry_ref === "object")
+          ? Object.assign({}, item.geometry_ref)
+          : (text(item.geometry_ref) || text(item.xyz_file)),
+        geometry_sha256: text(item.geometry_sha256),
+        source_task_id: text(item.source_task_id),
+        source_label: text(item.source_label),
+        method_label: text(item.method_label),
+        status: text(item.status),
+        selection_reason: text(item.selection_reason),
+      });
+    });
+    rows.sort(function (left, right) {
+      var leftTask = left.source_task_id, rightTask = right.source_task_id;
+      if (leftTask !== rightTask) return leftTask < rightTask ? -1 : 1;
+      var leftRank = left.rank == null ? Infinity : left.rank;
+      var rightRank = right.rank == null ? Infinity : right.rank;
+      if (leftRank !== rightRank) return leftRank - rightRank;
+      if (left.conformer_id !== right.conformer_id) return left.conformer_id < right.conformer_id ? -1 : 1;
+      return 0;
+    });
+    return rows.slice(0, MAX_KEY_CONFORMERS);
+  }
+
+  /** Formula / charge / multiplicity exactly as contract A carries them. A
+   *  missing value stays `null` (rendered as 未登记) — it is never 0 or 1. */
+  function speciesFacts(node) {
+    var metadata = node && node.metadata && typeof node.metadata === "object" && !Array.isArray(node.metadata)
+      ? node.metadata : {};
+    function present(value) {
+      return value === null || value === undefined || value === "" ? null : value;
+    }
+    return {
+      formula: text(metadata.formula),
+      charge: present(metadata.charge),
+      multiplicity: present(metadata.multiplicity),
+    };
+  }
+
+  /** Display text for a contract-A scalar; absent is named, never invented. */
+  function factText(value) {
+    if (value === null || value === undefined || value === "") return t("next.network.hover.unregistered");
+    return String(value);
+  }
+
+  /**
+   * DFT status. `not_connected` is the honest default when the adapter has not
+   * attached a `metadata.dft` block yet; NO energy / gradient is ever shown for
+   * an unavailable state.
+   */
+  function dftInfo(node) {
+    var metadata = node && node.metadata && typeof node.metadata === "object" && !Array.isArray(node.metadata)
+      ? node.metadata : {};
+    var dft = metadata.dft && typeof metadata.dft === "object" && !Array.isArray(metadata.dft)
+      ? metadata.dft : null;
+    var status = dft ? (text(dft.status) || "not_connected") : "not_connected";
+    var known = {
+      not_connected: true, not_planned: true, not_computed: true,
+      failed: true, partial: true, synthetic: true, available: true,
+    };
+    var key = "next.network.dft." + (known[status] ? status : "unknown");
+    var label = dft ? text(dft.label) : "";
+    return { status: status, label: label || t(key) };
+  }
+
+  /**
+   * Is a transition state a REAL asset the wire attests? A TS node alone is not
+   * proof of a computed TS: only an explicit geometry/asset reference makes it
+   * appear in the main graph. Anything else stays in the expert layers with an
+   * explicit 未登记 TS 资产 class — the frontend never invents the asset, and it
+   * never merges the TS into a species either.
+   */
+  function tsAssetPresent(node) {
+    if (!node) return false;
+    var metadata = node.metadata && typeof node.metadata === "object" && !Array.isArray(node.metadata)
+      ? node.metadata : {};
+    if (metadata.has_ts_asset === true || metadata.ts_asset_status === "available") return true;
+    if (text(metadata.geometry_ref) || text(metadata.geometry_sha256) || text(metadata.asset_id) ||
+        text(metadata.xyz_file)) return true;
+    if (metadata.geometry && typeof metadata.geometry === "object" &&
+        (text(metadata.geometry.geometry_ref) || text(metadata.geometry.asset_id))) return true;
+    var guesses = metadata.initial_guess_geometries;
+    if (Array.isArray(guesses) && guesses.some(function (g) { return !!(g && g.geometry_ref); })) return true;
+    return false;
+  }
+
+  /**
+   * Place the hover card in VIEWPORT coordinates (the caller converts the node's
+   * rendered position into the same space):
+   *   - prefer the right of the node, then the left; if neither fits, centre it
+   *     horizontally under/over the node;
+   *   - never leave the viewport (8 px margin on every side);
+   *   - never cover the node the card describes (the rect is pushed away from
+   *     the anchor when it would overlap).
+   * `card.width`/`card.height` are the measured card box when available.
+   */
+  function hoverPlacement(anchor, viewport, card) {
+    anchor = anchor || {};
+    viewport = viewport || {};
+    card = card || {};
+    var width = Number(card.width) > 0 ? Number(card.width) : HOVER_W;
+    var height = Number(card.height) > 0 ? Number(card.height) : HOVER_EST_H;
+    var viewW = Number(viewport.width) > 0 ? Number(viewport.width) : 0;
+    var viewH = Number(viewport.height) > 0 ? Number(viewport.height) : 0;
+    var radius = Number(anchor.radius) >= 0 ? Number(anchor.radius) : SPECIES_BALL_D / 2;
+    var x = Number(anchor.x) || 0;
+    var y = Number(anchor.y) || 0;
+    var left = x + radius + HOVER_GAP;
+    var side = "right";
+    if (viewW && left + width > viewW - HOVER_MARGIN) {
+      left = x - radius - HOVER_GAP - width;
+      side = "left";
+    }
+    if (viewW && left < HOVER_MARGIN) {
+      // Neither side fits: centre under the object and clamp inside the view.
+      left = x - width / 2;
+      side = "center";
+    }
+    if (viewW) left = Math.max(HOVER_MARGIN, Math.min(left, viewW - width - HOVER_MARGIN));
+    else left = Math.max(0, left);
+    var top = y - height / 2;
+    if (viewH) top = Math.max(HOVER_MARGIN, Math.min(top, viewH - height - HOVER_MARGIN));
+    else top = Math.max(0, top);
+    // Never sit on top of the object being described.
+    var covers = left < x + radius + HOVER_GAP && left + width > x - radius - HOVER_GAP &&
+      top < y + radius + HOVER_MARGIN && top + height > y - radius - HOVER_MARGIN;
+    if (covers) {
+      var below = y + radius + HOVER_GAP;
+      var above = y - radius - HOVER_GAP - height;
+      if (!viewH || below + height <= viewH - HOVER_MARGIN) top = below;
+      else if (above >= HOVER_MARGIN) top = above;
+      if (viewH) top = Math.max(HOVER_MARGIN, Math.min(top, viewH - height - HOVER_MARGIN));
+    }
+    return { left: left, top: top, side: side, width: width, height: height };
+  }
 
   function graphCounts(raw) {
     if (!raw || typeof raw !== "object") return null;
@@ -2122,6 +2356,19 @@
       var card = grouped.schema === UNIFIED_GRAPH_SCHEMA && node.layer === "species" && lane;
       var classes = ["is-" + node.layer, "is-claim-" + node.claim.key];
       if (card) classes.push("is-molecule-card");
+      // ACP-NEXT P3 main-graph vocabulary: one fixed circle per molecule, an
+      // explicit dashed circle for an unidentified identity, a small glyph for a
+      // reaction step, and a TS that is only drawn when the wire attests a real
+      // asset. These are class/text facts — none of them sizes an object by a
+      // scientific quantity.
+      if (node.identity_kind === "unidentified") classes.push("is-unidentified");
+      if (node.layer === "reaction_step") classes.push("is-step-glyph");
+      // Contract-A graphs (unified v2) can attest a TS asset; the legacy v1 wire
+      // carries no such field, so the gate only applies where the evidence model
+      // exists. A v1 TS keeps its shipped capsule (never silently dropped).
+      if (grouped.schema === UNIFIED_GRAPH_SCHEMA && node.layer === "transition_state") {
+        classes.push(tsAssetPresent(node) ? "is-ts-asset" : "is-ts-unverified");
+      }
       elements.push({
         group: "nodes",
         data: {
@@ -2212,7 +2459,9 @@
           },
           classes: presentationClasses(["is-mark", "is-mark-corner"], presentation, "mark"),
           selectable: false,
-          position: { x: point.x + point.w / 2 - 12, y: point.y - point.h / 2 + 8 },
+          // The main graph draws a 60 px ball, not the 220 px expert card: the
+          // mark hugs the ball's top-right quadrant instead of the card corner.
+          position: { x: point.x + SPECIES_BALL_D / 2 - 7, y: point.y - SPECIES_BALL_D / 2 + 7 },
         });
       }
       var status = statusMark(node);
@@ -2225,7 +2474,7 @@
           },
           classes: presentationClasses(["is-mark", "is-mark-status"], presentation, "mark"),
           selectable: false,
-          position: { x: point.x + point.w / 2 - 12, y: point.y + point.h / 2 - 8 },
+          position: { x: point.x + SPECIES_BALL_D / 2 - 7, y: point.y + SPECIES_BALL_D / 2 - 7 },
         });
       }
     });
@@ -2234,6 +2483,10 @@
     // point between the two sides. It never merges two transition states.
     reactions.forEach(function (reaction) {
       if (!reaction.junction) return;
+      // The junction is a main-graph decoration of a TS; a v2 TS without an
+      // attested asset is not drawn in the main graph, so its junction would be
+      // a floating mark. It stays out until the asset exists.
+      if (grouped.schema === UNIFIED_GRAPH_SCHEMA && reaction.ts && !tsAssetPresent(reaction.ts)) return;
       var left = midpointOf(centroid(reaction.reactants, layout.positions),
         layout.positions[reaction.id]);
       var right = midpointOf(centroid(reaction.products, layout.positions),
@@ -2674,6 +2927,14 @@
       graphWire: null,
       graph: null,
       graphLayout: null,
+      chemicalSpace: null,
+      systemsSummary: null,
+      clusterModel: null,
+      clusterRenderer: null,
+      colorMetric: "cluster",
+      noGlowMode: false,
+      selectedCluster: null,
+      selectedConnection: null,
       similarityClusters: [],
       similarityAnalyzed: false,
       spaceAnalysis: null,
@@ -2695,7 +2956,16 @@
       // a patch never moves an object the user is already looking at.
       positions: Object.create(null),
       // Hover preview bookkeeping. Nothing here can reach the request path.
-      hover: { nodeId: "", timer: null, token: 0, visible: false, generation: 0, projectId: "" },
+      hover: {
+        nodeId: "", timer: null, token: 0, visible: false, generation: 0, projectId: "",
+        // Pinning (clock/touch/keyboard equivalent entry): a pinned card ignores
+        // mouseout and is closed only by Esc, the close control or a background
+        // tap. `hideTimer` is the grace period that lets the pointer move from
+        // the object into the card without the card vanishing.
+        pinned: false, hideTimer: null,
+      },
+      // Conformer mini window: { nodeId, conformer } of the row the user opened.
+      conformer: null,
       depictionCache: Object.create(null),
       depictionCacheOrder: [],
       // Restored by resume(): centre / zoom / filters / expansion / focus.
@@ -2845,6 +3115,16 @@
       hover.setAttribute("role", "region");
       viewport.appendChild(hover);
 
+      // Conformer mini window (opened from a key-conformer row). It is a READ-ONLY
+      // detail surface: no canvas, no WebGL, no XYZ read. "在 3D VIEW 中打开"
+      // navigates the one shared viewer through commands.openStructure.
+      var conformer = el(doc, "section", "acp-net-conformer");
+      conformer.hidden = true;
+      conformer.setAttribute("role", "dialog");
+      conformer.setAttribute("aria-label", t("next.network.conformer.title_short"));
+      conformer.setAttribute("data-net-conformer", "empty");
+      viewport.appendChild(conformer);
+
       // Equivalent accessible view of the same data (keyboard traversal).
       var list = el(doc, "div", "acp-net-list");
       list.hidden = true;
@@ -2876,13 +3156,19 @@
         viewport: viewport, tools: tools, canvas: canvas, stateNode: stateNode,
         skeleton: skeleton, emptyActions: emptyActions, controls: controls,
         body: body, list: list, detail: detail, hint: hint, live: live, hover: hover,
+        conformer: conformer,
         zoomOut: zoomOut, zoomIn: zoomIn, fit: fit, relayout: relayout, exportNetwork: exportNetwork,
       };
       on(canvas, "click", onCanvasClick);
       on(canvas, "keydown", onCanvasKeydown);
-      on(canvas, "mouseleave", function () { cancelHover(); });
+      // Leaving the canvas does not hide the card at once: the pointer has to be
+      // able to travel into the card itself (the grace timer is cancelled by the
+      // card's mouseenter).
+      on(canvas, "mouseleave", function () { scheduleHoverHide(); });
       on(hover, "mouseenter", keepHover);
+      on(hover, "focusin", keepHover);
       on(hover, "mouseleave", function () { cancelHover(); });
+      on(conformer, "mouseenter", keepHover);
       on(zoomOut, "click", function () { zoomGraph(1 / 1.25); });
       on(zoomIn, "click", function () { zoomGraph(1.25); });
       on(fit, "click", function () { fitGraph(); });
@@ -2896,14 +3182,54 @@
       // pointer can be anywhere over the canvas).
       if (doc && typeof doc.addEventListener === "function") {
         var escapeHandler = function (event) {
-          if (!event || event.key !== "Escape" || state.disposed) return;
-          if (!state.hover.visible) return;
-          if (typeof event.preventDefault === "function") event.preventDefault();
-          cancelHover({ restoreFocus: true });
-          announce(t("next.network.aria.hover_closed"));
+          if (!event || state.disposed) return;
+          var key = event.key;
+          var activeTag = doc.activeElement && doc.activeElement.tagName ? String(doc.activeElement.tagName).toLowerCase() : "";
+          var typing = activeTag === "input" || activeTag === "textarea" || activeTag === "select";
+          if (!typing && state.clusterRenderer && state.view !== "list") {
+            if (key === "f" || key === "F") {
+              if (typeof event.preventDefault === "function") event.preventDefault();
+              state.clusterRenderer.fitToProject(true);
+              return;
+            }
+            if (key === " ") {
+              var selId = state.clusterRenderer.viewport.selectedViewId;
+              if (selId) {
+                if (typeof event.preventDefault === "function") event.preventDefault();
+                state.clusterRenderer.focusCluster(selId, true);
+                return;
+              }
+            }
+          }
+          if (key !== "Escape") return;
+          // One surface at a time: Esc closes the conformer window first, then
+          // the (possibly pinned) hover card, and only then clears selection / restores focus.
+          if (state.conformer) {
+            if (typeof event.preventDefault === "function") event.preventDefault();
+            closeConformerWindow({ restoreFocus: true });
+            return;
+          }
+          if (state.hover.visible) {
+            if (typeof event.preventDefault === "function") event.preventDefault();
+            cancelHover({ restoreFocus: true, force: true });
+            announce(t("next.network.aria.hover_closed"));
+            return;
+          }
+          if (state.selected && state.selected.kind) {
+            clearSelection();
+          }
         };
         doc.addEventListener("keydown", escapeHandler);
         cleanup.push(function () { doc.removeEventListener("keydown", escapeHandler); });
+        var themeHandler = function (event) {
+          if (state.disposed) return;
+          var nextTheme = (event && event.detail && event.detail.theme) ||
+            (doc.documentElement && doc.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+          state.theme = nextTheme === "light" ? "light" : "dark";
+          if (state.clusterRenderer) state.clusterRenderer.setTheme(state.theme);
+        };
+        doc.addEventListener("acp:themechange", themeHandler);
+        cleanup.push(function () { doc.removeEventListener("acp:themechange", themeHandler); });
       }
       buildControls();
     }
@@ -3268,11 +3594,60 @@
       search.value = state.filters.text;
       search.setAttribute("data-net-search", "1");
       search.setAttribute("aria-label", t("next.network.filter.search"));
-      search.setAttribute("placeholder", t("next.network.filter.search_placeholder"));
+      search.setAttribute("placeholder", "搜索分子、体系或机理簇…");
       toolbar.appendChild(search);
-      toolbar.appendChild(disclosure(t("next.network.filter.layers"), filters));
-      toolbar.appendChild(disclosure(t("next.network.filter.relations"), relations));
+
+      var metricSelect = el(doc, "select", "acp-net-control rcs-metric-select");
+      metricSelect.setAttribute("data-rcs-metric", "1");
+      metricSelect.setAttribute("aria-label", "属性着色");
+      metricSelect.setAttribute("title", "按科学属性着色（不改变空间布局）");
+      [
+        ["cluster", "着色：化学分类"],
+        ["coverage", "着色：计算覆盖率"],
+        ["claim", "着色：验证状态"],
+        ["conformers", "着色：构象多样性"],
+        ["energy", "着色：相对能量"]
+      ].forEach(function (pair) {
+        var opt = el(doc, "option", "", pair[1]);
+        opt.value = pair[0];
+        metricSelect.appendChild(opt);
+      });
+      metricSelect.value = state.colorMetric || "cluster";
+      on(metricSelect, "change", function () {
+        state.colorMetric = String(metricSelect.value || "cluster");
+        if (state.clusterRenderer) state.clusterRenderer.setColorMetric(state.colorMetric);
+      });
+      toolbar.appendChild(metricSelect);
+
+      var unifiedFilterBox = el(doc, "div", "rcs-unified-filters");
+      var connToggle = el(doc, "button", "acp-net-chip", "反应连线");
+      connToggle.type = "button";
+      connToggle.setAttribute("aria-pressed", "true");
+      on(connToggle, "click", function () {
+        var next = connToggle.getAttribute("aria-pressed") !== "true";
+        connToggle.setAttribute("aria-pressed", String(next));
+        if (state.clusterRenderer) state.clusterRenderer.setFilter("showConnections", next);
+      });
+      var glowToggle = el(doc, "button", "acp-net-chip", "科研无辉光模式");
+      glowToggle.type = "button";
+      glowToggle.setAttribute("data-rcs-noglow", "1");
+      glowToggle.setAttribute("aria-pressed", state.noGlowMode ? "true" : "false");
+      on(glowToggle, "click", function () {
+        state.noGlowMode = !state.noGlowMode;
+        glowToggle.setAttribute("aria-pressed", String(state.noGlowMode));
+        if (state.clusterRenderer) state.clusterRenderer.setNoGlowMode(state.noGlowMode);
+      });
+      unifiedFilterBox.appendChild(connToggle);
+      unifiedFilterBox.appendChild(glowToggle);
+      unifiedFilterBox.appendChild(filters);
+      unifiedFilterBox.appendChild(relations);
+      toolbar.appendChild(disclosure("筛选", unifiedFilterBox));
       toolbar.appendChild(ui.fit);
+      var helpBox = el(doc, "div", "rcs-help-popover");
+      helpBox.appendChild(el(doc, "p", "acp-net-inspector-note", "滚轮：鼠标锚点连续缩放 · 拖动：平移空间"));
+      helpBox.appendChild(el(doc, "p", "acp-net-inspector-note", "双击 Cluster：平滑聚焦内部 · 单击：按需查看详情"));
+      helpBox.appendChild(el(doc, "p", "acp-net-inspector-note", "快捷键：F 适应全图 · Space 聚焦选中 · Esc 取消"));
+      toolbar.appendChild(disclosure("?", helpBox));
       [ui.zoomOut, ui.zoomIn, ui.exportNetwork, ui.relayout].forEach(function (button) {
         toggles.appendChild(button);
       });
@@ -3314,6 +3689,7 @@
       ui.controls.appendChild(legend);
 
       ui.counts = counts;
+      ui.summary = summary;
       ui.dropped = dropped;
       ui.viewToggle = viewToggle;
       ui.presentationToggle = presentationToggle;
@@ -3342,6 +3718,15 @@
         state.filters.text = String(search.value || "");
         refreshVisibility();
         buildList();
+      });
+      on(search, "keydown", function (ev) {
+        if (ev && ev.key === "Enter" && state.clusterRenderer && state.clusterModel && globalThis.ACPClusterModel) {
+          var matches = globalThis.ACPClusterModel.searchClusters(state.clusterModel, search.value);
+          if (matches && matches.length) {
+            state.clusterRenderer.focusCluster(matches[0].id, true);
+            if (matches[0].level === 1) selectGraphNode(matches[0].entityRef, { silent: true });
+          }
+        }
       });
       ui.viewToggle.textContent = state.view === "list" ? t("next.network.view.graph") : t("next.network.view.list");
       ui.viewToggle.setAttribute("aria-label", ui.viewToggle.textContent);
@@ -3426,6 +3811,10 @@
         try { state.layout.stop(); } catch (e) { /* layout already finished */ }
       }
       state.layout = null;
+      if (state.clusterRenderer && typeof state.clusterRenderer.destroy === "function") {
+        try { state.clusterRenderer.destroy(); } catch (e) { /* renderer already gone */ }
+      }
+      state.clusterRenderer = null;
       if (state.cy && typeof state.cy.destroy === "function") {
         try { state.cy.destroy(); } catch (e) { /* renderer already gone */ }
       }
@@ -3445,6 +3834,10 @@
     }
 
     function fitGraph() {
+      if (state.clusterRenderer) {
+        state.clusterRenderer.fitToProject(true);
+        return;
+      }
       if (!state.cy) return;
       try {
         state.cy.resize();
@@ -3460,6 +3853,10 @@
     }
 
     function zoomGraph(factor) {
+      if (state.clusterRenderer) {
+        state.clusterRenderer.zoomBy(factor);
+        return;
+      }
       if (!state.cy) return;
       try {
         state.cy.zoom({
@@ -3683,13 +4080,72 @@
         { selector: "edge.is-main.is-expert-only", style: { display: "none" } },
         { selector: "node.is-main.is-local-expanded", style: { display: "element" } },
         { selector: "node.is-expert.is-main-only", style: { display: "none" } },
-        // Main graph object: the user name and nothing else. The corner mark and
-        // the status marker are separate canvas objects (below), never label text.
-        { selector: "node.is-species.is-main", style: { label: "data(mainLabel)" } },
-        { selector: "node.is-molecule-card.is-main", style: {
+        // ── ACP-NEXT main graph: one fixed circle per molecule (§四) ───────
+        // The ball diameter NEVER encodes energy, rank or any other quantity:
+        // it is a constant. The name sits OUTSIDE the ball (text-valign bottom,
+        // offset below the circle), so a long name never inflates the object.
+        { selector: "node.is-species.is-main", style: {
+          shape: "ellipse",
+          width: SPECIES_BALL_D,
+          height: SPECIES_BALL_D,
+          "background-color": "#1b3046",
+          "background-opacity": 1,
+          "border-width": 1.6,
+          "border-color": "#4a6b88",
+          label: "data(mainLabel)",
+          "text-valign": "bottom",
+          "text-halign": "center",
+          "text-margin-y": 6,
+          "text-max-width": 140,
+          "text-wrap": "wrap",
+          "font-size": 11,
+          "font-weight": "bold",
+          color: "#e5edf5",
+        } },
+        // An unidentified identity version is marked, never merged into a
+        // molecule: dashed circle + muted fill, no invented name.
+        { selector: "node.is-species.is-main.is-unidentified", style: {
+          "border-style": "dashed",
+          "border-color": "#8b98a6",
+          "background-opacity": 0.5,
+        } },
+        { selector: "node.is-species.is-expert.is-unidentified", style: {
+          "border-style": "dashed",
+          "border-color": "#8b98a6",
+        } },
+        // The expert view keeps the shipped structure card (name + 2D + counts).
+        { selector: "node.is-molecule-card.is-expert", style: {
           label: "", "background-image": "data(cardImage)", "background-fit": "contain",
           "background-image-opacity": 1,
         } },
+        { selector: "node.is-molecule-card.is-main", style: {
+          "background-image": "none", label: "data(mainLabel)",
+        } },
+        // A reaction step is a small glyph (diamond), never a molecule ball.
+        { selector: "node.is-reaction_step.is-main", style: {
+          shape: "diamond",
+          width: STEP_GLYPH_D,
+          height: STEP_GLYPH_D,
+          "background-color": "#332b1c",
+          "border-color": "#5a4a2c",
+          label: "data(mainLabel)",
+          "text-valign": "bottom",
+          "text-halign": "center",
+          "text-margin-y": 4,
+          "text-max-width": 120,
+          "text-wrap": "wrap",
+          "font-size": 9,
+        } },
+        // Expert view: the shipped reaction-step diamond keeps its full card size.
+        { selector: "node.is-reaction_step.is-expert", style: { width: "data(w)", height: "data(h)" } },
+        // A transition state is an independent object and only appears in the
+        // main graph when the wire attests a real TS asset (geometry/asset ref).
+        // Without one it stays an expert-layer object — never a fake TS capsule.
+        { selector: "node.is-main.is-ts-unverified", style: { display: "none" } },
+        { selector: "node.is-transition_state.is-expert.is-ts-unverified", style: {
+          "border-style": "dashed", "border-color": "#6b7b8a",
+        } },
+
         // TS keeps its own object; in the main graph it is a capsule that names
         // the evidence state (ΔE/ΔH/ΔG or the explicit missing copy).
         { selector: "node.is-transition_state.is-main", style: {
@@ -3920,6 +4376,11 @@
 
     function refreshVisibility() {
       if (state.schema !== "graph_v1" || !state.graph) return;
+      if (state.clusterRenderer) {
+        state.clusterRenderer.setFilter("text", state.filters.text || "");
+        if (state.view !== "list") updateCountsLine();
+        return;
+      }
       applyVisibilityToCy(currentVisibility());
       if (state.view !== "list") updateCountsLine();
     }
@@ -3956,9 +4417,17 @@
         // A mark (corner/status) is decoration; the junction is a proxy to its
         // transition state, so clicking either lands on the real object.
         var proxy = event.target.data("proxyNodeId");
-        if (proxy && state.graph && state.graph.byId[proxy]) { selectGraphNode(String(proxy)); return; }
+        if (proxy && state.graph && state.graph.byId[proxy]) {
+          selectGraphNode(String(proxy));
+          // Click / touch pins the SAME hover card the pointer would show.
+          pinSpeciesHover(String(proxy));
+          return;
+        }
         var id = event.target.data("nodeId");
-        if (id && state.graph && state.graph.byId[id]) selectGraphNode(String(id));
+        if (id && state.graph && state.graph.byId[id]) {
+          selectGraphNode(String(id));
+          pinSpeciesHover(String(id));
+        }
       });
       cy.on("tap", "edge", function (event) {
         if (state.disposed || !event || !event.target) return;
@@ -3977,6 +4446,9 @@
         if (state.disposed || !event) return;
         if (event.target !== cy) return;
         clearSelection();
+        // A blank tap is the pointer equivalent of Esc: it closes the pinned card
+        // (and the conformer window that hangs off it).
+        if (state.hover.visible || state.conformer) cancelHover({ force: true });
       });
       // Hover is purely local: a timer over already-loaded data. Nothing here
       // can issue a request, publish WorkspaceContext, touch the viewer, run a
@@ -3994,6 +4466,12 @@
       cy.on("dragpan", function () {
         if (state.disposed) return;
         cancelHover();
+      });
+      // The card tracks the object's rendered position while the camera moves
+      // (pan/zoom), so collision detection stays true after a camera change.
+      cy.on("viewport", function () {
+        if (state.disposed || !state.hover.visible) return;
+        placeHoverCard(state.hover.nodeId);
       });
       cy.on("dragfree", "node", function (event) {
         if (state.disposed || !state.graph || !event || !event.target) return;
@@ -4198,13 +4676,83 @@
       }
     }
 
+    function buildRecursiveSpaceCanvas() {
+      var CM = globalThis.ACPClusterModel;
+      var CL = globalThis.ACPClusterLayout;
+      var CR = globalThis.ACPClusterRenderer;
+      if (!CM || !CL || !CR || !state.ui || !state.ui.canvas || !doc || typeof doc.createElement !== "function") {
+        return false;
+      }
+      var testCanvas = doc.createElement("canvas");
+      if (!testCanvas || typeof testCanvas.getContext !== "function") return false;
+      var ctx2d = null;
+      try { ctx2d = testCanvas.getContext("2d"); } catch (e) { ctx2d = null; }
+      if (!ctx2d) return false;
+
+      destroyGraph();
+      var snap = (state.chemicalSpace && Array.isArray(state.chemicalSpace.clusters) && state.chemicalSpace.clusters.length)
+        ? state.chemicalSpace
+        : CM.buildSnapshotFromGraph(state.graphWire, state.projectId, state.systemsSummary);
+      state.clusterModel = CL.freezeLayout(CM.createClusterModel(snap, state.graph));
+
+      var host = el(doc, "div", "rcs-canvas-host");
+      testCanvas.className = "rcs-canvas";
+      host.appendChild(testCanvas);
+      state.ui.canvas.replaceChildren(host);
+
+      state.clusterRenderer = CR.createRenderer(testCanvas, state.clusterModel, {
+        onSelect: function (cluster, conn) {
+          if (state.disposed) return;
+          if (conn) {
+            state.selectedCluster = null;
+            state.selectedConnection = conn;
+            var rxnId = conn.reactionRefs && conn.reactionRefs[0];
+            if (rxnId && state.graph && state.graph.byId[rxnId]) {
+              selectGraphNode(rxnId, { silent: true });
+            } else {
+              state.selected = { kind: "connection", id: String(conn.id) };
+              renderGraphInspector();
+            }
+            return;
+          }
+          if (!cluster) {
+            state.selectedCluster = null;
+            state.selectedConnection = null;
+            clearSelection();
+            return;
+          }
+          state.selectedConnection = null;
+          if (cluster.level === 1 && cluster.entityRef && state.graph && state.graph.byId[cluster.entityRef]) {
+            state.selectedCluster = null;
+            selectGraphNode(cluster.entityRef);
+            return;
+          }
+          state.selectedCluster = cluster;
+          state.selected = { kind: "cluster", id: String(cluster.id) };
+          renderGraphInspector();
+        },
+        onHover: function () {
+          if (state.disposed) return;
+          cancelHover({ force: true });
+        }
+      });
+      state.clusterRenderer.setTheme(state.theme);
+      state.clusterRenderer.setNoGlowMode(!!state.noGlowMode);
+      state.clusterRenderer.setColorMetric(state.colorMetric || "cluster");
+      state.renderer = "recursive-space";
+      if (state.ui.root) state.ui.root.setAttribute("data-net-renderer", "recursive-space");
+      return true;
+    }
+
     function renderLayeredGraph(options) {
       options = options || {};
       if (!state.graph) return;
       state.clusterDisplay = clusterDisplay(state.graph, state.graphLayout,
         state.similarityClusters, state.clusterFolded, state.clusterOverview);
       renderClusterControls();
-      cancelHover();
+      // A graph patch/full render invalidates the card: close it (and any
+      // conformer window) with force, because the object may have changed.
+      cancelHover({ force: true });
       state.ui.stateNode.hidden = true;
       state.ui.controls.hidden = false;
       state.ui.tools.hidden = true;
@@ -4219,14 +4767,19 @@
         state.ui.viewToggle.textContent = state.view === "list"
           ? t("next.network.view.graph") : t("next.network.view.list");
       }
-      var patched = options.full ? false : patchCanvas();
-      if (!patched) {
-        buildCanvas();
-        if (state.ui.presentationToggle) {
-          state.ui.presentationToggle.setAttribute("data-net-presentation", state.presentation);
+
+      var usingRcs = state.view !== "list" && buildRecursiveSpaceCanvas();
+      var patched = false;
+      if (!usingRcs) {
+        patched = options.full ? false : patchCanvas();
+        if (!patched) {
+          buildCanvas();
+          if (state.ui.presentationToggle) {
+            state.ui.presentationToggle.setAttribute("data-net-presentation", state.presentation);
+          }
         }
       }
-      if (!state.cy) {
+      if (!usingRcs && !state.cy) {
         // The canvas dependency is absent: the accessible list carries the same
         // data instead of a blank canvas (it is the keyboard view either way).
         state.renderer = "list";
@@ -4250,8 +4803,10 @@
         state.ui.relayout.setAttribute("aria-label", t("next.network.relayout"));
         state.ui.relayout.setAttribute("title", t("next.network.relayout"));
       }
-      syncCollapsedClasses();
-      refreshVisibility();
+      if (!usingRcs) {
+        syncCollapsedClasses();
+        refreshVisibility();
+      }
       buildList();
       syncSelectionV1();
       renderGraphInspector();
@@ -4259,10 +4814,16 @@
       renderPartial();
       // Fit runs on the FIRST render and on the explicit 适应视图 control only —
       // never as a side effect of a data update.
-      if (state.cy && !patched && !options.restoreCamera) fitGraph();
-      state.ui.hint.textContent = state.view === "list"
-        ? (state.notice || t("next.network.hint.graph")) : t("next.network.hint.graph");
-      state.ui.hint.hidden = false;
+      if (!usingRcs && state.cy && !patched && !options.restoreCamera) fitGraph();
+      if (usingRcs) {
+        state.ui.hint.hidden = true;
+        if (state.ui.source) state.ui.source.hidden = true;
+        if (state.ui.discovery) state.ui.discovery.hidden = true;
+      } else {
+        state.ui.hint.textContent = state.view === "list"
+          ? (state.notice || t("next.network.hint.graph")) : t("next.network.hint.graph");
+        state.ui.hint.hidden = false;
+      }
     }
 
     /** The explicit 重新布局 control: the only geometry recomputation. */
@@ -4346,7 +4907,15 @@
       state.selected = { kind: "", id: "" };
       state.selectedNodeId = null;
       state.selectedEdgeIndex = null;
+      state.selectedCluster = null;
+      state.selectedConnection = null;
       state.focusLost = null;
+      if (state.clusterRenderer) {
+        state.clusterRenderer.viewport.selectedViewId = null;
+        state.clusterRenderer.viewport.selectedConnectionId = null;
+        state.clusterRenderer.viewport.selectedEntityId = null;
+        state.clusterRenderer.scheduleDraw();
+      }
       syncSelectionV1();
       renderGraphInspector();
       if (state.schema === "graph_v1") refreshVisibility();
@@ -4542,10 +5111,82 @@
       return { structures: structures, tasks: jobs.length };
     }
 
+    /** Viewport size in CSS px, used only for the hover-card collision clamp. */
+    function viewportMetrics() {
+      var view = state.ui.viewport || {};
+      var width = Number(view.clientWidth) || Number(view.offsetWidth) || 0;
+      var height = Number(view.clientHeight) || Number(view.offsetHeight) || 0;
+      if (!width && state.cy && typeof state.cy.width === "function") width = Number(state.cy.width()) || 0;
+      if (!height && state.cy && typeof state.cy.height === "function") height = Number(state.cy.height()) || 0;
+      return { width: width, height: height };
+    }
+
+    /**
+     * Anchor of the hover card in viewport coordinates: the rendered box centre
+     * and a radius that clears the object (60 px ball in the main graph, the card
+     * half-height in the expert view). Renderer-agnostic: no layout, no camera
+     * change — this only READS the current position.
+     */
+    function hoverAnchor(nodeId) {
+      var cy = state.cy;
+      if (!cy || typeof cy.getElementById !== "function") return null;
+      var element = cy.getElementById(nodeId);
+      if (!element || (typeof element.empty === "function" && element.empty())) return null;
+      var point = null;
+      if (typeof element.renderedPosition === "function") {
+        try { point = element.renderedPosition(); } catch (error) { point = null; }
+      }
+      if (!point && typeof element.position === "function") {
+        var local = element.position();
+        var zoom = typeof cy.zoom === "function" ? Number(cy.zoom()) : 1;
+        if (!isFinite(zoom) || zoom <= 0) zoom = 1;
+        var pan = typeof cy.pan === "function" ? cy.pan() : null;
+        point = {
+          x: (Number(local.x) || 0) * zoom + ((pan && Number(pan.x)) || 0),
+          y: (Number(local.y) || 0) * zoom + ((pan && Number(pan.y)) || 0),
+        };
+      }
+      if (!point) return null;
+      var height = typeof element.data === "function" ? Number(element.data("h")) : 0;
+      var radius = state.presentation === "expert" && height > SPECIES_BALL_D
+        ? Math.min(height, 140) / 2 : SPECIES_BALL_D / 2;
+      return { x: Number(point.x) || 0, y: Number(point.y) || 0, radius: radius };
+    }
+
+    /** Place the card off the object and inside the viewport (collision clamp). */
+    function placeHoverCard(nodeId) {
+      var box = state.ui.hover;
+      if (!box) return;
+      var anchor = hoverAnchor(nodeId);
+      if (!anchor) {
+        box.removeAttribute("data-net-hover-side");
+        box.removeAttribute("data-net-hover-left");
+        box.removeAttribute("data-net-hover-top");
+        return;
+      }
+      var card = {
+        width: Number(box.offsetWidth) || HOVER_W,
+        height: Number(box.offsetHeight) || HOVER_EST_H,
+      };
+      var placed = hoverPlacement(anchor, viewportMetrics(), card);
+      box.setAttribute("data-net-hover-side", placed.side);
+      box.setAttribute("data-net-hover-left", String(Math.round(placed.left)));
+      box.setAttribute("data-net-hover-top", String(Math.round(placed.top)));
+      if (box.style) {
+        box.style.left = Math.round(placed.left) + "px";
+        box.style.top = Math.round(placed.top) + "px";
+      }
+    }
+
     /** 180 ms of stable hovering, then render — all from data already in hand. */
     function scheduleHover(nodeId) {
       var hover = state.hover;
+      // A pinned card is the user's explicit choice: hovering another object must
+      // not yank it away. It closes through Esc, the × control or a blank tap.
+      if (hover.pinned) return;
       if (hover.nodeId === nodeId && hover.visible) return;
+      if (hover.hideTimer != null && typeof clearTimeout === "function") clearTimeout(hover.hideTimer);
+      hover.hideTimer = null;
       cancelHover();
       hover.nodeId = String(nodeId);
       hover.token += 1;
@@ -4556,34 +5197,274 @@
       hover.timer = setTimeout(function () {
         hover.timer = null;
         if (state.disposed || !state.mounted) return;
+        if (hover.pinned) return;
         if (hover.token !== token || hover.nodeId !== nodeId) return;
         if (hover.generation !== state.generation || hover.projectId !== state.projectId) return;
         showHover(String(nodeId), token);
       }, HOVER_DELAY_MS);
     }
 
+    /** Grace period so the pointer can travel from the object into the card. */
+    function scheduleHoverHide() {
+      var hover = state.hover;
+      if (!hover.visible || hover.pinned) return;
+      if (hover.hideTimer != null) return;
+      if (typeof setTimeout !== "function") { cancelHover(); return; }
+      hover.hideTimer = setTimeout(function () {
+        hover.hideTimer = null;
+        if (state.disposed || state.hover.pinned) return;
+        cancelHover();
+      }, HOVER_HIDE_GRACE_MS);
+    }
+
     function cancelHover(options) {
       options = options || {};
       var hover = state.hover;
+      // A pinned card ignores hover-out; only Esc / × / background tap (force)
+      // close it.
+      if (hover.pinned && options.force !== true) return;
+      hover.pinned = false;
       hover.token += 1;
       if (hover.timer != null && typeof clearTimeout === "function") {
         clearTimeout(hover.timer);
       }
       hover.timer = null;
+      if (hover.hideTimer != null && typeof clearTimeout === "function") {
+        clearTimeout(hover.hideTimer);
+      }
+      hover.hideTimer = null;
       hover.nodeId = "";
       var wasVisible = hover.visible;
       hover.visible = false;
       if (state.ui.hover) {
         state.ui.hover.hidden = true;
         state.ui.hover.setAttribute("data-net-hover", "empty");
+        state.ui.hover.setAttribute("data-net-hover-pinned", "false");
+        state.ui.hover.removeAttribute("data-net-hover-side");
+        state.ui.hover.removeAttribute("data-net-hover-left");
+        state.ui.hover.removeAttribute("data-net-hover-top");
+        if (state.ui.hover.style) {
+          state.ui.hover.style.left = "";
+          state.ui.hover.style.top = "";
+        }
         state.ui.hover.replaceChildren();
       }
+      // The conformer window hangs off a hover row: a closed card closes it too.
+      if (!options.keepConformer) closeConformerWindow();
       if (options.restoreFocus && wasVisible && state.ui.canvas && typeof state.ui.canvas.focus === "function") {
         try { state.ui.canvas.focus(); } catch (error) { /* focus unsupported */ }
       }
     }
 
-    function keepHover() { /* pointer moved into the preview: stay open */ }
+    function keepHover() {
+      var hover = state.hover;
+      if (hover.hideTimer != null && typeof clearTimeout === "function") clearTimeout(hover.hideTimer);
+      hover.hideTimer = null;
+    }
+
+    /**
+     * Pin the card for the current object (click / Enter / touch). The keyboard
+     * and touch entries are equivalent to the pointer one: they open the SAME
+     * card over already-loaded data.
+     */
+    function pinHover(nodeId) {
+      var node = state.graph && state.graph.byId[nodeId];
+      if (!node) return;
+      var hover = state.hover;
+      if (hover.hideTimer != null && typeof clearTimeout === "function") clearTimeout(hover.hideTimer);
+      hover.hideTimer = null;
+      if (hover.timer != null && typeof clearTimeout === "function") clearTimeout(hover.timer);
+      hover.timer = null;
+      hover.pinned = true;
+      hover.token += 1;
+      hover.generation = state.generation;
+      hover.projectId = state.projectId;
+      showHover(String(nodeId), hover.token);
+      // No live-region announcement: selection already announced itself, and the
+      // pinned card is a visible region (`data-net-hover-pinned`), not a state
+      // that replaces the selection message.
+    }
+
+    /** Click / Enter / touch entry: a molecule (species) pins its card. */
+    function pinSpeciesHover(nodeId) {
+      var node = state.graph && state.graph.byId[nodeId];
+      if (!node || node.layer !== "species") return;
+      pinHover(nodeId);
+    }
+
+    function conformerRowText(conf) {
+      var label = conf.label || conf.conformer_id || t("next.network.hover.unregistered");
+      var line;
+      if (conf.rank != null && conf.relative_energy_kj != null) {
+        line = t("next.network.hover.conformer", {
+          label: label, rank: String(conf.rank), energy: numberText(conf.relative_energy_kj, 2),
+        });
+      } else if (conf.rank != null) {
+        line = t("next.network.hover.conformer_no_energy", { label: label, rank: String(conf.rank) });
+      } else if (conf.relative_energy_kj != null) {
+        line = label + " · ΔE " + numberText(conf.relative_energy_kj, 2) + " kJ/mol";
+      } else {
+        line = t("next.network.hover.conformer_no_energy_no_rank", { label: label });
+      }
+      var source = conf.source_label || conf.source_task_id;
+      if (source) line += " · " + source;
+      if (conf.selection_reason) line += " · " + conf.selection_reason;
+      return line;
+    }
+
+    function conformerStatusText(status) {
+      var known = {
+        available: t("next.network.conformer.status.available"),
+        pending: t("next.network.conformer.status.pending"),
+        unreadable: t("next.network.conformer.status.unreadable"),
+      };
+      if (known[status]) return known[status];
+      return status || t("next.network.hover.unregistered");
+    }
+
+    function conformerField(container, label, value, dataName) {
+      var row = el(doc, "div", "acp-net-conformer-row");
+      row.appendChild(el(doc, "span", "acp-net-conformer-label", label));
+      var cell = el(doc, "span", "acp-net-conformer-value", value == null || value === "" ? "—" : String(value));
+      if (dataName) cell.setAttribute("data-net-" + dataName, String(value == null ? "" : value));
+      row.appendChild(cell);
+      container.appendChild(row);
+      return row;
+    }
+
+    /**
+     * Open the conformer mini window from a key-conformer row. It shows only
+     * contract-A fields: source, rank, state, geometry reference/digest and the
+     * DFT state. There is NO 3D here — no canvas, no WebGL, no XYZ read.
+     */
+    function openConformerWindow(node, conf) {
+      if (!node || !conf) return;
+      var box = state.ui.conformer;
+      if (!box) return;
+      state.conformer = { nodeId: node.id, conformer: conf };
+      box.replaceChildren();
+      box.hidden = false;
+      box.setAttribute("data-net-conformer", "ready");
+      box.setAttribute("data-net-conformer-node", node.id);
+      box.setAttribute("data-net-conformer-id", conf.conformer_id || conf.label || "");
+      var label = conf.label || conf.conformer_id || t("next.network.hover.unregistered");
+      box.setAttribute("aria-label", t("next.network.conformer.title", { name: displayName(node), label: label }));
+
+      var head = el(doc, "div", "acp-net-conformer-head");
+      head.appendChild(el(doc, "h4", "acp-net-conformer-title",
+        t("next.network.conformer.title", { name: displayName(node), label: label })));
+      var close = el(doc, "button", "acp-net-conformer-close", "×");
+      close.type = "button";
+      close.setAttribute("data-net-action", "conformer-close");
+      close.setAttribute("aria-label", t("next.network.conformer.close"));
+      bindOnce(close, "click", function (event) {
+        if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+        closeConformerWindow({ restoreFocus: true });
+      });
+      head.appendChild(close);
+      box.appendChild(head);
+
+      var facts = el(doc, "dl", "acp-net-conformer-facts");
+      conformerField(facts, t("next.network.conformer.source"),
+        conf.source_label || conf.source_task_id || t("next.network.hover.unregistered"), "conformer-source");
+      conformerField(facts, t("next.network.conformer.rank"),
+        conf.rank == null ? t("next.network.hover.unregistered") : String(conf.rank), "conformer-rank");
+      conformerField(facts, t("next.network.conformer.status"),
+        conformerStatusText(conf.status), "conformer-status");
+      var grefLabel = (conf.geometry_ref && typeof conf.geometry_ref === "object")
+        ? text(conf.geometry_ref.path || conf.geometry_ref.entryId || conf.geometry_ref.kind)
+        : text(conf.geometry_ref);
+      conformerField(facts, t("next.network.conformer.geometry"),
+        grefLabel || t("next.network.hover.unregistered"), "conformer-geometry");
+      conformerField(facts, t("next.network.conformer.digest"),
+        conf.geometry_sha256 || t("next.network.hover.unregistered"), "conformer-digest");
+      if (conf.method_label) conformerField(facts, t("next.network.conformer.method"), conf.method_label);
+      // DFT: only the honest state label. No 0 values, no fake numbers, no fake
+      // energies — the adapter is not connected yet.
+      var dft = dftInfo(node);
+      var dftRow = conformerField(facts, t("next.network.conformer.dft"), dft.label, "dft");
+      dftRow.setAttribute("data-net-dft-status", dft.status);
+      box.appendChild(facts);
+
+      box.appendChild(el(doc, "p", "acp-net-conformer-note", t("next.network.conformer.note")));
+      var commands = commandsRef();
+      // An external RPH-P snapshot has no ACP structureRef/jobId: navigating to
+      // the shared viewer would land on "unknown structureRef.kind" (the honest
+      // but useless failure state). Say WHY it cannot open instead.
+      var external = !!(window.ACPRphPSnapshotSource &&
+        typeof window.ACPRphPSnapshotSource.isExternalProjectId === "function" &&
+        window.ACPRphPSnapshotSource.isExternalProjectId(state.projectId));
+      var canOpen = !!(conf.geometry_ref && commands && typeof commands.openStructure === "function" && !external);
+      var open = el(doc, "button", "acp-net-conformer-open", t("next.network.conformer.open_3d"));
+      open.type = "button";
+      open.setAttribute("data-net-action", "conformer-open-3d");
+      var unavailableKey = external ? "next.network.conformer.external_unavailable" : "next.network.conformer.no_geometry";
+      if (canOpen) {
+        bindOnce(open, "click", function (event) {
+          if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+          openConformerIn3D(node, conf);
+        });
+      } else {
+        // No geometry reference, no dispatcher, or an external snapshot without
+        // an ACP structure reference: say so instead of a fake action.
+        open.disabled = true;
+        open.setAttribute("aria-disabled", "true");
+        open.title = t(unavailableKey);
+      }
+      var actions = el(doc, "div", "acp-net-conformer-actions");
+      actions.appendChild(open);
+      if (!canOpen) {
+        actions.appendChild(el(doc, "p", "acp-net-conformer-warning", t(unavailableKey)));
+      }
+      box.appendChild(actions);
+    }
+
+    function closeConformerWindow(options) {
+      options = options || {};
+      var box = state.ui.conformer;
+      var wasOpen = !!state.conformer;
+      state.conformer = null;
+      if (box) {
+        box.hidden = true;
+        box.setAttribute("data-net-conformer", "empty");
+        box.removeAttribute("data-net-conformer-node");
+        box.removeAttribute("data-net-conformer-id");
+        box.replaceChildren();
+      }
+      if (options.restoreFocus && wasOpen && state.ui.canvas && typeof state.ui.canvas.focus === "function") {
+        try { state.ui.canvas.focus(); } catch (error) { /* focus unsupported */ }
+      }
+    }
+
+    /**
+     * Navigate the ONE shared viewer to this conformer's geometry. The command
+     * carries the geometry reference plus the network identity; the module never
+     * loads XYZ itself and never creates a Viewer/WebGL context.
+     */
+    function openConformerIn3D(node, conf) {
+      if (!node || !conf) return;
+      var commands = commandsRef();
+      if (!commands || typeof commands.openStructure !== "function") return;
+      var ref = { nodeId: String(node.id), source: MODULE_ID };
+      if (state.projectId) ref.projectId = state.projectId;
+      if (node.layer !== "species" && node.structure_checksum) ref.contentChecksum = node.structure_checksum;
+      else if (node.molecule_key) ref.moleculeIdentityKey = node.molecule_key;
+      else if (node.structure_checksum) ref.contentChecksum = node.structure_checksum;
+      if (node.task && node.task.jobId) ref.jobId = node.task.jobId;
+      if (conf.conformer_id) ref.conformerId = conf.conformer_id;
+      if (conf.source_task_id) ref.conformerSourceTaskId = conf.source_task_id;
+      if (conf.geometry_ref) {
+        ref.geometryRef = conf.geometry_ref;
+        if (typeof conf.geometry_ref === "object" && conf.geometry_ref.kind) {
+          ref.kind = String(conf.geometry_ref.kind);
+          if (conf.geometry_ref.projectId) ref.projectId = String(conf.geometry_ref.projectId);
+          if (conf.geometry_ref.path) ref.path = String(conf.geometry_ref.path);
+          if (conf.geometry_ref.frameIndex != null) ref.frameIndex = conf.geometry_ref.frameIndex;
+        }
+      }
+      if (conf.geometry_sha256) ref.geometryDigest = conf.geometry_sha256;
+      try { commands.openStructure(ref); } catch (error) { /* navigation is best-effort */ }
+    }
 
     /**
      * Render the hover preview. Every value here already exists in the loaded
@@ -4604,16 +5485,29 @@
           ? state.graph.orphans.conformer.length : 0,
       });
       var depiction = depictionFor(node);
+      var facts = speciesFacts(node);
+      var conformers = conformerList(node);
 
       box.replaceChildren();
       box.hidden = false;
       box.setAttribute("data-net-hover", depiction ? "ready" : "unavailable");
       box.setAttribute("data-net-hover-node", node.id);
+      box.setAttribute("data-net-hover-pinned", state.hover.pinned ? "true" : "false");
       box.setAttribute("aria-label", t("next.network.hover.region", { label: displayName(node) }));
 
       var head = el(doc, "div", "acp-net-hover-head");
       head.appendChild(el(doc, "span", "acp-net-hover-name", displayName(node)));
       head.appendChild(el(doc, "span", "acp-net-hover-type", t("next.network.layer." + node.layer)));
+      var close = el(doc, "button", "acp-net-hover-close", "×");
+      close.type = "button";
+      close.setAttribute("data-net-action", "hover-close");
+      close.setAttribute("aria-label", t("next.network.hover.close"));
+      bindOnce(close, "click", function (event) {
+        if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+        cancelHover({ force: true, restoreFocus: true });
+        announce(t("next.network.aria.hover_closed"));
+      });
+      head.appendChild(close);
       box.appendChild(head);
 
       var plate = el(doc, "div", "acp-net-hover-2d");
@@ -4628,24 +5522,64 @@
       }
       box.appendChild(plate);
 
-      var facts = el(doc, "ul", "acp-net-hover-facts");
+      // Contract A identity line: formula · charge · multiplicity, missing values
+      // named as 未登记 (never 0 or 1).
+      var identityLine = el(doc, "p", "acp-net-hover-identity",
+        t("next.network.hover.identity", {
+          formula: factText(facts.formula),
+          charge: factText(facts.charge),
+          multiplicity: factText(facts.multiplicity),
+        }));
+      box.appendChild(identityLine);
+
+      // Key conformers: at most three, copied from metadata; empty = 未登记构象.
+      if (node.layer === "species" || conformers.length) {
+        var conformerBox = el(doc, "div", "acp-net-hover-conformers");
+        conformerBox.setAttribute("data-net-conformers", conformers.length ? "ready" : "empty");
+        conformerBox.appendChild(el(doc, "p", "acp-net-hover-conformers-title",
+          t("next.network.hover.conformers")));
+        if (!conformers.length) {
+          conformerBox.appendChild(el(doc, "p", "acp-net-hover-no-conformers",
+            t("next.network.hover.no_conformers")));
+        } else {
+          conformers.forEach(function (conf) {
+            var button = el(doc, "button", "acp-net-hover-conformer", conformerRowText(conf));
+            button.type = "button";
+            button.setAttribute("data-net-conformer-id", conf.conformer_id || conf.label || "");
+            button.setAttribute("aria-label", t("next.network.hover.conformer_open", {
+              label: conf.label || conf.conformer_id || t("next.network.hover.unregistered"),
+            }));
+            bindOnce(button, "click", function (event) {
+              if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+              openConformerWindow(node, conf);
+            });
+            conformerBox.appendChild(button);
+          });
+        }
+        box.appendChild(conformerBox);
+      }
+
+      var factList = el(doc, "ul", "acp-net-hover-facts");
       var claim = claimText(node.claim);
       if (claim) {
-        facts.appendChild(el(doc, "li", "acp-net-hover-fact acp-net-hover-claim is-claim-" + node.claim.key,
+        factList.appendChild(el(doc, "li", "acp-net-hover-fact acp-net-hover-claim is-claim-" + node.claim.key,
           t("next.network.hover.claim", { claim: claim })));
       }
-      facts.appendChild(el(doc, "li", "acp-net-hover-fact",
+      factList.appendChild(el(doc, "li", "acp-net-hover-fact",
         t("next.network.hover.structures", { count: counts.structures })));
-      facts.appendChild(el(doc, "li", "acp-net-hover-fact",
+      factList.appendChild(el(doc, "li", "acp-net-hover-fact",
         t("next.network.hover.tasks", { count: counts.tasks })));
       if (missing.length) {
-        facts.appendChild(el(doc, "li", "acp-net-hover-fact is-missing",
+        factList.appendChild(el(doc, "li", "acp-net-hover-fact is-missing",
           t("next.network.hover.missing", { items: missing.join(" · ") })));
       }
-      box.appendChild(facts);
-      box.appendChild(el(doc, "p", "acp-net-hover-foot", t("next.network.hover.escape")));
+      box.appendChild(factList);
+      var foot = t("next.network.hover.escape");
+      if (state.hover.pinned) foot += " · " + t("next.network.hover.pinned");
+      box.appendChild(el(doc, "p", "acp-net-hover-foot", foot));
       state.hover.visible = true;
       state.hover.nodeId = node.id;
+      placeHoverCard(node.id);
     }
 
     /* ── inspector ─────────────────────────────────────────────────────── */
@@ -4863,9 +5797,87 @@
       // is and never the workspace.
       container.setAttribute("data-net-inspector-fixed", "true");
 
-      if (selected.kind === "node") renderNodeInspector(container, title, state.graph.byId[selected.id]);
+      if (selected.kind === "cluster" && state.selectedCluster) {
+        renderClusterInspector(container, title, state.selectedCluster);
+      } else if (selected.kind === "connection" && state.selectedConnection) {
+        renderConnectionInspector(container, title, state.selectedConnection);
+      } else if (selected.kind === "node") renderNodeInspector(container, title, state.graph.byId[selected.id]);
       else renderEdgeInspector(container, title, edgeById(selected.id));
       renderFocusLost();
+    }
+
+    function renderClusterInspector(container, title, cluster) {
+      if (!cluster) { container.hidden = true; return; }
+      title.textContent = cluster.label || cluster.id;
+      var levelName = cluster.level === 3 ? "L3 机理簇" : cluster.level === 2 ? "L2 反应体系" : cluster.level === 1 ? "L1 分子物种" : "L0 几何构象";
+      var badges = el(doc, "p", "acp-net-inspector-badges");
+      badges.appendChild(el(doc, "span", "acp-net-badge", levelName));
+      if (cluster.metrics && cluster.metrics.family) {
+        badges.appendChild(el(doc, "span", "acp-net-badge", String(cluster.metrics.family)));
+      }
+      if (cluster.metrics && cluster.metrics.claimStatus) {
+        badges.appendChild(el(doc, "span", "acp-net-badge", String(cluster.metrics.claimStatus)));
+      }
+      container.appendChild(badges);
+      detailRow(container, "Cluster ID", cluster.id);
+      if (cluster.entityRef) detailRow(container, "科学对象引用", cluster.entityRef);
+      if (cluster.metrics && cluster.metrics.coverage != null) {
+        detailRow(container, "计算覆盖率", Math.round(Number(cluster.metrics.coverage) * 100) + "%");
+      }
+      if (state.clusterModel && globalThis.ACPClusterModel) {
+        var stat = globalThis.ACPClusterModel.computeClusterStatistic(state.clusterModel, cluster.id, "coverage");
+        if (stat) {
+          detailRow(container, "唯一物种样本数", String(stat.totalCount));
+        }
+        var children = state.clusterModel.getChildren(cluster.id);
+        if (children.length) {
+          var group = inspectorSection(container, "next.network.inspector.children");
+          children.slice(0, 18).forEach(function (child) {
+            detailLinkRow(group, "L" + child.level, child.label || child.id, function () {
+              if (state.clusterRenderer) state.clusterRenderer.focusCluster(child.id, true);
+              if (child.level === 1 && child.entityRef && state.graph && state.graph.byId[child.entityRef]) {
+                selectGraphNode(child.entityRef, { silent: true });
+              } else {
+                state.selectedCluster = child;
+                state.selected = { kind: "cluster", id: child.id };
+                renderGraphInspector();
+              }
+            });
+          });
+        }
+      }
+      var actions = el(doc, "div", "acp-net-inspector-actions");
+      container.appendChild(actions);
+      var focusBtn = el(doc, "button", "acp-net-pill", "聚焦该区域");
+      focusBtn.type = "button";
+      on(focusBtn, "click", function () {
+        if (state.clusterRenderer) state.clusterRenderer.focusCluster(cluster.id, true);
+      });
+      actions.appendChild(focusBtn);
+      inspectorAction(actions, "next.network.inspector.clear", clearSelection);
+    }
+
+    function renderConnectionInspector(container, title, conn) {
+      if (!conn) { container.hidden = true; return; }
+      title.textContent = conn.label || conn.id;
+      var badges = el(doc, "p", "acp-net-inspector-badges");
+      badges.appendChild(el(doc, "span", "acp-net-badge", conn.kind === "shared_species" ? "跨簇共享物种" : "反应步骤"));
+      badges.appendChild(el(doc, "span", "acp-net-badge", conn.status || "observed"));
+      container.appendChild(badges);
+      detailRow(container, "连接 ID", conn.id);
+      if (conn.reactionRefs && conn.reactionRefs.length) {
+        detailRow(container, "反应步骤引用", conn.reactionRefs.join(", "));
+      }
+      var parts = conn.participants || [];
+      parts.forEach(function (p) {
+        var node = state.graph && state.graph.byId[p.entityId];
+        detailLinkRow(container, p.role || "participant", node ? displayName(node) : p.entityId, function () {
+          if (node) selectGraphNode(node.id, { silent: true });
+        });
+      });
+      var actions = el(doc, "div", "acp-net-inspector-actions");
+      container.appendChild(actions);
+      inspectorAction(actions, "next.network.inspector.clear", clearSelection);
     }
 
     /** Deleted/merged focus: an explanation plus the available alternatives —
@@ -5679,11 +6691,43 @@
 
     /* ── counts / partial results / load more ─────────────────────────── */
 
+    function clearStatusbarCounts() {
+      var sbCounts = doc && typeof doc.getElementById === "function" ? doc.getElementById("acp-next-space-counts") : null;
+      if (sbCounts) {
+        sbCounts.textContent = "";
+        sbCounts.hidden = true;
+      }
+    }
+
     function updateCountsLine() {
       var ui = state.ui;
       if (!ui.counts) return;
       var parts = [];
       var snapshot = state.graphWire && state.graphWire.snapshot;
+      if (state.renderer === "recursive-space" && state.schema === "graph_v1" && state.graph &&
+          state.graph.nodes && state.graph.nodes.length) {
+        var spCount = state.graph.counts && state.graph.counts.species != null
+          ? state.graph.counts.species
+          : state.graph.nodes.filter(function (n) { return n.layer === "species"; }).length;
+        var rxnCount = state.graph.counts && state.graph.counts.reaction_steps != null
+          ? state.graph.counts.reaction_steps
+          : state.graph.nodes.filter(function (n) { return n.layer === "reaction_step"; }).length;
+        if (spCount > 0 || rxnCount > 0) {
+          var summaryStr = spCount + " 物种 · " + rxnCount + " 反应步骤";
+          // Hide duplicate count strip in main canvas; publish clean count to statusbar
+          ui.counts.textContent = summaryStr;
+          ui.counts.hidden = true;
+          if (ui.summary) ui.summary.hidden = true;
+          var sbCounts = doc && typeof doc.getElementById === "function" ? doc.getElementById("acp-next-space-counts") : null;
+          if (sbCounts) {
+            sbCounts.textContent = summaryStr;
+            sbCounts.hidden = false;
+          }
+          if (ui.head) ui.head.hidden = true;
+          return;
+        }
+      }
+      clearStatusbarCounts();
       if (snapshot && state.schema === "graph_v1" && state.graph) {
         var visibility = currentVisibility();
         function displayed(id, hidden) {
@@ -5739,11 +6783,12 @@
       box.replaceChildren();
       var wire = state.graphWire, snapshot = wire && wire.snapshot;
       if (snapshot && wire.project_id === state.projectId) {
+        var hasNodes = !!(state.graph && state.graph.nodes && state.graph.nodes.length);
         var reasons = snapshot.incomplete_reasons || [], refs = snapshot.unresolved_references || [];
         var diagnostics = wire.diagnostics || [];
         var exclusions = snapshot.exclusions || {};
-        box.hidden = state.truncationDismissed || (snapshot.complete && !diagnostics.length && !snapshot.recovery &&
-          !Object.keys(exclusions).length);
+        box.hidden = state.truncationDismissed || (!hasNodes && snapshot.complete !== false) ||
+          (snapshot.complete && !diagnostics.length && !snapshot.recovery && !Object.keys(exclusions).length);
         if (box.hidden) return;
         if (!snapshot.complete) box.appendChild(el(doc, "p", "acp-net-partial-title", t("next.network.snapshot.partial")));
         if (snapshot.recovery) box.appendChild(el(doc, "p", "acp-net-partial-msg", snapshot.recovery === "continued"
@@ -5948,6 +6993,11 @@
     function renderSourceBanner() {
       var source = state.ui.source;
       if (!source) return;
+      if (state.renderer === "recursive-space") {
+        source.hidden = true;
+        if (state.ui.discovery) state.ui.discovery.hidden = true;
+        return;
+      }
       var label = sourceLabel();
       if (state.ui.discovery) {
         var discovery = state.discovery;
@@ -5996,6 +7046,8 @@
     /** Every non-rendering state hides all the rendering surfaces in one place. */
     function hideAllViews() {
       var ui = state.ui;
+      cancelHover({ force: true, keepConformer: false });
+      clearStatusbarCounts();
       if (ui.discovery) ui.discovery.hidden = true;
       if (ui.viewport) ui.viewport.hidden = true;
       if (ui.list) { ui.list.hidden = true; ui.list.replaceChildren(); }
@@ -6013,22 +7065,59 @@
      * command that actually exists (re-read the project, open the current task);
      * the hint states the real pre-condition instead of pretending to route.
      */
+    function emptyActionCard(actionId, titleText, hintText, isPrimary) {
+      var btn = el(doc, "button", "acp-net-empty-card" + (isPrimary ? " is-primary" : ""));
+      btn.type = "button";
+      btn.setAttribute("data-net-action", actionId);
+      btn.appendChild(el(doc, "strong", "acp-net-empty-card-title", titleText));
+      if (hintText) btn.appendChild(el(doc, "small", "acp-net-empty-card-hint", hintText));
+      return btn;
+    }
+
     function renderEmptyActions(options) {
       var box = state.ui.emptyActions;
       if (!box) return;
       box.replaceChildren();
+      var hub = el(doc, "div", "acp-net-empty-hub");
       if (options && options.nextKey) {
-        box.appendChild(el(doc, "p", "acp-net-empty-next", t(options.nextKey)));
+        hub.appendChild(el(doc, "p", "acp-net-empty-next", t(options.nextKey)));
       }
-      var actions = el(doc, "div", "acp-net-state-actions");
       var commands = commandsRef();
-      if (commands && typeof commands.startResearch === "function") {
-        var draw = el(doc, "button", "acp-btn acp-btn--ghost", t("next.network.empty.import"));
-        draw.type = "button";
-        draw.setAttribute("data-net-action", "import");
-        bindOnce(draw, "click", function () { commands.startResearch({ source: "network.empty" }); });
-        actions.appendChild(draw);
+      var cards = el(doc, "div", "acp-net-empty-grid");
+      if (commands) {
+        var draw = emptyActionCard("draw", t("next.network.empty.draw"), t("next.network.empty.draw_hint"), true);
+        bindOnce(draw, "click", function () {
+          try {
+            if (typeof commands.startResearch === "function") {
+              commands.startResearch({ route: "drawing", source: "network.empty.draw" });
+            }
+          } catch (error) { /* best-effort */ }
+        });
+        cards.appendChild(draw);
+
+        var importCard = emptyActionCard("import", t("next.network.empty.import_structure"), t("next.network.empty.import_hint"), false);
+        bindOnce(importCard, "click", function () {
+          try {
+            if (typeof commands.openImport === "function") {
+              commands.openImport({ source: "network.empty.import" });
+            } else if (typeof commands.startResearch === "function") {
+              commands.startResearch({ route: "import", source: "network.empty.import" });
+            }
+          } catch (error) { /* best-effort */ }
+        });
+        cards.appendChild(importCard);
       }
+      var snapshotSource = typeof window !== "undefined" ? window.ACPRphPSnapshotSource : null;
+      if (snapshotSource && typeof snapshotSource.openPicker === "function") {
+        var rphCard = emptyActionCard("rph", t("next.network.empty.import_rph"), t("next.network.empty.rph_hint"), false);
+        bindOnce(rphCard, "click", function () {
+          try { snapshotSource.openPicker(); } catch (error) { /* best-effort */ }
+        });
+        cards.appendChild(rphCard);
+      }
+      if (cards.children.length) hub.appendChild(cards);
+
+      var actions = el(doc, "div", "acp-net-state-actions");
       if (state.projectId) {
         var refresh = el(doc, "button", "acp-btn acp-btn--ghost", t("next.network.empty.refresh"));
         refresh.type = "button";
@@ -6045,8 +7134,28 @@
         bindOnce(openTask, "click", function () { openTaskRef(state.taskRef); });
         actions.appendChild(openTask);
       }
-      if (actions.children.length) box.appendChild(actions);
-      box.hidden = !box.children.length;
+      if (actions.children.length) hub.appendChild(actions);
+
+      var switcher = typeof window !== "undefined" && window.ACPShell && window.ACPShell.projectSwitcher;
+      var projects = switcher
+        ? (typeof switcher._projects === "function"
+          ? switcher._projects().filter(function (p) { return !(p && p.settings && p.settings.archived); })
+          : (typeof switcher.recentProjects === "function" ? switcher.recentProjects() : []))
+        : [];
+      var others = projects.filter(function (p) { return p && p.project_id && p.project_id !== state.projectId; }).slice(0, 8);
+      if (others.length) {
+        var projBar = el(doc, "div", "acp-net-empty-projects");
+        projBar.appendChild(el(doc, "span", "acp-net-empty-projects-label", t("next.network.empty.projects_label")));
+        others.forEach(function (proj) {
+          var chip = el(doc, "button", "acp-net-empty-project-chip", String(proj.name || proj.project_id));
+          chip.type = "button";
+          bindOnce(chip, "click", function () { switcher.openProject(proj.project_id, false); });
+          projBar.appendChild(chip);
+        });
+        hub.appendChild(projBar);
+      }
+      box.appendChild(hub);
+      box.hidden = !hub.children.length;
     }
 
     function showEmpty(message, hint, options) {
@@ -6067,6 +7176,9 @@
       }
       renderEmptyActions(options || { nextKey: "next.network.empty.next" });
       renderSourceBanner();
+      // The version/schema banner belongs to the ready graph; in the empty state
+      // the same facts live in the collapsed 技术详情 block instead.
+      if (state.ui.discovery) state.ui.discovery.hidden = true;
       setModuleState("empty");
       setNetState("empty");
     }
@@ -6220,8 +7332,12 @@
       } else if (key === "End") {
         selectGraphNode(order[order.length - 1], { silent: true });
       } else if (key === "Enter" || key === " ") {
-        if (state.selected.kind) renderGraphInspector();
-        else selectGraphNode(order[0], { silent: true });
+        if (state.selected.kind) {
+          renderGraphInspector();
+          // Keyboard equivalent of the pointer/touch entry: the same card opens
+          // for the focused molecule. It is a read-only surface, no navigation.
+          if (state.selected.kind === "node") pinSpeciesHover(state.selected.id);
+        } else selectGraphNode(order[0], { silent: true });
       } else {
         handled = false;
       }
@@ -6276,11 +7392,22 @@
       if (!commands || typeof commands.openStructure !== "function") return;
       var ref = { nodeId: String(node.id), source: MODULE_ID };
       if (preview) ref.preview = true;
+      var meta = node.metadata || {};
+      var guesses = Array.isArray(meta.initial_guess_geometries) ? meta.initial_guess_geometries : [];
+      var firstGuessRef = guesses.length && guesses[0] ? guesses[0].geometry_ref : null;
+      var activeGref = meta.geometry_ref || firstGuessRef;
+      if (activeGref && typeof activeGref === "object" && activeGref.kind) {
+        ref.kind = String(activeGref.kind);
+        if (activeGref.projectId) ref.projectId = String(activeGref.projectId);
+        if (activeGref.path) ref.path = String(activeGref.path);
+        if (activeGref.frameIndex != null) ref.frameIndex = activeGref.frameIndex;
+        ref.geometryRef = activeGref;
+      }
       if (node.layer !== "species" && node.structure_checksum) ref.contentChecksum = node.structure_checksum;
       else if (node.molecule_key) ref.moleculeIdentityKey = node.molecule_key;
       else if (node.structure_checksum) ref.contentChecksum = node.structure_checksum;
       if (node.task && node.task.jobId) ref.jobId = node.task.jobId;
-      if (state.projectId) ref.projectId = state.projectId;
+      if (state.projectId) ref.projectId = ref.projectId || state.projectId;
       try { commands.openStructure(ref); } catch (error) { /* navigation is best-effort */ }
     }
 
@@ -6445,6 +7572,14 @@
 
     /** The optional graph reader: injected adapter, else the client query module. */
     function graphSourceRef() {
+      // ACP-NEXT P4: an activated external RPH-P snapshot is the graph source
+      // while it is open. It is a read-only DTO binding over the v2 projection
+      // endpoint (js/shell/rph-p-snapshot.js); closing its banner deactivates it.
+      if (typeof window !== "undefined" && window.ACPRphPSnapshotSource &&
+          typeof window.ACPRphPSnapshotSource.isActive === "function" &&
+          window.ACPRphPSnapshotSource.isActive()) {
+        return window.ACPRphPSnapshotSource;
+      }
       if (graphSource && typeof graphSource.fetchGraph === "function") return graphSource;
       if (typeof window !== "undefined" && window.ACPClient && window.ACPClient.chemistryGraph &&
         typeof window.ACPClient.chemistryGraph.fetchGraph === "function") {
@@ -6480,7 +7615,16 @@
           });
         }).then(function (result) {
           if (result && typeof result === "object" && result.payload !== undefined && result.schema) {
-            if (result.schema === "acp3.chemistry.graph.v2") return { schema: GRAPH_SCHEMA, payload: result.payload, discovery: discovery, viewScope: result.viewScope };
+            if (result.schema === "acp3.chemistry.graph.v2") {
+              return {
+                schema: GRAPH_SCHEMA,
+                payload: result.payload,
+                discovery: discovery,
+                viewScope: result.viewScope,
+                chemical_space: result.chemical_space || null,
+                systems: result.systems || null
+              };
+            }
             return Object.assign({}, result, { discovery: discovery });
           }
           return { schema: isGraphPayload(result) ? GRAPH_SCHEMA : "legacy", payload: result, discovery: discovery };
@@ -6530,6 +7674,9 @@
       options = options || {};
       var mapped = mapGraphPayload(payload);
       if (!mapped.ok) return false;
+      state.chemicalSpace = options.chemicalSpace || payload.chemical_space || null;
+      state.systemsSummary = options.systems || payload.systems || null;
+      state.clusterModel = null;
       if (state.graphWire && state.graphWire.viewScope !== (options.viewScope || "")) clearSpacePanel();
       if (state.graphWire && state.graphWire.snapshot_id !== (payload.snapshot_id || null)) {
         state.viewSnapshot = null;
@@ -6644,6 +7791,18 @@
       if (!options.patch && state.graphWire.snapshot && state.ui.restoreSpaceReport) {
         state.ui.restoreSpaceReport(savedView && savedView.view);
       }
+      if (!state.chemicalSpace && state.projectId && state.projectId.indexOf("rph-snapshot:") !== 0 &&
+          typeof requestFn === "function" && state.renderer === "recursive-space") {
+        var reqProject = state.projectId;
+        requestFn("/api/v2/projects/" + encodeURIComponent(reqProject) + "/chemistry/recursive-space", { method: "GET" })
+          .then(function (cs) {
+            if (state.disposed || state.projectId !== reqProject || !cs || !Array.isArray(cs.clusters)) return;
+            state.chemicalSpace = cs;
+            state.clusterModel = null;
+            if (state.view !== "list") renderLayeredGraph({ full: true });
+          })
+          .catch(function () { /* optional native project recursive-space upgrade */ });
+      }
       return true;
     }
 
@@ -6721,7 +7880,11 @@
         state.truncationDismissed = false;
         state.loadingMore = false;
         if (result.schema === GRAPH_SCHEMA) {
-          applyGraphV1(result.payload, { viewScope: result.viewScope });
+          applyGraphV1(result.payload, {
+            viewScope: result.viewScope,
+            chemicalSpace: result.chemical_space || (result.payload && result.payload.chemical_space) || null,
+            systems: result.systems || null
+          });
           return null;
         }
         var graph = mapWireNetwork(result.payload);
@@ -7057,6 +8220,7 @@
     function suspend() {
       state.suspended = true;
       cancelHover();
+      clearStatusbarCounts();
       state.viewSnapshot = captureView();
       persistView();
     }
@@ -7072,6 +8236,7 @@
         try { state.cy.resize(); } catch (e) { /* viewport detached */ }
       }
       restoreViewSnapshot(state.viewSnapshot);
+      updateCountsLine();
     }
 
     function restoreViewSnapshot(snapshot) {
@@ -7136,7 +8301,7 @@
       state.disposed = true;
       state.mounted = false;
       state.token += 1;
-      cancelHover();
+      cancelHover({ force: true });
       if (state.resizeObserver) {
         try { state.resizeObserver.disconnect(); } catch (e) { /* observer already gone */ }
         state.resizeObserver = null;
@@ -7220,6 +8385,17 @@
     tsReactions: tsReactions,
     depictionKey: depictionKey,
     safeDepictionSvg: safeDepictionSvg,
+    // ACP-NEXT P3 surface: fixed-size molecule balls, contract-A metadata display,
+    // TS asset gate and the pure hover-card collision placement.
+    SPECIES_BALL_D: SPECIES_BALL_D,
+    STEP_GLYPH_D: STEP_GLYPH_D,
+    MAX_KEY_CONFORMERS: MAX_KEY_CONFORMERS,
+    conformerList: conformerList,
+    speciesFacts: speciesFacts,
+    factText: factText,
+    dftInfo: dftInfo,
+    tsAssetPresent: tsAssetPresent,
+    hoverPlacement: hoverPlacement,
     // mini-network cache (plan §13.16.7): one publisher, cache-only readers
     networkCache: networkCache,
     cacheFocus: cacheFocus,

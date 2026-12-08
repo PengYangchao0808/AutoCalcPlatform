@@ -1,4 +1,4 @@
-/* ACP 2.0 module: molecule-viewer (UI-02a) — mount/context/generation/dispose
+﻿/* ACP 2.0 module: molecule-viewer (UI-02a) — mount/context/generation/dispose
  * contract in the node vm harness. No network: the sandbox fetch throws and
  * every load goes through the injected deps.fetch seam. Rendering runs the
  * REAL framing.js + scene_instance.js stack over a recording viewer rig.
@@ -2531,5 +2531,116 @@ module.exports.register = async function (h) {
     const out = p.atomsToXyz(frames[0].atoms);
     assertEq(out.split("\n")[0], "2");
     assertEq(out.split("\n")[2].split(/\s+/)[0], "C");
+  });
+
+  /* ── P2 (2026-12-03): the ONE 3D main-interface toolbar + import modal ── */
+
+  function makeP2Instance(options) {
+    options = options || {};
+    const env = setup(options);
+    const ctx = makeContext(options.contextInitial);
+    const host = makeHost();
+    const calls = { startResearch: [], openStructure: [], openTask: [] };
+    const instance = env.entry.factory({
+      context: ctx,
+      commands: {
+        startResearch(ref) { calls.startResearch.push(ref); return { ok: true }; },
+        openStructure(ref) { calls.openStructure.push(ref); return { ok: true }; },
+        openTask(ref) { calls.openTask.push(ref); return { ok: true }; },
+      },
+      fetch: env.fetchMock,
+      request: options.request,
+    });
+    return Object.assign(env, { ctx, host, instance, calls });
+  }
+
+  await test("P2 toolbar: current molecule/conformer + 绘制/导入/测量/2D 视图, appended after legacy children", async () => {
+    const t = makeP2Instance();
+    await t.instance.mount(t.host, { revision: 0, source: "test" });
+    const root = t.host.children[0];
+    assertEq(root.children[0].className, "acp-mod-viewer-canvas", "children[0] is still the canvas");
+    assertEq(root.children[1].className, "acp-mod-viewer-overlay", "children[1] is still the overlay");
+    const toolbar = findByAttr(root, "data-acp-viewer-topbar", "1");
+    assert(toolbar, "the toolbar exists");
+    assert(root.children.indexOf(toolbar) >= 11, "the toolbar was appended AFTER the frozen children (no index shift)");
+    assert(root.children[root.children.length - 1] === findByAttr(root, "data-acp-viewer-2d", "1"), "the 2D drawer is the last child");
+    ["draw", "import", "measure", "view2d"].forEach((id) => {
+      assert(findByAttr(toolbar, "data-acp-topbar", id), id + " control exists");
+    });
+    const context = findByAttr(toolbar, "data-acp-topbar-context", "empty");
+    assert(context, "the molecule/conformer slot is explicit");
+    assert(/未选择结构/.test(textOf(context)), "empty state does not invent a molecule: " + textOf(context));
+    t.instance.dispose();
+  });
+
+  await test("P2 toolbar: the context label follows the loaded structure", async () => {
+    const t = makeP2Instance();
+    await t.instance.mount(t.host, { revision: 0, source: "test" });
+    t.ctx.emit({ structureRef: { kind: "inline-xyz", text: XYZ_A }, revision: 1, source: "shell" });
+    await flush();
+    const context = findByAttr(t.host.children[0], "data-acp-topbar-context", "structure");
+    assert(context, "the label switches to the loaded structure");
+    assert(textOf(context).indexOf("inline-xyz") >= 0, "the source kind is shown, not an invented name: " + textOf(context));
+    t.instance.dispose();
+  });
+
+  await test("P2 toolbar: 绘制分子 delegates to commands.startResearch", async () => {
+    const t = makeP2Instance();
+    await t.instance.mount(t.host, { revision: 0, source: "test" });
+    findByAttr(t.host.children[0], "data-acp-topbar", "draw").click();
+    assertEq(t.calls.startResearch.length, 1, "one explicit command, no implicit navigation");
+    assertEq(t.calls.startResearch[0].source, "molecule-viewer:draw");
+    t.instance.dispose();
+  });
+
+  await test("P2 import: only a confirmed XYZ replaces the structure; SMILES/MOL are refused with a reason", async () => {
+    const t = makeP2Instance();
+    await t.instance.mount(t.host, { revision: 0, source: "test" });
+    const refused = t.instance._onImportModalConfirm({
+      content: "CCO", format: "smiles", filename: "a.smi", asset: { xyz: "", molfile: null },
+    });
+    assertEq(refused.ok, false);
+    assertEq(refused.code, "E_NO_GEOMETRY");
+    assertEq(t.calls.openStructure.length, 0, "no structure was replaced");
+    const confirmed = t.instance._onImportModalConfirm({
+      content: "x", format: "xyz", filename: "g.xyz", asset: { xyz: XYZ_A, molfile: null },
+    });
+    assertEq(confirmed.ok, true);
+    assertEq(t.calls.openStructure.length, 1, "the confirmed geometry goes through commands.openStructure");
+    assertEq(t.calls.openStructure[0].kind, "inline-xyz");
+    assertEq(t.calls.openStructure[0].source, "structure-import-modal");
+    t.instance.dispose();
+  });
+
+  await test("P2 2D 视图: read-only drawer shows the SERVER depiction or says it is absent", async () => {
+    const t = makeP2Instance();
+    await t.instance.mount(t.host, { revision: 0, source: "test" });
+    t.ctx.emit({ structureRef: { kind: "inline-xyz", text: XYZ_A }, revision: 1, source: "shell" });
+    await flush();
+    const root = t.host.children[0];
+    assertEq(t.instance._toggle2dView(true), true, "the drawer opens");
+    const absent = findByAttr(root, "data-acp-2d-depiction", "absent");
+    assert(absent, "no depiction → an explicit empty state, never a client-side sketch");
+    assert(/不自行推断二维结构/.test(textOf(absent)), "the boundary is stated: " + textOf(absent));
+    t.instance._setView2dDepiction("<svg xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0\" y1=\"0\" x2=\"9\" y2=\"9\"/></svg>");
+    const server = findByAttr(root, "data-acp-2d-depiction", "server");
+    assert(server, "the server depiction is rendered read-only");
+    assertEq(t.instance._toggle2dView(false), false, "the drawer closes");
+    t.instance.dispose();
+  });
+
+  await test("P2 three failure states: WebGL vs geometry vs load are classified separately", async () => {
+    const t = makeP2Instance();
+    await t.instance.mount(t.host, { revision: 0, source: "test" });
+    assertEq(t.instance._failureKind("WebGL 不可用：当前环境无法创建 3D 画布"), "webgl");
+    assertEq(t.instance._failureKind("3D 组件尚未就绪，请稍后重试"), "load");
+    assertEq(t.instance._failureKind("结构没有几何数据（atoms 为空）"), "geometry");
+    // An unreadable structureRef settles as the generic load failure state.
+    t.ctx.emit({ structureRef: { kind: "unknown-kind" }, revision: 1, source: "shell" });
+    await flush();
+    const root = t.host.children[0];
+    assertEq(root.getAttribute("data-acp-module-state"), "error");
+    assertEq(root.getAttribute("data-acp-viewer-failure"), "load", "the machine-readable failure state is set");
+    t.instance.dispose();
   });
 };
